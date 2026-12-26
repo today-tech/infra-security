@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE beans PUBLIC "-//SPRING//DTD BEAN//EN" "https://www.springframework.org/dtd/spring-beans.dtd">
+
+<!--
+  - Application context containing business beans.
+  -
+  - Used by all artifacts.
+  -
+  -->
+
+<beans>
+  <bean id="transactionManager" class="infra.jdbc.datasource.DataSourceTransactionManager">
+    <property name="dataSource" ref="dataSource" />
+  </bean>
+
+  <bean id="aclCache" class="infra.security.acls.domain.InfraCacheBasedAclCache">
+    <constructor-arg>
+      <bean class="infra.cache.concurrent.ConcurrentMapCacheFactoryBean">
+        <property name="name" value="aclCache" />
+      </bean>
+    </constructor-arg>
+    <constructor-arg>
+      <bean class="infra.security.acls.domain.DefaultPermissionGrantingStrategy">
+        <constructor-arg>
+          <bean class="infra.security.acls.domain.ConsoleAuditLogger" />
+        </constructor-arg>
+      </bean>
+    </constructor-arg>
+    <constructor-arg>
+      <bean class="infra.security.acls.domain.AclAuthorizationStrategyImpl">
+        <constructor-arg>
+          <list>
+            <bean class="infra.security.core.authority.SimpleGrantedAuthority">
+              <constructor-arg value="ROLE_USER" />
+            </bean>
+          </list>
+        </constructor-arg>
+      </bean>
+    </constructor-arg>
+
+  </bean>
+
+  <bean id="lookupStrategy" class="infra.security.acls.jdbc.BasicLookupStrategy">
+    <constructor-arg ref="dataSource" />
+    <constructor-arg ref="aclCache" />
+    <constructor-arg ref="aclAuthorizationStrategy" />
+    <constructor-arg>
+      <bean class="infra.security.acls.domain.ConsoleAuditLogger" />
+    </constructor-arg>
+  </bean>
+
+  <bean id="aclAuthorizationStrategy" class="infra.security.acls.domain.AclAuthorizationStrategyImpl">
+    <constructor-arg>
+      <list>
+        <bean class="infra.security.core.authority.SimpleGrantedAuthority">
+          <constructor-arg value="ROLE_ADMINISTRATOR" />
+        </bean>
+        <bean class="infra.security.core.authority.SimpleGrantedAuthority">
+          <constructor-arg value="ROLE_ADMINISTRATOR" />
+        </bean>
+        <bean class="infra.security.core.authority.SimpleGrantedAuthority">
+          <constructor-arg value="ROLE_ADMINISTRATOR" />
+        </bean>
+      </list>
+    </constructor-arg>
+  </bean>
+
+  <bean id="aclService" class="infra.security.acls.jdbc.JdbcMutableAclService">
+    <constructor-arg ref="dataSource" />
+    <constructor-arg ref="lookupStrategy" />
+    <constructor-arg ref="aclCache" />
+
+    <!-- Uncomment to use PostgreSQL
+        <property name="classIdentityQuery" value="select currval(pg_get_serial_sequence('acl_class', 'id'))"/>
+        <property name="sidIdentityQuery" value="select currval(pg_get_serial_sequence('acl_sid', 'id'))"/>
+     -->
+  </bean>
+
+  <!-- PostgreSQL DataSource configuration
+
+    <bean id="dataSource" class="infra.jdbc.datasource.DriverManagerDataSource">
+      <property name="driverClassName" value="org.postgresql.Driver"/>
+      <property name="url" value="jdbc:postgresql://localhost:5432/acltest"/>
+      <property name="username" value="acltest"/>
+      <property name="password" value="acltest"/>
+    </bean>
+   -->
+  <bean id="dataSource" class="infra.jdbc.datasource.DriverManagerDataSource">
+    <property name="driverClassName" value="org.hsqldb.jdbcDriver" />
+    <property name="url" value="jdbc:hsqldb:mem:acltest" />
+    <property name="username" value="sa" />
+    <property name="password" value="" />
+  </bean>
+
+  <bean id="jdbcTemplate" class="infra.jdbc.core.JdbcTemplate">
+    <property name="dataSource" ref="dataSource" />
+  </bean>
+
+</beans>

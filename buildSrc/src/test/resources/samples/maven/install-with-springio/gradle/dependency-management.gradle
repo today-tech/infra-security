@@ -1,0 +1,5 @@
+dependencyManagement {
+	dependencies {
+		dependency 'cn.infra-tech:infra-core:3.0.0.RELEASE'
+	}
+}

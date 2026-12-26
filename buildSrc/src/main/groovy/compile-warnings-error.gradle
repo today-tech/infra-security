@@ -1,0 +1,7 @@
+import org.gradle.api.tasks.compile.JavaCompile
+
+tasks.withType(JavaCompile) {
+    options.compilerArgs += "-Werror"
+}
+
+

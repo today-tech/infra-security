@@ -1,0 +1,2 @@
+infra.aot.hint.RuntimeHintsRegistrar=\
+infra.security.acls.aot.hint.AclRuntimeHints

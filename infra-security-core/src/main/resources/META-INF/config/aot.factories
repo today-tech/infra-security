@@ -1,0 +1,6 @@
+infra.aot.hint.RuntimeHintsRegistrar=\
+infra.security.aot.hint.CoreSecurityRuntimeHints,\
+infra.security.aot.hint.OneTimeTokenRuntimeHints
+
+infra.beans.factory.aot.BeanFactoryInitializationAotProcessor=\
+infra.security.aot.hint.SecurityHintsAotProcessor

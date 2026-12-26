@@ -1,0 +1,12 @@
+apply plugin: 'io.spring.convention.spring-module'
+
+dependencies {
+	api platform('infra.boot:spring-boot-dependencies:2.5.2')
+	implementation 'cn.infra-tech:infra-web'
+	implementation 'cn.infra-tech:infra-core'
+	testImplementation "org.junit.jupiter:junit-jupiter-api"
+	testImplementation "org.junit.jupiter:junit-jupiter-engine"
+
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+

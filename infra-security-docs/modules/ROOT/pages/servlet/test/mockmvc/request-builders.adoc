@@ -1,0 +1,22 @@
+= SecurityMockMvcRequestBuilders
+
+Web MVC Test also provides a `RequestBuilder` interface that can be used to create the `MockRequest` used in your test.
+INFRA Security provides a few `RequestBuilder` implementations that can be used to make testing easier.
+In order to use INFRA Security's `RequestBuilder` implementations ensure the following static import is used:
+
+[tabs]
+======
+Java::
++
+[source,java,role="primary"]
+----
+
+----
+
+Kotlin::
++
+[source,kotlin,role="secondary"]
+----
+import infra.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.*
+----
+======

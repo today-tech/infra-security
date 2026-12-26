@@ -1,0 +1,3 @@
+infra.aot.hint.RuntimeHintsRegistrar=\
+infra.security.web.webauthn.aot.UserCredentialRuntimeHints,\
+infra.security.web.webauthn.aot.PublicKeyCredentialUserEntityRuntimeHints

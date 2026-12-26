@@ -1,0 +1,136 @@
+/*
+ * Copyright 2004-present the original author or authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package infra.security.test.context.support;
+
+import org.reactivestreams.Subscription;
+import reactor.core.CoreSubscriber;
+import reactor.core.publisher.Hooks;
+import reactor.core.publisher.Mono;
+import reactor.core.publisher.Operators;
+import reactor.util.context.Context;
+
+import infra.security.core.Authentication;
+import infra.security.core.context.ReactiveSecurityContextHolder;
+import infra.security.core.context.SecurityContext;
+import infra.security.test.context.TestSecurityContextHolder;
+import infra.test.context.TestContext;
+import infra.test.context.TestExecutionListener;
+import infra.test.context.support.AbstractTestExecutionListener;
+import infra.util.ClassUtils;
+
+/**
+ * Sets up the Reactor Context with the Authentication from the TestSecurityContextHolder
+ * and then clears the Reactor Context at the end of the tests.
+ *
+ * @author Rob Winch
+ * @see WithSecurityContextTestExecutionListener
+ * @see infra.security.test.context.annotation.SecurityTestExecutionListeners
+ */
+public class ReactorContextTestExecutionListener extends DelegatingTestExecutionListener {
+
+	private static final String HOOKS_CLASS_NAME = "reactor.core.publisher.Hooks";
+
+	private static final String CONTEXT_OPERATOR_KEY = SecurityContext.class.getName();
+
+	public ReactorContextTestExecutionListener() {
+		super(createDelegate());
+	}
+
+	private static TestExecutionListener createDelegate() {
+		if (!ClassUtils.isPresent(HOOKS_CLASS_NAME, ReactorContextTestExecutionListener.class.getClassLoader())) {
+			return new AbstractTestExecutionListener() {
+			};
+		}
+		return new DelegateTestExecutionListener();
+	}
+
+	/**
+	 * Returns {@code 11000}.
+	 */
+	@Override
+	public int getOrder() {
+		return 11000;
+	}
+
+	private static class DelegateTestExecutionListener extends AbstractTestExecutionListener {
+
+		@Override
+		public void beforeTestMethod(TestContext testContext) {
+			SecurityContext securityContext = TestSecurityContextHolder.getContext();
+			Hooks.onLastOperator(CONTEXT_OPERATOR_KEY,
+					Operators.lift((s, sub) -> new SecuritySubContext<>(sub, securityContext)));
+		}
+
+		@Override
+		public void afterTestMethod(TestContext testContext) {
+			Hooks.resetOnLastOperator(CONTEXT_OPERATOR_KEY);
+		}
+
+		private static class SecuritySubContext<T> implements CoreSubscriber<T> {
+
+			private static String CONTEXT_DEFAULTED_ATTR_NAME = SecuritySubContext.class.getName()
+				.concat(".CONTEXT_DEFAULTED_ATTR_NAME");
+
+			private final CoreSubscriber<T> delegate;
+
+			private final SecurityContext securityContext;
+
+			SecuritySubContext(CoreSubscriber<T> delegate, SecurityContext securityContext) {
+				this.delegate = delegate;
+				this.securityContext = securityContext;
+			}
+
+			@Override
+			public Context currentContext() {
+				Context context = this.delegate.currentContext();
+				if (context.hasKey(CONTEXT_DEFAULTED_ATTR_NAME)) {
+					return context;
+				}
+				context = context.put(CONTEXT_DEFAULTED_ATTR_NAME, Boolean.TRUE);
+				Authentication authentication = this.securityContext.getAuthentication();
+				if (authentication == null) {
+					return context;
+				}
+				Context toMerge = ReactiveSecurityContextHolder.withSecurityContext(Mono.just(this.securityContext));
+				return toMerge.putAll(context.readOnly());
+			}
+
+			@Override
+			public void onSubscribe(Subscription s) {
+				this.delegate.onSubscribe(s);
+			}
+
+			@Override
+			public void onNext(T t) {
+				this.delegate.onNext(t);
+			}
+
+			@Override
+			public void onError(Throwable ex) {
+				this.delegate.onError(ex);
+			}
+
+			@Override
+			public void onComplete() {
+				this.delegate.onComplete();
+			}
+
+		}
+
+	}
+
+}

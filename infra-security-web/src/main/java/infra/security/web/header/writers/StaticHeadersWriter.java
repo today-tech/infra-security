@@ -1,0 +1,74 @@
+/*
+ * Copyright 2004-present the original author or authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package infra.security.web.header.writers;
+
+import java.util.Collections;
+import java.util.List;
+
+import infra.util.Assert;
+import infra.security.web.header.Header;
+import infra.security.web.header.HeaderWriter;
+import infra.web.ServerHttpExchange;
+
+/**
+ * {@code HeaderWriter} implementation which writes the same {@code Header} instance.
+ *
+ * @author Marten Deinum
+ * @author Rob Winch
+ * @author Ankur Pathak
+ */
+public class StaticHeadersWriter implements HeaderWriter {
+
+  private final List<Header> headers;
+
+  /**
+   * Creates a new instance
+   *
+   * @param headers the {@link Header} instances to use
+   */
+  public StaticHeadersWriter(List<Header> headers) {
+    Assert.notEmpty(headers, "headers cannot be null or empty");
+    this.headers = headers;
+  }
+
+  /**
+   * Creates a new instance with a single header
+   *
+   * @param headerName the name of the header
+   * @param headerValues the values for the header
+   */
+  public StaticHeadersWriter(String headerName, String... headerValues) {
+    this(Collections.singletonList(new Header(headerName, headerValues)));
+  }
+
+  @Override
+  public void writeHeaders(ServerHttpExchange request) {
+    for (Header header : this.headers) {
+      if (!request.containsResponseHeader(header.getName())) {
+        for (String value : header.getValues()) {
+          request.addHeader(header.getName(), value);
+        }
+      }
+    }
+  }
+
+  @Override
+  public String toString() {
+    return "%s [headers=%s]".formatted(getClass().getName(), this.headers);
+  }
+
+}

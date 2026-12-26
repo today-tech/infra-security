@@ -1,0 +1,2 @@
+infra.aot.hint.RuntimeHintsRegistrar=\
+hint.aot.infra.security.kerberos.KerberosRuntimeHints

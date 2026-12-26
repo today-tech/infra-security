@@ -1,0 +1,59 @@
+/*
+ * Copyright 2004-present the original author or authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package infra.security.config.annotation.web.builders;
+
+import org.junit.jupiter.api.Test;
+
+import infra.web.Filter;
+import infra.web.FilterChain;
+import infra.web.ServerHttpExchange;
+import infra.web.mock.MockRequest;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+public class FilterOrderRegistrationTests {
+
+  private final FilterOrderRegistration filterOrderRegistration = new FilterOrderRegistration();
+
+  @Test
+  public void putWhenNewFilterThenInsertCorrect() {
+    int position = 153;
+    this.filterOrderRegistration.put(MyFilter.class, position);
+    Integer order = this.filterOrderRegistration.getOrder(MyFilter.class);
+    assertThat(order).isEqualTo(position);
+  }
+
+  @Test
+  public void putWhenCustomFilterAlreadyExistsThenDoesNotOverride() {
+    int position = 160;
+    this.filterOrderRegistration.put(MyFilter.class, position);
+    this.filterOrderRegistration.put(MyFilter.class, 173);
+    Integer order = this.filterOrderRegistration.getOrder(MyFilter.class);
+    assertThat(order).isEqualTo(position);
+  }
+
+
+  static class MyFilter implements Filter {
+
+    @Override
+    public void doFilter(ServerHttpExchange http, FilterChain chain) throws Exception {
+      chain.doFilter(http);
+    }
+
+  }
+
+}

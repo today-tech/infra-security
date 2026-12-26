@@ -1,0 +1,491 @@
+/*
+ * Copyright 2004-present the original author or authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package infra.security.web.authentication.rememberme;
+
+import org.jspecify.annotations.Nullable;
+
+import java.net.URLDecoder;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.function.Consumer;
+
+import infra.beans.factory.InitializingBean;
+import infra.context.MessageSource;
+import infra.context.MessageSourceAware;
+import infra.context.support.MessageSourceAccessor;
+import infra.http.HttpCookie;
+import infra.http.ResponseCookie;
+import infra.logging.Logger;
+import infra.logging.LoggerFactory;
+import infra.security.authentication.AccountStatusException;
+import infra.security.authentication.AccountStatusUserDetailsChecker;
+import infra.security.authentication.AuthenticationDetailsSource;
+import infra.security.authentication.RememberMeAuthenticationToken;
+import infra.security.core.Authentication;
+import infra.security.core.InfraSecurityMessageSource;
+import infra.security.core.authority.mapping.GrantedAuthoritiesMapper;
+import infra.security.core.authority.mapping.NullAuthoritiesMapper;
+import infra.security.core.userdetails.UserDetails;
+import infra.security.core.userdetails.UserDetailsChecker;
+import infra.security.core.userdetails.UserDetailsService;
+import infra.security.core.userdetails.UsernameNotFoundException;
+import infra.security.web.authentication.RememberMeServices;
+import infra.security.web.authentication.WebAuthenticationDetailsSource;
+import infra.security.web.authentication.logout.LogoutHandler;
+import infra.util.Assert;
+import infra.util.StringUtils;
+import infra.web.ServerHttpExchange;
+
+/**
+ * Base class for RememberMeServices implementations.
+ *
+ * @author Luke Taylor
+ * @author Rob Winch
+ * @author Eddú Meléndez
+ * @author Onur Kagan Ozcan
+ * @author Ngoc Nhan
+ */
+public abstract class AbstractRememberMeServices
+        implements RememberMeServices, InitializingBean, LogoutHandler, MessageSourceAware {
+
+  public static final String INFRA_SECURITY_REMEMBER_ME_COOKIE_KEY = "remember-me";
+
+  public static final String DEFAULT_PARAMETER = "remember-me";
+
+  public static final int TWO_WEEKS_S = 1209600;
+
+  private static final String DELIMITER = ":";
+
+  protected final Logger logger = LoggerFactory.getLogger(getClass());
+
+  private final UserDetailsService userDetailsService;
+
+  private final String key;
+
+  protected MessageSourceAccessor messages = InfraSecurityMessageSource.getAccessor();
+
+  private UserDetailsChecker userDetailsChecker = new AccountStatusUserDetailsChecker();
+
+  private AuthenticationDetailsSource<ServerHttpExchange, ?> authenticationDetailsSource = new WebAuthenticationDetailsSource();
+
+  private String cookieName = INFRA_SECURITY_REMEMBER_ME_COOKIE_KEY;
+
+  private @Nullable String cookieDomain;
+
+  private String parameter = DEFAULT_PARAMETER;
+
+  private boolean alwaysRemember;
+
+  private int tokenValiditySeconds = TWO_WEEKS_S;
+
+  private @Nullable Boolean useSecureCookie = null;
+
+  private GrantedAuthoritiesMapper authoritiesMapper = new NullAuthoritiesMapper();
+
+  private Consumer<ResponseCookie.Builder> cookieCustomizer = (cookie) -> {
+  };
+
+  protected AbstractRememberMeServices(String key, UserDetailsService userDetailsService) {
+    Assert.hasLength(key, "key cannot be empty or null");
+    Assert.notNull(userDetailsService, "UserDetailsService is required");
+    this.key = key;
+    this.userDetailsService = userDetailsService;
+  }
+
+  @Override
+  public void afterPropertiesSet() {
+    Assert.hasLength(this.key, "key cannot be empty or null");
+    Assert.notNull(this.userDetailsService, "A UserDetailsService is required");
+  }
+
+  /**
+   * Template implementation which locates the INFRA Security cookie, decodes it into a
+   * delimited array of tokens and submits it to subclasses for processing via the
+   * <tt>processAutoLoginCookie</tt> method.
+   * <p>
+   * The returned username is then used to load the UserDetails object for the user,
+   * which in turn is used to create a valid authentication token.
+   */
+  @Override
+  public @Nullable Authentication autoLogin(ServerHttpExchange request) {
+    String rememberMeCookie = extractRememberMeCookie(request);
+    if (rememberMeCookie == null) {
+      return null;
+    }
+    this.logger.debug("Remember-me cookie detected");
+    if (rememberMeCookie.isEmpty()) {
+      this.logger.debug("Cookie was empty");
+      cancelCookie(request);
+      return null;
+    }
+    try {
+      String[] cookieTokens = decodeCookie(rememberMeCookie);
+      UserDetails user = processAutoLoginCookie(cookieTokens, request);
+      this.userDetailsChecker.check(user);
+      this.logger.debug("Remember-me cookie accepted");
+      return createSuccessfulAuthentication(request, user);
+    }
+    catch (CookieTheftException ex) {
+      cancelCookie(request);
+      throw ex;
+    }
+    catch (UsernameNotFoundException ex) {
+      this.logger.debug("Remember-me login was valid but corresponding user not found.", ex);
+    }
+    catch (InvalidCookieException ex) {
+      this.logger.debug("Invalid remember-me cookie: {}", ex.getMessage(), ex);
+    }
+    catch (AccountStatusException ex) {
+      this.logger.debug("Invalid UserDetails: {}", ex.getMessage(), ex);
+    }
+    catch (RememberMeAuthenticationException ex) {
+      this.logger.debug(ex.getMessage(), ex);
+    }
+    cancelCookie(request);
+    return null;
+  }
+
+  /**
+   * Locates the INFRA Security remember me cookie in the request and returns its
+   * value. The cookie is searched for by name and also by matching the context path to
+   * the cookie path.
+   *
+   * @param request the submitted request which is to be authenticated
+   * @return the cookie value (if present), null otherwise.
+   */
+  protected @Nullable String extractRememberMeCookie(ServerHttpExchange request) {
+    HttpCookie cookie = request.getCookie(cookieName);
+    if (cookie != null) {
+      return cookie.getValue();
+    }
+    return null;
+  }
+
+  /**
+   * Creates the final <tt>Authentication</tt> object returned from the
+   * <tt>autoLogin</tt> method.
+   * <p>
+   * By default it will create a <tt>RememberMeAuthenticationToken</tt> instance.
+   *
+   * @param request the original request. The configured
+   * <tt>AuthenticationDetailsSource</tt> will use this to build the details property of
+   * the returned object.
+   * @param user the <tt>UserDetails</tt> loaded from the <tt>UserDetailsService</tt>.
+   * This will be stored as the principal.
+   * @return the <tt>Authentication</tt> for the remember-me authenticated user
+   */
+  protected Authentication createSuccessfulAuthentication(ServerHttpExchange request, UserDetails user) {
+    RememberMeAuthenticationToken auth = new RememberMeAuthenticationToken(this.key, user,
+            this.authoritiesMapper.mapAuthorities(user.getAuthorities()));
+    auth.setDetails(this.authenticationDetailsSource.buildDetails(request));
+    return auth;
+  }
+
+  /**
+   * Decodes the cookie and splits it into a set of token strings using the ":"
+   * delimiter.
+   *
+   * @param cookieValue the value obtained from the submitted cookie
+   * @return the array of tokens.
+   * @throws InvalidCookieException if the cookie was not base64 encoded.
+   */
+  protected String[] decodeCookie(String cookieValue) throws InvalidCookieException {
+    for (int j = 0; j < cookieValue.length() % 4; j++) {
+      cookieValue = cookieValue + "=";
+    }
+    String cookieAsPlainText;
+    try {
+      cookieAsPlainText = new String(Base64.getDecoder().decode(cookieValue.getBytes()));
+    }
+    catch (IllegalArgumentException ex) {
+      throw new InvalidCookieException("Cookie token was not Base64 encoded; value was '" + cookieValue + "'");
+    }
+    String[] tokens = StringUtils.delimitedListToStringArray(cookieAsPlainText, DELIMITER);
+    for (int i = 0; i < tokens.length; i++) {
+      tokens[i] = URLDecoder.decode(tokens[i], StandardCharsets.UTF_8);
+    }
+    return tokens;
+  }
+
+  /**
+   * Inverse operation of decodeCookie.
+   *
+   * @param cookieTokens the tokens to be encoded.
+   * @return base64 encoding of the tokens concatenated with the ":" delimiter.
+   */
+  protected String encodeCookie(String[] cookieTokens) {
+    StringBuilder sb = new StringBuilder();
+    for (int i = 0; i < cookieTokens.length; i++) {
+      sb.append(URLEncoder.encode(cookieTokens[i], StandardCharsets.UTF_8));
+      if (i < cookieTokens.length - 1) {
+        sb.append(DELIMITER);
+      }
+    }
+    String value = sb.toString();
+    sb = new StringBuilder(new String(Base64.getEncoder().encode(value.getBytes())));
+    while (sb.charAt(sb.length() - 1) == '=') {
+      sb.deleteCharAt(sb.length() - 1);
+    }
+    return sb.toString();
+  }
+
+  @Override
+  public void loginFail(ServerHttpExchange request) {
+    this.logger.debug("Interactive login attempt was unsuccessful.");
+    cancelCookie(request);
+    onLoginFail(request);
+  }
+
+  protected void onLoginFail(ServerHttpExchange request) {
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>
+   * Examines the incoming request and checks for the presence of the configured
+   * "remember me" parameter. If it's present, or if <tt>alwaysRemember</tt> is set to
+   * true, calls <tt>onLoginSuccess</tt>.
+   * </p>
+   */
+  @Override
+  public void loginSuccess(ServerHttpExchange request, Authentication successfulAuthentication) {
+    if (!rememberMeRequested(request, this.parameter)) {
+      this.logger.debug("Remember-me login not requested.");
+      return;
+    }
+    onLoginSuccess(request, successfulAuthentication);
+  }
+
+  /**
+   * Called from loginSuccess when a remember-me login has been requested. Typically
+   * implemented by subclasses to set a remember-me cookie and potentially store a
+   * record of it if the implementation requires this.
+   */
+  protected abstract void onLoginSuccess(ServerHttpExchange request, Authentication successfulAuthentication);
+
+  /**
+   * Allows customization of whether a remember-me login has been requested. The default
+   * is to return true if <tt>alwaysRemember</tt> is set or the configured parameter
+   * name has been included in the request and is set to the value "true".
+   *
+   * @param request the request submitted from an interactive login, which may include
+   * additional information indicating that a persistent login is desired.
+   * @param parameter the configured remember-me parameter name.
+   * @return true if the request includes information indicating that a persistent login
+   * has been requested.
+   */
+  protected boolean rememberMeRequested(ServerHttpExchange request, String parameter) {
+    if (this.alwaysRemember) {
+      return true;
+    }
+    String paramValue = request.getParameter(parameter);
+    if (paramValue != null) {
+      if (paramValue.equalsIgnoreCase("true")
+              || paramValue.equalsIgnoreCase("on")
+              || paramValue.equalsIgnoreCase("yes")
+              || paramValue.equals("1")) {
+        return true;
+      }
+    }
+    this.logger.debug("Did not send remember-me cookie (principal did not set parameter '{}')", parameter);
+    return false;
+  }
+
+  /**
+   * Called from autoLogin to process the submitted persistent login cookie. Subclasses
+   * should validate the cookie and perform any additional management required.
+   *
+   * @param cookieTokens the decoded and tokenized cookie value
+   * @param request the request the response, to allow the cookie to be modified if required.
+   * @return the UserDetails for the corresponding user account if the cookie was
+   * validated successfully.
+   * @throws RememberMeAuthenticationException if the cookie is invalid or the login is
+   * invalid for some other reason.
+   * @throws UsernameNotFoundException if the user account corresponding to the login
+   * cookie couldn't be found (for example if the user has been removed from the
+   * system).
+   */
+  protected abstract UserDetails processAutoLoginCookie(String[] cookieTokens, ServerHttpExchange request)
+          throws RememberMeAuthenticationException, UsernameNotFoundException;
+
+  /**
+   * Sets a "cancel cookie" (with maxAge = 0) on the response to disable persistent
+   * logins.
+   */
+  protected void cancelCookie(ServerHttpExchange request) {
+    this.logger.debug("Cancelling cookie");
+    request.addCookie(ResponseCookie.builder(cookieName, null)
+            .maxAge(0)
+            .path(getCookiePath(request))
+            .domain(cookieDomain)
+            .secure(useSecureCookie != null ? useSecureCookie : request.isSecure()));
+  }
+
+  /**
+   * Sets the cookie on the response.
+   * <p>
+   * By default a secure cookie will be used if the connection is secure. You can set
+   * the {@code useSecureCookie} property to {@code false} to override this. If you set
+   * it to {@code true}, the cookie will always be flagged as secure. By default the
+   * cookie will be marked as HttpOnly.
+   *
+   * @param tokens the tokens which will be encoded to make the cookie value.
+   * @param maxAge the value passed to {@link ResponseCookie.Builder#maxAge}
+   * @param request the request
+   */
+  protected void setCookie(String[] tokens, int maxAge, ServerHttpExchange request) {
+    String cookieValue = encodeCookie(tokens);
+
+    ResponseCookie.Builder cookie = ResponseCookie.builder(this.cookieName, cookieValue)
+            .maxAge(maxAge)
+            .path(getCookiePath(request))
+            .domain(cookieDomain)
+            .secure(useSecureCookie != null ? useSecureCookie : request.isSecure())
+            .httpOnly(true);
+
+    this.cookieCustomizer.accept(cookie);
+
+    request.addCookie(cookie);
+  }
+
+  private String getCookiePath(ServerHttpExchange request) {
+    return "/";
+  }
+
+  /**
+   * Implementation of {@code LogoutHandler}. Default behaviour is to call
+   * {@code cancelCookie()}.
+   */
+  @Override
+  public void logout(ServerHttpExchange request, @Nullable Authentication authentication) {
+    if (logger.isDebugEnabled()) {
+      this.logger.debug("Logout of user {}", ((authentication != null) ? authentication.getName() : "Unknown"));
+    }
+    cancelCookie(request);
+  }
+
+  public void setCookieName(String cookieName) {
+    Assert.hasLength(cookieName, "Cookie name cannot be empty or null");
+    this.cookieName = cookieName;
+  }
+
+  public void setCookieDomain(String cookieDomain) {
+    Assert.hasLength(cookieDomain, "Cookie domain cannot be empty or null");
+    this.cookieDomain = cookieDomain;
+  }
+
+  protected String getCookieName() {
+    return this.cookieName;
+  }
+
+  public void setAlwaysRemember(boolean alwaysRemember) {
+    this.alwaysRemember = alwaysRemember;
+  }
+
+  /**
+   * Sets the name of the parameter which should be checked for to see if a remember-me
+   * has been requested during a login request. This should be the same name you assign
+   * to the checkbox in your login form.
+   *
+   * @param parameter the HTTP request parameter
+   */
+  public void setParameter(String parameter) {
+    Assert.hasText(parameter, "Parameter name cannot be empty or null");
+    this.parameter = parameter;
+  }
+
+  public String getParameter() {
+    return this.parameter;
+  }
+
+  protected UserDetailsService getUserDetailsService() {
+    return this.userDetailsService;
+  }
+
+  public String getKey() {
+    return this.key;
+  }
+
+  public void setTokenValiditySeconds(int tokenValiditySeconds) {
+    this.tokenValiditySeconds = tokenValiditySeconds;
+  }
+
+  protected int getTokenValiditySeconds() {
+    return this.tokenValiditySeconds;
+  }
+
+  /**
+   * Whether the cookie should be flagged as secure or not. Secure cookies can only be
+   * sent over an HTTPS connection and thus cannot be accidentally submitted over HTTP
+   * where they could be intercepted.
+   * <p>
+   * By default the cookie will be secure if the request is secure. If you only want to
+   * use remember-me over HTTPS (recommended) you should set this property to
+   * {@code true}.
+   *
+   * @param useSecureCookie set to {@code true} to always user secure cookies,
+   * {@code false} to disable their use.
+   */
+  public void setUseSecureCookie(boolean useSecureCookie) {
+    this.useSecureCookie = useSecureCookie;
+  }
+
+  protected AuthenticationDetailsSource<ServerHttpExchange, ?> getAuthenticationDetailsSource() {
+    return this.authenticationDetailsSource;
+  }
+
+  public void setAuthenticationDetailsSource(AuthenticationDetailsSource<ServerHttpExchange, ?> authenticationDetailsSource) {
+    Assert.notNull(authenticationDetailsSource, "AuthenticationDetailsSource is required");
+    this.authenticationDetailsSource = authenticationDetailsSource;
+  }
+
+  /**
+   * Sets the strategy to be used to validate the {@code UserDetails} object obtained
+   * for the user when processing a remember-me cookie to automatically log in a user.
+   *
+   * @param userDetailsChecker the strategy which will be passed the user object to
+   * allow it to be rejected if account should not be allowed to authenticate (if it is
+   * locked, for example). Defaults to a {@code AccountStatusUserDetailsChecker}
+   * instance.
+   */
+  public void setUserDetailsChecker(UserDetailsChecker userDetailsChecker) {
+    this.userDetailsChecker = userDetailsChecker;
+  }
+
+  public void setAuthoritiesMapper(GrantedAuthoritiesMapper authoritiesMapper) {
+    this.authoritiesMapper = authoritiesMapper;
+  }
+
+  @Override
+  public void setMessageSource(MessageSource messageSource) {
+    Assert.notNull(messageSource, "messageSource is required");
+    this.messages = new MessageSourceAccessor(messageSource);
+  }
+
+  /**
+   * Sets the {@link Consumer}, allowing customization of cookie.
+   *
+   * @param cookieCustomizer customize for cookie
+   */
+  public void setCookieCustomizer(Consumer<ResponseCookie.Builder> cookieCustomizer) {
+    Assert.notNull(cookieCustomizer, "cookieCustomizer is required");
+    this.cookieCustomizer = cookieCustomizer;
+  }
+
+}

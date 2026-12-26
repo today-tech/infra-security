@@ -1,0 +1,182 @@
+/*
+ * Copyright 2004-present the original author or authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package infra.security.authentication;
+
+import org.junit.jupiter.api.Test;
+import infra.context.ApplicationEventPublisher;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Properties;
+
+import infra.security.authentication.event.AbstractAuthenticationFailureEvent;
+import infra.security.authentication.event.AuthenticationFailureBadCredentialsEvent;
+import infra.security.authentication.event.AuthenticationFailureCredentialsExpiredEvent;
+import infra.security.authentication.event.AuthenticationFailureDisabledEvent;
+import infra.security.authentication.event.AuthenticationFailureExpiredEvent;
+import infra.security.authentication.event.AuthenticationFailureLockedEvent;
+import infra.security.authentication.event.AuthenticationFailureProviderNotFoundEvent;
+import infra.security.authentication.event.AuthenticationFailureServiceExceptionEvent;
+import infra.security.authentication.event.AuthenticationSuccessEvent;
+import infra.security.core.Authentication;
+import infra.security.core.AuthenticationException;
+import infra.security.core.userdetails.UsernameNotFoundException;
+
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.mockito.ArgumentMatchers.isA;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.reset;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+
+/**
+ * @author Luke Taylor
+ */
+public class DefaultAuthenticationEventPublisherTests {
+
+  DefaultAuthenticationEventPublisher publisher;
+
+  @Test
+  public void expectedDefaultMappingsAreSatisfied() {
+    this.publisher = new DefaultAuthenticationEventPublisher();
+    ApplicationEventPublisher appPublisher = mock(ApplicationEventPublisher.class);
+    this.publisher.setApplicationEventPublisher(appPublisher);
+    Authentication a = mock(Authentication.class);
+    Exception cause = new Exception();
+    Object extraInfo = new Object();
+    this.publisher.publishAuthenticationFailure(new BadCredentialsException(""), a);
+    this.publisher.publishAuthenticationFailure(new BadCredentialsException("", cause), a);
+    verify(appPublisher, times(2)).publishEvent(isA(AuthenticationFailureBadCredentialsEvent.class));
+    reset(appPublisher);
+    this.publisher.publishAuthenticationFailure(new UsernameNotFoundException(""), a);
+    this.publisher.publishAuthenticationFailure(new UsernameNotFoundException("", cause), a);
+    this.publisher.publishAuthenticationFailure(new AccountExpiredException(""), a);
+    this.publisher.publishAuthenticationFailure(new AccountExpiredException("", cause), a);
+    this.publisher.publishAuthenticationFailure(new ProviderNotFoundException(""), a);
+    this.publisher.publishAuthenticationFailure(new DisabledException(""), a);
+    this.publisher.publishAuthenticationFailure(new DisabledException("", cause), a);
+    this.publisher.publishAuthenticationFailure(new LockedException(""), a);
+    this.publisher.publishAuthenticationFailure(new LockedException("", cause), a);
+    this.publisher.publishAuthenticationFailure(new AuthenticationServiceException(""), a);
+    this.publisher.publishAuthenticationFailure(new AuthenticationServiceException("", cause), a);
+    this.publisher.publishAuthenticationFailure(new CredentialsExpiredException(""), a);
+    this.publisher.publishAuthenticationFailure(new CredentialsExpiredException("", cause), a);
+    verify(appPublisher, times(2)).publishEvent(isA(AuthenticationFailureBadCredentialsEvent.class));
+    verify(appPublisher, times(2)).publishEvent(isA(AuthenticationFailureExpiredEvent.class));
+    verify(appPublisher).publishEvent(isA(AuthenticationFailureProviderNotFoundEvent.class));
+    verify(appPublisher, times(2)).publishEvent(isA(AuthenticationFailureDisabledEvent.class));
+    verify(appPublisher, times(2)).publishEvent(isA(AuthenticationFailureLockedEvent.class));
+    verify(appPublisher, times(2)).publishEvent(isA(AuthenticationFailureServiceExceptionEvent.class));
+    verify(appPublisher, times(2)).publishEvent(isA(AuthenticationFailureCredentialsExpiredEvent.class));
+    verifyNoMoreInteractions(appPublisher);
+  }
+
+  @Test
+  public void authenticationSuccessIsPublished() {
+    this.publisher = new DefaultAuthenticationEventPublisher();
+    ApplicationEventPublisher appPublisher = mock(ApplicationEventPublisher.class);
+    this.publisher.setApplicationEventPublisher(appPublisher);
+    this.publisher.publishAuthenticationSuccess(mock(Authentication.class));
+    verify(appPublisher).publishEvent(isA(AuthenticationSuccessEvent.class));
+    this.publisher.setApplicationEventPublisher(null);
+    // Should be ignored with null app publisher
+    this.publisher.publishAuthenticationSuccess(mock(Authentication.class));
+  }
+
+
+  @Test
+  public void emptyMapCausesException() {
+    Map<Class<? extends AuthenticationException>, Class<? extends AbstractAuthenticationFailureEvent>> mappings = new HashMap<>();
+    this.publisher = new DefaultAuthenticationEventPublisher();
+    assertThatIllegalArgumentException().isThrownBy(() -> this.publisher.setAdditionalExceptionMappings(mappings));
+  }
+
+  @Test
+  public void missingExceptionClassCausesException() {
+    Map<Class<? extends AuthenticationException>, Class<? extends AbstractAuthenticationFailureEvent>> mappings = new HashMap<>();
+    mappings.put(null, AuthenticationFailureLockedEvent.class);
+    this.publisher = new DefaultAuthenticationEventPublisher();
+    assertThatIllegalArgumentException().isThrownBy(() -> this.publisher.setAdditionalExceptionMappings(mappings));
+  }
+
+  @Test
+  public void missingEventClassAsMapValueCausesException() {
+    Map<Class<? extends AuthenticationException>, Class<? extends AbstractAuthenticationFailureEvent>> mappings = new HashMap<>();
+    mappings.put(LockedException.class, null);
+    this.publisher = new DefaultAuthenticationEventPublisher();
+    assertThatIllegalArgumentException().isThrownBy(() -> this.publisher.setAdditionalExceptionMappings(mappings));
+  }
+
+  @Test
+  public void additionalExceptionMappingsUsingMapAreSupported() {
+    this.publisher = new DefaultAuthenticationEventPublisher();
+    Map<Class<? extends AuthenticationException>, Class<? extends AbstractAuthenticationFailureEvent>> mappings = new HashMap<>();
+    mappings.put(MockAuthenticationException.class, AuthenticationFailureDisabledEvent.class);
+    this.publisher.setAdditionalExceptionMappings(mappings);
+    ApplicationEventPublisher appPublisher = mock(ApplicationEventPublisher.class);
+    this.publisher.setApplicationEventPublisher(appPublisher);
+    this.publisher.publishAuthenticationFailure(new MockAuthenticationException("test"),
+            mock(Authentication.class));
+    verify(appPublisher).publishEvent(isA(AuthenticationFailureDisabledEvent.class));
+  }
+
+  @Test
+  public void defaultAuthenticationFailureEventClassSetNullThen() {
+    this.publisher = new DefaultAuthenticationEventPublisher();
+    assertThatIllegalArgumentException()
+            .isThrownBy(() -> this.publisher.setDefaultAuthenticationFailureEvent(null));
+  }
+
+  @Test
+  public void defaultAuthenticationFailureEventIsPublished() {
+    this.publisher = new DefaultAuthenticationEventPublisher();
+    this.publisher.setDefaultAuthenticationFailureEvent(AuthenticationFailureBadCredentialsEvent.class);
+    ApplicationEventPublisher appPublisher = mock(ApplicationEventPublisher.class);
+    this.publisher.setApplicationEventPublisher(appPublisher);
+    this.publisher.publishAuthenticationFailure(new AuthenticationException("") {
+    }, mock(Authentication.class));
+    verify(appPublisher).publishEvent(isA(AuthenticationFailureBadCredentialsEvent.class));
+  }
+
+  @Test
+  public void defaultAuthenticationFailureEventMissingAppropriateConstructorThen() {
+    this.publisher = new DefaultAuthenticationEventPublisher();
+    assertThatExceptionOfType(RuntimeException.class).isThrownBy(() -> this.publisher
+            .setDefaultAuthenticationFailureEvent(AuthenticationFailureEventWithoutAppropriateConstructor.class));
+  }
+
+  private static final class AuthenticationFailureEventWithoutAppropriateConstructor
+          extends AbstractAuthenticationFailureEvent {
+
+    AuthenticationFailureEventWithoutAppropriateConstructor(Authentication auth) {
+      super(auth, new AuthenticationException("") {
+      });
+    }
+
+  }
+
+  private static final class MockAuthenticationException extends AuthenticationException {
+
+    MockAuthenticationException(String msg) {
+      super(msg);
+    }
+
+  }
+
+}

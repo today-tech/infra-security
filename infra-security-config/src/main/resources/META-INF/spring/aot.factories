@@ -1,0 +1,7 @@
+infra.beans.factory.aot.BeanRegistrationAotProcessor=\
+configuration.authentication.annotation.infra.security.config.AuthenticationManagerBeanRegistrationAotProcessor
+
+infra.aot.hint.RuntimeHintsRegistrar=\
+infra.security.config.aot.hint.OAuth2LoginRuntimeHints,\
+infra.security.config.aot.hint.WebMvcSecurityConfigurationRuntimeHints, \
+infra.security.config.aot.hint.WebSecurityConfigurationRuntimeHints

@@ -1,0 +1,77 @@
+plugins {
+  id 'io.spring.convention.spring-module'
+  id 'compile-warnings-error'
+  id 'javadoc-warnings-error'
+  id 'test-compile-target-jdk25'
+}
+
+configurations {
+  javascript {
+    canBeConsumed = false
+  }
+}
+
+def syncJavascript = tasks.register('syncJavascript', Sync) {
+  group = 'Build'
+  description = 'Syncs the Javascript from the javascript configuration'
+  into project.layout.buildDirectory.dir('infra-security-javascript')
+  from(configurations.javascript) {
+    into 'infra/security'
+  }
+}
+
+
+sourceSets {
+  main {
+    resources {
+      srcDirs(syncJavascript)
+    }
+  }
+}
+
+dependencies {
+  javascript project(path: ':infra-security-javascript', configuration: 'javascript')
+  management platform(project(":infra-security-dependencies"))
+  api project(':infra-security-core')
+  api 'cn.infra-tech:infra-core'
+  api 'cn.infra-tech:infra-aop'
+  api 'cn.infra-tech:infra-beans'
+  api 'cn.infra-tech:infra-context'
+  api 'cn.infra-tech:infra-expression'
+  api 'cn.infra-tech:infra-web'
+
+  optional 'cn.infra-tech:infra-webclient'
+  optional 'cn.infra-tech:infra-restclient'
+  optional 'cn.infra-tech:infra-http-reactive'
+
+  optional 'io.micrometer:context-propagation'
+  optional 'io.projectreactor:reactor-core'
+  optional 'cn.infra-tech:infra-jdbc'
+  optional 'cn.infra-tech:infra-tx'
+  optional 'cn.infra-tech:infra-webmvc'
+  optional 'tools.jackson.core:jackson-databind'
+  optional libs.webauthn4j.core
+
+  testImplementation project(path: ':infra-security-core', configuration: 'tests')
+  testImplementation 'io.projectreactor:reactor-test'
+  testImplementation 'jakarta.xml.bind:jakarta.xml.bind-api'
+  testImplementation 'jakarta.websocket:jakarta.websocket-api'
+  testImplementation 'jakarta.websocket:jakarta.websocket-client-api'
+  testImplementation 'org.hamcrest:hamcrest'
+  testImplementation 'org.mockito:mockito-core'
+  testImplementation 'org.skyscreamer:jsonassert'
+  testImplementation 'org.synchronoss.cloud:nio-multipart-parser'
+  testImplementation "org.assertj:assertj-core"
+  testImplementation "org.junit.jupiter:junit-jupiter-api"
+  testImplementation "org.junit.jupiter:junit-jupiter-params"
+  testImplementation "org.junit.jupiter:junit-jupiter-engine"
+  testImplementation "org.mockito:mockito-core"
+  testImplementation "org.mockito:mockito-junit-jupiter"
+  testImplementation "cn.infra-tech:infra-test"
+  testImplementation 'com.squareup.okhttp3:mockwebserver'
+
+  testImplementation 'cn.infra-tech:infra-webmvc-mock'
+
+  testRuntimeOnly 'org.hsqldb:hsqldb'
+  testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}

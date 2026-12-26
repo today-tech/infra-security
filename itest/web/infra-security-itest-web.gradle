@@ -1,0 +1,34 @@
+apply plugin: 'io.spring.convention.spring-test'
+
+dependencies {
+  implementation platform(project(":infra-security-dependencies"))
+//  implementation project(':infra-security-access')
+  implementation 'cn.infra-tech:infra-context'
+  implementation 'cn.infra-tech:infra-web'
+
+  testImplementation project(':infra-security-core')
+  testImplementation project(':infra-security-test')
+  testImplementation project(':infra-security-web')
+  testImplementation 'org.hamcrest:hamcrest'
+  testImplementation 'cn.infra-tech:infra-beans'
+  testImplementation 'cn.infra-tech:infra-test'
+  testImplementation 'cn.infra-tech:infra-webmvc'
+  testImplementation "org.assertj:assertj-core"
+  testImplementation "org.junit.jupiter:junit-jupiter-api"
+  testImplementation "org.junit.jupiter:junit-jupiter-params"
+  testImplementation "org.junit.jupiter:junit-jupiter-engine"
+  testImplementation "org.mockito:mockito-core"
+  testImplementation "org.mockito:mockito-junit-jupiter"
+  testImplementation "cn.infra-tech:infra-test"
+
+  testRuntimeOnly project(':infra-security-config')
+  testRuntimeOnly project(':infra-security-ldap')
+  testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+integrationTest {
+  options {
+    jvmArgs = ['-ea', '-Xms128m', '-Xmx500m']
+  }
+  maxParallelForks = 1
+}

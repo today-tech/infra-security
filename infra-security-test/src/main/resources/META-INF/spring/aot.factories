@@ -1,0 +1,5 @@
+infra.test.context.aot.TestRuntimeHintsRegistrar=\
+infra.security.test.aot.hint.WithSecurityContextTestRuntimeHints
+
+infra.aot.hint.RuntimeHintsRegistrar=\
+infra.security.test.aot.hint.WebTestUtilsRuntimeHints

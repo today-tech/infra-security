@@ -1,0 +1,31 @@
+   ======================================================================
+   == NOTICE file corresponding to section 4(d) of the Apache License, ==
+   == Version 2.0, for the INFRA Security distribution.                ==
+   ======================================================================
+
+   INFRA Security is derived from Spring Security and includes modifications
+   for TODAY Infrastructure.
+   Upstream source: https://github.com/spring-projects/spring-security
+
+   Copyright 2004-present the original author or authors.
+   Portions Copyright 2004, 2005, 2006 Acegi Technology Pty Limited.
+   Modifications Copyright 2026 - present the TODAY authors.
+
+   This product includes software developed by the Spring project
+   (https://spring.io/).
+
+   The end-user documentation included with a redistribution, if any,
+   must include the following acknowledgement:
+
+     "This product includes software developed by Spring Security
+      Project (https://www.springframework.org/security)."
+
+   Alternately, this acknowledgement may appear in the software itself,
+   if and wherever such third-party acknowledgements normally appear.
+
+   The names "Spring", "Spring Security", "Spring Security System",
+   "SpringSource", "Acegi", "Acegi Security", "Acegi Security System",
+   "Acegi" or any derivatives thereof may not be used to endorse or
+   promote products derived from this software without prior written
+   permission. For written permission, please contact
+   ben.alex@springsource.com.

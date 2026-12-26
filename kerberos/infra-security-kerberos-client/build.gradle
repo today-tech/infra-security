@@ -1,0 +1,25 @@
+plugins {
+	id 'io.spring.convention.spring-module'
+	id 'javadoc-warnings-error'
+	id 'compile-warnings-error'
+}
+
+description = 'INFRA Security Kerberos Client'
+
+dependencies {
+	management platform(project(":infra-security-dependencies"))
+	implementation project(':infra-security-kerberos-core')
+	implementation project(':infra-security-kerberos-web')
+	api('cn.infra-tech:infra-restclient')
+	api libs.org.apache.httpcomponents.httpclient
+	optional project(':infra-security-ldap')
+	testImplementation project(':infra-security-kerberos-test')
+	testImplementation 'cn.infra-tech:infra-test'
+	testImplementation project(':infra-security-config')
+	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testImplementation 'org.mockito:mockito-junit-jupiter'
+	testImplementation libs.org.assertj.assertj.core
+	testImplementation 'com.squareup.okhttp3:mockwebserver'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+

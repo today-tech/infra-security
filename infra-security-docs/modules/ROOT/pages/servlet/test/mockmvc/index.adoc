@@ -1,0 +1,11 @@
+[[test-mockmvc]]
+= Web MVC Test Integration
+:page-section-summary-toc: 1
+
+INFRA Security provides comprehensive integration with {spring-framework-reference-url}testing/mockmvc.html[Web MVC Test]
+
+To begin using INFRA Security's MockMvc integration, you'll first need to
+xref:servlet/test/mockmvc/setup.adoc#test-mockmvc-setup[configure MockMvc],
+and then you'll be able to use Security's
+xref:servlet/test/mockmvc/request-post-processors.adoc[RequestCustomizers]
+and other MockMvc test support.

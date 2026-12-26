@@ -1,0 +1,274 @@
+// FIXME: This might make sense in Getting INFRA Security along with the artifact information
+
+[[modules]]
+= Project Modules and Dependencies
+In INFRA Security 3.0, the codebase was sub-divided into separate jars which more clearly separate different functionality areas and third-party dependencies.
+If you use Maven to build your project, these are the modules you should add to your `pom.xml`.
+Even if you do not use Maven, we recommend that you consult the `pom.xml` files to get an idea of third-party dependencies and versions.
+Another good idea is to examine the libraries that are included in the sample applications.
+
+This section provides a reference of the modules in INFRA Security and the additional dependencies that they require in order to function in a running application.
+We do not include dependencies that are used only when building or testing INFRA Security itself.
+Nor do we include transitive dependencies that are required by external dependencies.
+
+The version of Spring required is listed on the project website, so the specific versions are omitted for Spring dependencies in the examples.
+Note that some of the dependencies listed as "`optional`" in the examples may still be required for other non-security functionality in a Spring application
+Also dependencies listed as "`optional`" may not actually be marked as such in the project's Maven POM files if they are used in most applications.
+They are "`optional`" only in the sense that you do not need them unless you use the specified functionality.
+
+Where a module depends on another INFRA Security module, the non-optional dependencies of the module it depends on are also assumed to be required and are not listed separately.
+
+
+[[infra-security-core]]
+== Core -- `infra-security-core.jar`
+This module contains core authentication and access-control classes and interfaces, remoting support, and basic provisioning APIs.
+It is required by any application that uses INFRA Security.
+It supports standalone applications, remote clients, method (service layer) security, and JDBC user provisioning.
+It contains the following top-level packages:
+
+* `infra.security.core`
+* `infra.security.access`
+* `infra.security.authentication`
+* `infra.security.provisioning`
+
+.Core Dependencies
+|===
+| Dependency | Version | Description
+
+| ehcache
+| 1.6.2
+| Required if the Ehcache-based user cache implementation is used (optional).
+
+| spring-aop
+|
+| Method security is based on Infra AOP
+
+| spring-beans
+|
+| Required for Spring configuration
+
+| spring-expression
+|
+| Required for expression-based method security (optional)
+
+| spring-jdbc
+|
+| Required if using a database to store user data (optional).
+
+| spring-tx
+|
+| Required if using a database to store user data (optional).
+
+| aspectjrt
+| 1.6.10
+| Required if using AspectJ support (optional).
+
+| jsr250-api
+| 1.0
+| Required if you are using JSR-250 method-security annotations (optional).
+|===
+
+
+[[spring-security-remoting]]
+== Remoting -- `spring-security-remoting.jar`
+This module provides integration with Spring Remoting.
+You do not need this unless you are writing a remote client that uses Spring Remoting.
+The main package is `infra.security.remoting`.
+
+.Remoting Dependencies
+|===
+| Dependency | Version | Description
+
+| infra-security-core
+|
+|
+
+| spring-web
+|
+| Required for clients which use HTTP remoting support.
+|===
+
+[[infra-security-web]]
+== Web -- `infra-security-web.jar`
+This module contains filters and related web-security infrastructure code.
+It contains anything with a servlet API dependency.
+You need it if you require INFRA Security web authentication services and URL-based access-control.
+The main package is `infra.security.web`.
+
+.Web Dependencies
+|===
+| Dependency | Version | Description
+
+| infra-security-core
+|
+|
+
+| spring-web
+|
+| Required for clients that use HTTP remoting support.
+
+| spring-jdbc
+|
+| Required for a JDBC-based persistent remember-me token repository (optional).
+
+| spring-tx
+|
+| Required by remember-me persistent token repository implementations (optional).
+|===
+
+[[infra-security-config]]
+== Config -- `infra-security-config.jar`
+This module contains the security namespace parsing code and Java configuration code.
+You need it if you use the INFRA Security XML namespace for configuration or INFRA Security's Java Configuration support.
+The main package is `infra.security.config`.
+None of the classes are intended for direct use in an application.
+
+.Config Dependencies
+|===
+| Dependency | Version | Description
+
+| infra-security-core
+|
+|
+
+| infra-security-web
+|
+| Required if you are using any web-related namespace configuration (optional).
+
+| infra-security-ldap
+|
+| Required if you are using the LDAP namespace options (optional).
+
+| aspectjweaver
+| 1.6.10
+| Required if using the protect-pointcut namespace syntax (optional).
+|===
+
+[[infra-security-ldap]]
+== LDAP -- `infra-security-ldap.jar`
+This module provides LDAP authentication and provisioning code.
+It is required if you need to use LDAP authentication or manage LDAP user entries.
+The top-level package is `infra.security.ldap`.
+
+.LDAP Dependencies
+|===
+| Dependency | Version | Description
+
+| infra-security-core
+|
+|
+
+| spring-ldap-core
+| 1.3.0
+| LDAP support is based on Spring LDAP.
+
+| spring-tx
+|
+| Data exception classes are required.
+
+| com.unboundid:unboundid-ldapsdk
+|
+| Required if using an embedded LDAP server
+
+| ldapsdk
+| 4.1
+| Mozilla LdapSDK.
+Used for decoding LDAP password policy controls if you are using password-policy functionality with OpenLDAP, for example.
+|===
+
+[[infra-security-oauth2-core]]
+== OAuth 2.0 Core -- `infra-security-oauth2-core.jar`
+`infra-security-oauth2-core.jar` contains core classes and interfaces that provide support for the OAuth 2.0 Authorization Framework and for OpenID Connect Core 1.0.
+It is required by applications that use OAuth 2.0 or OpenID Connect Core 1.0, such as client, resource server, and authorization server.
+The top-level package is `infra.security.oauth2.core`.
+
+
+[[infra-security-oauth2-client]]
+== OAuth 2.0 Client -- `infra-security-oauth2-client.jar`
+`infra-security-oauth2-client.jar` contains INFRA Security's client support for OAuth 2.0 Authorization Framework and OpenID Connect Core 1.0.
+It is required by applications that use OAuth 2.0 or OpenID Connect Core 1.0, such as the client, the resource server, and the authorization server.
+The top-level package is `infra.security.oauth2.core`.
+
+
+[[infra-security-oauth2-jose]]
+== OAuth 2.0 JOSE -- `infra-security-oauth2-jose.jar`
+`infra-security-oauth2-jose.jar` contains INFRA Security's support for the JOSE (Javascript Object Signing and Encryption) framework.
+The JOSE framework is intended to provide a method to securely transfer claims between parties.
+It is built from a collection of specifications:
+
+* JSON Web Token (JWT)
+* JSON Web Signature (JWS)
+* JSON Web Encryption (JWE)
+* JSON Web Key (JWK)
+
+It contains the following top-level packages:
+
+* `infra.security.oauth2.jwt`
+* `infra.security.oauth2.jose`
+
+[[infra-security-oauth2-resource-server]]
+== OAuth 2.0 Resource Server -- `infra-security-oauth2-resource-server.jar`
+`infra-security-oauth2-resource-server.jar` contains INFRA Security's support for OAuth 2.0 Resource Servers.
+It is used to protect APIs by using OAuth 2.0 Bearer Tokens.
+The top-level package is `infra.security.oauth2.server.resource`.
+
+[[infra-security-acl]]
+== ACL -- `infra-security-acl.jar`
+This module contains a specialized domain object ACL implementation.
+It is used to apply security to specific domain object instances within your application.
+The top-level package is `infra.security.acls`.
+
+.ACL Dependencies
+|===
+| Dependency | Version | Description
+
+| infra-security-core
+|
+|
+
+| ehcache
+| 1.6.2
+| Required if the Ehcache-based ACL cache implementation is used (optional if you use your own implementation).
+
+| spring-jdbc
+|
+| Required if you are using the default JDBC-based AclService (optional if you implement your own).
+
+| spring-tx
+|
+| Required if you are using the default JDBC-based AclService (optional if you implement your own).
+|===
+
+[[infra-security-cas]]
+== CAS -- `infra-security-cas.jar`
+This module contains INFRA Security's CAS client integration.
+You should use it if you want to use INFRA Security web authentication with a CAS single sign-on server.
+The top-level package is `infra.security.cas`.
+
+.CAS Dependencies
+|===
+| Dependency | Version | Description
+
+| infra-security-core
+|
+|
+
+| infra-security-web
+|
+|
+
+| cas-client-core
+| 3.1.12
+| The JA-SIG CAS Client.
+This is the basis of the INFRA Security integration.
+
+| ehcache
+| 1.6.2
+| Required if you are using the Ehcache-based ticket cache (optional).
+|===
+
+
+[[infra-security-test]]
+== Test -- `infra-security-test.jar`
+This module contains support for testing with INFRA Security.
+

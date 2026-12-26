@@ -1,0 +1,46 @@
+plugins {
+	id 'javadoc-warnings-error'
+}
+
+apply plugin: 'io.spring.convention.spring-module'
+
+dependencies {
+	management platform(project(":infra-security-dependencies"))
+	api project(':infra-security-core')
+	api project(':infra-security-oauth2-core')
+	api project(':infra-security-web')
+	api 'cn.infra-tech:infra-core'
+	api 'com.nimbusds:oauth2-oidc-sdk'
+
+	optional project(':infra-security-oauth2-jose')
+	optional 'io.projectreactor:reactor-core'
+	optional 'cn.infra-tech:infra-jdbc'
+	optional 'cn.infra-tech:infra-webmvc'
+	optional 'cn.infra-tech:infra-http-service'
+	optional 'cn.infra-tech:infra-webclient'
+	optional 'cn.infra-tech:infra-restclient'
+	optional 'cn.infra-tech:infra-http-reactive'
+	optional 'tools.jackson.core:jackson-databind'
+
+	testImplementation project(path: ':infra-security-oauth2-core', configuration: 'tests')
+	testImplementation project(path: ':infra-security-oauth2-jose', configuration: 'tests')
+	testImplementation project(path: ':infra-security-web', configuration: 'tests')
+	testImplementation 'com.squareup.okhttp3:mockwebserver'
+	testImplementation 'io.micrometer:context-propagation'
+	testImplementation 'io.projectreactor.netty:reactor-netty'
+	testImplementation 'io.projectreactor:reactor-test'
+	testImplementation 'org.skyscreamer:jsonassert'
+	testImplementation 'io.r2dbc:r2dbc-h2:1.0.0.RELEASE'
+	testImplementation 'io.r2dbc:r2dbc-spi-test:0.9.1.RELEASE'
+	testImplementation "org.assertj:assertj-core"
+	testImplementation "org.junit.jupiter:junit-jupiter-api"
+	testImplementation "org.junit.jupiter:junit-jupiter-params"
+	testImplementation "org.junit.jupiter:junit-jupiter-engine"
+	testImplementation "org.mockito:mockito-core"
+	testImplementation "org.mockito:mockito-junit-jupiter"
+	testImplementation "cn.infra-tech:infra-test"
+
+	testRuntimeOnly 'org.hsqldb:hsqldb'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+}

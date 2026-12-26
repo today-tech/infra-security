@@ -1,0 +1,14 @@
+import infra.gradle.convention.InfraModulePlugin
+
+apply plugin: 'io.spring.convention.bom'
+apply plugin: 'compile-warnings-error'
+
+dependencies {
+	constraints {
+		project.rootProject.allprojects { p ->
+			p.plugins.withType(InfraModulePlugin) {
+				api p
+			}
+		}
+	}
+}

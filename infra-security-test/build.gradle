@@ -1,0 +1,39 @@
+plugins {
+	id 'javadoc-warnings-error'
+	id 'compile-warnings-error'
+}
+
+apply plugin: 'io.spring.convention.spring-module'
+
+dependencies {
+	management platform(project(":infra-security-dependencies"))
+	api project(':infra-security-core')
+	api project(':infra-security-web')
+	api 'cn.infra-tech:infra-core'
+	api 'cn.infra-tech:infra-test'
+
+	optional project(':infra-security-config')
+	optional project(':infra-security-oauth2-client')
+	optional project(':infra-security-oauth2-jose')
+	optional project(':infra-security-oauth2-resource-server')
+	optional 'io.projectreactor:reactor-core'
+	optional 'cn.infra-tech:infra-webmvc'
+	optional 'cn.infra-tech:infra-webmvc-mock'
+
+	testImplementation project(path : ':infra-security-config', configuration : 'tests')
+	testImplementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
+	testImplementation 'io.projectreactor:reactor-test'
+	testImplementation 'jakarta.xml.bind:jakarta.xml.bind-api'
+	testImplementation "org.assertj:assertj-core"
+	testImplementation "org.junit.jupiter:junit-jupiter-api"
+	testImplementation "org.junit.jupiter:junit-jupiter-params"
+	testImplementation "org.junit.jupiter:junit-jupiter-engine"
+	testImplementation "org.mockito:mockito-core"
+	testImplementation "org.mockito:mockito-junit-jupiter"
+	testImplementation "cn.infra-tech:infra-test"
+	testImplementation 'org.skyscreamer:jsonassert'
+	testImplementation 'cn.infra-tech:infra-webmvc'
+	testImplementation 'cn.infra-tech:infra-tx'
+
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}

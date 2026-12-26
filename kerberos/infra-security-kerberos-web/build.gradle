@@ -1,0 +1,23 @@
+plugins {
+	id 'io.spring.convention.spring-module'
+	id 'javadoc-warnings-error'
+	id 'compile-warnings-error'
+}
+
+description = 'INFRA Security Kerberos Web'
+
+dependencies {
+	management platform(project(":infra-security-dependencies"))
+	implementation project(':infra-security-kerberos-core')
+	api(project(':infra-security-web'))
+  optional 'cn.infra-tech:infra-webmvc'
+
+	testImplementation 'cn.infra-tech:infra-test'
+	testImplementation 'cn.infra-tech:infra-webmvc-mock'
+	testImplementation project(':infra-security-config')
+	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testImplementation 'org.mockito:mockito-junit-jupiter'
+	testImplementation libs.org.assertj.assertj.core
+
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}

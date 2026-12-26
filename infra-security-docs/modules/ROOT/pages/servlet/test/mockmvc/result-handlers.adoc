@@ -1,0 +1,23 @@
+= SecurityMockMvcResultHandlers
+
+INFRA Security provides a few ``ResultHandler``s implementations.
+In order to use INFRA Security's ``ResultHandler``s implementations ensure the following static import is used:
+
+[source,java]
+----
+
+----
+
+== Exporting the SecurityContext
+
+Often times we want to query a repository to see if some `MockMvc` request actually persisted in the database.
+Let's see an example:
+
+
+This test won't pass because after our request finishes, the `SecurityContextHolder` will be cleared out by the filter chain.
+We can then export the `TestSecurityContextHolder` to our `SecurityContextHolder` and use it as we want:
+
+[NOTE]
+====
+Remember to clear the `SecurityContextHolder` between your tests, or it may leak amongst them
+====

@@ -1,0 +1,40 @@
+plugins {
+	id 'compile-warnings-error'
+}
+
+apply plugin: 'io.spring.convention.spring-module'
+apply plugin: 'javadoc-warnings-error'
+
+dependencies {
+	management platform(project(":infra-security-dependencies"))
+
+	api project(":infra-security-web")
+	api project(":infra-security-oauth2-core")
+	api project(":infra-security-oauth2-jose")
+	api project(":infra-security-oauth2-resource-server")
+
+  api 'cn.infra-tech:infra-core'
+
+  api "com.nimbusds:nimbus-jose-jwt"
+	api 'tools.jackson.core:jackson-databind'
+
+	optional "cn.infra-tech:infra-jdbc"
+  optional 'cn.infra-tech:infra-webmvc'
+  optional 'cn.infra-tech:infra-webclient'
+  optional 'cn.infra-tech:infra-restclient'
+
+	testImplementation project(":infra-security-test")
+	testImplementation project(path : ':infra-security-oauth2-jose', configuration : 'tests')
+	testImplementation "cn.infra-tech:infra-webmvc"
+	testImplementation "org.bouncycastle:bcpkix-jdk18on"
+	testImplementation "org.bouncycastle:bcprov-jdk18on"
+	testImplementation "org.junit.jupiter:junit-jupiter"
+	testImplementation "org.assertj:assertj-core"
+	testImplementation "org.mockito:mockito-core"
+	testImplementation "com.jayway.jsonpath:json-path"
+	testImplementation "com.squareup.okhttp3:mockwebserver"
+
+	testRuntimeOnly "org.hsqldb:hsqldb"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+
+}
