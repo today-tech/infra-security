@@ -2,7 +2,24 @@ name: Deploy
 
 on:
   push:
-    branches: [ master ]
+    branches: [main]
+    paths-ignore:
+      - '**/README.md'
+      - '**/README.en.md'
+      - 'CHANGELOG.md'
+      - 'CONTRIBUTING.md'
+      - 'AGENTS.md'
+      - 'infra-security-docs/**'
+      - 'src/docs/**'
+      - 'logo.svg'
+      - '.run/**'
+      - '.idea/**'
+      - '.gitignore'
+      - '.editorconfig'
+      - '.codacy.yaml'
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -10,29 +27,25 @@ concurrency:
 
 jobs:
   deploy-snapshot:
-    if: github.repository_owner == 'TAKETODAY'
+    if: github.repository == 'today-tech/infra-security' && !github.event.deleted
     runs-on: ubuntu-latest
     steps:
       - name: Checkout project sources
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Read Version
         id: read-version
         uses: ./.github/actions/read-version
 
-      - name: Deploy snapshot
-        if: ${{ steps.read-version.outputs.snapshot == 'true' }}
-        uses: ./.github/actions/building
-        with:
-          java-version: 21
-          publish: true
-          server-id: snapshots
-          server-username:  ${{ secrets.SNAPSHOTS_USERNAME }}
-          server-password: ${{ secrets.SNAPSHOTS_TOKEN }}
-          signing-keyId: ${{ secrets.SIGNID }}
-          signing-password: ${{ secrets.SIGNPWD }}
-          token-username: ${{ secrets.SNAPSHOTS_USERNAME }}
-          token-password: ${{ secrets.SNAPSHOTS_TOKEN }}
-          gpg-passphrase: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
-          gpg-private-key: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+      - name: Set Up Java and Gradle
+        if: steps.read-version.outputs.snapshot == 'true'
+        uses: ./.github/actions/setup-java-gradle
 
+      - name: Deploy snapshot
+        if: steps.read-version.outputs.snapshot == 'true'
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.SNAPSHOTS_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.SNAPSHOTS_TOKEN }}
+        run: ./gradlew --no-daemon --no-parallel -PcentralPublishing publishToMavenCentral

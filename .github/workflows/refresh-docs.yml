@@ -1,0 +1,53 @@
+name: Refresh project documentation
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  refresh-docs:
+    if: github.repository == 'today-tech/infra-security' && !github.event.deleted
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - name: Checkout project sources
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Get Pages URL
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Build documentation
+        uses: ./.github/actions/build-docs
+        env:
+          URL: ${{ steps.pages.outputs.base_url }}
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: infra-security-docs/build/site
+
+  deploy:
+    needs: refresh-docs
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

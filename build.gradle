@@ -14,6 +14,7 @@ buildscript {
 
 plugins {
 	alias(libs.plugins.org.gradle.wrapper.upgrade)
+	id 'cn.infra-tech.maven-central-publishing' version '0.0.2' apply false
 }
 
 apply plugin: 'io.spring.nohttp'
@@ -24,6 +25,35 @@ apply plugin: 'infra.security.check-expected-branch-version'
 
 group = 'cn.infra-tech'
 description = 'INFRA Security'
+
+// Keep the existing publish task independent of the Maven Central release workflow.
+if (hasProperty('centralPublishing')) {
+  apply plugin: 'cn.infra-tech.maven-central-publishing'
+  mavenCentral {
+    bundle {
+      format = infra.publishing.BundleFormat.TAR_GZ
+    }
+    maxStatusRetries = 5
+    publishingType = infra.publishing.PublishingType.AUTOMATIC
+  }
+}
+
+if (hasProperty('code-coverage')) {
+  apply plugin: 'jacoco-report-aggregation'
+  dependencies {
+    jacocoAggregation enforcedPlatform(project(':infra-security-dependencies'))
+  }
+  subprojects { module ->
+    module.pluginManager.withPlugin('jacoco') {
+      rootProject.dependencies.add('jacocoAggregation', module)
+    }
+  }
+  reporting.reports {
+    testCodeCoverageReport(JacocoCoverageReport) {
+      testSuiteName = 'test'
+    }
+  }
+}
 
 ext.snapshotBuild = version.contains("SNAPSHOT")
 ext.releaseBuild = version.contains("SNAPSHOT")

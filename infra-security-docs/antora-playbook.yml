@@ -1,18 +1,20 @@
 antora:
   extensions:
-    - require: '@springio/antora-extensions'
+    - '@antora/collector-extension'
+    - require: '@springio/antora-extensions/root-component-extension'
       root_component_name: 'security'
+    - '@springio/antora-extensions/root-attachments-extension'
 site:
   title: INFRA Security
   robots: allow
-git:
-  ensure_git_suffix: false
+output:
+  dir: ./build/site
 content:
   sources:
-    - url: https://github.com/today-tech/today-security
-      branches: [main, '5.{{6..9},{1..9}+({0..9})}.x', '6.+({0..9}).x']
-      tags: ['5.{{6..9},{1..9}+({0..9})}.{0..99}?(-RC+({0..9}))', '6.+({0..9}).+({0..9})?(-{RC,M}*)','!(5.6.{0..10}*)', '!(5.7.{0..8}*)', '!(5.8.{0..3}?({-RC,-M}+({0..9})))','!(6.0.{0..3}*)','!(6.1.0*)']
-      start_path: docs
+    - url: ./..
+      branches: HEAD
+      start_path: infra-security-docs
+      worktrees: true
 asciidoc:
   attributes:
     hide-uri-scheme: '@'
@@ -22,9 +24,8 @@ asciidoc:
     - '@springio/asciidoctor-extensions'
     - '@springio/asciidoctor-extensions/javadoc-extension'
 urls:
-  latest_version_segment_strategy: redirect:to
   latest_version_segment: ''
-  redirect_facility: httpd
+  redirect_facility: static
 ui:
   bundle:
     url: https://github.com/spring-io/antora-ui-spring/releases/download/v0.4.26/ui-bundle.zip

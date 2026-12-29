@@ -1,0 +1,13 @@
+name: Build project documentation
+description: Build the INFRA Security reference and API documentation from the checkout
+runs:
+  using: composite
+  steps:
+    - name: Set Up Java and Gradle
+      uses: ./.github/actions/setup-java-gradle
+
+    - name: Build Antora site
+      shell: bash
+      run: |
+        ./gradlew -DCI=true --no-daemon --max-workers=4 :infra-security-docs:antora
+        test -s infra-security-docs/build/site/index.html
