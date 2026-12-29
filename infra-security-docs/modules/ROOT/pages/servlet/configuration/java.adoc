@@ -509,10 +509,10 @@ The code is invoked in the following order:
 * Code in the `MyCustomDsl.init` method is invoked
 * Code in the `MyCustomDsl.configure` method is invoked
 
-If you want, you can have `HttpSecurity` add `MyCustomDsl` by default by using `SpringFactories`.
-For example, you can create a resource on the classpath named `META-INF/spring.factories` with the following contents:
+To have `HttpSecurity` add `MyCustomDsl` by default, register it with `InfraStrategies`.
+Create the following resource on the classpath:
 
-.META-INF/spring.factories
+.META-INF/infra.strategies
 [source]
 ----
 infra.security.config.annotation.web.configurers.AbstractHttpConfigurer = sample.MyCustomDsl

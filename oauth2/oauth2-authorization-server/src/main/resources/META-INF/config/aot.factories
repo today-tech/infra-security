@@ -2,4 +2,4 @@ infra.beans.factory.aot.BeanRegistrationAotProcessor=\
  infra.security.oauth2.server.authorization.aot.hint.OAuth2AuthorizationServerBeanRegistrationAotProcessor
 
 infra.aot.hint.RuntimeHintsRegistrar=\
-infra.security.oauth2.server.authorization.aot.hint.OAuth2AuthorizationServerRuntimeHints
+ infra.security.oauth2.server.authorization.aot.hint.OAuth2AuthorizationServerRuntimeHints

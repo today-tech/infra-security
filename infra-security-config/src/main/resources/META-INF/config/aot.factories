@@ -1,5 +1,5 @@
 infra.beans.factory.aot.BeanRegistrationAotProcessor=\
-configuration.authentication.annotation.infra.security.config.AuthenticationManagerBeanRegistrationAotProcessor
+infra.security.config.annotation.authentication.configuration.AuthenticationManagerBeanRegistrationAotProcessor
 
 infra.aot.hint.RuntimeHintsRegistrar=\
 infra.security.config.aot.hint.OAuth2LoginRuntimeHints,\

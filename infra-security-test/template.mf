@@ -2,7 +2,7 @@ Implementation-Title: infra.security.test
 Implementation-Version: ${version}
 Bundle-SymbolicName: infra.security.test
 Bundle-Name: INFRA Security Test
-Bundle-Vendor: SpringSource
+Bundle-Vendor: INFRA Tech
 Bundle-Version: ${version}
 Bundle-ManifestVersion: 2
 Ignored-Existing-Headers:
@@ -13,6 +13,6 @@ Import-Template:
  infra.security.core.*;version="${secRange}",
  infra.security.authentication.*;version="${secRange}",
  infra.security.web.*;version="${secRange}",
- infra.beans.factory;version="${springRange}",
- infra.util;version="${springRange}",
+ infra.beans.factory;version="${infraRange}",
+ infra.util;version="${infraRange}",
  javax.servlet.*;version="0"
