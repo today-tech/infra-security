@@ -67,18 +67,15 @@ allprojects {
     }
   }
 
-	if (!['infra-security-bom', 'infra-security-docs'].contains(project.name)) {
-		apply plugin: 'io.spring.javaformat'
-		apply plugin: 'checkstyle'
+  if (!['infra-security-bom', 'infra-security-docs'].contains(project.name)) {
+    apply plugin: 'checkstyle'
 
-		if (project.name.contains('sample')) {
-			tasks.whenTaskAdded { task ->
-				if (task.name.contains('format') || task.name.contains('checkFormat') || task.name.contains("checkstyle")) {
-					task.enabled = false
-				}
-			}
-		}
-	}
+    if (project.name.contains('sample')) {
+      tasks.withType(Checkstyle).configureEach {
+        enabled = false
+      }
+    }
+  }
 }
 
 tasks.register('cloneRepository', IncludeRepoTask) {

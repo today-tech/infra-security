@@ -35,12 +35,7 @@ class CheckstylePlugin implements Plugin<Project> {
 			def checkstyleDir = project.rootProject.file(CHECKSTYLE_DIR)
 			if (checkstyleDir.exists() && checkstyleDir.directory) {
 				project.getPluginManager().apply('checkstyle')
-				project.dependencies.add('checkstyle', 'io.spring.javaformat:spring-javaformat-checkstyle:0.0.47')
-
-				project.checkstyle {
-					configDirectory = checkstyleDir
-					toolVersion = '8.34'
-				}
+				project.checkstyle.configDirectory = checkstyleDir
 			}
 		}
 	}

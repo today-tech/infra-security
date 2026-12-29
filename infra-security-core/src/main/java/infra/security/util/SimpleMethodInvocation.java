@@ -37,13 +37,11 @@ public class SimpleMethodInvocation implements MethodInvocation {
 
   private @Nullable Object targetObject;
 
-  // @formatter:off See https://github.com/spring-io/spring-javaformat/issues/
-	public SimpleMethodInvocation(@Nullable Object targetObject, Method method, Object @Nullable... arguments) {
-		this.targetObject = targetObject;
-		this.method = method;
-		this.arguments = (arguments != null) ? arguments : new Object[0];
-	}
-	// @formatter:on
+  public SimpleMethodInvocation(@Nullable Object targetObject, Method method, Object @Nullable... arguments) {
+    this.targetObject = targetObject;
+    this.method = method;
+    this.arguments = (arguments != null) ? arguments : new Object[0];
+  }
 
   public SimpleMethodInvocation() {
     this.arguments = new Object[0];

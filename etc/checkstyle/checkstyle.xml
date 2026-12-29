@@ -20,19 +20,6 @@
 		<property name="message" value="package-info.java must include @NullMarked annotation before the package declaration"/>
 		<property name="fileExtensions" value="java"/>
 	</module>
-	<module name="io.spring.javaformat.checkstyle.SpringChecks">
-		<property name="excludes" value="io.spring.javaformat.checkstyle.check.SpringHeaderCheck" />
-		<property name="excludes" value="com.puppycrawl.tools.checkstyle.checks.javadoc.JavadocPackageCheck" />
-		<property name="avoidStaticImportExcludes" value="infra.security.test.web.reactive.server.SecurityMockServerConfigurers.*" />
-		<property name="avoidStaticImportExcludes" value="infra.security.test.web.servlet.response.SecurityMockMvcResultHandlers.*" />
-		<property name="avoidStaticImportExcludes" value="infra.security.config.annotation.SecurityContextChangedListenerArgumentMatchers.*" />
-		<property name="avoidStaticImportExcludes" value="infra.security.web.csrf.CsrfTokenAssert.*" />
-		<property name="avoidStaticImportExcludes" value="infra.security.web.servlet.TestMockHttpServletRequests.*" />
-		<property name="avoidStaticImportExcludes" value="infra.security.web.servlet.matcher.util.PathPatternRequestMatcher.*" />
-		<property name="avoidStaticImportExcludes" value="infra.security.web.util.matcher.RegexRequestMatcher.*" />
-		<property name="avoidStaticImportExcludes" value="infra.core.annotation.MergedAnnotations.SearchStrategy.*" />
-		<property name="avoidStaticImportExcludes" value="org.assertj.core.api.InstanceOfAssertFactories.*"/>
-	</module>
 	<module name="com.puppycrawl.tools.checkstyle.TreeWalker">
  		<module name="com.puppycrawl.tools.checkstyle.checks.regexp.RegexpSinglelineJavaCheck">
  			<property name="maximum" value="0"/>
