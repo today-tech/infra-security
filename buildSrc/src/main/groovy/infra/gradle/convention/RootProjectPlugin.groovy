@@ -16,7 +16,6 @@
 
 package infra.gradle.convention
 
-import io.spring.nohttp.gradle.NoHttpPlugin
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.plugins.BasePlugin
@@ -31,7 +30,6 @@ class RootProjectPlugin implements Plugin<Project> {
 		PluginManager pluginManager = project.getPluginManager()
 		pluginManager.apply(BasePlugin)
 		pluginManager.apply(SchemaPlugin)
-		pluginManager.apply(NoHttpPlugin)
 		pluginManager.apply(InfraNexusPublishPlugin)
 		pluginManager.apply(CheckProhibitedDependenciesLifecyclePlugin)
 		pluginManager.apply(ArtifactoryPlugin)

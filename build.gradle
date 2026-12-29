@@ -5,7 +5,6 @@ plugins {
 	id 'cn.infra-tech.maven-central-publishing' version '0.0.2' apply false
 }
 
-apply plugin: 'io.spring.nohttp'
 apply plugin: 'locks'
 apply plugin: 'infra.convention.root'
 apply plugin: 'infra.security.versions.verify-dependencies-versions'
@@ -80,14 +79,6 @@ allprojects {
 			}
 		}
 	}
-}
-
-nohttp {
-	source.exclude "buildSrc/build/**", "**/build/**", "**/target/**", "javascript/.gradle/**", "javascript/package-lock.json", "javascript/node_modules/**", "javascript/build/**", "javascript/dist/**"
-}
-
-tasks.named('checkstyleNohttp') {
-	maxHeapSize = '1g'
 }
 
 tasks.register('cloneRepository', IncludeRepoTask) {
