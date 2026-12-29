@@ -16,8 +16,6 @@
 
 package infra.security.authentication.ott;
 
-import infra.logging.Logger;
-import infra.logging.LoggerFactory;
 import org.jspecify.annotations.Nullable;
 
 import java.sql.ResultSet;
@@ -38,9 +36,11 @@ import infra.jdbc.core.JdbcOperations;
 import infra.jdbc.core.PreparedStatementSetter;
 import infra.jdbc.core.RowMapper;
 import infra.jdbc.core.SqlParameterValue;
-import infra.util.Assert;
+import infra.logging.Logger;
+import infra.logging.LoggerFactory;
 import infra.scheduling.concurrent.ThreadPoolTaskScheduler;
 import infra.scheduling.support.CronTrigger;
+import infra.util.Assert;
 import infra.util.CollectionUtils;
 
 /**
@@ -125,7 +125,7 @@ public final class JdbcOneTimeTokenService implements OneTimeTokenService, Dispo
    * @see CronTrigger
    * @see #cleanupExpiredTokens()
    */
-  public void setCleanupCron(String cleanupCron) {
+  public void setCleanupCron(@Nullable String cleanupCron) {
     this.taskScheduler = createTaskScheduler(cleanupCron);
   }
 
@@ -181,20 +181,20 @@ public final class JdbcOneTimeTokenService implements OneTimeTokenService, Dispo
     return this.jdbcOperations.update(DELETE_ONE_TIME_TOKEN_SQL, pss);
   }
 
-  private @Nullable ThreadPoolTaskScheduler createTaskScheduler(String cleanupCron) {
+  private @Nullable ThreadPoolTaskScheduler createTaskScheduler(@Nullable String cleanupCron) {
     if (cleanupCron == null) {
       return null;
     }
     ThreadPoolTaskScheduler taskScheduler = new ThreadPoolTaskScheduler();
-    taskScheduler.setThreadNamePrefix("spring-one-time-tokens-");
+    taskScheduler.setThreadNamePrefix("infra-one-time-tokens-");
     taskScheduler.initialize();
     taskScheduler.schedule(this::cleanupExpiredTokens, new CronTrigger(cleanupCron));
     return taskScheduler;
   }
 
   public void cleanupExpiredTokens() {
-    List<SqlParameterValue> parameters = List
-            .of(new SqlParameterValue(Types.TIMESTAMP, Timestamp.from(Instant.now())));
+    List<SqlParameterValue> parameters = List.of(
+            new SqlParameterValue(Types.TIMESTAMP, Timestamp.from(Instant.now())));
     PreparedStatementSetter pss = new ArgumentPreparedStatementSetter(parameters.toArray());
     int deletedCount = this.jdbcOperations.update(DELETE_ONE_TIME_TOKENS_BY_EXPIRY_TIME_QUERY, pss);
     if (this.logger.isDebugEnabled()) {
