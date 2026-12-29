@@ -1,8 +1,8 @@
 [[introduction]]
 = Introduction
 
-INFRA Security Kerberos {spring-security-version} is built and tested with JDK 17,
-INFRA Security {spring-security-version} and Infra Framework {spring-core-version}.
+INFRA Security Kerberos {infra-security-version} is built and tested with JDK 17,
+INFRA Security {infra-security-version} and Infra Framework {infra-core-version}.
 
 The dependency coordinates changed with INFRA Security 7:
 
@@ -16,11 +16,11 @@ Maven::
 <dependencies>
 	<!-- ... other dependency elements ... -->
 	<dependency>
-		<groupId>infra.security</groupId>
+		<groupId>cn.infra-tech</groupId>
 		<artifactId>infra-security-kerberos-core</artifactId>
 	</dependency>
 	<dependency>
-		<groupId>infra.security</groupId>
+		<groupId>cn.infra-tech</groupId>
 		<artifactId>infra-security-kerberos-web</artifactId>
 	</dependency>
 </dependencies>
@@ -33,8 +33,8 @@ Gradle::
 [subs="verbatim,attributes"]
 ----
 dependencies {
-	implementation "infra.security:infra-security-kerberos-core"
-	implementation "infra.security:infra-security-kerberos-web"
+	implementation "cn.infra-tech:infra-security-kerberos-core"
+	implementation "cn.infra-tech:infra-security-kerberos-web"
 }
 ----
 ======

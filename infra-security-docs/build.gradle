@@ -1,14 +1,14 @@
 plugins {
 	id 'org.antora' version '1.0.0'
 	id 'io.spring.antora.generate-antora-yml' version '0.0.1'
-	id 'io.spring.convention.repository'
+	id 'infra.convention.repository'
 	id 'java-toolchain'
 	id 'test-compile-target-jdk25'
 	id 'compile-warnings-error'
 	id 'javadoc-warnings-error'
 }
 
-apply plugin: 'io.spring.convention.docs'
+apply plugin: 'infra.convention.docs'
 apply plugin: 'java'
 
 node {
@@ -24,8 +24,14 @@ antora {
 }
 
 tasks.named("generateAntoraYml") {
-	asciidocAttributes = project.provider( { generateAttributes() } )
-	asciidocAttributes.putAll(providers.provider( { resolvedVersions(project.configurations.testRuntimeClasspath) }))
+	def ghTag = project.snapshotBuild ? 'main' : project.version
+	asciidocAttributes = [
+		'gh-url': "https://github.com/today-tech/infra-security/tree/$ghTag".toString(),
+		'gh-samples-url': "https://github.com/today-tech/today-security-samples/tree/$samplesBranch".toString(),
+		'infra-security-version': project.version,
+		'infra-core-version': infraVersion,
+		'unboundid-ldapsdk-version': unboundidLdapSdkVersion
+	]
 }
 
 dependencies {
@@ -51,43 +57,6 @@ dependencies {
 	testImplementation "org.junit.jupiter:junit-jupiter-params"
 	testImplementation "org.junit.jupiter:junit-jupiter-engine"
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-}
-
-def generateAttributes() {
-	def springFrameworkVersion = libs.infra.spring.framework.bom.get().versionConstraint.displayName
-	def springBootVersion = project.property("springBootVersion")
-	def samplesBranch = project.property("samplesBranch")
-
-	def docsTag = snapshotBuild ? 'current' : project.version
-	def ghTag = snapshotBuild ? 'main' : project.version
-	def ghUrl = "https://github.com/today-tech/today-security/tree/$ghTag"
-	def ghOldSamplesUrl = 'https://github.com/today-tech/today-security/tree/5.4.x/samples'
-	def ghSamplesUrl = "https://github.com/today-tech/today-security-samples/tree/$samplesBranch"
-	def securityDocsUrl = "https://docs.spring.io/spring-security/site/docs/$docsTag"
-	def securityApiUrl = "$securityDocsUrl/api/"
-	def securityReferenceUrl = "$securityDocsUrl/reference/html5/"
-	def springFrameworkApiUrl = "https://docs.spring.io/spring-framework/docs/$springFrameworkVersion/javadoc-api/"
-	def springFrameworkReferenceUrl = "https://docs.spring.io/spring-framework/reference/$springFrameworkVersion/"
-	def springBootReferenceUrl = "https://docs.spring.io/spring-boot/$springBootVersion/"
-	def springBootApiUrl = "https://docs.spring.io/spring-boot/$springBootVersion/api/java/"
-
-	return	['gh-old-samples-url': ghOldSamplesUrl.toString(),
-		'gh-samples-url': ghSamplesUrl.toString(),
-		'gh-url': ghUrl.toString(),
-		'security-api-url': securityApiUrl.toString(),
-		'security-reference-url': securityReferenceUrl.toString(),
-		'spring-framework-api-url': springFrameworkApiUrl.toString(),
-		'spring-framework-reference-url': springFrameworkReferenceUrl.toString(),
-		'spring-boot-api-url': springBootApiUrl.toString(),
-		'spring-boot-reference-url': springBootReferenceUrl.toString(),
-		'spring-security-version': project.version]
-		+ resolvedVersions(project.configurations.testRuntimeClasspath)
-}
-
-def resolvedVersions(Configuration configuration) {
-	return configuration.resolvedConfiguration
-				.resolvedArtifacts
-				.collectEntries { [(it.name + '-version'): it.moduleVersion.id.version] }
 }
 
 test {

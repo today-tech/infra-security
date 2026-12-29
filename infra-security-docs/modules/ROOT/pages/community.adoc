@@ -12,19 +12,17 @@ The following are some of the best ways to get help:
 
 * Read through this documentation.
 * Try one of our many xref:samples.adoc#samples[sample applications].
-* Ask a question on https://stackoverflow.com/questions/tagged/spring-security[https://stackoverflow.com] with the `spring-security` tag.
-* Report bugs and enhancement requests at https://github.com/today-tech/today-security/issues
+* Report bugs and enhancement requests at https://github.com/today-tech/infra-security/issues.
 
 [[community-becoming-involved]]
 == Becoming Involved
 We welcome your involvement in the INFRA Security project.
 There are many ways to contribute, including answering questions on Stack Overflow, writing new code, improving existing code, assisting with documentation, developing samples or tutorials, reporting bugs, or simply making suggestions.
-For more information, see our https://github.com/today-tech/today-security/blob/main/CONTRIBUTING.adoc[Contributing] documentation.
 
 [[community-source]]
 == Source Code
 
-You can find INFRA Security's source code on GitHub at https://github.com/today-tech/spring-security/
+You can find INFRA Security's source code on https://github.com/today-tech/infra-security[GitHub].
 
 [[community-license]]
 == Apache 2 License

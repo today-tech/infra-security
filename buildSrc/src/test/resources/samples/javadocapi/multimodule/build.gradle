@@ -1,4 +1,4 @@
 plugins {
-	id 'io.spring.convention.javadoc-api'
-	id 'io.spring.convention.spring-module' apply false
+	id 'infra.convention.javadoc-api'
+	id 'infra.convention.module' apply false
 }

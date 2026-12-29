@@ -4,7 +4,7 @@
 
 This section describes the testing support provided by INFRA Security.
 
-To use the INFRA Security test support, you must include `infra-security-test-{spring-security-version}.jar` as a dependency of your project.
+To use the INFRA Security test support, you must include `infra-security-test-{infra-security-version}.jar` as a dependency of your project.
 
 At a high level INFRA Security's test support provides integration for:
 

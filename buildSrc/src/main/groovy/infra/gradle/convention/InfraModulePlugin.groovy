@@ -34,7 +34,7 @@ class InfraModulePlugin extends AbstractInfraJavaPlugin {
 		pluginManager.apply(JavaLibraryPlugin.class)
 		pluginManager.apply(InfraMavenPlugin.class);
 		pluginManager.apply(CheckClasspathForProhibitedDependenciesPlugin.class);
-		pluginManager.apply("io.spring.convention.jacoco");
+		pluginManager.apply("infra.convention.jacoco");
 		pluginManager.apply("java-toolchain");
 
 		def deployArtifacts = project.task("deployArtifacts")

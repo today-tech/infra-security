@@ -36,7 +36,7 @@ gradlePlugin {
 			implementationClass = "lock.GlobalLockPlugin"
 		}
 		managementConfiguration {
-			id = "io.spring.convention.management-configuration"
+			id = "infra.convention.management-configuration"
 			implementationClass = "infra.gradle.convention.ManagementConfigurationPlugin"
 		}
 		s101 {
@@ -109,6 +109,7 @@ dependencies {
 
 tasks.named('test', Test).configure {
 	onlyIf { !project.hasProperty("buildSrc.skipTests") }
+	environment 'ORG_GRADLE_PROJECT_infraVersion', infraVersion
 	useJUnitPlatform()
 	jvmArgs(
 			'--add-opens', 'java.base/java.lang=ALL-UNNAMED',

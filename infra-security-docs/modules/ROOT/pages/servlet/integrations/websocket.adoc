@@ -318,4 +318,4 @@ include-code::./WebSocketSecurityConfig[tag=snippet,indent=0]
 == Legacy WebSocket Configuration
 
 `AbstractSecurityWebSocketMessageBrokerConfigurer` and `MessageSecurityMetadataSourceRegistry` are removed as of INFRA Security 7.
-Please see {site-url}/5.8/migration/servlet/authorization.html#_use_authorizationmanager_for_message_security[the 5.8 migration guide] for guidance.
+See <<websocket-authorization>> for how to configure message security with `AuthorizationManager`.

@@ -1,5 +1,5 @@
 plugins {
-	id 'io.spring.convention.integration-test'
+	id 'infra.convention.integration-test'
 }
 
 apply plugin: 'java'

@@ -36,17 +36,17 @@ public class UtilsTest {
 	@Test
 	public void getProjectName() {
 		when(project.getRootProject()).thenReturn(rootProject);
-		when(rootProject.getName()).thenReturn("spring-security");
+		when(rootProject.getName()).thenReturn("infra-security");
 
-		assertThat(Utils.getProjectName(project)).isEqualTo("spring-security");
+		assertThat(Utils.getProjectName(project)).isEqualTo("infra-security");
 	}
 
 	@Test
 	public void getProjectNameWhenEndsWithBuildThenStrippedOut() {
 		when(project.getRootProject()).thenReturn(rootProject);
-		when(rootProject.getName()).thenReturn("spring-security-build");
+		when(rootProject.getName()).thenReturn("infra-security-build");
 
-		assertThat(Utils.getProjectName(project)).isEqualTo("spring-security");
+		assertThat(Utils.getProjectName(project)).isEqualTo("infra-security");
 	}
 
 	@Test

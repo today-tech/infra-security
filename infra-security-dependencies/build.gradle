@@ -38,7 +38,7 @@ dependencies {
     api libs.com.nimbusds.oauth2.oidc.sdk
     api libs.com.squareup.okhttp3.mockwebserver
     api libs.com.squareup.okhttp3.okhttp
-    api libs.com.unboundid.unboundid.ldapsdk
+    api "com.unboundid:unboundid-ldapsdk:$unboundidLdapSdkVersion"
     api libs.commons.collections
     api libs.io.mockk
     api libs.io.micrometer.context.propagation

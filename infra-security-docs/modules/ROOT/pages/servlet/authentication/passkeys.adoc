@@ -14,7 +14,7 @@ To get started, add the `infra-security-webauthn` dependency to your project.
 
 [NOTE]
 ====
-This assumes that you are managing INFRA Security's versions with Spring Boot or INFRA Security's BOM as described in xref:getting-spring-security.adoc[].
+This example uses the xref:getting-spring-security.adoc#maven[INFRA Security BOM] to manage dependency versions.
 ====
 
 .Passkeys Dependencies
@@ -25,7 +25,7 @@ Maven::
 [source,xml,role="primary",subs="verbatim,attributes"]
 ----
 <dependency>
-    <groupId>infra.security</groupId>
+    <groupId>cn.infra-tech</groupId>
     <artifactId>infra-security-webauthn</artifactId>
 </dependency>
 ----
@@ -35,7 +35,7 @@ Gradle::
 [source,groovy,role="secondary",subs="verbatim,attributes"]
 ----
 dependencies {
-    implementation "infra.security:infra-security-webauthn"
+    implementation "cn.infra-tech:infra-security-webauthn"
 }
 ----
 ======

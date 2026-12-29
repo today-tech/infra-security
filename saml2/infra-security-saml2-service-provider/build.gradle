@@ -3,7 +3,7 @@ plugins {
 	id 'javadoc-warnings-error'
 }
 
-apply plugin: 'io.spring.convention.spring-module'
+apply plugin: 'infra.convention.module'
 
 configurations {
 	opensamlFiveMain { extendsFrom(optional, provided) }

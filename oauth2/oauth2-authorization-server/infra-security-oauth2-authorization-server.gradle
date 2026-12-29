@@ -2,7 +2,7 @@ plugins {
 	id 'compile-warnings-error'
 }
 
-apply plugin: 'io.spring.convention.spring-module'
+apply plugin: 'infra.convention.module'
 apply plugin: 'javadoc-warnings-error'
 
 dependencies {

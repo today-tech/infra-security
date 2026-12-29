@@ -52,7 +52,7 @@ using command-line options or custom `application.yml` file.
 Run a server.
 [source,text,subs="attributes"]
 ----
-$ java -jar sec-server-win-auth-{spring-security-version}.jar
+$ java -jar sec-server-win-auth-{infra-security-version}.jar
 ----
 
 [IMPORTANT]
@@ -90,7 +90,7 @@ form login.
 Run a server.
 [source,text,subs="attributes"]
 ----
-$ java -jar sec-server-client-auth-{spring-security-version}.jar
+$ java -jar sec-server-client-auth-{infra-security-version}.jar
 ----
 
 [source,yaml,indent=0]
@@ -139,7 +139,7 @@ Valid starting     Expires            Service principal
 Run a server.
 [source,text,subs="attributes"]
 ----
-$ java -jar sec-server-spnego-form-auth-{spring-security-version}.jar
+$ java -jar sec-server-spnego-form-auth-{infra-security-version}.jar
 ----
 
 Now you should be able to open your browser and let it do Spnego
@@ -180,7 +180,7 @@ Using a `user1` principal xref:servlet/authentication/kerberos/appendix.adoc#set
 do a kerberos login manually using credentials.
 [source,text,subs="attributes"]
 ----
-$ java -jar sec-client-rest-template-{spring-security-version}.jar --app.user-principal --app.keytab-location
+$ java -jar sec-client-rest-template-{infra-security-version}.jar --app.user-principal --app.keytab-location
 ----
 
 [NOTE]
@@ -206,7 +206,7 @@ If operation is successful you should see below output with `user1@EXAMPLE.ORG`.
 Or use a `user2` with a keytab file.
 [source,text,subs="attributes"]
 ----
-$ java -jar sec-client-rest-template-{spring-security-version}.jar
+$ java -jar sec-client-rest-template-{infra-security-version}.jar
 ----
 
 If operation is succesful you should see below output with `user2@EXAMPLE.ORG`.

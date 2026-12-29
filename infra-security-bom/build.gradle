@@ -1,6 +1,6 @@
 import infra.gradle.convention.InfraModulePlugin
 
-apply plugin: 'io.spring.convention.bom'
+apply plugin: 'infra.convention.bom'
 apply plugin: 'compile-warnings-error'
 
 dependencies {

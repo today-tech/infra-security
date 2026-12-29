@@ -4,7 +4,6 @@ antora:
       root_component_name: 'security'
 site:
   title: INFRA Security
-  url: https://docs.spring.io/spring-security/reference
   robots: allow
 git:
   ensure_git_suffix: false
@@ -16,9 +15,6 @@ content:
       start_path: docs
 asciidoc:
   attributes:
-    page-stackoverflow-url: https://stackoverflow.com/tags/spring-security
-    page-related-doc-categories: security
-    page-related-doc-projects: framework,graphql
     hide-uri-scheme: '@'
     tabs-sync-option: '@'
   extensions:

@@ -32,6 +32,11 @@ import org.gradle.api.publish.maven.MavenPublication;
 import org.gradle.api.publish.maven.plugins.MavenPublishPlugin;
 
 public class MavenPublishingConventionsPlugin implements Plugin<Project> {
+
+	private static final String REPOSITORY = "github.com/today-tech/infra-security";
+
+	private static final String PROJECT_URL = "https://" + REPOSITORY;
+
 	@Override
 	public void apply(Project project) {
 		project.getPlugins().withType(MavenPublishPlugin.class).all(new Action<MavenPublishPlugin>() {
@@ -46,7 +51,7 @@ public class MavenPublishingConventionsPlugin implements Plugin<Project> {
 	}
 
 	private void customizePom(MavenPom pom, Project project) {
-		pom.getUrl().set("https://spring.io/projects/spring-security");
+		pom.getUrl().set(PROJECT_URL);
 		pom.getName().set(project.provider(project::getName));
 		pom.getDescription().set(project.provider(project::getDescription));
 		pom.organization(this::customizeOrganization);
@@ -57,8 +62,8 @@ public class MavenPublishingConventionsPlugin implements Plugin<Project> {
 	}
 
 	private void customizeOrganization(MavenPomOrganization organization) {
-		organization.getName().set("Pivotal Software, Inc.");
-		organization.getUrl().set("https://spring.io");
+		organization.getName().set("INFRA Tech");
+		organization.getUrl().set("https://infra-tech.cn");
 	}
 
 	private void customizeLicences(MavenPomLicenseSpec licences) {
@@ -70,22 +75,20 @@ public class MavenPublishingConventionsPlugin implements Plugin<Project> {
 
 	private void customizeDevelopers(MavenPomDeveloperSpec developers) {
 		developers.developer((developer) -> {
-			developer.getName().set("Pivotal");
-			developer.getEmail().set("info@pivotal.io");
-			developer.getOrganization().set("Pivotal Software, Inc.");
-			developer.getOrganizationUrl().set("https://www.spring.io");
+			developer.getName().set("INFRA Security contributors");
+			developer.getUrl().set(PROJECT_URL + "/graphs/contributors");
 		});
 	}
 
 	private void customizeScm(MavenPomScm scm) {
-		scm.getConnection().set("scm:git:git://github.com/spring-projects/spring-security.git");
-		scm.getDeveloperConnection().set("scm:git:ssh://git@github.com/spring-projects/spring-security.git");
-		scm.getUrl().set("https://github.com/today-tech/today-security");
+		scm.getConnection().set("scm:git:" + PROJECT_URL + ".git");
+		scm.getDeveloperConnection().set("scm:git:ssh://git@" + REPOSITORY + ".git");
+		scm.getUrl().set(PROJECT_URL);
 	}
 
 	private void customizeIssueManagement(MavenPomIssueManagement issueManagement) {
 		issueManagement.getSystem().set("GitHub");
-		issueManagement.getUrl().set("https://github.com/today-tech/today-security/issues");
+		issueManagement.getUrl().set(PROJECT_URL + "/issues");
 	}
 
 	private void customizeJavaPlugin(Project project) {

@@ -1,4 +1,4 @@
-apply plugin: 'io.spring.convention.spring-module'
+apply plugin: 'infra.convention.module'
 apply plugin: 'test-compile-target-jdk25'
 apply plugin: 'compile-warnings-error'
 apply plugin: 'javadoc-warnings-error'

@@ -38,8 +38,7 @@ public class DocsPlugin implements Plugin<Project> {
 			group = 'Distribution'
 			archiveBaseName = project.rootProject.name
 			archiveClassifier = 'docs'
-			description = "Builds -${archiveClassifier.get()} archive containing all " +
-				"Docs for deployment at docs.spring.io"
+			description = 'Packages the API documentation for distribution'
 
 			from(project.tasks.api.outputs) {
 				into 'api'

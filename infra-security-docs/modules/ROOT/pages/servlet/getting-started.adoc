@@ -12,7 +12,7 @@ For your convenience, you can download a minimal Spring Boot + INFRA Security ap
 [[servlet-hello-dependencies]]
 == Updating Dependencies
 
-You first need to add INFRA Security to your application's classpath; two ways to do this are to xref:getting-spring-security.adoc#getting-maven-boot[use Maven] or xref:getting-spring-security.adoc#getting-gradle-boot[Gradle].
+First, xref:getting-spring-security.adoc#maven[add INFRA Security to your application's classpath with Maven or Gradle].
 
 [[servlet-hello-starting]]
 == Starting Hello INFRA Security Boot

@@ -1,4 +1,4 @@
-apply plugin: 'io.spring.convention.spring-test'
+apply plugin: 'infra.convention.test'
 
 dependencies {
   implementation platform(project(":infra-security-dependencies"))

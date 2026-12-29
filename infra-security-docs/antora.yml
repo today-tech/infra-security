@@ -14,7 +14,9 @@ asciidoc:
   attributes:
     icondir: icons
     gh-old-samples-url: 'https://github.com/today-tech/today-security/tree/5.4.x/samples'
-    gh-samples-url: "https://github.com/today-tech/today-security-samples/tree/{gh-tag}"
-    gh-url: "https://github.com/today-tech/today-security/tree/{gh-tag}"
+    spring-framework-api-url: 'https://docs.spring.io/spring-framework/docs/current/javadoc-api/'
+    spring-framework-reference-url: 'https://docs.spring.io/spring-framework/reference/'
+    spring-boot-api-url: 'https://docs.spring.io/spring-boot/api/java/'
+    spring-boot-reference-url: 'https://docs.spring.io/spring-boot/'
     include-java: 'example$docs-src/test/java/infra/security/docs'
     include-xml: 'example$docs-src/test/resources/infra/security/docs'

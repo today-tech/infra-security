@@ -1,5 +1,5 @@
 plugins {
-	id 'io.spring.convention.root'
+	id 'infra.convention.root'
 }
 
 repositories {

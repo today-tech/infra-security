@@ -1,6 +1,6 @@
 import java.util.regex.Matcher
 
-rootProject.name = 'spring-gradle-build-conventions-sample'
+rootProject.name = 'infra-gradle-build-conventions-sample'
 
 
 FileTree projects = fileTree(rootDir) {

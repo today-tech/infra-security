@@ -1,12 +1,7 @@
 = INFRA Security
 
-[NOTE]
-====
-INFRA Security's documentation can be {site-url}/infra-security-docs.zip[downloaded] as a zip file.
-====
-
 INFRA Security is a framework that provides xref:features/authentication/index.adoc[authentication], xref:features/authorization/index.adoc[authorization], and xref:features/exploits/index.adoc[protection against common attacks].
-With first class support for securing both xref:servlet/index.adoc[imperative] and xref:reactive/index.adoc[reactive] applications, it is the de-facto standard for securing Spring-based applications.
+It supports both xref:servlet/index.adoc[imperative] and xref:reactive/index.adoc[reactive] applications.
 
 For a complete list of features, see the xref:features/index.adoc[Features] section of the reference.
 

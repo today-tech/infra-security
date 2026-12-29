@@ -18,7 +18,7 @@ plugins {
 
 apply plugin: 'io.spring.nohttp'
 apply plugin: 'locks'
-apply plugin: 'io.spring.convention.root'
+apply plugin: 'infra.convention.root'
 apply plugin: 'infra.security.versions.verify-dependencies-versions'
 apply plugin: 'infra.security.check-expected-branch-version'
 
@@ -51,7 +51,7 @@ allprojects {
 		apply plugin: 'io.spring.javaformat'
 		apply plugin: 'checkstyle'
 
-		pluginManager.withPlugin("io.spring.convention.checkstyle") {
+		pluginManager.withPlugin("infra.convention.checkstyle") {
 			dependencies {
 				checkstyle libs.io.spring.javaformat.spring.javaformat.checkstyle
 			}

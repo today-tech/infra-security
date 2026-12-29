@@ -50,9 +50,9 @@ Maven::
 [source,xml,role="primary",subs="attributes,verbatim"]
 ----
 <dependency>
-    <groupId>infra.security</groupId>
+    <groupId>cn.infra-tech</groupId>
     <artifactId>infra-security-oauth2-authorization-server</artifactId>
-    <version>{spring-security-version}</version>
+    <version>{infra-security-version}</version>
 </dependency>
 ----
 
@@ -61,7 +61,7 @@ Gradle::
 [[oauth2AuthorizationServer-gradle-dependency]]
 [source,gradle,role="secondary",subs="attributes,verbatim"]
 ----
-implementation "infra.security:infra-security-oauth2-authorization-server:{spring-security-version}"
+implementation "cn.infra-tech:infra-security-oauth2-authorization-server:{infra-security-version}"
 ----
 ======
 
@@ -277,9 +277,9 @@ This is a minimal configuration for getting started quickly. To understand what 
 
 <1> A INFRA Security filter chain for the xref:servlet/oauth2/authorization-server/protocol-endpoints.adoc[Protocol Endpoints].
 <2> A INFRA Security filter chain for xref:servlet/authentication/index.adoc#servlet-authentication[authentication].
-<3> An instance of {security-api-url}/infra/security/core/userdetails/UserDetailsService.html[`UserDetailsService`] for retrieving users to authenticate.
+<3> An instance of javadoc:infra.security.core.userdetails.UserDetailsService[] for retrieving users to authenticate.
 <4> An instance of xref:servlet/oauth2/authorization-server/core-model-components.adoc#oauth2AuthorizationServer-registered-client-repository[`RegisteredClientRepository`] for managing clients.
 <5> An instance of `com.nimbusds.jose.jwk.source.JWKSource` for signing access tokens.
 <6> An instance of `java.security.KeyPair` with keys generated on startup used to create the `JWKSource` above.
-<7> An instance of {security-api-url}/infra/security/oauth2/jwt/JwtDecoder.html[`JwtDecoder`] for decoding signed access tokens.
+<7> An instance of javadoc:infra.security.oauth2.jwt.JwtDecoder[] for decoding signed access tokens.
 <8> An instance of xref:servlet/oauth2/authorization-server/configuration-model.adoc#oauth2AuthorizationServer-configuring-authorization-server-settings[`AuthorizationServerSettings`] to configure INFRA Security Authorization Server.

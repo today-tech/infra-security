@@ -1,1 +1,1 @@
-apply plugin: 'io.spring.convention.spring-module'
+apply plugin: 'infra.convention.module'

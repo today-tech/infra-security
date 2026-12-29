@@ -1,5 +1,5 @@
 plugins {
-	id 'io.spring.convention.jacoco'
+	id 'infra.convention.jacoco'
 }
 
 apply plugin: 'java'

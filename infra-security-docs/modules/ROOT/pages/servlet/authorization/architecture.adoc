@@ -191,7 +191,7 @@ See examples of each in the xref:servlet/authorization/authorize-http-requests.a
 In addition to simply customizing the default instance of `AuthorizationManagerFactory`, you can provide your own implementation to fully customize the instances created by the factory and provide your own implementations.
 
 [NOTE]
-The {gh-url}/core/src/main/java/infra/security/authorization/AuthorizationManagerFactory.java[actual interface] provides default implementations for all factory methods, which allows custom implementations to only implement the methods that need to be customized.
+The {gh-url}/infra-security-core/src/main/java/infra/security/authorization/AuthorizationManagerFactory.java[actual interface] provides default implementations for all factory methods, which allows custom implementations to only implement the methods that need to be customized.
 
 [[authz-authorization-managers]]
 ==== AuthorizationManagers

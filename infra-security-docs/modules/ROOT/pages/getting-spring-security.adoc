@@ -18,15 +18,8 @@ Typically, these are done to provide improved security to match modern security 
 [[maven]]
 == Usage
 
-As most open source projects, INFRA Security deploys its dependencies as Maven artifacts, which makes them compatible with both Maven and Gradle. The following sections demonstrate how to integrate INFRA Security with these build tools, with examples for Spring Boot and standalone usage.
-
-[[getting-maven-boot]]
-[[getting-gradle-boot]]
-=== Spring Boot
-
-Spring Boot provides a `spring-boot-starter-security` starter that aggregates INFRA Security-related dependencies.
-The simplest and preferred way to use the starter is to use https://docs.spring.io/initializr/docs/current/reference/html/[Spring Initializr] by using an IDE integration in (https://joshlong.com/jl/blogPost/tech_tip_geting_started_with_spring_boot.html[Eclipse] or https://www.jetbrains.com/help/idea/spring-boot.html#d1489567e2[IntelliJ], https://github.com/AlexFalappa/nb-springboot/wiki/Quick-Tour[NetBeans]) or through https://start.spring.io.
-Alternatively, you can manually add the starter, as the following example shows:
+Import the INFRA Security bill of materials (BOM) in Maven or Gradle to use the same version of every INFRA Security module.
+For snapshot builds, also configure the <<maven-repositories,snapshot repository>>.
 
 [tabs]
 ======
@@ -34,102 +27,14 @@ Maven::
 +
 .pom.xml
 [source,xml,subs="verbatim,attributes"]
-----
-<dependencies>
-	<!-- ... other dependency elements ... -->
-	<dependency>
-		<groupId>infra.boot</groupId>
-		<artifactId>spring-boot-starter-security</artifactId>
-	</dependency>
-</dependencies>
-----
-
-Gradle::
-+
-.build.gradle
-[source,groovy]
-[subs="verbatim,attributes"]
-----
-dependencies {
-	implementation "infra.boot:spring-boot-starter-security"
-}
-----
-======
-
-Since Spring Boot provides a Maven BOM to manage dependency versions, you do not need to specify a version.
-If you wish to override the INFRA Security version, you can do so with a build property as shown below:
-
-[tabs]
-======
-Maven::
-+
-.pom.xml
-[source,xml,subs="verbatim,attributes"]
-----
-<properties>
-	<!-- ... -->
-	<spring-security.version>{spring-security-version}</spring-security.version>
-</properties>
-----
-
-Gradle::
-+
-.build.gradle
-[source,groovy]
-[subs="verbatim,attributes"]
-----
-ext['spring-security.version']='{spring-security-version}'
-----
-======
-
-Since INFRA Security makes breaking changes only in major releases, you can safely use a newer version of INFRA Security with Spring Boot.
-However, at times, you may need to update the version of Infra Framework as well.
-You can do so by adding a build property like so:
-
-[tabs]
-======
-Maven::
-+
-.pom.xml
-[source,xml,subs="verbatim,attributes"]
-----
-<properties>
-	<!-- ... -->
-	<spring.version>{spring-core-version}</spring.version>
-</properties>
-----
-
-Gradle::
-+
-.build.gradle
-[source,groovy]
-[subs="verbatim,attributes"]
-----
-ext['spring.version']='{spring-core-version}'
-----
-======
-
-If you use additional features (such as LDAP, OAuth 2, and others), you need to also include the appropriate xref:modules.adoc#modules[Project Modules and Dependencies].
-
-[[getting-maven-no-boot]]
-=== Standalone Usage (Without Spring Boot)
-
-When you use INFRA Security without Spring Boot, the preferred way is to use INFRA Security's BOM to ensure that a consistent version of INFRA Security is used throughout the entire project.
-
-[tabs]
-======
-Maven::
-+
-.pom.xml
-[source,xml,ubs="verbatim,attributes"]
 ----
 <dependencyManagement>
 	<dependencies>
 		<!-- ... other dependency elements ... -->
 		<dependency>
-			<groupId>infra.security</groupId>
+			<groupId>cn.infra-tech</groupId>
 			<artifactId>infra-security-bom</artifactId>
-			<version>{spring-security-version}</version>
+			<version>{infra-security-version}</version>
 			<type>pom</type>
 			<scope>import</scope>
 		</dependency>
@@ -143,22 +48,13 @@ Gradle::
 [source,groovy]
 [subs="verbatim,attributes"]
 ----
-plugins {
-	id "io.spring.dependency-management" version "1.0.6.RELEASE"
-}
-
-dependencyManagement {
-	imports {
-		mavenBom 'infra.security:infra-security-bom:{spring-security-version}'
-	}
+dependencies {
+	implementation platform('cn.infra-tech:infra-security-bom:{infra-security-version}')
 }
 ----
 ======
 
-[TIP]
-Spring provides a https://github.com/spring-gradle-plugins/dependency-management-plugin[`Dependency Management Plugin`] for Gradle
-
-A minimal INFRA Security Maven set of dependencies typically looks like the following example:
+For a web application, add the following dependencies without specifying individual versions:
 
 [tabs]
 ======
@@ -170,11 +66,11 @@ Maven::
 <dependencies>
 	<!-- ... other dependency elements ... -->
 	<dependency>
-		<groupId>infra.security</groupId>
+		<groupId>cn.infra-tech</groupId>
 		<artifactId>infra-security-web</artifactId>
 	</dependency>
 	<dependency>
-		<groupId>infra.security</groupId>
+		<groupId>cn.infra-tech</groupId>
 		<artifactId>infra-security-config</artifactId>
 	</dependency>
 </dependencies>
@@ -187,17 +83,16 @@ Gradle::
 [subs="verbatim,attributes"]
 ----
 dependencies {
-	implementation "infra.security:infra-security-web"
-	implementation "infra.security:infra-security-config"
+	implementation "cn.infra-tech:infra-security-web"
+	implementation "cn.infra-tech:infra-security-config"
 }
 ----
 ======
 
 If you use additional features (such as LDAP, OAuth 2, and others), you need to also include the appropriate xref:modules.adoc#modules[Project Modules and Dependencies].
 
-INFRA Security builds against Infra Framework {spring-core-version} but should generally work with any newer version of Infra Framework 5.x.
-Many users are likely to run afoul of the fact that INFRA Security's transitive dependencies resolve Infra Framework {spring-core-version}, which can cause strange classpath problems.
-The easiest way to resolve this is to use the `spring-framework-bom` within the `<dependencyManagement>` section of your `pom.xml` or your `dependencyManagement` section of your `build.gradle`.
+INFRA Security builds against Infra Framework {infra-core-version}.
+If your application also depends on Infra Framework modules, import `infra-bom` to align their versions:
 
 [tabs]
 ======
@@ -226,22 +121,11 @@ Gradle::
 [source,groovy]
 [subs="verbatim,attributes"]
 ----
-plugins {
-	id "io.spring.dependency-management" version "1.0.6.RELEASE"
-}
-
-dependencyManagement {
-	imports {
-		mavenBom 'cn.infra-tech:infra-bom:{infra-core-version}'
-	}
+dependencies {
+	implementation platform('cn.infra-tech:infra-bom:{infra-core-version}')
 }
 ----
 ======
-
-[TIP]
-Spring provides a https://github.com/spring-gradle-plugins/dependency-management-plugin[`Dependency Management Plugin`] for Gradle
-
-The preceding example ensures that all the transitive dependencies of INFRA Security use the Spring {spring-core-version} modules.
 
 [NOTE]
 ====
@@ -251,7 +135,7 @@ For additional details about how dependencies are resolved, see https://maven.ap
 
 [[maven-repositories]]
 === Maven Repositories
-All https://github.com/today-tech/today-security/wiki/Release-Schedule-Guidelines[GA releases] are deployed to Maven Central, so you need not declare additional Maven repositories in your build configuration.
+Maven uses Maven Central by default for releases.
 
 For Gradle using the `mavenCentral()` repository is sufficient for GA releases.
 
@@ -263,7 +147,7 @@ repositories {
 }
 ----
 
-If you use a SNAPSHOT version, you need to ensure that you have the Spring Snapshot repository defined:
+For a `SNAPSHOT` version, add the Central snapshot repository:
 
 [tabs]
 ======
@@ -275,9 +159,10 @@ Maven::
 <repositories>
 	<!-- ... possibly other repository elements ... -->
 	<repository>
-		<id>spring-snapshot</id>
-		<name>Spring Snapshot Repository</name>
-		<url>https://repo.spring.io/snapshot</url>
+		<id>central-snapshots</id>
+		<url>https://central.sonatype.com/repository/maven-snapshots/</url>
+		<releases><enabled>false</enabled></releases>
+		<snapshots><enabled>true</enabled></snapshots>
 	</repository>
 </repositories>
 ----
@@ -288,37 +173,8 @@ Gradle::
 [source,groovy]
 ----
 repositories {
-	maven { url 'https://repo.spring.io/snapshot' }
-}
-----
-======
-
-If you use a milestone or release candidate version, you need to ensure that you have the Spring Milestone repository defined, as the following example shows:
-
-[tabs]
-======
-Maven::
-+
-.pom.xml
-[source,xml]
-----
-<repositories>
-	<!-- ... possibly other repository elements ... -->
-	<repository>
-		<id>spring-milestone</id>
-		<name>Spring Milestone Repository</name>
-		<url>https://repo.spring.io/milestone</url>
-	</repository>
-</repositories>
-----
-
-Gradle::
-+
-.build.gradle
-[source,groovy]
-----
-repositories {
-	maven { url 'https://repo.spring.io/milestone' }
+	mavenCentral()
+	maven { url = 'https://central.sonatype.com/repository/maven-snapshots/' }
 }
 ----
 ======

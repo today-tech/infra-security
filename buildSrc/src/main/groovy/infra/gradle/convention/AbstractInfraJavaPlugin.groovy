@@ -43,18 +43,18 @@ public abstract class AbstractInfraJavaPlugin implements Plugin<Project> {
 				|| project.file("src/integration-test/groovy").exists()) {
 			pluginManager.apply(GroovyPlugin.class);
 		}
-		pluginManager.apply("io.spring.convention.repository");
+		pluginManager.apply("infra.convention.repository");
 		pluginManager.apply(EclipseWtpPlugin);
 		pluginManager.apply(IdeaPlugin);
 		pluginManager.apply(PropDepsPlugin);
 		pluginManager.apply(PropDepsEclipsePlugin);
 		pluginManager.apply(PropDepsIdeaPlugin);
-		pluginManager.apply("io.spring.convention.tests-configuration");
-		pluginManager.apply("io.spring.convention.integration-test");
-		pluginManager.apply("io.spring.convention.javadoc-options");
-		pluginManager.apply("io.spring.convention.checkstyle");
+		pluginManager.apply("infra.convention.tests-configuration");
+		pluginManager.apply("infra.convention.integration-test");
+		pluginManager.apply("infra.convention.javadoc-options");
+		pluginManager.apply("infra.convention.checkstyle");
 		pluginManager.apply(CopyPropertiesPlugin);
-		pluginManager.apply("io.spring.convention.eclipse");
+		pluginManager.apply("infra.convention.eclipse");
 
 		project.jar {
 			manifest.attributes["Created-By"] =
