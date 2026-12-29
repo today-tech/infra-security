@@ -21,7 +21,6 @@ package infra.security.cas.util;
 
 import org.apereo.cas.client.Protocol;
 import org.apereo.cas.client.proxy.ProxyGrantingTicketStorage;
-
 import org.apereo.cas.client.util.CommonUtils;
 import org.apereo.cas.client.util.URIBuilder;
 import org.slf4j.Logger;
@@ -35,8 +34,8 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 
+import infra.http.uri.UriUtils;
 import infra.web.ServerHttpExchange;
-import infra.web.util.UriUtils;
 
 import static infra.http.HttpMethod.POST;
 
