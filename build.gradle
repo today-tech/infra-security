@@ -1,19 +1,7 @@
 import infra.gradle.IncludeRepoTask
 
-buildscript {
-	dependencies {
-		classpath libs.io.spring.javaformat.spring.javaformat.gradle.plugin
-		classpath libs.io.spring.nohttp.nohttp.gradle
-		classpath libs.io.freefair.gradle.aspectj.plugin
-		classpath libs.com.netflix.nebula.nebula.project.plugin
-	}
-	repositories {
-		maven { url='https://plugins.gradle.org/m2/' }
-	}
-}
-
 plugins {
-	alias(libs.plugins.org.gradle.wrapper.upgrade)
+	id 'org.gradle.wrapper-upgrade' version '0.12'
 	id 'cn.infra-tech.maven-central-publishing' version '0.0.2' apply false
 }
 
@@ -80,15 +68,6 @@ allprojects {
 	if (!['infra-security-bom', 'infra-security-docs'].contains(project.name)) {
 		apply plugin: 'io.spring.javaformat'
 		apply plugin: 'checkstyle'
-
-		pluginManager.withPlugin("infra.convention.checkstyle") {
-			dependencies {
-				checkstyle libs.io.spring.javaformat.spring.javaformat.checkstyle
-			}
-			checkstyle {
-				toolVersion = '8.34'
-			}
-		}
 
 		if (project.name.contains('sample')) {
 			tasks.whenTaskAdded { task ->

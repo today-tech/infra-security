@@ -11,7 +11,7 @@ dependencies {
 	api(project(':infra-security-core'))
 	testImplementation 'org.junit.jupiter:junit-jupiter'
 	testImplementation 'org.mockito:mockito-junit-jupiter'
-	testImplementation libs.org.assertj.assertj.core
+	testImplementation 'org.assertj:assertj-core'
 
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

@@ -50,7 +50,7 @@ dependencies {
   optional 'cn.infra-tech:infra-tx'
   optional 'cn.infra-tech:infra-webmvc'
   optional 'tools.jackson.core:jackson-databind'
-  optional libs.webauthn4j.core
+  optional 'com.webauthn4j:webauthn4j-core'
 
   testImplementation project(path: ':infra-security-core', configuration: 'tests')
   testImplementation 'io.projectreactor:reactor-test'

@@ -61,51 +61,37 @@ configurations {
 }
 
 dependencies {
-  implementation(platform("cn.infra-tech:infra-bom:$infraVersion"))
-  implementation "cn.infra-tech:infra-core"
-  implementation "cn.infra-tech:infra-gradle-plugin"
-}
+	implementation platform("cn.infra-tech:infra-bom:$infraVersion")
+	implementation 'cn.infra-tech:infra-core'
+	implementation 'cn.infra-tech:infra-gradle-plugin'
 
-dependencies {
-	implementation platform(libs.io.projectreactor.reactor.bom)
-
-//	implementation libs.spring.nullability
-	implementation libs.com.google.code.gson.gson
-	implementation libs.com.thaiopensource.trag
-	implementation libs.net.sourceforge.saxon.saxon
-	implementation libs.org.yaml.snakeyaml
 	implementation localGroovy()
+	implementation 'io.freefair.gradle:aspectj-plugin:8.14.4'
+	implementation 'io.github.gradle-nexus:publish-plugin:2.0.0'
+	implementation 'io.spring.javaformat:spring-javaformat-gradle-plugin:0.0.47'
+	implementation 'io.spring.nohttp:nohttp-gradle:0.0.11'
+	implementation 'org.hidetake:gradle-ssh-plugin:2.10.1'
+	implementation 'org.jfrog.buildinfo:build-info-extractor-gradle:6.0.4'
+	implementation 'org.sonarsource.scanner.gradle:sonarqube-gradle-plugin:2.8.0.1969'
 
-	implementation libs.io.github.gradle.nexus.publish.plugin
-	implementation 'io.projectreactor:reactor-core'
-	implementation libs.org.gretty.gretty
-	implementation libs.com.github.ben.manes.gradle.versions.plugin
-	implementation libs.com.github.spullara.mustache.java.compiler
-	implementation libs.io.spring.javaformat.spring.javaformat.gradle.plugin
-	implementation libs.io.spring.nohttp.nohttp.gradle
-	implementation (libs.net.sourceforge.htmlunit) {
+	implementation 'com.github.spullara.mustache.java:compiler:0.9.14'
+	implementation 'com.squareup.okhttp3:okhttp:3.14.9'
+	implementation 'commons-io:commons-io:2.14.0'
+	implementation('net.sourceforge.htmlunit:htmlunit:2.70.0') {
 		exclude group: 'org.eclipse.jetty.websocket', module: 'websocket-client'
 	}
-	implementation libs.org.hidetake.gradle.ssh.plugin
-	implementation libs.org.jfrog.buildinfo.build.info.extractor.gradle
-	implementation libs.org.sonarsource.scanner.gradle.sonarqube.gradle.plugin
-	implementation libs.com.squareup.okhttp3.okhttp
-	implementation libs.io.spring.security.release.plugin
 
-	testImplementation platform(libs.org.junit.junit.bom)
-	testImplementation platform(libs.org.mockito.mockito.bom)
-	testImplementation "org.junit.jupiter:junit-jupiter-api"
-	testImplementation "org.junit.jupiter:junit-jupiter-params"
-	testImplementation "org.junit.jupiter:junit-jupiter-engine"
-	testImplementation libs.org.apache.commons.commons.io
-	testImplementation libs.org.assertj.assertj.core
+	testImplementation platform('org.junit:junit-bom:6.1.0')
+	testImplementation platform('org.mockito:mockito-bom:5.23.0')
+	testImplementation 'junit:junit:4.13.2'
+	testImplementation 'org.junit.jupiter:junit-jupiter-api'
+	testImplementation 'org.assertj:assertj-core:3.27.7'
 	testImplementation 'org.mockito:mockito-core'
 	testImplementation 'org.mockito:mockito-junit-jupiter'
-	testImplementation libs.com.squareup.okhttp3.mockwebserver
 
+	testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
-
 
 tasks.named('test', Test).configure {
 	onlyIf { !project.hasProperty("buildSrc.skipTests") }

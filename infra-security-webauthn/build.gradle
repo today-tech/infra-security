@@ -12,7 +12,7 @@ dependencies {
 	api 'cn.infra-tech:infra-core'
 	api 'cn.infra-tech:infra-beans'
 	api 'cn.infra-tech:infra-webmvc'
-	api libs.webauthn4j.core
+	api 'com.webauthn4j:webauthn4j-core'
 
 	optional 'cn.infra-tech:infra-jdbc'
 	optional 'cn.infra-tech:infra-tx'

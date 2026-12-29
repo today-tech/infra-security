@@ -11,14 +11,14 @@ dependencies {
 	implementation project(':infra-security-kerberos-core')
 	implementation project(':infra-security-kerberos-web')
 	api('cn.infra-tech:infra-restclient')
-	api libs.org.apache.httpcomponents.httpclient
+	api 'org.apache.httpcomponents.client5:httpclient5'
 	optional project(':infra-security-ldap')
 	testImplementation project(':infra-security-kerberos-test')
 	testImplementation 'cn.infra-tech:infra-test'
 	testImplementation project(':infra-security-config')
 	testImplementation 'org.junit.jupiter:junit-jupiter'
 	testImplementation 'org.mockito:mockito-junit-jupiter'
-	testImplementation libs.org.assertj.assertj.core
+	testImplementation 'org.assertj:assertj-core'
 	testImplementation 'com.squareup.okhttp3:mockwebserver'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

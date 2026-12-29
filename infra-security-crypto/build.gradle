@@ -9,7 +9,7 @@ dependencies {
 	management platform(project(":infra-security-dependencies"))
   optional 'cn.infra-tech:infra-core'
 	optional 'org.bouncycastle:bcpkix-jdk18on'
-	optional libs.com.password4j.password4j
+	optional 'com.password4j:password4j'
 
 	testFixturesImplementation "org.assertj:assertj-core"
 

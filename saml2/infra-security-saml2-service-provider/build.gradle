@@ -89,13 +89,6 @@ dependencies {
 		exclude group: 'commons-logging', module: 'commons-logging'
 	}
 
-	opensamlFiveMain (libs.org.opensaml.opensaml5.saml.api)  {
-		exclude group: 'commons-logging', module: 'commons-logging'
-	}
-	opensamlFiveMain (libs.org.opensaml.opensaml5.saml.api)  {
-		exclude group: 'commons-logging', module: 'commons-logging'
-	}
-
 	optional 'cn.infra-tech:infra-jdbc'
 	optional 'cn.infra-tech:infra-webmvc'
 	optional 'tools.jackson.core:jackson-databind'
@@ -109,8 +102,7 @@ dependencies {
 	testImplementation "org.junit.jupiter:junit-jupiter-engine"
 	testImplementation "org.mockito:mockito-core"
 	testImplementation "org.mockito:mockito-junit-jupiter"
-	mockitoAgent platform(libs.org.mockito.mockito.bom)
-	mockitoAgent("org.mockito:mockito-core") { transitive = false }
+	mockitoAgent('org.mockito:mockito-core:5.23.0') { transitive = false }
 	testImplementation "cn.infra-tech:infra-test"
 
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

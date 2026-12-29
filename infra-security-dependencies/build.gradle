@@ -7,81 +7,49 @@ javaPlatform {
   allowDependencies()
 }
 
-def infraVersion() {
-  Properties properties = new Properties()
-  file("$rootDir/buildSrc/gradle.properties").withReader {
-    properties.load(it)
-  }
-  return properties['infraVersion']
-}
-
 dependencies {
-  var version = infraVersion()
-  api(platform("cn.infra-tech:infra-bom:$version"))
-  api(platform("cn.infra-tech:infra-dependencies:$version"))
+  api platform("cn.infra-tech:infra-bom:$infraVersion")
+  api platform("cn.infra-tech:infra-dependencies:$infraVersion")
 
-  if (project.hasProperty("isOverrideVersionCatalog")) {
-    def reactorVersion = project.property("reactorVersion")
+  if (project.hasProperty('reactorVersion')) {
     api platform("io.projectreactor:reactor-bom:$reactorVersion")
-  } else {
-    api platform(libs.io.projectreactor.reactor.bom)
   }
 
-  api platform(libs.io.rsocket.rsocket.bom)
-  api platform(libs.org.junit.junit.bom)
-  api platform(libs.org.mockito.mockito.bom)
-  api platform(libs.tools.jackson.jackson.bom)
   constraints {
-    api libs.ch.qos.logback.logback.classic
-    api libs.com.google.inject.guice
-    api libs.com.nimbusds.nimbus.jose.jwt
-    api libs.com.nimbusds.oauth2.oidc.sdk
-    api libs.com.squareup.okhttp3.mockwebserver
-    api libs.com.squareup.okhttp3.okhttp
-    api "com.unboundid:unboundid-ldapsdk:$unboundidLdapSdkVersion"
-    api libs.commons.collections
-    api libs.io.mockk
-    api libs.io.micrometer.context.propagation
-    api libs.io.micrometer.micrometer.observation
-    api libs.jakarta.annotation.jakarta.annotation.api
-    api libs.jakarta.inject.jakarta.inject.api
-    api libs.jakarta.xml.bind.jakarta.xml.bind.api
-    api libs.jakarta.persistence.jakarta.persistence.api
-    api libs.jakarta.websocket.jakarta.websocket.api
-    api libs.jakarta.websocket.jakarta.websocket.client.api
-    api libs.ldapsdk
-    api libs.net.sourceforge.htmlunit
-    api libs.org.htmlunit.htmlunit
-    api libs.org.apache.httpcomponents.httpclient
-    api libs.org.aspectj.aspectjrt
-    api libs.org.aspectj.aspectjweaver
-    api libs.org.assertj.assertj.core
-    api libs.org.bouncycastle.bcpkix.jdk15on
-    api libs.org.bouncycastle.bcprov.jdk15on
-    api libs.org.eclipse.jetty.jetty.server
-    api libs.org.eclipse.jetty.jetty.servlet
-    api libs.org.hamcrest
-    api libs.org.hibernate.orm.hibernate.core
-    api libs.org.hsqldb
-    api libs.com.jayway.jsonpath.json.path
-    api libs.org.apereo.cas.client.cas.client.core
-    api libs.org.opensaml.opensaml5.saml.api
-    api libs.org.opensaml.opensaml5.saml.impl
-    api libs.org.python.jython
-    api libs.org.seleniumhq.selenium.htmlunit.driver
-    api libs.org.seleniumhq.selenium.selenium.java
-    api libs.org.seleniumhq.selenium.selenium.support
-    api libs.org.skyscreamer.jsonassert
-    api libs.org.slf4j.log4j.over.slf4j
-    api libs.org.slf4j.slf4j.api
-    api libs.org.synchronoss.cloud.nio.multipart.parser
-    api libs.org.apache.maven.resolver.maven.resolver.connector.basic
-    api libs.org.apache.maven.resolver.maven.resolver.impl
-    api libs.org.apache.maven.resolver.maven.resolver.transport.http
-    api libs.org.apache.maven.maven.resolver.provider
-    api libs.org.instancio.instancio.junit
-    api libs.com.password4j.password4j
+    def bouncyCastleVersion = '1.84'
+    def jettyVersion = '11.0.26'
+    def mavenResolverVersion = '1.9.27'
+    def openSamlVersion = '5.2.2'
 
-    api("cn.infra-tech:infra-ldap-core:1.0-SNAPSHOT")
+    api 'cn.infra-tech:infra-ldap-core:1.0-SNAPSHOT'
+    api 'com.jayway.jsonpath:json-path:2.10.0'
+    api "com.nimbusds:nimbus-jose-jwt:$nimbusJoseJwtVersion"
+    api "com.nimbusds:oauth2-oidc-sdk:$oauth2OidcSdkVersion"
+    api 'com.password4j:password4j:1.8.4'
+    api "com.unboundid:unboundid-ldapsdk:$unboundidLdapSdkVersion"
+    api 'com.webauthn4j:webauthn4j-core:0.31.5.RELEASE'
+    api 'commons-collections:commons-collections:3.2.2'
+    api 'io.micrometer:context-propagation:1.2.1'
+    api 'io.mockk:mockk:1.14.9'
+    api 'jakarta.xml.bind:jakarta.xml.bind-api:4.0.5'
+    api 'ldapsdk:ldapsdk:4.1'
+    api 'org.apache.httpcomponents.client5:httpclient5:5.6.1'
+    api 'org.apache.kerby:kerb-simplekdc:2.1.1'
+    api 'org.apache.maven:maven-resolver-provider:3.9.16'
+    api "org.apache.maven.resolver:maven-resolver-connector-basic:$mavenResolverVersion"
+    api "org.apache.maven.resolver:maven-resolver-impl:$mavenResolverVersion"
+    api "org.apache.maven.resolver:maven-resolver-transport-http:$mavenResolverVersion"
+    api 'org.apereo.cas.client:cas-client-core:4.1.1'
+    api "org.bouncycastle:bcpkix-jdk18on:$bouncyCastleVersion"
+    api "org.bouncycastle:bcprov-jdk18on:$bouncyCastleVersion"
+    api "org.eclipse.jetty:jetty-server:$jettyVersion"
+    api "org.eclipse.jetty:jetty-servlet:$jettyVersion"
+    api 'org.hsqldb:hsqldb:2.7.4'
+    api 'org.instancio:instancio-junit:3.7.1'
+    api "org.opensaml:opensaml-saml-api:$openSamlVersion"
+    api "org.opensaml:opensaml-saml-impl:$openSamlVersion"
+    api 'org.python:jython:2.5.3'
+    api 'org.skyscreamer:jsonassert:1.5.3'
+    api 'org.synchronoss.cloud:nio-multipart-parser:1.1.0'
   }
 }

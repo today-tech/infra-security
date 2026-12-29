@@ -73,7 +73,7 @@ dependencies {
   testImplementation 'jakarta.xml.bind:jakarta.xml.bind-api'
   testImplementation 'jakarta.websocket:jakarta.websocket-api'
   testImplementation 'jakarta.websocket:jakarta.websocket-client-api'
-  testImplementation 'ldapsdk:ldapsdk:4.1'
+  testImplementation 'ldapsdk:ldapsdk'
   testImplementation('org.htmlunit:htmlunit') {
     exclude group: 'commons-logging', module: 'commons-logging'
     exclude group: 'xml-apis', module: 'xml-apis'
@@ -109,9 +109,9 @@ dependencies {
   testImplementation('org.apache.maven.resolver:maven-resolver-transport-http') {
     exclude group: "org.slf4j", module: "jcl-over-slf4j"
   }
-  testImplementation libs.org.instancio.instancio.junit
-  testImplementation libs.org.eclipse.jetty.jetty.server
-  testImplementation libs.org.eclipse.jetty.jetty.servlet
+  testImplementation 'org.instancio:instancio-junit'
+  testImplementation 'org.eclipse.jetty:jetty-server'
+  testImplementation 'org.eclipse.jetty:jetty-servlet'
 
   testRuntimeOnly 'org.hsqldb:hsqldb'
   testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

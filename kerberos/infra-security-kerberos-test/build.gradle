@@ -8,13 +8,13 @@ description = 'INFRA Security Kerberos Test'
 
 dependencies {
 	management platform(project(":infra-security-dependencies"))
-	api libs.org.apache.kerby.simplekdc
+	api 'org.apache.kerby:kerb-simplekdc'
 	api 'org.junit.jupiter:junit-jupiter'
 	api 'cn.infra-tech:infra-core'
 
 	testImplementation 'cn.infra-tech:infra-test'
 	testImplementation 'org.mockito:mockito-junit-jupiter'
-	testImplementation libs.org.assertj.assertj.core
+	testImplementation 'org.assertj:assertj-core'
 
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
