@@ -112,12 +112,13 @@ message_file=ARGV[0]
 forward_merges = find_forward_merges(message_file)
 exit 0 unless forward_merges
 
-$log.debug "Loading config from ~/.spring-boot/forward_merge.yml"
-config = YAML.load_file(File.join(Dir.home, '.spring-boot', 'forward-merge.yml'))
+config_path = File.join(Dir.home, '.infra-security', 'forward-merge.yml')
+$log.debug "Loading config from #{config_path}"
+config = YAML.load_file(config_path)
 username = config['github']['credentials']['username']
 password = config['github']['credentials']['password']
 dry_run = config['dry_run']
-repository = 'spring-projects/spring-security'
+repository = 'today-tech/infra-security'
 
 forward_merges.each do |forward_merge|
   existing_issue = get_issue(username, password, repository, forward_merge.issue)

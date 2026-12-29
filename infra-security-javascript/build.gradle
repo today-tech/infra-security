@@ -32,7 +32,7 @@ tasks.named('check') {
 
 tasks.register('dist', Zip) {
     dependsOn 'npm_run_assemble'
-    from 'build/dist/spring-security.js'
+    from 'build/dist/infra-security-webauthn.js'
     into 'infra/security'
 }
 

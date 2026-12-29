@@ -1,16 +1,16 @@
 {
-  "name": "@springprojects/infra-security-webauthn",
+  "name": "@today-tech/infra-security-webauthn",
   "version": "1.0.0-alpha.9",
   "description": "WebAuthN JS library for INFRA Security",
-  "license": "ASL-2.0",
-  "author": "????",
+  "license": "Apache-2.0",
+  "author": "INFRA Security contributors",
   "contributors": [
     "Rob Winch <rwinch@users.noreply.github.com>",
     "Daniel Garnier-Moiroux <git@garnier.wf>"
   ],
-  "repository": "github:spring-projects/spring-security",
+  "repository": "github:today-tech/infra-security",
   "bugs": {
-    "url": "https://github.com/today-tech/today-security/issues"
+    "url": "https://github.com/today-tech/infra-security/issues"
   },
   "engines": {
     "node": ">=20.0.0"
