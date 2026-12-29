@@ -24,11 +24,7 @@ class RepositoryConventionPlugin implements Plugin<Project> {
 	@Override
 	void apply(Project project) {
 		String[] forceMavenRepositories = ((String) project.findProperty("forceMavenRepositories"))?.split(',')
-		boolean isImplicitSnapshotRepository = forceMavenRepositories == null && Utils.isSnapshot(project)
-		boolean isImplicitMilestoneRepository = forceMavenRepositories == null && Utils.isMilestone(project)
-
-		boolean isSnapshot = isImplicitSnapshotRepository || forceMavenRepositories?.contains('snapshot')
-		boolean isMilestone = isImplicitMilestoneRepository || forceMavenRepositories?.contains('milestone')
+		boolean isSnapshot = forceMavenRepositories == null ? Utils.isSnapshot(project) : forceMavenRepositories.contains('snapshot')
 
 		project.repositories {
 			if (forceMavenRepositories?.contains('local')) {
@@ -43,42 +39,12 @@ class RepositoryConventionPlugin implements Plugin<Project> {
 				}
 			}
 			mavenCentral()
-			if (isSnapshot) {
+			if (isSnapshot && !findByName('central-snapshots')) {
 				maven {
-					name = 'artifactory-snapshot'
-					if (project.hasProperty('artifactoryUsername')) {
-						credentials {
-							username project.artifactoryUsername
-							password project.artifactoryPassword
-						}
-					}
-					url = 'https://repo.spring.io/snapshot/'
+					name = 'central-snapshots'
+					url = 'https://central.sonatype.com/repository/maven-snapshots/'
+					mavenContent { snapshotsOnly() }
 				}
-			}
-			if (isSnapshot || isMilestone) {
-				maven {
-					name = 'artifactory-milestone'
-					if (project.hasProperty('artifactoryUsername')) {
-						credentials {
-							username project.artifactoryUsername
-							password project.artifactoryPassword
-						}
-					}
-					url = 'https://repo.spring.io/milestone/'
-				}
-			}
-			maven {
-				name = 'artifactory-release'
-				if (project.hasProperty('artifactoryUsername')) {
-					credentials {
-						username project.artifactoryUsername
-						password project.artifactoryPassword
-					}
-				}
-				content {
-					excludeGroup('net.minidev')
-				}
-				url = 'https://repo.spring.io/release/'
 			}
 			forceMavenRepositories.findAll { it.startsWith('https://') || it.startsWith('file://') }.each { mavenUrl ->
 				maven {

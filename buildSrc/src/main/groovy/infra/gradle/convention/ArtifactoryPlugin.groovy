@@ -15,6 +15,7 @@
  */
 package infra.gradle.convention
 
+import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.publish.maven.plugins.MavenPublishPlugin
@@ -47,8 +48,6 @@ class ArtifactoryPlugin implements Plugin<Project> {
 
 	private static final String ARTIFACTORY_VCS_REVISION = "ARTIFACTORY_VCS_REVISION"
 
-	private static final String DEFAULT_ARTIFACTORY_URL = "https://repo.spring.io"
-
 	private static final String DEFAULT_ARTIFACTORY_SNAPSHOT_REPOSITORY = "libs-snapshot-local"
 
 	private static final String DEFAULT_ARTIFACTORY_MILESTONE_REPOSITORY = "libs-milestone-local"
@@ -57,12 +56,17 @@ class ArtifactoryPlugin implements Plugin<Project> {
 
 	@Override
 	void apply(Project project) {
+		String artifactoryUrl = project.providers.environmentVariable(ARTIFACTORY_URL_NAME).orNull?.trim()
+		if (!artifactoryUrl) {
+			project.tasks.register('artifactoryPublish') {
+				doLast { throw new GradleException('Set ARTIFACTORY_URL to publish to Artifactory.') }
+			}
+			return
+		}
 		project.plugins.apply('com.jfrog.artifactory')
-		String name = Utils.getProjectName(project);
 		boolean isSnapshot = Utils.isSnapshot(project);
 		boolean isMilestone = Utils.isMilestone(project);
 		Map<String, String> env = System.getenv()
-		String artifactoryUrl = env.getOrDefault(ARTIFACTORY_URL_NAME, DEFAULT_ARTIFACTORY_URL)
 		String snapshotRepository = env.getOrDefault(ARTIFACTORY_SNAPSHOT_REPOSITORY, DEFAULT_ARTIFACTORY_SNAPSHOT_REPOSITORY)
 		String milestoneRepository = env.getOrDefault(ARTIFACTORY_MILESTONE_REPOSITORY, DEFAULT_ARTIFACTORY_MILESTONE_REPOSITORY)
 		String releaseRepository = env.getOrDefault(ARTIFACTORY_RELEASE_REPOSITORY, DEFAULT_ARTIFACTORY_RELEASE_REPOSITORY)

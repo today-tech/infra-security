@@ -49,12 +49,12 @@ public class RepositoryConventionPluginTests {
 	}
 
 	@Test
-	public void applyWhenIsMilestoneThenShouldIncludeMilestoneRepo() {
+	public void applyWhenIsMilestoneThenUsesMavenCentral() {
 		this.project.setVersion("1.0.0.M1");
 		this.project.getPluginManager().apply(RepositoryConventionPlugin.class);
 
 		RepositoryHandler repositories = this.project.getRepositories();
-		assertMilestoneRepository(repositories); // milestone
+		assertReleaseRepository(repositories);
 	}
 
 	@Test
@@ -70,7 +70,7 @@ public class RepositoryConventionPluginTests {
 	public void applyWhenIsSnapshotWithForceReleaseThenShouldOnlyIncludeReleaseRepo() {
 		this.project.getExtensions().getByType(ExtraPropertiesExtension.class)
 				.set("forceMavenRepositories", "release");
-		this.project.setVersion("1.0.0.RELEASE");
+		this.project.setVersion("1.0.0-SNAPSHOT");
 		this.project.getPluginManager().apply(RepositoryConventionPlugin.class);
 
 		RepositoryHandler repositories = this.project.getRepositories();
@@ -78,14 +78,14 @@ public class RepositoryConventionPluginTests {
 	}
 
 	@Test
-	public void applyWhenIsReleaseWithForceMilestoneThenShouldIncludeMilestoneRepo() {
+	public void applyWhenIsReleaseWithForceMilestoneThenUsesMavenCentral() {
 		this.project.getExtensions().getByType(ExtraPropertiesExtension.class)
 				.set("forceMavenRepositories", "milestone");
 		this.project.setVersion("1.0.0.RELEASE");
 		this.project.getPluginManager().apply(RepositoryConventionPlugin.class);
 
 		RepositoryHandler repositories = this.project.getRepositories();
-		assertMilestoneRepository(repositories);
+		assertReleaseRepository(repositories);
 	}
 
 	@Test
@@ -107,46 +107,35 @@ public class RepositoryConventionPluginTests {
 		this.project.getPluginManager().apply(RepositoryConventionPlugin.class);
 
 		RepositoryHandler repositories = this.project.getRepositories();
-		assertThat(repositories).hasSize(4);
+		assertThat(repositories).hasSize(3);
 		assertThat((repositories.get(0)).getName()).isEqualTo("MavenLocal");
 	}
 
 	@Test
-	public void applyWhenIsReleaseWithForceMilestoneAndLocalThenShouldIncludeMilestoneAndLocalRepos() {
+	public void applyWhenLocalAndCustomRepositoriesAreRequestedIncludesBoth() {
 		this.project.getExtensions().getByType(ExtraPropertiesExtension.class)
-				.set("forceMavenRepositories", "milestone,local");
+				.set("forceMavenRepositories", "local,https://example.org/maven/");
 		this.project.setVersion("1.0.0.RELEASE");
 		this.project.getPluginManager().apply(RepositoryConventionPlugin.class);
 
 		RepositoryHandler repositories = this.project.getRepositories();
-		assertThat(repositories).hasSize(5);
+		assertThat(repositories).hasSize(4);
 		assertThat((repositories.get(0)).getName()).isEqualTo("MavenLocal");
+		assertThat(((MavenArtifactRepository) repositories.get(3)).getUrl().toString())
+				.isEqualTo("https://example.org/maven/");
 	}
 
 	private void assertSnapshotRepository(RepositoryHandler repositories) {
-		assertThat(repositories).extracting(ArtifactRepository::getName).hasSize(5);
-		assertThat(((MavenArtifactRepository) repositories.get(1)).getUrl().toString())
-				.isEqualTo("https://repo.maven.apache.org/maven2/");
+		assertThat(repositories).extracting(ArtifactRepository::getName)
+				.containsExactly("shibboleth", "MavenRepo", "central-snapshots");
 		assertThat(((MavenArtifactRepository) repositories.get(2)).getUrl().toString())
-				.isEqualTo("https://repo.spring.io/snapshot/");
-		assertThat(((MavenArtifactRepository) repositories.get(3)).getUrl().toString())
-				.isEqualTo("https://repo.spring.io/milestone/");
-	}
-
-	private void assertMilestoneRepository(RepositoryHandler repositories) {
-		assertThat(repositories).extracting(ArtifactRepository::getName).hasSize(4);
-		assertThat(((MavenArtifactRepository) repositories.get(1)).getUrl().toString())
-				.isEqualTo("https://repo.maven.apache.org/maven2/");
-		assertThat(((MavenArtifactRepository) repositories.get(2)).getUrl().toString())
-				.isEqualTo("https://repo.spring.io/milestone/");
+				.isEqualTo("https://central.sonatype.com/repository/maven-snapshots/");
 	}
 
 	private void assertReleaseRepository(RepositoryHandler repositories) {
-		assertThat(repositories).extracting(ArtifactRepository::getName).hasSize(3);
+		assertThat(repositories).extracting(ArtifactRepository::getName).containsExactly("shibboleth", "MavenRepo");
 		assertThat(((MavenArtifactRepository) repositories.get(1)).getUrl().toString())
 				.isEqualTo("https://repo.maven.apache.org/maven2/");
-		assertThat(((MavenArtifactRepository) repositories.get(2)).getUrl().toString())
-				.isEqualTo("https://repo.spring.io/release/");
 	}
 
 }
