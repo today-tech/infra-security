@@ -174,7 +174,7 @@ public class OAuth2LoginConfigurerTests {
   @Autowired(required = false)
   SecurityContextRepository securityContextRepository;
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired(required = false)
   MockMvc mvc;
@@ -643,7 +643,7 @@ public class OAuth2LoginConfigurerTests {
 
   @Test
   public void logoutWhenUsingOidcLogoutHandlerThenRedirects() throws Exception {
-    this.spring.register(OAuth2LoginConfigWithOidcLogoutSuccessHandler.class).autowire();
+    this.infra.register(OAuth2LoginConfigWithOidcLogoutSuccessHandler.class).autowire();
     OAuth2AuthenticationToken token = new OAuth2AuthenticationToken(TestOidcUsers.create(),
             AuthorityUtils.NO_AUTHORITIES, "registration-id");
     this.mvc.perform(post("/logout").with(authentication(token)).with(csrf()))
@@ -652,17 +652,17 @@ public class OAuth2LoginConfigurerTests {
 
   @Test
   public void configureWhenOidcSessionRegistryThenUses() {
-    this.spring.register(OAuth2LoginWithOidcSessionRegistry.class).autowire();
-    OidcSessionRegistry registry = this.spring.getContext().getBean(OidcSessionRegistry.class);
-    this.spring.getContext().publishEvent(new HttpSessionDestroyedEvent(this.request.getSession()));
+    this.infra.register(OAuth2LoginWithOidcSessionRegistry.class).autowire();
+    OidcSessionRegistry registry = this.infra.getContext().getBean(OidcSessionRegistry.class);
+    this.infra.getContext().publishEvent(new HttpSessionDestroyedEvent(this.request.getSession()));
     verify(registry).removeSessionInformation(this.request.getSession().getId());
   }
 
   // gh-14558
   @Test
   public void oauth2LoginWhenDefaultsThenNoOidcSessionRegistry() {
-    this.spring.register(OAuth2LoginConfig.class).autowire();
-    DelegatingApplicationListener listener = this.spring.getContext().getBean(DelegatingApplicationListener.class);
+    this.infra.register(OAuth2LoginConfig.class).autowire();
+    DelegatingApplicationListener listener = this.infra.getContext().getBean(DelegatingApplicationListener.class);
     List<SmartApplicationListener> listeners = (List<SmartApplicationListener>) ReflectionTestUtils
             .getField(listener, "listeners");
     assertThat(listeners.stream()
@@ -672,7 +672,7 @@ public class OAuth2LoginConfigurerTests {
 
   @Test
   public void oidcLoginWhenOAuth2ClientBeansConfiguredThenNotShared() throws Exception {
-    this.spring.register(OAuth2LoginConfigWithOAuth2Client.class, JwtDecoderFactoryConfig.class).autowire();
+    this.infra.register(OAuth2LoginConfigWithOAuth2Client.class, JwtDecoderFactoryConfig.class).autowire();
     OAuth2AuthorizationRequest authorizationRequest = createOAuth2AuthorizationRequest("openid");
     this.authorizationRequestRepository.saveAuthorizationRequest(authorizationRequest, new MockServerHttpExchange(request, response));
     this.request.setParameter("code", "code123");
@@ -683,9 +683,9 @@ public class OAuth2LoginConfigurerTests {
             .getAuthentication();
     SecurityAssertions.assertThat(authentication).hasAuthority("OIDC_USER").isInstanceOf(OidcUserAuthority.class);
     // Ensure shared objects set for OAuth2 Client are not used
-    ClientRegistrationRepository clientRegistrationRepository = this.spring.getContext()
+    ClientRegistrationRepository clientRegistrationRepository = this.infra.getContext()
             .getBean(ClientRegistrationRepository.class);
-    OAuth2AuthorizedClientRepository authorizedClientRepository = this.spring.getContext()
+    OAuth2AuthorizedClientRepository authorizedClientRepository = this.infra.getContext()
             .getBean(OAuth2AuthorizedClientRepository.class);
     verifyNoInteractions(clientRegistrationRepository, authorizedClientRepository);
   }

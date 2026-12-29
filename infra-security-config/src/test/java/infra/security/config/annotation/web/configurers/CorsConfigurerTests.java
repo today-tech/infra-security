@@ -16,8 +16,6 @@
 
 package infra.security.config.annotation.web.configurers;
 
-import com.google.common.net.HttpHeaders;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -28,6 +26,7 @@ import infra.beans.factory.BeanCreationException;
 import infra.beans.factory.annotation.Autowired;
 import infra.context.annotation.Bean;
 import infra.context.annotation.Configuration;
+import infra.http.HttpHeaders;
 import infra.http.HttpMethod;
 import infra.security.config.annotation.web.builders.HttpSecurity;
 import infra.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -61,7 +60,7 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 @ExtendWith(InfraTestContextExtension.class)
 public class CorsConfigurerTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   MockMvc mvc;
@@ -69,7 +68,7 @@ public class CorsConfigurerTests {
   @Test
   public void configureWhenNoMvcThenException() {
     assertThatExceptionOfType(BeanCreationException.class)
-            .isThrownBy(() -> this.spring.register(DefaultCorsConfig.class).autowire())
+            .isThrownBy(() -> this.infra.register(DefaultCorsConfig.class).autowire())
             .withMessageContaining(
                     "Please ensure that you are using `@EnableWebMvc`, are publishing a `WebMvcConfigurer`, "
                             + "or are publishing a `CorsConfigurationSource` bean.");
@@ -77,7 +76,7 @@ public class CorsConfigurerTests {
 
   @Test
   public void getWhenCrossOriginAnnotationThenRespondsWithCorsHeaders() throws Exception {
-    this.spring.register(MvcCorsConfig.class).autowire();
+    this.infra.register(MvcCorsConfig.class).autowire();
     this.mvc.perform(get("/").header(HttpHeaders.ORIGIN, "https://example.com"))
             .andExpect(header().exists("Access-Control-Allow-Origin"))
             .andExpect(header().exists("X-Content-Type-Options"));
@@ -85,10 +84,10 @@ public class CorsConfigurerTests {
 
   @Test
   public void optionsWhenCrossOriginAnnotationThenRespondsWithCorsHeaders() throws Exception {
-    this.spring.register(MvcCorsConfig.class).autowire();
+    this.infra.register(MvcCorsConfig.class).autowire();
     this.mvc
             .perform(options("/")
-                    .header(infra.http.HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.POST.name())
+                    .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.POST.name())
                     .header(HttpHeaders.ORIGIN, "https://example.com"))
             .andExpect(status().isOk())
             .andExpect(header().exists("Access-Control-Allow-Origin"))
@@ -97,7 +96,7 @@ public class CorsConfigurerTests {
 
   @Test
   public void getWhenDefaultsInLambdaAndCrossOriginAnnotationThenRespondsWithCorsHeaders() throws Exception {
-    this.spring.register(MvcCorsInLambdaConfig.class).autowire();
+    this.infra.register(MvcCorsInLambdaConfig.class).autowire();
     this.mvc.perform(get("/").header(HttpHeaders.ORIGIN, "https://example.com"))
             .andExpect(header().exists("Access-Control-Allow-Origin"))
             .andExpect(header().exists("X-Content-Type-Options"));
@@ -105,10 +104,10 @@ public class CorsConfigurerTests {
 
   @Test
   public void optionsWhenDefaultsInLambdaAndCrossOriginAnnotationThenRespondsWithCorsHeaders() throws Exception {
-    this.spring.register(MvcCorsInLambdaConfig.class).autowire();
+    this.infra.register(MvcCorsInLambdaConfig.class).autowire();
     this.mvc
             .perform(options("/")
-                    .header(infra.http.HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.POST.name())
+                    .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.POST.name())
                     .header(HttpHeaders.ORIGIN, "https://example.com"))
             .andExpect(status().isOk())
             .andExpect(header().exists("Access-Control-Allow-Origin"))
@@ -117,7 +116,7 @@ public class CorsConfigurerTests {
 
   @Test
   public void getWhenCorsConfigurationSourceBeanThenRespondsWithCorsHeaders() throws Exception {
-    this.spring.register(ConfigSourceConfig.class).autowire();
+    this.infra.register(ConfigSourceConfig.class).autowire();
     this.mvc.perform(get("/").header(HttpHeaders.ORIGIN, "https://example.com"))
             .andExpect(header().exists("Access-Control-Allow-Origin"))
             .andExpect(header().exists("X-Content-Type-Options"));
@@ -125,10 +124,10 @@ public class CorsConfigurerTests {
 
   @Test
   public void optionsWhenCorsConfigurationSourceBeanThenRespondsWithCorsHeaders() throws Exception {
-    this.spring.register(ConfigSourceConfig.class).autowire();
+    this.infra.register(ConfigSourceConfig.class).autowire();
     this.mvc
             .perform(options("/")
-                    .header(infra.http.HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.POST.name())
+                    .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.POST.name())
                     .header(HttpHeaders.ORIGIN, "https://example.com"))
             .andExpect(status().isOk())
             .andExpect(header().exists("Access-Control-Allow-Origin"))
@@ -138,7 +137,7 @@ public class CorsConfigurerTests {
   @Test
   public void getWhenMvcCorsInLambdaConfigAndCorsConfigurationSourceBeanThenRespondsWithCorsHeaders()
           throws Exception {
-    this.spring.register(ConfigSourceInLambdaConfig.class).autowire();
+    this.infra.register(ConfigSourceInLambdaConfig.class).autowire();
     this.mvc.perform(get("/").header(HttpHeaders.ORIGIN, "https://example.com"))
             .andExpect(header().exists("Access-Control-Allow-Origin"))
             .andExpect(header().exists("X-Content-Type-Options"));
@@ -147,10 +146,10 @@ public class CorsConfigurerTests {
   @Test
   public void optionsWhenMvcCorsInLambdaConfigAndCorsConfigurationSourceBeanThenRespondsWithCorsHeaders()
           throws Exception {
-    this.spring.register(ConfigSourceInLambdaConfig.class).autowire();
+    this.infra.register(ConfigSourceInLambdaConfig.class).autowire();
     this.mvc
             .perform(options("/")
-                    .header(infra.http.HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.POST.name())
+                    .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.POST.name())
                     .header(HttpHeaders.ORIGIN, "https://example.com"))
             .andExpect(status().isOk())
             .andExpect(header().exists("Access-Control-Allow-Origin"))
@@ -159,7 +158,7 @@ public class CorsConfigurerTests {
 
   @Test
   public void getWhenCorsFilterBeanThenRespondsWithCorsHeaders() throws Exception {
-    this.spring.register(CorsFilterConfig.class).autowire();
+    this.infra.register(CorsFilterConfig.class).autowire();
     this.mvc.perform(get("/").header(HttpHeaders.ORIGIN, "https://example.com"))
             .andExpect(header().exists("Access-Control-Allow-Origin"))
             .andExpect(header().exists("X-Content-Type-Options"));
@@ -167,10 +166,10 @@ public class CorsConfigurerTests {
 
   @Test
   public void optionsWhenCorsFilterBeanThenRespondsWithCorsHeaders() throws Exception {
-    this.spring.register(CorsFilterConfig.class).autowire();
+    this.infra.register(CorsFilterConfig.class).autowire();
     this.mvc
             .perform(options("/")
-                    .header(infra.http.HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.POST.name())
+                    .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.POST.name())
                     .header(HttpHeaders.ORIGIN, "https://example.com"))
             .andExpect(status().isOk())
             .andExpect(header().exists("Access-Control-Allow-Origin"))
@@ -179,7 +178,7 @@ public class CorsConfigurerTests {
 
   @Test
   public void getWhenConfigSourceInLambdaConfigAndCorsFilterBeanThenRespondsWithCorsHeaders() throws Exception {
-    this.spring.register(CorsFilterInLambdaConfig.class).autowire();
+    this.infra.register(CorsFilterInLambdaConfig.class).autowire();
     this.mvc.perform(get("/").header(HttpHeaders.ORIGIN, "https://example.com"))
             .andExpect(header().exists("Access-Control-Allow-Origin"))
             .andExpect(header().exists("X-Content-Type-Options"));
@@ -187,10 +186,10 @@ public class CorsConfigurerTests {
 
   @Test
   public void optionsWhenConfigSourceInLambdaConfigAndCorsFilterBeanThenRespondsWithCorsHeaders() throws Exception {
-    this.spring.register(CorsFilterInLambdaConfig.class).autowire();
+    this.infra.register(CorsFilterInLambdaConfig.class).autowire();
     this.mvc
             .perform(options("/")
-                    .header(infra.http.HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.POST.name())
+                    .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.POST.name())
                     .header(HttpHeaders.ORIGIN, "https://example.com"))
             .andExpect(status().isOk())
             .andExpect(header().exists("Access-Control-Allow-Origin"))
@@ -199,10 +198,10 @@ public class CorsConfigurerTests {
 
   @Test
   public void optionsWhenPreFlightRequestHandlerBeanThenHandled() throws Exception {
-    this.spring.register(PreFlightRequestHandlerConfig.class).autowire();
+    this.infra.register(PreFlightRequestHandlerConfig.class).autowire();
     this.mvc
             .perform(options("/")
-                    .header(infra.http.HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.POST.name())
+                    .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.POST.name())
                     .header(HttpHeaders.ORIGIN, "https://example.com"))
             .andExpect(status().isOk())
             .andExpect(header().exists("X-Pre-Flight"));
@@ -210,10 +209,10 @@ public class CorsConfigurerTests {
 
   @Test
   public void optionsWhenNoPreFlightRequestHandlerBeanThenCorsFilterUsed() throws Exception {
-    this.spring.register(NoPreFlightRequestHandlerConfig.class).autowire();
+    this.infra.register(NoPreFlightRequestHandlerConfig.class).autowire();
     this.mvc
             .perform(options("/")
-                    .header(infra.http.HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.POST.name())
+                    .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.POST.name())
                     .header(HttpHeaders.ORIGIN, "https://example.com"))
             .andExpect(status().isOk())
             .andExpect(header().exists("Access-Control-Allow-Origin"))
@@ -222,10 +221,10 @@ public class CorsConfigurerTests {
 
   @Test
   public void optionsWhenExplicitConfigurationSourceThenPreFlightRequestHandlerBeanIgnored() throws Exception {
-    this.spring.register(ExplicitConfigurationSourceWithPreFlightRequestHandlerBeanConfig.class).autowire();
+    this.infra.register(ExplicitConfigurationSourceWithPreFlightRequestHandlerBeanConfig.class).autowire();
     this.mvc
             .perform(options("/")
-                    .header(infra.http.HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.POST.name())
+                    .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.POST.name())
                     .header(HttpHeaders.ORIGIN, "https://example.com"))
             .andExpect(status().isOk())
             .andExpect(header().exists("Access-Control-Allow-Origin"))
@@ -234,10 +233,10 @@ public class CorsConfigurerTests {
 
   @Test
   public void optionsWhenPreFlightRequestHandlerMemberThenHandled() throws Exception {
-    this.spring.register(PreFlightRequestHandlerMemberConfig.class).autowire();
+    this.infra.register(PreFlightRequestHandlerMemberConfig.class).autowire();
     this.mvc
             .perform(options("/")
-                    .header(infra.http.HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.POST.name())
+                    .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.POST.name())
                     .header(HttpHeaders.ORIGIN, "https://example.com"))
             .andExpect(status().isOk())
             .andExpect(header().exists("X-Pre-Flight"));
@@ -246,7 +245,7 @@ public class CorsConfigurerTests {
   @Test
   public void configureWhenBothConfigurationSourceAndPreFlightRequestHandlerMemberThenIllegalState() {
     assertThatExceptionOfType(BeanCreationException.class)
-            .isThrownBy(() -> this.spring.register(BothCorsConfigurerMembersConfig.class).autowire())
+            .isThrownBy(() -> this.infra.register(BothCorsConfigurerMembersConfig.class).autowire())
             .havingRootCause()
             .isInstanceOf(IllegalStateException.class)
             .withMessageContaining("Cannot configure both");
@@ -254,10 +253,10 @@ public class CorsConfigurerTests {
 
   @Test
   public void optionsWhenPreFlightRequestHandlerMemberThenCorsFilterBeanIgnored() throws Exception {
-    this.spring.register(PreFlightRequestHandlerMemberWithCorsFilterBeanConfig.class).autowire();
+    this.infra.register(PreFlightRequestHandlerMemberWithCorsFilterBeanConfig.class).autowire();
     this.mvc
             .perform(options("/")
-                    .header(infra.http.HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.POST.name())
+                    .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.POST.name())
                     .header(HttpHeaders.ORIGIN, "https://example.com"))
             .andExpect(status().isOk())
             .andExpect(header().exists("X-Pre-Flight"))

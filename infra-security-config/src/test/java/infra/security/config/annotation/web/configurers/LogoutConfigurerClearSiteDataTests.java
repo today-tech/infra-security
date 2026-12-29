@@ -60,7 +60,7 @@ public class LogoutConfigurerClearSiteDataTests {
 
 	private static final String HEADER_VALUE = "\"cache\", \"cookies\", \"storage\", \"executionContexts\"";
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	MockMvc mvc;
@@ -68,7 +68,7 @@ public class LogoutConfigurerClearSiteDataTests {
 	@Test
 	@WithMockUser
 	public void logoutWhenRequestTypeGetThenHeaderNotPresentt() throws Exception {
-		this.spring.register(HttpLogoutConfig.class).autowire();
+		this.infra.register(HttpLogoutConfig.class).autowire();
 		MockHttpRequestBuilder logoutRequest = get("/logout").secure(true).with(csrf());
 		this.mvc.perform(logoutRequest).andExpect(header().doesNotExist(CLEAR_SITE_DATA_HEADER));
 	}
@@ -76,7 +76,7 @@ public class LogoutConfigurerClearSiteDataTests {
 	@Test
 	@WithMockUser
 	public void logoutWhenRequestTypePostAndNotSecureThenHeaderNotPresent() throws Exception {
-		this.spring.register(HttpLogoutConfig.class).autowire();
+		this.infra.register(HttpLogoutConfig.class).autowire();
 		MockHttpRequestBuilder logoutRequest = post("/logout").with(csrf());
 		this.mvc.perform(logoutRequest).andExpect(header().doesNotExist(CLEAR_SITE_DATA_HEADER));
 	}
@@ -84,7 +84,7 @@ public class LogoutConfigurerClearSiteDataTests {
 	@Test
 	@WithMockUser
 	public void logoutWhenRequestTypePostAndSecureThenHeaderIsPresent() throws Exception {
-		this.spring.register(HttpLogoutConfig.class).autowire();
+		this.infra.register(HttpLogoutConfig.class).autowire();
 		MockHttpRequestBuilder logoutRequest = post("/logout").secure(true).with(csrf());
 		this.mvc.perform(logoutRequest).andExpect(header().stringValues(CLEAR_SITE_DATA_HEADER, HEADER_VALUE));
 	}

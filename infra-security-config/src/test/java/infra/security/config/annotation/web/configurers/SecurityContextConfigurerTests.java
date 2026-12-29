@@ -69,20 +69,20 @@ import static org.mockito.Mockito.verify;
 @ExtendWith(InfraTestContextExtension.class)
 public class SecurityContextConfigurerTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   MockMvc mvc;
 
   @Test
   public void configureWhenRegisteringObjectPostProcessorThenInvokedOnSecurityContextPersistenceFilter() {
-    this.spring.register(ObjectPostProcessorConfig.class).autowire();
+    this.infra.register(ObjectPostProcessorConfig.class).autowire();
     verify(ObjectPostProcessorConfig.objectPostProcessor).postProcess(any(SecurityContextHolderFilter.class));
   }
 
   @Test
   public void securityContextWhenInvokedTwiceThenUsesOriginalSecurityContextRepository() throws Exception {
-    this.spring.register(DuplicateDoesNotOverrideConfig.class).autowire();
+    this.infra.register(DuplicateDoesNotOverrideConfig.class).autowire();
     given(DuplicateDoesNotOverrideConfig.SCR.loadDeferredContext(any(ServerHttpExchange.class)))
             .willReturn(new TestDeferredSecurityContext(mock(SecurityContext.class), false));
     this.mvc.perform(get("/"));
@@ -92,13 +92,13 @@ public class SecurityContextConfigurerTests {
   // SEC-2932
   @Test
   public void securityContextWhenSecurityContextRepositoryNotConfiguredThenDoesNotThrowException() throws Exception {
-    this.spring.register(SecurityContextRepositoryDefaultsSecurityContextRepositoryConfig.class).autowire();
+    this.infra.register(SecurityContextRepositoryDefaultsSecurityContextRepositoryConfig.class).autowire();
     this.mvc.perform(get("/"));
   }
 
   @Test
   public void requestWhenSecurityContextWithDefaultsInLambdaThenSessionIsCreated() throws Exception {
-    this.spring.register(SecurityContextWithDefaultsInLambdaConfig.class).autowire();
+    this.infra.register(SecurityContextWithDefaultsInLambdaConfig.class).autowire();
     MvcResult mvcResult = this.mvc.perform(formLogin()).andReturn();
     Session session = mvcResult.getRequest().getSession(false);
     assertThat(session).isNotNull();
@@ -106,7 +106,7 @@ public class SecurityContextConfigurerTests {
 
   @Test
   public void requestWhenSecurityContextDisabledInLambdaThenContextNotSavedInSession() throws Exception {
-    this.spring.register(SecurityContextDisabledInLambdaConfig.class).autowire();
+    this.infra.register(SecurityContextDisabledInLambdaConfig.class).autowire();
     MvcResult mvcResult = this.mvc.perform(formLogin()).andReturn();
     Session session = mvcResult.getRequest().getSession(false);
     assertThat(session).isNull();
@@ -114,7 +114,7 @@ public class SecurityContextConfigurerTests {
 
   @Test
   public void requestWhenNullSecurityContextRepositoryInLambdaThenContextNotSavedInSession() throws Exception {
-    this.spring.register(NullSecurityContextRepositoryInLambdaConfig.class).autowire();
+    this.infra.register(NullSecurityContextRepositoryInLambdaConfig.class).autowire();
     MvcResult mvcResult = this.mvc.perform(formLogin()).andReturn();
     Session session = mvcResult.getRequest().getSession(false);
     assertThat(session).isNull();
@@ -123,7 +123,7 @@ public class SecurityContextConfigurerTests {
   @Test
   public void requireExplicitSave() throws Exception {
     HttpSessionSecurityContextRepository repository = new HttpSessionSecurityContextRepository();
-    InfraTestContext testContext = this.spring.register(RequireExplicitSaveConfig.class);
+    InfraTestContext testContext = this.infra.register(RequireExplicitSaveConfig.class);
     testContext.autowire();
     FilterChainProxy filterChainProxy = testContext.getContext().getBean(FilterChainProxy.class);
     // @formatter:off

@@ -43,26 +43,26 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.redirectedUrl;
 @ExtendWith(InfraTestContextExtension.class)
 public class PortMapperConfigurerTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   private MockMvc mockMvc;
 
   @Test
   public void requestWhenPortMapperTwiceInvokedThenDoesNotOverride() throws Exception {
-    this.spring.register(InvokeTwiceDoesNotOverride.class).autowire();
+    this.infra.register(InvokeTwiceDoesNotOverride.class).autowire();
     this.mockMvc.perform(get("http://localhost:543")).andExpect(redirectedUrl("https://localhost:123"));
   }
 
   @Test
   public void requestWhenPortMapperHttpMapsToInLambdaThenRedirectsToHttpsPort() throws Exception {
-    this.spring.register(HttpMapsToInLambdaConfig.class).autowire();
+    this.infra.register(HttpMapsToInLambdaConfig.class).autowire();
     this.mockMvc.perform(get("http://localhost:543")).andExpect(redirectedUrl("https://localhost:123"));
   }
 
   @Test
   public void requestWhenCustomPortMapperInLambdaThenRedirectsToHttpsPort() throws Exception {
-    this.spring.register(CustomPortMapperInLambdaConfig.class).autowire();
+    this.infra.register(CustomPortMapperInLambdaConfig.class).autowire();
     this.mockMvc.perform(get("http://localhost:543")).andExpect(redirectedUrl("https://localhost:123"));
   }
 

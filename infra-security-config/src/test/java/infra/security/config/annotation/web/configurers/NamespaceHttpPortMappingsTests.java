@@ -48,14 +48,14 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.redirectedUrl;
 @ExtendWith(InfraTestContextExtension.class)
 public class NamespaceHttpPortMappingsTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   MockMvc mvc;
 
   @Test
   public void portMappingWhenRequestRequiresChannelThenBehaviorMatchesNamespace() throws Exception {
-    this.spring.register(HttpInterceptUrlWithPortMapperConfig.class).autowire();
+    this.infra.register(HttpInterceptUrlWithPortMapperConfig.class).autowire();
     this.mvc.perform(get("http://localhost:9080/login")).andExpect(redirectedUrl("https://localhost:9443/login"));
     this.mvc.perform(get("http://localhost:9080/secured/a"))
             .andExpect(redirectedUrl("https://localhost:9443/secured/a"));

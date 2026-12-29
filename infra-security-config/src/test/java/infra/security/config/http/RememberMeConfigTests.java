@@ -66,11 +66,11 @@ public class RememberMeConfigTests {
   @Autowired
   MockMvc mvc;
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Test
   public void requestWithRememberMeWhenUsingCustomTokenRepositoryThenAutomaticallyReauthenticates() throws Exception {
-    this.spring.configLocations(xml("WithTokenRepository")).autowire();
+    this.infra.configLocations(xml("WithTokenRepository")).autowire();
     // @formatter:off
 		MvcResult result = rememberAuthentication("user", "password")
 				.andExpect(cookie().secure(AbstractRememberMeServices.INFRA_SECURITY_REMEMBER_ME_COOKIE_KEY, false))
@@ -81,15 +81,15 @@ public class RememberMeConfigTests {
 		this.mvc.perform(get("/authenticated").cookie(cookie))
 				.andExpect(status().isOk());
 		// @formatter:on
-    JdbcTemplate template = this.spring.getContext().getBean(JdbcTemplate.class);
+    JdbcTemplate template = this.infra.getContext().getBean(JdbcTemplate.class);
     int count = template.queryForObject("select count(*) from persistent_logins", int.class);
     assertThat(count).isEqualTo(1);
   }
 
   @Test
   public void requestWithRememberMeWhenUsingCustomDataSourceThenAutomaticallyReauthenticates() throws Exception {
-    this.spring.configLocations(xml("WithDataSource")).autowire();
-    TestDataSource dataSource = this.spring.getContext().getBean(TestDataSource.class);
+    this.infra.configLocations(xml("WithDataSource")).autowire();
+    TestDataSource dataSource = this.infra.getContext().getBean(TestDataSource.class);
     JdbcTemplate template = new JdbcTemplate(dataSource);
     template.execute(JdbcTokenRepositoryImpl.CREATE_TABLE_SQL);
     // @formatter:off
@@ -108,8 +108,8 @@ public class RememberMeConfigTests {
 
   @Test
   public void requestWithRememberMeWhenUsingAuthenticationSuccessHandlerThenInvokesHandler() throws Exception {
-    this.spring.configLocations(xml("WithAuthenticationSuccessHandler")).autowire();
-    TestDataSource dataSource = this.spring.getContext().getBean(TestDataSource.class);
+    this.infra.configLocations(xml("WithAuthenticationSuccessHandler")).autowire();
+    TestDataSource dataSource = this.infra.getContext().getBean(TestDataSource.class);
     JdbcTemplate template = new JdbcTemplate(dataSource);
     template.execute(JdbcTokenRepositoryImpl.CREATE_TABLE_SQL);
     MvcResult result = rememberAuthentication("user", "password")
@@ -124,7 +124,7 @@ public class RememberMeConfigTests {
 
   @Test
   public void requestWithRememberMeWhenUsingCustomRememberMeServicesThenAuthenticates() throws Exception {
-    this.spring.configLocations(xml("WithServicesRef")).autowire();
+    this.infra.configLocations(xml("WithServicesRef")).autowire();
     MvcResult result = rememberAuthentication("user", "password")
             .andExpect(cookie().secure(AbstractRememberMeServices.INFRA_SECURITY_REMEMBER_ME_COOKIE_KEY, false))
             .andExpect(cookie().maxAge(AbstractRememberMeServices.INFRA_SECURITY_REMEMBER_ME_COOKIE_KEY, 5000))
@@ -139,7 +139,7 @@ public class RememberMeConfigTests {
 
   @Test
   public void logoutWhenUsingRememberMeDefaultsThenCookieIsCancelled() throws Exception {
-    this.spring.configLocations(xml("DefaultConfig")).autowire();
+    this.infra.configLocations(xml("DefaultConfig")).autowire();
     MvcResult result = rememberAuthentication("user", "password").andReturn();
     Cookie cookie = rememberMeCookie(result);
     this.mvc.perform(post("/logout").cookie(cookie).with(csrf()))
@@ -149,7 +149,7 @@ public class RememberMeConfigTests {
   @Test
   public void requestWithRememberMeWhenTokenValidityIsConfiguredThenCookieReflectsCorrectExpiration()
           throws Exception {
-    this.spring.configLocations(xml("TokenValidity")).autowire();
+    this.infra.configLocations(xml("TokenValidity")).autowire();
     // @formatter:off
 		MvcResult result = rememberAuthentication("user", "password")
 				.andExpect(cookie().maxAge(AbstractRememberMeServices.INFRA_SECURITY_REMEMBER_ME_COOKIE_KEY, 10000))
@@ -164,7 +164,7 @@ public class RememberMeConfigTests {
 
   @Test
   public void requestWithRememberMeWhenTokenValidityIsNegativeThenCookieReflectsCorrectExpiration() throws Exception {
-    this.spring.configLocations(xml("NegativeTokenValidity")).autowire();
+    this.infra.configLocations(xml("NegativeTokenValidity")).autowire();
     // @formatter:off
 		rememberAuthentication("user", "password")
 				.andExpect(cookie().maxAge(AbstractRememberMeServices.INFRA_SECURITY_REMEMBER_ME_COOKIE_KEY, -1));
@@ -174,20 +174,20 @@ public class RememberMeConfigTests {
   @Test
   public void configureWhenUsingDataSourceAndANegativeTokenValidityThenThrowsWiringException() {
     assertThatExceptionOfType(FatalBeanException.class)
-            .isThrownBy(() -> this.spring.configLocations(xml("NegativeTokenValidityWithDataSource")).autowire());
+            .isThrownBy(() -> this.infra.configLocations(xml("NegativeTokenValidityWithDataSource")).autowire());
   }
 
   @Test
   public void requestWithRememberMeWhenTokenValidityIsResolvedByPropertyPlaceholderThenCookieReflectsCorrectExpiration()
           throws Exception {
-    this.spring.configLocations(xml("Sec2165")).autowire();
+    this.infra.configLocations(xml("Sec2165")).autowire();
     rememberAuthentication("user", "password")
             .andExpect(cookie().maxAge(AbstractRememberMeServices.INFRA_SECURITY_REMEMBER_ME_COOKIE_KEY, 30));
   }
 
   @Test
   public void requestWithRememberMeWhenUseSecureCookieIsTrueThenCookieIsSecure() throws Exception {
-    this.spring.configLocations(xml("SecureCookie")).autowire();
+    this.infra.configLocations(xml("SecureCookie")).autowire();
     rememberAuthentication("user", "password")
             .andExpect(cookie().secure(AbstractRememberMeServices.INFRA_SECURITY_REMEMBER_ME_COOKIE_KEY, true));
   }
@@ -197,7 +197,7 @@ public class RememberMeConfigTests {
    */
   @Test
   public void requestWithRememberMeWhenUseSecureCookieIsFalseThenCookieIsNotSecure() throws Exception {
-    this.spring.configLocations(xml("Sec1827")).autowire();
+    this.infra.configLocations(xml("Sec1827")).autowire();
     rememberAuthentication("user", "password")
             .andExpect(cookie().secure(AbstractRememberMeServices.INFRA_SECURITY_REMEMBER_ME_COOKIE_KEY, false));
   }
@@ -205,26 +205,26 @@ public class RememberMeConfigTests {
   @Test
   public void configureWhenUsingPersistentTokenRepositoryAndANegativeTokenValidityThenThrowsWiringException() {
     assertThatExceptionOfType(BeanDefinitionParsingException.class).isThrownBy(
-            () -> this.spring.configLocations(xml("NegativeTokenValidityWithPersistentRepository")).autowire());
+            () -> this.infra.configLocations(xml("NegativeTokenValidityWithPersistentRepository")).autowire());
   }
 
   @Test
   public void rememberMeWhenCustomSecurityContextHolderStrategyThenUses() throws Exception {
-    this.spring.configLocations(xml("WithSecurityContextHolderStrategy")).autowire();
+    this.infra.configLocations(xml("WithSecurityContextHolderStrategy")).autowire();
     MvcResult result = rememberAuthentication("user", "password").andReturn();
     Cookie cookie = rememberMeCookie(result);
     // @formatter:off
 		this.mvc.perform(get("/authenticated").cookie(cookie))
 				.andExpect(status().isOk());
 		// @formatter:on
-    verify(this.spring.getContext().getBean(SecurityContextHolderStrategy.class), atLeastOnce()).getContext();
+    verify(this.infra.getContext().getBean(SecurityContextHolderStrategy.class), atLeastOnce()).getContext();
   }
 
   @Test
   public void requestWithRememberMeWhenUsingCustomUserDetailsServiceThenInvokesThisUserDetailsService()
           throws Exception {
-    this.spring.configLocations(xml("WithUserDetailsService")).autowire();
-    UserDetailsService userDetailsService = this.spring.getContext().getBean(UserDetailsService.class);
+    this.infra.configLocations(xml("WithUserDetailsService")).autowire();
+    UserDetailsService userDetailsService = this.infra.getContext().getBean(UserDetailsService.class);
     given(userDetailsService.loadUserByUsername("user"))
             .willAnswer((invocation) -> new User("user", "{noop}password", Collections.emptyList()));
     MvcResult result = rememberAuthentication("user", "password").andReturn();
@@ -241,7 +241,7 @@ public class RememberMeConfigTests {
    */
   @Test
   public void requestWithRememberMeWhenExcludingBasicAuthenticationFilterThenStillReauthenticates() throws Exception {
-    this.spring.configLocations(xml("Sec742")).autowire();
+    this.infra.configLocations(xml("Sec742")).autowire();
     // @formatter:off
 		MvcResult result = this.mvc.perform(login("user", "password").param("remember-me", "true").with(csrf()))
 				.andExpect(redirectedUrl("/messageList.html"))
@@ -259,7 +259,7 @@ public class RememberMeConfigTests {
    */
   @Test
   public void requestWithRememberMeWhenUsingCustomRememberMeParameterThenReauthenticates() throws Exception {
-    this.spring.configLocations(xml("WithRememberMeParameter")).autowire();
+    this.infra.configLocations(xml("WithRememberMeParameter")).autowire();
     // @formatter:off
 		MockHttpRequestBuilder request = login("user", "password")
 				.param("custom-remember-me-parameter", "true")
@@ -278,7 +278,7 @@ public class RememberMeConfigTests {
   @Test
   public void configureWhenUsingRememberMeParameterAndServicesRefThenThrowsWiringException() {
     assertThatExceptionOfType(BeanDefinitionParsingException.class)
-            .isThrownBy(() -> this.spring.configLocations(xml("WithRememberMeParameterAndServicesRef")).autowire());
+            .isThrownBy(() -> this.infra.configLocations(xml("WithRememberMeParameterAndServicesRef")).autowire());
   }
 
   /**
@@ -286,7 +286,7 @@ public class RememberMeConfigTests {
    */
   @Test
   public void authenticateWhenUsingCustomRememberMeCookieNameThenIssuesCookieWithThatName() throws Exception {
-    this.spring.configLocations(xml("WithRememberMeCookie")).autowire();
+    this.infra.configLocations(xml("WithRememberMeCookie")).autowire();
     // @formatter:off
 		rememberAuthentication("user", "password")
 				.andExpect(cookie().exists("custom-remember-me-cookie"));
@@ -299,7 +299,7 @@ public class RememberMeConfigTests {
   @Test
   public void configureWhenUsingRememberMeCookieAndServicesRefThenThrowsWiringException() {
     assertThatExceptionOfType(BeanDefinitionParsingException.class)
-            .isThrownBy(() -> this.spring.configLocations(xml("WithRememberMeCookieAndServicesRef")).autowire())
+            .isThrownBy(() -> this.infra.configLocations(xml("WithRememberMeCookieAndServicesRef")).autowire())
             .withMessageContaining("Configuration problem: services-ref can't be used in combination with attributes "
                     + "token-repository-ref,data-source-ref, user-service-ref, token-validity-seconds, "
                     + "use-secure-cookie, remember-me-parameter or remember-me-cookie");

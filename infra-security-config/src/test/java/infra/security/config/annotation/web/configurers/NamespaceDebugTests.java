@@ -49,7 +49,7 @@ import static org.mockito.Mockito.verify;
 @ExtendWith(InfraTestContextExtension.class)
 public class NamespaceDebugTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   MockMvc mvc;
@@ -57,7 +57,7 @@ public class NamespaceDebugTests {
   @Test
   public void requestWhenDebugSetToTrueThenLogsDebugInformation() throws Exception {
     Appender<ILoggingEvent> appender = mockAppenderFor("Security Debugger");
-    this.spring.register(DebugWebSecurity.class).autowire();
+    this.infra.register(DebugWebSecurity.class).autowire();
     this.mvc.perform(get("/"));
     verify(appender, atLeastOnce()).doAppend(any(ILoggingEvent.class));
   }
@@ -65,7 +65,7 @@ public class NamespaceDebugTests {
   @Test
   public void requestWhenDebugSetToFalseThenDoesNotLogDebugInformation() throws Exception {
     Appender<ILoggingEvent> appender = mockAppenderFor("Security Debugger");
-    this.spring.register(NoDebugWebSecurity.class).autowire();
+    this.infra.register(NoDebugWebSecurity.class).autowire();
     this.mvc.perform(get("/"));
     assertThat(filterChainClass()).isNotEqualTo(DebugFilter.class);
     verify(appender, never()).doAppend(any(ILoggingEvent.class));
@@ -80,7 +80,7 @@ public class NamespaceDebugTests {
   }
 
   private Class<?> filterChainClass() {
-    return this.spring.getContext().getBean("infraSecurityFilterChain").getClass();
+    return this.infra.getContext().getBean("infraSecurityFilterChain").getClass();
   }
 
   @Configuration

@@ -33,14 +33,14 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.header;
 
 @ExtendWith(InfraTestContextExtension.class)
 public class HttpSecurityCustomizerBeanTests {
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	private MockMvc mockMvc;
 
 	@Test
 	void httpSecurityCustomizer() throws Exception {
-		this.spring.register(HttpSecurityCustomizerBeanConfiguration.class).autowire();
+		this.infra.register(HttpSecurityCustomizerBeanConfiguration.class).autowire();
 		// @formatter:off
 		this.mockMvc
 			.perform(get("/"))

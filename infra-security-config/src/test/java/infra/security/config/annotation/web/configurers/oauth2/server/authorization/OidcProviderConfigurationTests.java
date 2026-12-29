@@ -75,7 +75,7 @@ public class OidcProviderConfigurationTests {
 
   private static final String ISSUER = "https://example.com";
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   private AuthorizationServerSettings authorizationServerSettings;
@@ -85,7 +85,7 @@ public class OidcProviderConfigurationTests {
 
   @Test
   public void requestWhenConfigurationRequestAndIssuerSetThenReturnDefaultConfigurationResponse() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     this.mvc.perform(get(ISSUER.concat(DEFAULT_OIDC_PROVIDER_CONFIGURATION_ENDPOINT_URI)))
             .andExpect(status().is2xxSuccessful())
@@ -95,7 +95,7 @@ public class OidcProviderConfigurationTests {
   @Test
   public void requestWhenConfigurationRequestIncludesIssuerPathThenConfigurationResponseHasIssuerPath()
           throws Exception {
-    this.spring.register(AuthorizationServerConfigurationWithMultipleIssuersAllowed.class).autowire();
+    this.infra.register(AuthorizationServerConfigurationWithMultipleIssuersAllowed.class).autowire();
 
     String issuer = "https://example.com:8443/issuer1";
     this.mvc.perform(get(issuer.concat(DEFAULT_OIDC_PROVIDER_CONFIGURATION_ENDPOINT_URI)))
@@ -115,7 +115,7 @@ public class OidcProviderConfigurationTests {
 
   @Test
   public void requestWhenConfigurationRequestAndUserAuthenticatedThenReturnConfigurationResponse() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     this.mvc.perform(get(ISSUER.concat(DEFAULT_OIDC_PROVIDER_CONFIGURATION_ENDPOINT_URI)).with(user("user")))
             .andExpect(status().is2xxSuccessful())
@@ -125,7 +125,7 @@ public class OidcProviderConfigurationTests {
   @Test
   public void requestWhenConfigurationRequestAndConfigurationCustomizerSetThenReturnCustomConfigurationResponse()
           throws Exception {
-    this.spring.register(AuthorizationServerConfigurationWithProviderConfigurationCustomizer.class).autowire();
+    this.infra.register(AuthorizationServerConfigurationWithProviderConfigurationCustomizer.class).autowire();
 
     this.mvc.perform(get(ISSUER.concat(DEFAULT_OIDC_PROVIDER_CONFIGURATION_ENDPOINT_URI)))
             .andExpect(status().is2xxSuccessful())
@@ -136,7 +136,7 @@ public class OidcProviderConfigurationTests {
   @Test
   public void requestWhenConfigurationRequestAndClientRegistrationEnabledThenConfigurationResponseIncludesRegistrationEndpoint()
           throws Exception {
-    this.spring.register(AuthorizationServerConfigurationWithClientRegistrationEnabled.class).autowire();
+    this.infra.register(AuthorizationServerConfigurationWithClientRegistrationEnabled.class).autowire();
 
     this.mvc.perform(get(ISSUER.concat(DEFAULT_OIDC_PROVIDER_CONFIGURATION_ENDPOINT_URI)))
             .andExpect(status().is2xxSuccessful())
@@ -148,7 +148,7 @@ public class OidcProviderConfigurationTests {
   @Test
   public void requestWhenConfigurationRequestAndDeviceCodeGrantEnabledThenConfigurationResponseIncludesDeviceAuthorizationEndpoint()
           throws Exception {
-    this.spring.register(AuthorizationServerConfigurationWithDeviceCodeGrantEnabled.class).autowire();
+    this.infra.register(AuthorizationServerConfigurationWithDeviceCodeGrantEnabled.class).autowire();
 
     this.mvc.perform(get(ISSUER.concat(DEFAULT_OIDC_PROVIDER_CONFIGURATION_ENDPOINT_URI)))
             .andExpect(status().is2xxSuccessful())
@@ -161,7 +161,7 @@ public class OidcProviderConfigurationTests {
   @Test
   public void requestWhenConfigurationRequestAndPushedAuthorizationRequestEnabledThenConfigurationResponseIncludesPushedAuthorizationRequestEndpoint()
           throws Exception {
-    this.spring.register(AuthorizationServerConfigurationWithPushedAuthorizationRequestEnabled.class).autowire();
+    this.infra.register(AuthorizationServerConfigurationWithPushedAuthorizationRequestEnabled.class).autowire();
 
     this.mvc.perform(get(ISSUER.concat(DEFAULT_OIDC_PROVIDER_CONFIGURATION_ENDPOINT_URI)))
             .andExpect(status().is2xxSuccessful())
@@ -209,44 +209,44 @@ public class OidcProviderConfigurationTests {
   @Test
   public void loadContextWhenIssuerNotValidUrlThenThrowException() {
     assertThatExceptionOfType(BeanCreationException.class).isThrownBy(
-            () -> this.spring.register(AuthorizationServerConfigurationWithInvalidIssuerUrl.class).autowire());
+            () -> this.infra.register(AuthorizationServerConfigurationWithInvalidIssuerUrl.class).autowire());
   }
 
   @Test
   public void loadContextWhenIssuerNotValidUriThenThrowException() {
     assertThatExceptionOfType(BeanCreationException.class).isThrownBy(
-            () -> this.spring.register(AuthorizationServerConfigurationWithInvalidIssuerUri.class).autowire());
+            () -> this.infra.register(AuthorizationServerConfigurationWithInvalidIssuerUri.class).autowire());
   }
 
   @Test
   public void loadContextWhenIssuerWithQueryThenThrowException() {
     assertThatExceptionOfType(BeanCreationException.class)
-            .isThrownBy(() -> this.spring.register(AuthorizationServerConfigurationWithIssuerQuery.class).autowire());
+            .isThrownBy(() -> this.infra.register(AuthorizationServerConfigurationWithIssuerQuery.class).autowire());
   }
 
   @Test
   public void loadContextWhenIssuerWithFragmentThenThrowException() {
     assertThatExceptionOfType(BeanCreationException.class).isThrownBy(
-            () -> this.spring.register(AuthorizationServerConfigurationWithIssuerFragment.class).autowire());
+            () -> this.infra.register(AuthorizationServerConfigurationWithIssuerFragment.class).autowire());
   }
 
   @Test
   public void loadContextWhenIssuerWithQueryAndFragmentThenThrowException() {
     assertThatExceptionOfType(BeanCreationException.class)
-            .isThrownBy(() -> this.spring.register(AuthorizationServerConfigurationWithIssuerQueryAndFragment.class)
+            .isThrownBy(() -> this.infra.register(AuthorizationServerConfigurationWithIssuerQueryAndFragment.class)
                     .autowire());
   }
 
   @Test
   public void loadContextWhenIssuerWithEmptyQueryThenThrowException() {
     assertThatExceptionOfType(BeanCreationException.class).isThrownBy(
-            () -> this.spring.register(AuthorizationServerConfigurationWithIssuerEmptyQuery.class).autowire());
+            () -> this.infra.register(AuthorizationServerConfigurationWithIssuerEmptyQuery.class).autowire());
   }
 
   @Test
   public void loadContextWhenIssuerWithEmptyFragmentThenThrowException() {
     assertThatExceptionOfType(BeanCreationException.class).isThrownBy(
-            () -> this.spring.register(AuthorizationServerConfigurationWithIssuerEmptyFragment.class).autowire());
+            () -> this.infra.register(AuthorizationServerConfigurationWithIssuerEmptyFragment.class).autowire());
   }
 
   @EnableWebSecurity

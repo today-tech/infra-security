@@ -44,7 +44,7 @@ public class PlaceHolderAndELConfigTests {
 
 	private static final String CONFIG_LOCATION_PREFIX = "classpath:infra/security/config/http/PlaceHolderAndELConfigTests";
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	MockMvc mvc;
@@ -52,7 +52,7 @@ public class PlaceHolderAndELConfigTests {
 	@Test
 	public void getWhenUsingPlaceholderThenUnsecuredPatternCorrectlyConfigured() throws Exception {
 		System.setProperty("pattern.nofilters", "/unsecured");
-		this.spring.configLocations(this.xml("UnsecuredPattern")).autowire();
+		this.infra.configLocations(this.xml("UnsecuredPattern")).autowire();
 		// @formatter:off
 		this.mvc.perform(get("/unsecured"))
 				.andExpect(status().isOk());
@@ -69,7 +69,7 @@ public class PlaceHolderAndELConfigTests {
 		System.setProperty("login.page", "/loginPage");
 		System.setProperty("default.target", "/defaultTarget");
 		System.setProperty("auth.failure", "/authFailure");
-		this.spring.configLocations(this.xml("InterceptUrlAndFormLogin")).autowire();
+		this.infra.configLocations(this.xml("InterceptUrlAndFormLogin")).autowire();
 		// login-page setting
 		// @formatter:off
 		this.mvc.perform(get("/secured"))
@@ -94,7 +94,7 @@ public class PlaceHolderAndELConfigTests {
 		System.setProperty("login.page", "/loginPage");
 		System.setProperty("default.target", "/defaultTarget");
 		System.setProperty("auth.failure", "/authFailure");
-		this.spring.configLocations(this.xml("InterceptUrlAndFormLoginWithSpEL")).autowire();
+		this.infra.configLocations(this.xml("InterceptUrlAndFormLoginWithSpEL")).autowire();
 		// login-page setting
 		// @formatter:off
 		this.mvc.perform(get("/secured"))
@@ -114,7 +114,7 @@ public class PlaceHolderAndELConfigTests {
 	public void requestWhenUsingPlaceholderOrSpELThenPortMapperWorks() throws Exception {
 		System.setProperty("http", "9080");
 		System.setProperty("https", "9443");
-		this.spring.configLocations(this.xml("PortMapping")).autowire();
+		this.infra.configLocations(this.xml("PortMapping")).autowire();
 		// @formatter:off
 		this.mvc.perform(get("http://localhost:9080/secured"))
 				.andExpect(status().isFound())
@@ -130,7 +130,7 @@ public class PlaceHolderAndELConfigTests {
 	public void requestWhenUsingPlaceholderThenRequiresChannelWorks() throws Exception {
 		System.setProperty("secure.url", "/secured");
 		System.setProperty("required.channel", "https");
-		this.spring.configLocations(this.xml("RequiresChannel")).autowire();
+		this.infra.configLocations(this.xml("RequiresChannel")).autowire();
 		// @formatter:off
 		this.mvc.perform(get("http://localhost/secured"))
 				.andExpect(status().isFound())
@@ -142,7 +142,7 @@ public class PlaceHolderAndELConfigTests {
 	@WithMockUser
 	public void requestWhenUsingPlaceholderThenAccessDeniedPageWorks() throws Exception {
 		System.setProperty("accessDenied", "/go-away");
-		this.spring.configLocations(this.xml("AccessDeniedPage")).autowire();
+		this.infra.configLocations(this.xml("AccessDeniedPage")).autowire();
 		// @formatter:off
 		this.mvc.perform(get("/secured"))
 				.andExpect(forwardedUrl("/go-away"));
@@ -152,7 +152,7 @@ public class PlaceHolderAndELConfigTests {
 	@Test
 	@WithMockUser
 	public void requestWhenUsingSpELThenAccessDeniedPageWorks() throws Exception {
-		this.spring.configLocations(this.xml("AccessDeniedPageWithSpEL")).autowire();
+		this.infra.configLocations(this.xml("AccessDeniedPageWithSpEL")).autowire();
 		// @formatter:off
 		this.mvc.perform(get("/secured"))
 				.andExpect(forwardedUrl("/go-away"));

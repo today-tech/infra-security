@@ -140,7 +140,7 @@ public class OAuth2RefreshTokenGrantTests {
 
   private static HttpMessageConverter<OAuth2AccessTokenResponse> accessTokenHttpResponseConverter = new OAuth2AccessTokenResponseHttpMessageConverter();
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   private MockMvc mvc;
@@ -184,7 +184,7 @@ public class OAuth2RefreshTokenGrantTests {
 
   @Test
   public void requestWhenRefreshTokenRequestValidThenReturnAccessTokenResponse() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredClient().build();
     this.registeredClientRepository.save(registeredClient);
@@ -226,7 +226,7 @@ public class OAuth2RefreshTokenGrantTests {
   // gh-432
   @Test
   public void requestWhenRevokeAndRefreshThenAccessTokenActive() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredClient().build();
     this.registeredClientRepository.save(registeredClient);
@@ -258,7 +258,7 @@ public class OAuth2RefreshTokenGrantTests {
   // gh-1430
   @Test
   public void requestWhenRefreshTokenRequestWithPublicClientThenReturnAccessTokenResponse() throws Exception {
-    this.spring.register(AuthorizationServerConfigurationWithPublicClientAuthentication.class).autowire();
+    this.infra.register(AuthorizationServerConfigurationWithPublicClientAuthentication.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredPublicClient()
             .authorizationGrantType(AuthorizationGrantType.REFRESH_TOKEN)
@@ -284,7 +284,7 @@ public class OAuth2RefreshTokenGrantTests {
   @Test
   public void requestWhenRefreshTokenRequestWithPublicClientAndDPoPProofThenReturnDPoPBoundAccessToken()
           throws Exception {
-    this.spring.register(AuthorizationServerConfigurationWithPublicClientAuthentication.class).autowire();
+    this.infra.register(AuthorizationServerConfigurationWithPublicClientAuthentication.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredPublicClient()
             .authorizationGrantType(AuthorizationGrantType.REFRESH_TOKEN)
@@ -324,7 +324,7 @@ public class OAuth2RefreshTokenGrantTests {
   @Test
   public void requestWhenRefreshTokenRequestWithPublicClientAndDPoPProofAndAccessTokenNotBoundThenBadRequest()
           throws Exception {
-    this.spring.register(AuthorizationServerConfigurationWithPublicClientAuthentication.class).autowire();
+    this.infra.register(AuthorizationServerConfigurationWithPublicClientAuthentication.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredPublicClient()
             .authorizationGrantType(AuthorizationGrantType.REFRESH_TOKEN)
@@ -349,7 +349,7 @@ public class OAuth2RefreshTokenGrantTests {
   @Test
   public void requestWhenRefreshTokenRequestWithPublicClientAndDPoPProofAndDifferentPublicKeyThenBadRequest()
           throws Exception {
-    this.spring.register(AuthorizationServerConfigurationWithPublicClientAuthentication.class).autowire();
+    this.infra.register(AuthorizationServerConfigurationWithPublicClientAuthentication.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredPublicClient()
             .authorizationGrantType(AuthorizationGrantType.REFRESH_TOKEN)
@@ -383,7 +383,7 @@ public class OAuth2RefreshTokenGrantTests {
 
   @Test
   public void requestWhenRefreshTokenRequestWithDPoPProofThenReturnDPoPBoundAccessToken() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredClient().build();
     this.registeredClientRepository.save(registeredClient);

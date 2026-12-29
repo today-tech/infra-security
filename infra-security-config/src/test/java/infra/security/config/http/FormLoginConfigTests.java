@@ -62,14 +62,14 @@ public class FormLoginConfigTests {
 
   private static final String CONFIG_LOCATION_PREFIX = "classpath:infra/security/config/http/FormLoginConfigTests";
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   MockMvc mvc;
 
   @Test
   public void getProtectedPageWhenFormLoginConfiguredThenRedirectsToDefaultLoginPage() throws Exception {
-    this.spring.configLocations(this.xml("WithRequestMatcher")).autowire();
+    this.infra.configLocations(this.xml("WithRequestMatcher")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(redirectedUrl("/login"));
@@ -78,7 +78,7 @@ public class FormLoginConfigTests {
 
   @Test
   public void authenticateWhenDefaultTargetUrlConfiguredThenRedirectsAccordingly() throws Exception {
-    this.spring.configLocations(this.xml("WithDefaultTargetUrl")).autowire();
+    this.infra.configLocations(this.xml("WithDefaultTargetUrl")).autowire();
     // @formatter:off
 		MockHttpRequestBuilder loginRequest = post("/login")
 				.param("username", "user")
@@ -91,7 +91,7 @@ public class FormLoginConfigTests {
 
   @Test
   public void authenticateWhenConfiguredWithSpelThenRedirectsAccordingly() throws Exception {
-    this.spring.configLocations(this.xml("UsingSpel")).autowire();
+    this.infra.configLocations(this.xml("UsingSpel")).autowire();
     // @formatter:off
 		MockHttpRequestBuilder loginRequest = post("/login")
 				.param("username", "user")
@@ -113,18 +113,18 @@ public class FormLoginConfigTests {
   @Test
   public void autowireWhenLoginPageIsMisconfiguredThenDetects() {
     assertThatExceptionOfType(BeanCreationException.class)
-            .isThrownBy(() -> this.spring.configLocations(this.xml("NoLeadingSlashLoginPage")).autowire());
+            .isThrownBy(() -> this.infra.configLocations(this.xml("NoLeadingSlashLoginPage")).autowire());
   }
 
   @Test
   public void autowireWhenDefaultTargetUrlIsMisconfiguredThenDetects() {
     assertThatExceptionOfType(BeanCreationException.class)
-            .isThrownBy(() -> this.spring.configLocations(this.xml("NoLeadingSlashDefaultTargetUrl")).autowire());
+            .isThrownBy(() -> this.infra.configLocations(this.xml("NoLeadingSlashDefaultTargetUrl")).autowire());
   }
 
   @Test
   public void authenticateWhenCustomHandlerBeansConfiguredThenInvokesAccordingly() throws Exception {
-    this.spring.configLocations(this.xml("WithSuccessAndFailureHandlers")).autowire();
+    this.infra.configLocations(this.xml("WithSuccessAndFailureHandlers")).autowire();
     // @formatter:off
 		MockHttpRequestBuilder loginRequest = post("/login")
 				.param("username", "user")
@@ -143,15 +143,15 @@ public class FormLoginConfigTests {
 
   @Test
   public void authenticateWhenCustomUsernameAndPasswordParametersThenSucceeds() throws Exception {
-    this.spring.configLocations(this.xml("WithUsernameAndPasswordParameters")).autowire();
+    this.infra.configLocations(this.xml("WithUsernameAndPasswordParameters")).autowire();
     this.mvc.perform(post("/login").param("xname", "user").param("xpass", "password").with(csrf()))
             .andExpect(redirectedUrl("/"));
   }
 
   @Test
   public void authenticateWhenCustomSecurityContextHolderStrategyThenUses() throws Exception {
-    this.spring.configLocations(this.xml("WithCustomSecurityContextHolderStrategy")).autowire();
-    SecurityContextHolderStrategy strategy = this.spring.getContext().getBean(SecurityContextHolderStrategy.class);
+    this.infra.configLocations(this.xml("WithCustomSecurityContextHolderStrategy")).autowire();
+    SecurityContextHolderStrategy strategy = this.infra.getContext().getBean(SecurityContextHolderStrategy.class);
     this.mvc.perform(post("/login").with(csrf())).andExpect(redirectedUrl("/login?error"));
     verify(strategy, atLeastOnce()).getContext();
   }
@@ -162,14 +162,14 @@ public class FormLoginConfigTests {
   @Test
   public void autowireWhenCustomLoginPageIsSlashLoginThenNoDefaultLoginPageGeneratingFilterIsWired()
           throws Exception {
-    this.spring.configLocations(this.xml("ForSec2919")).autowire();
+    this.infra.configLocations(this.xml("ForSec2919")).autowire();
     this.mvc.perform(get("/login")).andExpect(content().string("teapot"));
-    assertThat(getFilter(this.spring.getContext(), DefaultLoginPageGeneratingFilter.class)).isNull();
+    assertThat(getFilter(this.infra.getContext(), DefaultLoginPageGeneratingFilter.class)).isNull();
   }
 
   @Test
   public void authenticateWhenCsrfIsEnabledThenRequiresToken() throws Exception {
-    this.spring.configLocations(this.xml("WithCsrfEnabled")).autowire();
+    this.infra.configLocations(this.xml("WithCsrfEnabled")).autowire();
     // @formatter:off
 		MockHttpRequestBuilder loginRequest = post("/login")
 				.param("username", "user")
@@ -181,7 +181,7 @@ public class FormLoginConfigTests {
 
   @Test
   public void authenticateWhenCsrfIsDisabledThenDoesNotRequireToken() throws Exception {
-    this.spring.configLocations(this.xml("WithCsrfDisabled")).autowire();
+    this.infra.configLocations(this.xml("WithCsrfDisabled")).autowire();
     // @formatter:off
 		MockHttpRequestBuilder loginRequest = post("/login")
 				.param("username", "user")
@@ -198,7 +198,7 @@ public class FormLoginConfigTests {
   @Test
   public void authenticateWhenLoginPageIsSlashLoginAndAuthenticationFailsThenRedirectContainsErrorParameter()
           throws Exception {
-    this.spring.configLocations(this.xml("ForSec3147")).autowire();
+    this.infra.configLocations(this.xml("ForSec3147")).autowire();
     // @formatter:off
 		MockHttpRequestBuilder loginRequest = post("/login")
 				.param("username", "user")

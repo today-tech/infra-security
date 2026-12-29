@@ -65,21 +65,21 @@ import static org.mockito.Mockito.verify;
 @ExtendWith(InfraTestContextExtension.class)
 public class ExceptionHandlingConfigurerTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   MockMvc mvc;
 
   @Test
   public void configureWhenRegisteringObjectPostProcessorThenInvokedOnExceptionTranslationFilter() {
-    this.spring.register(ObjectPostProcessorConfig.class, DefaultSecurityConfig.class).autowire();
+    this.infra.register(ObjectPostProcessorConfig.class, DefaultSecurityConfig.class).autowire();
     verify(ObjectPostProcessorConfig.objectPostProcessor).postProcess(any(ExceptionTranslationFilter.class));
   }
 
   // SEC-2199
   @Test
   public void getWhenAcceptHeaderIsApplicationXhtmlXmlThenRespondsWith302() throws Exception {
-    this.spring.register(HttpBasicAndFormLoginEntryPointsConfig.class).autowire();
+    this.infra.register(HttpBasicAndFormLoginEntryPointsConfig.class).autowire();
     this.mvc.perform(get("/").header(HttpHeaders.ACCEPT, MediaType.APPLICATION_XHTML_XML))
             .andExpect(status().isFound());
   }
@@ -87,42 +87,42 @@ public class ExceptionHandlingConfigurerTests {
   // SEC-2199
   @Test
   public void getWhenAcceptHeaderIsImageGifThenRespondsWith302() throws Exception {
-    this.spring.register(HttpBasicAndFormLoginEntryPointsConfig.class).autowire();
+    this.infra.register(HttpBasicAndFormLoginEntryPointsConfig.class).autowire();
     this.mvc.perform(get("/").header(HttpHeaders.ACCEPT, MediaType.IMAGE_GIF)).andExpect(status().isFound());
   }
 
   // SEC-2199
   @Test
   public void getWhenAcceptHeaderIsImageJpgThenRespondsWith302() throws Exception {
-    this.spring.register(HttpBasicAndFormLoginEntryPointsConfig.class).autowire();
+    this.infra.register(HttpBasicAndFormLoginEntryPointsConfig.class).autowire();
     this.mvc.perform(get("/").header(HttpHeaders.ACCEPT, MediaType.IMAGE_JPEG)).andExpect(status().isFound());
   }
 
   // SEC-2199
   @Test
   public void getWhenAcceptHeaderIsImagePngThenRespondsWith302() throws Exception {
-    this.spring.register(HttpBasicAndFormLoginEntryPointsConfig.class).autowire();
+    this.infra.register(HttpBasicAndFormLoginEntryPointsConfig.class).autowire();
     this.mvc.perform(get("/").header(HttpHeaders.ACCEPT, MediaType.IMAGE_PNG)).andExpect(status().isFound());
   }
 
   // SEC-2199
   @Test
   public void getWhenAcceptHeaderIsTextHtmlThenRespondsWith302() throws Exception {
-    this.spring.register(HttpBasicAndFormLoginEntryPointsConfig.class).autowire();
+    this.infra.register(HttpBasicAndFormLoginEntryPointsConfig.class).autowire();
     this.mvc.perform(get("/").header(HttpHeaders.ACCEPT, MediaType.TEXT_HTML)).andExpect(status().isFound());
   }
 
   // SEC-2199
   @Test
   public void getWhenAcceptHeaderIsTextPlainThenRespondsWith302() throws Exception {
-    this.spring.register(HttpBasicAndFormLoginEntryPointsConfig.class).autowire();
+    this.infra.register(HttpBasicAndFormLoginEntryPointsConfig.class).autowire();
     this.mvc.perform(get("/").header(HttpHeaders.ACCEPT, MediaType.TEXT_PLAIN)).andExpect(status().isFound());
   }
 
   // SEC-2199
   @Test
   public void getWhenAcceptHeaderIsApplicationAtomXmlThenRespondsWith401() throws Exception {
-    this.spring.register(HttpBasicAndFormLoginEntryPointsConfig.class).autowire();
+    this.infra.register(HttpBasicAndFormLoginEntryPointsConfig.class).autowire();
     this.mvc.perform(get("/").header(HttpHeaders.ACCEPT, MediaType.APPLICATION_ATOM_XML))
             .andExpect(status().isUnauthorized());
   }
@@ -130,7 +130,7 @@ public class ExceptionHandlingConfigurerTests {
   // SEC-2199
   @Test
   public void getWhenAcceptHeaderIsApplicationFormUrlEncodedThenRespondsWith401() throws Exception {
-    this.spring.register(HttpBasicAndFormLoginEntryPointsConfig.class).autowire();
+    this.infra.register(HttpBasicAndFormLoginEntryPointsConfig.class).autowire();
     this.mvc.perform(get("/").header(HttpHeaders.ACCEPT, MediaType.APPLICATION_FORM_URLENCODED))
             .andExpect(status().isUnauthorized());
   }
@@ -138,7 +138,7 @@ public class ExceptionHandlingConfigurerTests {
   // SEC-2199
   @Test
   public void getWhenAcceptHeaderIsApplicationJsonThenRespondsWith401() throws Exception {
-    this.spring.register(HttpBasicAndFormLoginEntryPointsConfig.class).autowire();
+    this.infra.register(HttpBasicAndFormLoginEntryPointsConfig.class).autowire();
     this.mvc.perform(get("/").header(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON))
             .andExpect(status().isUnauthorized());
   }
@@ -146,7 +146,7 @@ public class ExceptionHandlingConfigurerTests {
   // SEC-2199
   @Test
   public void getWhenAcceptHeaderIsApplicationOctetStreamThenRespondsWith401() throws Exception {
-    this.spring.register(HttpBasicAndFormLoginEntryPointsConfig.class).autowire();
+    this.infra.register(HttpBasicAndFormLoginEntryPointsConfig.class).autowire();
     this.mvc.perform(get("/").header(HttpHeaders.ACCEPT, MediaType.APPLICATION_OCTET_STREAM))
             .andExpect(status().isUnauthorized());
   }
@@ -154,7 +154,7 @@ public class ExceptionHandlingConfigurerTests {
   // SEC-2199
   @Test
   public void getWhenAcceptHeaderIsMultipartFormDataThenRespondsWith401() throws Exception {
-    this.spring.register(HttpBasicAndFormLoginEntryPointsConfig.class).autowire();
+    this.infra.register(HttpBasicAndFormLoginEntryPointsConfig.class).autowire();
     this.mvc.perform(get("/").header(HttpHeaders.ACCEPT, MediaType.MULTIPART_FORM_DATA))
             .andExpect(status().isUnauthorized());
   }
@@ -162,20 +162,20 @@ public class ExceptionHandlingConfigurerTests {
   // SEC-2199
   @Test
   public void getWhenAcceptHeaderIsTextXmlThenRespondsWith401() throws Exception {
-    this.spring.register(HttpBasicAndFormLoginEntryPointsConfig.class).autowire();
+    this.infra.register(HttpBasicAndFormLoginEntryPointsConfig.class).autowire();
     this.mvc.perform(get("/").header(HttpHeaders.ACCEPT, MediaType.TEXT_XML)).andExpect(status().isUnauthorized());
   }
 
   // gh-4831
   @Test
   public void getWhenAcceptIsAnyThenRespondsWith401() throws Exception {
-    this.spring.register(DefaultSecurityConfig.class).autowire();
+    this.infra.register(DefaultSecurityConfig.class).autowire();
     this.mvc.perform(get("/").header(HttpHeaders.ACCEPT, MediaType.ALL)).andExpect(status().isUnauthorized());
   }
 
   @Test
   public void getWhenAcceptIsChromeThenRespondsWith302() throws Exception {
-    this.spring.register(DefaultSecurityConfig.class).autowire();
+    this.infra.register(DefaultSecurityConfig.class).autowire();
     this.mvc
             .perform(get("/").header(HttpHeaders.ACCEPT,
                     "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8"))
@@ -184,14 +184,14 @@ public class ExceptionHandlingConfigurerTests {
 
   @Test
   public void getWhenAcceptIsTextPlainAndXRequestedWithIsXHRThenRespondsWith401() throws Exception {
-    this.spring.register(HttpBasicAndFormLoginEntryPointsConfig.class).autowire();
+    this.infra.register(HttpBasicAndFormLoginEntryPointsConfig.class).autowire();
     this.mvc.perform(get("/").header("Accept", MediaType.TEXT_PLAIN).header("X-Requested-With", "XMLHttpRequest"))
             .andExpect(status().isUnauthorized());
   }
 
   @Test
   public void getWhenCustomContentNegotiationStrategyThenStrategyIsUsed() throws Exception {
-    this.spring.register(OverrideContentNegotiationStrategySharedObjectConfig.class, DefaultSecurityConfig.class)
+    this.infra.register(OverrideContentNegotiationStrategySharedObjectConfig.class, DefaultSecurityConfig.class)
             .autowire();
     this.mvc.perform(get("/"));
     verify(OverrideContentNegotiationStrategySharedObjectConfig.CNS, atLeastOnce())
@@ -200,30 +200,30 @@ public class ExceptionHandlingConfigurerTests {
 
   @Test
   public void getWhenCustomSecurityContextHolderStrategyThenUsed() throws Exception {
-    this.spring.register(SecurityContextChangedListenerConfig.class, DefaultSecurityConfig.class).autowire();
+    this.infra.register(SecurityContextChangedListenerConfig.class, DefaultSecurityConfig.class).autowire();
     this.mvc.perform(get("/"));
-    SecurityContextHolderStrategy strategy = this.spring.getContext().getBean(SecurityContextHolderStrategy.class);
+    SecurityContextHolderStrategy strategy = this.infra.getContext().getBean(SecurityContextHolderStrategy.class);
     verify(strategy, atLeastOnce()).getContext();
-    SecurityContextChangedListener listener = this.spring.getContext()
+    SecurityContextChangedListener listener = this.infra.getContext()
             .getBean(SecurityContextChangedListener.class);
     verify(listener).securityContextChanged(setAuthentication(AnonymousAuthenticationToken.class));
   }
 
   @Test
   public void getWhenUsingDefaultsAndUnauthenticatedThenRedirectsToLogin() throws Exception {
-    this.spring.register(DefaultHttpConfig.class).autowire();
+    this.infra.register(DefaultHttpConfig.class).autowire();
     this.mvc.perform(get("/").header(HttpHeaders.ACCEPT, "bogus/type")).andExpect(redirectedUrl("/login"));
   }
 
   @Test
   public void getWhenDeclaringHttpBasicBeforeFormLoginThenRespondsWith401() throws Exception {
-    this.spring.register(BasicAuthenticationEntryPointBeforeFormLoginConfig.class).autowire();
+    this.infra.register(BasicAuthenticationEntryPointBeforeFormLoginConfig.class).autowire();
     this.mvc.perform(get("/").header(HttpHeaders.ACCEPT, "bogus/type")).andExpect(status().isUnauthorized());
   }
 
   @Test
   public void getWhenInvokingExceptionHandlingTwiceThenOriginalEntryPointUsed() throws Exception {
-    this.spring.register(InvokeTwiceDoesNotOverrideConfig.class).autowire();
+    this.infra.register(InvokeTwiceDoesNotOverrideConfig.class).autowire();
     this.mvc.perform(get("/"));
     verify(InvokeTwiceDoesNotOverrideConfig.AEP).commence(any(ServerHttpExchange.class), any(AuthenticationException.class));
   }

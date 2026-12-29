@@ -37,7 +37,7 @@ public class InfraTestContextExtension implements BeforeEachCallback, AfterEachC
 	@Override
 	public void beforeEach(ExtensionContext context) throws Exception {
 		Object testInstance = context.getRequiredTestInstance();
-		getContexts(testInstance).forEach((springTestContext) -> springTestContext.setTest(testInstance));
+		getContexts(testInstance).forEach((infra) -> infra.setTest(testInstance));
 	}
 
 	private static List<InfraTestContext> getContexts(Object test) throws IllegalAccessException {

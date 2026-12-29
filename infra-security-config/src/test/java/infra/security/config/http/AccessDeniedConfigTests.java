@@ -50,11 +50,11 @@ public class AccessDeniedConfigTests {
   @Autowired
   MockMvc mvc;
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Test
   public void configureWhenAccessDeniedHandlerIsMissingLeadingSlashThenException() {
-    InfraTestContext context = this.spring.configLocations(this.xml("NoLeadingSlash"));
+    InfraTestContext context = this.infra.configLocations(this.xml("NoLeadingSlash"));
     assertThatExceptionOfType(BeanCreationException.class).isThrownBy(() -> context.autowire())
             .havingRootCause()
             .withMessageContaining("Property 'errorPage' threw exception");
@@ -63,13 +63,13 @@ public class AccessDeniedConfigTests {
   @Test
   @WithMockUser
   public void configureWhenAccessDeniedHandlerRefThenAutowire() throws Exception {
-    this.spring.configLocations(this.xml("AccessDeniedHandler")).autowire();
+    this.infra.configLocations(this.xml("AccessDeniedHandler")).autowire();
     this.mvc.perform(get("/")).andExpect(status().is(HttpStatus.GONE.value()));
   }
 
   @Test
   public void configureWhenAccessDeniedHandlerUsesPathAndRefThenException() {
-    InfraTestContext context = this.spring.configLocations(this.xml("UsesPathAndRef"));
+    InfraTestContext context = this.infra.configLocations(this.xml("UsesPathAndRef"));
     assertThatExceptionOfType(BeanDefinitionParsingException.class).isThrownBy(() -> context.autowire())
             .withMessageContaining("attribute error-page cannot be used together with the 'ref' attribute");
   }

@@ -79,14 +79,14 @@ public class HttpHeadersConfigTests {
 			.build();
 	// @formatter:on
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   MockMvc mvc;
 
   @Test
   public void requestWhenHeadersDisabledThenResponseExcludesAllSecureHeaders() throws Exception {
-    this.spring.configLocations(this.xml("HeadersDisabled")).autowire();
+    this.infra.configLocations(this.xml("HeadersDisabled")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isOk())
@@ -97,7 +97,7 @@ public class HttpHeadersConfigTests {
   @Test
   public void requestWhenHeadersDisabledViaPlaceholderThenResponseExcludesAllSecureHeaders() throws Exception {
     System.setProperty("security.headers.disabled", "true");
-    this.spring.configLocations(this.xml("DisabledWithPlaceholder")).autowire();
+    this.infra.configLocations(this.xml("DisabledWithPlaceholder")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").secure(true))
 				.andExpect(status().isOk())
@@ -108,7 +108,7 @@ public class HttpHeadersConfigTests {
   @Test
   public void requestWhenHeadersEnabledViaPlaceholderThenResponseIncludesAllSecureHeaders() throws Exception {
     System.setProperty("security.headers.disabled", "false");
-    this.spring.configLocations(this.xml("DisabledWithPlaceholder")).autowire();
+    this.infra.configLocations(this.xml("DisabledWithPlaceholder")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").secure(true))
 				.andExpect(status().isOk())
@@ -119,7 +119,7 @@ public class HttpHeadersConfigTests {
   @Test
   public void requestWhenHeadersDisabledRefMissingPlaceholderThenResponseIncludesAllSecureHeaders() throws Exception {
     System.clearProperty("security.headers.disabled");
-    this.spring.configLocations(this.xml("DisabledWithPlaceholder")).autowire();
+    this.infra.configLocations(this.xml("DisabledWithPlaceholder")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").secure(true))
 				.andExpect(status().isOk())
@@ -130,13 +130,13 @@ public class HttpHeadersConfigTests {
   @Test
   public void configureWhenHeadersDisabledHavingChildElementThenAutowireFails() {
     assertThatExceptionOfType(BeanDefinitionParsingException.class)
-            .isThrownBy(() -> this.spring.configLocations(this.xml("HeadersDisabledHavingChildElement")).autowire())
+            .isThrownBy(() -> this.infra.configLocations(this.xml("HeadersDisabledHavingChildElement")).autowire())
             .withMessageContaining("Cannot specify <headers disabled=\"true\"> with child elements");
   }
 
   @Test
   public void requestWhenHeadersEnabledThenResponseContainsAllSecureHeaders() throws Exception {
-    this.spring.configLocations(this.xml("DefaultConfig")).autowire();
+    this.infra.configLocations(this.xml("DefaultConfig")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").secure(true))
 				.andExpect(status().isOk())
@@ -146,7 +146,7 @@ public class HttpHeadersConfigTests {
 
   @Test
   public void requestWhenHeadersElementUsedThenResponseContainsAllSecureHeaders() throws Exception {
-    this.spring.configLocations(this.xml("HeadersEnabled")).autowire();
+    this.infra.configLocations(this.xml("HeadersEnabled")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").secure(true))
 				.andExpect(status().isOk())
@@ -156,7 +156,7 @@ public class HttpHeadersConfigTests {
 
   @Test
   public void requestWhenHeadersEagerlyConfiguredThenHeadersAreWritten() throws Exception {
-    this.spring.configLocations(this.xml("HeadersEagerlyConfigured")).autowire();
+    this.infra.configLocations(this.xml("HeadersEagerlyConfigured")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").secure(true))
 				.andExpect(status().isOk())
@@ -168,7 +168,7 @@ public class HttpHeadersConfigTests {
   public void requestWhenFrameOptionsConfiguredThenIncludesHeader() throws Exception {
     Map<String, String> headers = new HashMap<>(defaultHeaders);
     headers.put("X-Frame-Options", "SAMEORIGIN");
-    this.spring.configLocations(this.xml("WithFrameOptions")).autowire();
+    this.infra.configLocations(this.xml("WithFrameOptions")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").secure(true))
 				.andExpect(status().isOk())
@@ -181,7 +181,7 @@ public class HttpHeadersConfigTests {
    */
   @Test
   public void requestWhenDefaultsDisabledWithNoOverrideThenExcludesAllSecureHeaders() throws Exception {
-    this.spring.configLocations(this.xml("DefaultsDisabledWithNoOverride")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithNoOverride")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").secure(true))
 				.andExpect(status().isOk())
@@ -192,7 +192,7 @@ public class HttpHeadersConfigTests {
   @Test
   public void requestWhenDefaultsDisabledWithPlaceholderTrueThenExcludesAllSecureHeaders() throws Exception {
     System.setProperty("security.headers.defaults.disabled", "true");
-    this.spring.configLocations(this.xml("DefaultsDisabledWithPlaceholder")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithPlaceholder")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").secure(true))
 				.andExpect(status().isOk())
@@ -203,7 +203,7 @@ public class HttpHeadersConfigTests {
   @Test
   public void requestWhenDefaultsDisabledWithPlaceholderFalseThenIncludeAllSecureHeaders() throws Exception {
     System.setProperty("security.headers.defaults.disabled", "false");
-    this.spring.configLocations(this.xml("DefaultsDisabledWithPlaceholder")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithPlaceholder")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").secure(true))
 				.andExpect(status().isOk())
@@ -214,7 +214,7 @@ public class HttpHeadersConfigTests {
   @Test
   public void requestWhenDefaultsDisabledWithPlaceholderMissingThenIncludeAllSecureHeaders() throws Exception {
     System.clearProperty("security.headers.defaults.disabled");
-    this.spring.configLocations(this.xml("DefaultsDisabledWithPlaceholder")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithPlaceholder")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").secure(true))
 				.andExpect(status().isOk())
@@ -226,7 +226,7 @@ public class HttpHeadersConfigTests {
   public void requestWhenUsingContentTypeOptionsThenDefaultsToNoSniff() throws Exception {
     Set<String> excludedHeaders = new HashSet<>(defaultHeaders.keySet());
     excludedHeaders.remove("X-Content-Type-Options");
-    this.spring.configLocations(this.xml("DefaultsDisabledWithContentTypeOptions")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithContentTypeOptions")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isOk())
@@ -239,7 +239,7 @@ public class HttpHeadersConfigTests {
   public void requestWhenUsingFrameOptionsThenDefaultsToDeny() throws Exception {
     Set<String> excludedHeaders = new HashSet<>(defaultHeaders.keySet());
     excludedHeaders.remove("X-Frame-Options");
-    this.spring.configLocations(this.xml("DefaultsDisabledWithFrameOptions")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithFrameOptions")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isOk())
@@ -252,7 +252,7 @@ public class HttpHeadersConfigTests {
   public void requestWhenUsingFrameOptionsDenyThenRespondsWithDeny() throws Exception {
     Set<String> excludedHeaders = new HashSet<>(defaultHeaders.keySet());
     excludedHeaders.remove("X-Frame-Options");
-    this.spring.configLocations(this.xml("DefaultsDisabledWithFrameOptionsDeny")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithFrameOptionsDeny")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isOk())
@@ -265,7 +265,7 @@ public class HttpHeadersConfigTests {
   public void requestWhenUsingFrameOptionsSameOriginThenRespondsWithSameOrigin() throws Exception {
     Set<String> excludedHeaders = new HashSet<>(defaultHeaders.keySet());
     excludedHeaders.remove("X-Frame-Options");
-    this.spring.configLocations(this.xml("DefaultsDisabledWithFrameOptionsSameOrigin")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithFrameOptionsSameOrigin")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isOk())
@@ -277,7 +277,7 @@ public class HttpHeadersConfigTests {
   @Test
   public void configureWhenUsingFrameOptionsAllowFromNoOriginThenAutowireFails() {
     assertThatExceptionOfType(BeanDefinitionParsingException.class)
-            .isThrownBy(() -> this.spring.configLocations(this.xml("DefaultsDisabledWithFrameOptionsAllowFromNoOrigin"))
+            .isThrownBy(() -> this.infra.configLocations(this.xml("DefaultsDisabledWithFrameOptionsAllowFromNoOrigin"))
                     .autowire())
             .withMessageContaining("Strategy requires a 'value' to be set.");
     // FIXME better error message?
@@ -287,7 +287,7 @@ public class HttpHeadersConfigTests {
   public void configureWhenUsingFrameOptionsAllowFromBlankOriginThenAutowireFails() {
     assertThatExceptionOfType(BeanDefinitionParsingException.class)
             .isThrownBy(
-                    () -> this.spring.configLocations(this.xml("DefaultsDisabledWithFrameOptionsAllowFromBlankOrigin"))
+                    () -> this.infra.configLocations(this.xml("DefaultsDisabledWithFrameOptionsAllowFromBlankOrigin"))
                             .autowire())
             .withMessageContaining("Strategy requires a 'value' to be set.");
     // FIXME better error message?
@@ -297,7 +297,7 @@ public class HttpHeadersConfigTests {
   public void requestWhenUsingFrameOptionsAllowFromThenRespondsWithAllowFrom() throws Exception {
     Set<String> excludedHeaders = new HashSet<>(defaultHeaders.keySet());
     excludedHeaders.remove("X-Frame-Options");
-    this.spring.configLocations(this.xml("DefaultsDisabledWithFrameOptionsAllowFrom")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithFrameOptionsAllowFrom")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isOk())
@@ -310,7 +310,7 @@ public class HttpHeadersConfigTests {
   public void requestWhenUsingFrameOptionsAllowFromWhitelistThenRespondsWithAllowFrom() throws Exception {
     Set<String> excludedHeaders = new HashSet<>(defaultHeaders.keySet());
     excludedHeaders.remove("X-Frame-Options");
-    this.spring.configLocations(this.xml("DefaultsDisabledWithFrameOptionsAllowFromWhitelist")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithFrameOptionsAllowFromWhitelist")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").param("from", "https://example.org"))
 				.andExpect(status().isOk())
@@ -325,7 +325,7 @@ public class HttpHeadersConfigTests {
 
   @Test
   public void requestWhenUsingCustomHeaderThenRespondsWithThatHeader() throws Exception {
-    this.spring.configLocations(this.xml("DefaultsDisabledWithCustomHeader")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithCustomHeader")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isOk())
@@ -337,7 +337,7 @@ public class HttpHeadersConfigTests {
 
   @Test
   public void requestWhenUsingCustomHeaderWriterThenRespondsWithThatHeader() throws Exception {
-    this.spring.configLocations(this.xml("DefaultsDisabledWithCustomHeaderWriter")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithCustomHeaderWriter")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isOk())
@@ -349,18 +349,18 @@ public class HttpHeadersConfigTests {
   @Test
   public void configureWhenUsingCustomHeaderNameOnlyThenAutowireFails() {
     assertThatExceptionOfType(BeanCreationException.class)
-            .isThrownBy(() -> this.spring.configLocations(this.xml("DefaultsDisabledWithOnlyHeaderName")).autowire());
+            .isThrownBy(() -> this.infra.configLocations(this.xml("DefaultsDisabledWithOnlyHeaderName")).autowire());
   }
 
   @Test
   public void configureWhenUsingCustomHeaderValueOnlyThenAutowireFails() {
     assertThatExceptionOfType(BeanCreationException.class)
-            .isThrownBy(() -> this.spring.configLocations(this.xml("DefaultsDisabledWithOnlyHeaderValue")).autowire());
+            .isThrownBy(() -> this.infra.configLocations(this.xml("DefaultsDisabledWithOnlyHeaderValue")).autowire());
   }
 
   @Test
   public void requestWhenPermissionsPolicyConfiguredWithGeolocationSelfThenGeolocationSelf() throws Exception {
-    this.spring.configLocations(this.xml("DefaultsDisabledWithPermissionsPolicy")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithPermissionsPolicy")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isOk())
@@ -373,7 +373,7 @@ public class HttpHeadersConfigTests {
   public void requestWhenUsingXssProtectionThenDefaultsToModeBlock() throws Exception {
     Set<String> excludedHeaders = new HashSet<>(defaultHeaders.keySet());
     excludedHeaders.remove("X-XSS-Protection");
-    this.spring.configLocations(this.xml("DefaultsDisabledWithXssProtection")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithXssProtection")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isOk())
@@ -386,7 +386,7 @@ public class HttpHeadersConfigTests {
   public void requestWhenSettingXssProtectionHeaderValueToZeroThenDefaultsToZero() throws Exception {
     Set<String> excludedHeaders = new HashSet<>(defaultHeaders.keySet());
     excludedHeaders.remove("X-XSS-Protection");
-    this.spring.configLocations(this.xml("DefaultsDisabledWithXssProtectionHeaderValueZero")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithXssProtectionHeaderValueZero")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isOk())
@@ -399,7 +399,7 @@ public class HttpHeadersConfigTests {
   public void requestWhenSettingXssProtectionHeaderValueToOneThenDefaultsToOne() throws Exception {
     Set<String> excludedHeaders = new HashSet<>(defaultHeaders.keySet());
     excludedHeaders.remove("X-XSS-Protection");
-    this.spring.configLocations(this.xml("DefaultsDisabledWithXssProtectionHeaderValueOne")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithXssProtectionHeaderValueOne")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isOk())
@@ -412,7 +412,7 @@ public class HttpHeadersConfigTests {
   public void requestWhenSettingXssProtectionHeaderValueToOneModeBlockThenDefaultsToOneModeBlock() throws Exception {
     Set<String> excludedHeaders = new HashSet<>(defaultHeaders.keySet());
     excludedHeaders.remove("X-XSS-Protection");
-    this.spring.configLocations(this.xml("DefaultsDisabledWithXssProtectionHeaderValueOneModeBlock")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithXssProtectionHeaderValueOneModeBlock")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isOk())
@@ -428,7 +428,7 @@ public class HttpHeadersConfigTests {
             .put("Expires", "0")
             .put("Pragma", "no-cache")
             .build();
-    this.spring.configLocations(this.xml("DefaultsDisabledWithCacheControl")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithCacheControl")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isOk())
@@ -440,7 +440,7 @@ public class HttpHeadersConfigTests {
   public void requestWhenUsingHstsThenRespondsWithHstsHeader() throws Exception {
     Set<String> excludedHeaders = new HashSet<>(defaultHeaders.keySet());
     excludedHeaders.remove("Strict-Transport-Security");
-    this.spring.configLocations(this.xml("DefaultsDisabledWithHsts")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithHsts")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").secure(true))
 				.andExpect(status().isOk())
@@ -451,7 +451,7 @@ public class HttpHeadersConfigTests {
 
   @Test
   public void insecureRequestWhenUsingHstsThenExcludesHstsHeader() throws Exception {
-    this.spring.configLocations(this.xml("DefaultsDisabledWithHsts")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithHsts")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isOk())
@@ -463,7 +463,7 @@ public class HttpHeadersConfigTests {
   public void insecureRequestWhenUsingCustomHstsRequestMatcherThenIncludesHstsHeader() throws Exception {
     Set<String> excludedHeaders = new HashSet<>(defaultHeaders.keySet());
     excludedHeaders.remove("Strict-Transport-Security");
-    this.spring.configLocations(this.xml("DefaultsDisabledWithCustomHstsRequestMatcher")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithCustomHstsRequestMatcher")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isOk())
@@ -475,7 +475,7 @@ public class HttpHeadersConfigTests {
   @Test
   public void configureWhenUsingHpkpWithoutPinsThenAutowireFails() {
     assertThatExceptionOfType(XmlBeanDefinitionStoreException.class)
-            .isThrownBy(() -> this.spring.configLocations(this.xml("DefaultsDisabledWithEmptyHpkp")).autowire())
+            .isThrownBy(() -> this.infra.configLocations(this.xml("DefaultsDisabledWithEmptyHpkp")).autowire())
             .havingRootCause()
             .withMessageContaining("The content of element 'hpkp' is not complete");
   }
@@ -483,14 +483,14 @@ public class HttpHeadersConfigTests {
   @Test
   public void configureWhenUsingHpkpWithEmptyPinsThenAutowireFails() {
     assertThatExceptionOfType(XmlBeanDefinitionStoreException.class)
-            .isThrownBy(() -> this.spring.configLocations(this.xml("DefaultsDisabledWithEmptyPins")).autowire())
+            .isThrownBy(() -> this.infra.configLocations(this.xml("DefaultsDisabledWithEmptyPins")).autowire())
             .havingRootCause()
             .withMessageContaining("The content of element 'pins' is not complete");
   }
 
   @Test
   public void requestWhenUsingHpkpThenIncludesHpkpHeader() throws Exception {
-    this.spring.configLocations(this.xml("DefaultsDisabledWithHpkp")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithHpkp")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").secure(true))
 				.andExpect(status().isOk())
@@ -502,7 +502,7 @@ public class HttpHeadersConfigTests {
 
   @Test
   public void requestWhenUsingHpkpDefaultsThenIncludesHpkpHeaderUsingSha256() throws Exception {
-    this.spring.configLocations(this.xml("DefaultsDisabledWithHpkpDefaults")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithHpkpDefaults")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").secure(true))
 				.andExpect(status().isOk())
@@ -514,7 +514,7 @@ public class HttpHeadersConfigTests {
 
   @Test
   public void insecureRequestWhenUsingHpkpThenExcludesHpkpHeader() throws Exception {
-    this.spring.configLocations(this.xml("DefaultsDisabledWithHpkpDefaults")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithHpkpDefaults")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isOk())
@@ -525,7 +525,7 @@ public class HttpHeadersConfigTests {
 
   @Test
   public void requestWhenUsingHpkpCustomMaxAgeThenIncludesHpkpHeaderAccordingly() throws Exception {
-    this.spring.configLocations(this.xml("DefaultsDisabledWithHpkpMaxAge")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithHpkpMaxAge")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").secure(true))
 				.andExpect(status().isOk())
@@ -537,7 +537,7 @@ public class HttpHeadersConfigTests {
 
   @Test
   public void requestWhenUsingHpkpReportThenIncludesHpkpHeaderAccordingly() throws Exception {
-    this.spring.configLocations(this.xml("DefaultsDisabledWithHpkpReport")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithHpkpReport")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").secure(true))
 				.andExpect(status().isOk())
@@ -549,7 +549,7 @@ public class HttpHeadersConfigTests {
 
   @Test
   public void requestWhenUsingHpkpIncludeSubdomainsThenIncludesHpkpHeaderAccordingly() throws Exception {
-    this.spring.configLocations(this.xml("DefaultsDisabledWithHpkpIncludeSubdomains")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithHpkpIncludeSubdomains")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").secure(true))
 				.andExpect(status().isOk())
@@ -561,7 +561,7 @@ public class HttpHeadersConfigTests {
 
   @Test
   public void requestWhenUsingHpkpReportUriThenIncludesHpkpHeaderAccordingly() throws Exception {
-    this.spring.configLocations(this.xml("DefaultsDisabledWithHpkpReportUri")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithHpkpReportUri")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").secure(true))
 				.andExpect(status().isOk())
@@ -575,7 +575,7 @@ public class HttpHeadersConfigTests {
   public void requestWhenCacheControlDisabledThenExcludesHeader() throws Exception {
     Collection<String> cacheControl = Arrays.asList("Cache-Control", "Expires", "Pragma");
     Map<String, String> allButCacheControl = remove(defaultHeaders, cacheControl);
-    this.spring.configLocations(this.xml("CacheControlDisabled")).autowire();
+    this.infra.configLocations(this.xml("CacheControlDisabled")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").secure(true))
 				.andExpect(status().isOk())
@@ -588,7 +588,7 @@ public class HttpHeadersConfigTests {
   public void requestWhenContentTypeOptionsDisabledThenExcludesHeader() throws Exception {
     Collection<String> contentTypeOptions = Arrays.asList("X-Content-Type-Options");
     Map<String, String> allButContentTypeOptions = remove(defaultHeaders, contentTypeOptions);
-    this.spring.configLocations(this.xml("ContentTypeOptionsDisabled")).autowire();
+    this.infra.configLocations(this.xml("ContentTypeOptionsDisabled")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").secure(true))
 				.andExpect(status().isOk())
@@ -601,7 +601,7 @@ public class HttpHeadersConfigTests {
   public void requestWhenHstsDisabledThenExcludesHeader() throws Exception {
     Collection<String> hsts = Arrays.asList("Strict-Transport-Security");
     Map<String, String> allButHsts = remove(defaultHeaders, hsts);
-    this.spring.configLocations(this.xml("HstsDisabled")).autowire();
+    this.infra.configLocations(this.xml("HstsDisabled")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").secure(true))
 				.andExpect(status().isOk())
@@ -612,7 +612,7 @@ public class HttpHeadersConfigTests {
 
   @Test
   public void requestWhenHpkpDisabledThenExcludesHeader() throws Exception {
-    this.spring.configLocations(this.xml("HpkpDisabled")).autowire();
+    this.infra.configLocations(this.xml("HpkpDisabled")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").secure(true))
 				.andExpect(status().isOk())
@@ -624,7 +624,7 @@ public class HttpHeadersConfigTests {
   public void requestWhenFrameOptionsDisabledThenExcludesHeader() throws Exception {
     Collection<String> frameOptions = Arrays.asList("X-Frame-Options");
     Map<String, String> allButFrameOptions = remove(defaultHeaders, frameOptions);
-    this.spring.configLocations(this.xml("FrameOptionsDisabled")).autowire();
+    this.infra.configLocations(this.xml("FrameOptionsDisabled")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").secure(true))
 				.andExpect(status().isOk())
@@ -637,7 +637,7 @@ public class HttpHeadersConfigTests {
   public void requestWhenXssProtectionDisabledThenExcludesHeader() throws Exception {
     Collection<String> xssProtection = Arrays.asList("X-XSS-Protection");
     Map<String, String> allButXssProtection = remove(defaultHeaders, xssProtection);
-    this.spring.configLocations(this.xml("XssProtectionDisabled")).autowire();
+    this.infra.configLocations(this.xml("XssProtectionDisabled")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").secure(true))
 				.andExpect(status().isOk())
@@ -650,35 +650,35 @@ public class HttpHeadersConfigTests {
   public void configureWhenHstsDisabledAndIncludeSubdomainsSpecifiedThenAutowireFails() {
     assertThatExceptionOfType(BeanDefinitionParsingException.class)
             .isThrownBy(
-                    () -> this.spring.configLocations(this.xml("HstsDisabledSpecifyingIncludeSubdomains")).autowire())
+                    () -> this.infra.configLocations(this.xml("HstsDisabledSpecifyingIncludeSubdomains")).autowire())
             .withMessageContaining("include-subdomains");
   }
 
   @Test
   public void configureWhenHstsDisabledAndMaxAgeSpecifiedThenAutowireFails() {
     assertThatExceptionOfType(BeanDefinitionParsingException.class)
-            .isThrownBy(() -> this.spring.configLocations(this.xml("HstsDisabledSpecifyingMaxAge")).autowire())
+            .isThrownBy(() -> this.infra.configLocations(this.xml("HstsDisabledSpecifyingMaxAge")).autowire())
             .withMessageContaining("max-age");
   }
 
   @Test
   public void configureWhenHstsDisabledAndRequestMatcherSpecifiedThenAutowireFails() {
     assertThatExceptionOfType(BeanDefinitionParsingException.class)
-            .isThrownBy(() -> this.spring.configLocations(this.xml("HstsDisabledSpecifyingRequestMatcher")).autowire())
+            .isThrownBy(() -> this.infra.configLocations(this.xml("HstsDisabledSpecifyingRequestMatcher")).autowire())
             .withMessageContaining("request-matcher-ref");
   }
 
   @Test
   public void configureWhenXssProtectionDisabledAndHeaderValueSpecifiedThenAutowireFails() {
     assertThatExceptionOfType(BeanDefinitionParsingException.class).isThrownBy(
-                    () -> this.spring.configLocations(this.xml("XssProtectionDisabledSpecifyingHeaderValue")).autowire())
+                    () -> this.infra.configLocations(this.xml("XssProtectionDisabledSpecifyingHeaderValue")).autowire())
             .withMessageContaining("header-value");
   }
 
   @Test
   public void configureWhenFrameOptionsDisabledAndPolicySpecifiedThenAutowireFails() {
     assertThatExceptionOfType(BeanDefinitionParsingException.class)
-            .isThrownBy(() -> this.spring.configLocations(this.xml("FrameOptionsDisabledSpecifyingPolicy")).autowire())
+            .isThrownBy(() -> this.infra.configLocations(this.xml("FrameOptionsDisabledSpecifyingPolicy")).autowire())
             .withMessageContaining("policy");
   }
 
@@ -686,7 +686,7 @@ public class HttpHeadersConfigTests {
   public void requestWhenContentSecurityPolicyDirectivesConfiguredThenIncludesDirectives() throws Exception {
     Map<String, String> includedHeaders = new HashMap<>(defaultHeaders);
     includedHeaders.put("Content-Security-Policy", "default-src 'self'");
-    this.spring.configLocations(this.xml("ContentSecurityPolicyWithPolicyDirectives")).autowire();
+    this.infra.configLocations(this.xml("ContentSecurityPolicyWithPolicyDirectives")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").secure(true))
 				.andExpect(status().isOk())
@@ -696,7 +696,7 @@ public class HttpHeadersConfigTests {
 
   @Test
   public void requestWhenHeadersDisabledAndContentSecurityPolicyConfiguredThenExcludesHeader() throws Exception {
-    this.spring.configLocations(this.xml("HeadersDisabledWithContentSecurityPolicy")).autowire();
+    this.infra.configLocations(this.xml("HeadersDisabledWithContentSecurityPolicy")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isOk())
@@ -707,7 +707,7 @@ public class HttpHeadersConfigTests {
 
   @Test
   public void requestWhenDefaultsDisabledAndContentSecurityPolicyConfiguredThenIncludesHeader() throws Exception {
-    this.spring.configLocations(this.xml("DefaultsDisabledWithContentSecurityPolicy")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithContentSecurityPolicy")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isOk())
@@ -719,7 +719,7 @@ public class HttpHeadersConfigTests {
   @Test
   public void configureWhenContentSecurityPolicyConfiguredWithEmptyDirectivesThenAutowireFails() {
     assertThatExceptionOfType(BeanDefinitionParsingException.class).isThrownBy(
-            () -> this.spring.configLocations(this.xml("ContentSecurityPolicyWithEmptyDirectives")).autowire());
+            () -> this.infra.configLocations(this.xml("ContentSecurityPolicyWithEmptyDirectives")).autowire());
   }
 
   @Test
@@ -728,7 +728,7 @@ public class HttpHeadersConfigTests {
     Map<String, String> includedHeaders = new HashMap<>(defaultHeaders);
     includedHeaders.put("Content-Security-Policy-Report-Only",
             "default-src https:; report-uri https://example.org/");
-    this.spring.configLocations(this.xml("ContentSecurityPolicyWithReportOnly")).autowire();
+    this.infra.configLocations(this.xml("ContentSecurityPolicyWithReportOnly")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").secure(true))
 				.andExpect(status().isOk())
@@ -738,7 +738,7 @@ public class HttpHeadersConfigTests {
 
   @Test
   public void requestWhenReferrerPolicyConfiguredThenResponseDefaultsToNoReferrer() throws Exception {
-    this.spring.configLocations(this.xml("DefaultsDisabledWithReferrerPolicy")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithReferrerPolicy")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isOk())
@@ -749,7 +749,7 @@ public class HttpHeadersConfigTests {
 
   @Test
   public void requestWhenReferrerPolicyConfiguredWithSameOriginThenRespondsWithSameOrigin() throws Exception {
-    this.spring.configLocations(this.xml("DefaultsDisabledWithReferrerPolicySameOrigin")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithReferrerPolicySameOrigin")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isOk())
@@ -761,7 +761,7 @@ public class HttpHeadersConfigTests {
   @Test
   public void requestWhenCrossOriginOpenerPolicyWithSameOriginAllowPopupsThenRespondsWithSameOriginAllowPopups()
           throws Exception {
-    this.spring.configLocations(this.xml("DefaultsDisabledWithCrossOriginOpenerPolicy")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithCrossOriginOpenerPolicy")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isOk())
@@ -772,7 +772,7 @@ public class HttpHeadersConfigTests {
 
   @Test
   public void requestWhenCrossOriginEmbedderPolicyWithRequireCorpThenRespondsWithRequireCorp() throws Exception {
-    this.spring.configLocations(this.xml("DefaultsDisabledWithCrossOriginEmbedderPolicy")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithCrossOriginEmbedderPolicy")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isOk())
@@ -783,7 +783,7 @@ public class HttpHeadersConfigTests {
 
   @Test
   public void requestWhenCrossOriginResourcePolicyWithSameOriginThenRespondsWithSameOrigin() throws Exception {
-    this.spring.configLocations(this.xml("DefaultsDisabledWithCrossOriginResourcePolicy")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithCrossOriginResourcePolicy")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isOk())
@@ -794,7 +794,7 @@ public class HttpHeadersConfigTests {
 
   @Test
   public void requestWhenCrossOriginPoliciesRespondsCrossOriginPolicies() throws Exception {
-    this.spring.configLocations(this.xml("DefaultsDisabledWithCrossOriginPolicies")).autowire();
+    this.infra.configLocations(this.xml("DefaultsDisabledWithCrossOriginPolicies")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isOk())
@@ -808,7 +808,7 @@ public class HttpHeadersConfigTests {
   @Test
   public void requestWhenSessionManagementConcurrencyControlMaxSessionIsOne() throws Exception {
     System.setProperty("security.session-management.concurrency-control.max-sessions", "1");
-    this.spring.configLocations(this.xml("DefaultsSessionManagementConcurrencyControlMaxSessions")).autowire();
+    this.infra.configLocations(this.xml("DefaultsSessionManagementConcurrencyControlMaxSessions")).autowire();
     // @formatter:off
 		MockHttpRequestBuilder requestBuilder = post("/login")
 				.with(csrf())
@@ -832,7 +832,7 @@ public class HttpHeadersConfigTests {
   @Test
   public void requestWhenSessionManagementConcurrencyControlMaxSessionIsUnlimited() throws Exception {
     System.setProperty("security.session-management.concurrency-control.max-sessions", "-1");
-    this.spring.configLocations(this.xml("DefaultsSessionManagementConcurrencyControlMaxSessions")).autowire();
+    this.infra.configLocations(this.xml("DefaultsSessionManagementConcurrencyControlMaxSessions")).autowire();
     // @formatter:off
 		MockHttpRequestBuilder requestBuilder = post("/login")
 				.with(csrf())
@@ -858,7 +858,7 @@ public class HttpHeadersConfigTests {
 
   @Test
   public void requestWhenSessionManagementConcurrencyControlMaxSessionRefIsOneForNonAdminUsers() throws Exception {
-    this.spring.configLocations(this.xml("DefaultsSessionManagementConcurrencyControlMaxSessionsRef")).autowire();
+    this.infra.configLocations(this.xml("DefaultsSessionManagementConcurrencyControlMaxSessionsRef")).autowire();
     // @formatter:off
 		MockHttpRequestBuilder requestBuilder = post("/login")
 				.with(csrf())
@@ -881,7 +881,7 @@ public class HttpHeadersConfigTests {
 
   @Test
   public void requestWhenSessionManagementConcurrencyControlMaxSessionRefIsTwoForAdminUsers() throws Exception {
-    this.spring.configLocations(this.xml("DefaultsSessionManagementConcurrencyControlMaxSessionsRef")).autowire();
+    this.infra.configLocations(this.xml("DefaultsSessionManagementConcurrencyControlMaxSessionsRef")).autowire();
     // @formatter:off
 		MockHttpRequestBuilder requestBuilder = post("/login")
 				.with(csrf())
@@ -913,7 +913,7 @@ public class HttpHeadersConfigTests {
   @Test
   public void requestWhenSessionManagementConcurrencyControlWithInvalidMaxSessionConfig() {
     assertThatExceptionOfType(BeanDefinitionParsingException.class)
-            .isThrownBy(() -> this.spring
+            .isThrownBy(() -> this.infra
                     .configLocations(this.xml("DefaultsSessionManagementConcurrencyControlWithInvalidMaxSessionsConfig"))
                     .autowire())
             .withMessageContaining("Cannot use 'max-sessions' attribute and 'max-sessions-ref' attribute together.");

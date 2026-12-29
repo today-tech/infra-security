@@ -121,7 +121,7 @@ public class Saml2LogoutConfigurerTests {
 
   private final Saml2LogoutRequestRepository logoutRequestRepository = new HttpSessionLogoutRequestRepository();
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired(required = false)
   MockMvc mvc;
@@ -175,25 +175,25 @@ public class Saml2LogoutConfigurerTests {
 
   @Test
   public void logoutWhenDefaultsAndNotSaml2LoginThenDefaultLogout() throws Exception {
-    this.spring.register(Saml2LogoutDefaultsConfig.class).autowire();
+    this.infra.register(Saml2LogoutDefaultsConfig.class).autowire();
     TestingAuthenticationToken user = new TestingAuthenticationToken("user", "password");
     MvcResult result = this.mvc.perform(post("/logout").with(authentication(user)).with(csrf()))
             .andExpect(status().isFound())
             .andReturn();
     String location = result.getResponse().getHeader("Location");
-    LogoutHandler logoutHandler = this.spring.getContext().getBean(LogoutHandler.class);
+    LogoutHandler logoutHandler = this.infra.getContext().getBean(LogoutHandler.class);
     assertThat(location).isEqualTo("/login?logout");
     verify(logoutHandler).logout(any(), any());
   }
 
   @Test
   public void saml2LogoutWhenDefaultsThenLogsOutAndSendsLogoutRequest() throws Exception {
-    this.spring.register(Saml2LogoutDefaultsConfig.class).autowire();
+    this.infra.register(Saml2LogoutDefaultsConfig.class).autowire();
     MvcResult result = this.mvc.perform(post("/logout").with(authentication(this.user)).with(csrf()))
             .andExpect(status().isFound())
             .andReturn();
     String location = result.getResponse().getHeader("Location");
-    LogoutHandler logoutHandler = this.spring.getContext().getBean(LogoutHandler.class);
+    LogoutHandler logoutHandler = this.infra.getContext().getBean(LogoutHandler.class);
     assertThat(location).startsWith("https://ap.example.org/logout/saml2/request");
     verify(logoutHandler).logout(any(), any());
   }
@@ -201,7 +201,7 @@ public class Saml2LogoutConfigurerTests {
   // gh-19128
   @Test
   public void saml2LogoutWhenBuilderBeanWithBasePathThenLogoutUrlIgnoresBasePath() throws Exception {
-    this.spring.register(Saml2LogoutBuilderBeanConfig.class).autowire();
+    this.infra.register(Saml2LogoutBuilderBeanConfig.class).autowire();
     MvcResult result = this.mvc.perform(post("/logout").with(authentication(this.user)).with(csrf()))
             .andExpect(status().isFound())
             .andReturn();
@@ -211,7 +211,7 @@ public class Saml2LogoutConfigurerTests {
 
   @Test
   public void saml2LogoutWhenUnauthenticatedThenEntryPoint() throws Exception {
-    this.spring.register(Saml2LogoutDefaultsConfig.class).autowire();
+    this.infra.register(Saml2LogoutDefaultsConfig.class).autowire();
     this.mvc.perform(post("/logout").with(csrf()))
             .andExpect(status().isFound())
             .andExpect(redirectedUrl("/login?logout"));
@@ -219,14 +219,14 @@ public class Saml2LogoutConfigurerTests {
 
   @Test
   public void saml2LogoutWhenMissingCsrfThen403() throws Exception {
-    this.spring.register(Saml2LogoutDefaultsConfig.class).autowire();
+    this.infra.register(Saml2LogoutDefaultsConfig.class).autowire();
     this.mvc.perform(post("/logout").with(authentication(this.user))).andExpect(status().isForbidden());
     verifyNoInteractions(getBean(LogoutHandler.class));
   }
 
   @Test
   public void saml2LogoutWhenGetThenDefaultLogoutPage() throws Exception {
-    this.spring.register(Saml2LogoutDefaultsConfig.class).autowire();
+    this.infra.register(Saml2LogoutDefaultsConfig.class).autowire();
     MvcResult result = this.mvc.perform(get("/logout").with(authentication(this.user)))
             .andExpect(status().isOk())
             .andReturn();
@@ -236,16 +236,16 @@ public class Saml2LogoutConfigurerTests {
 
   @Test
   public void saml2LogoutWhenPutOrDeleteThen404() throws Exception {
-    this.spring.register(Saml2LogoutDefaultsConfig.class).autowire();
+    this.infra.register(Saml2LogoutDefaultsConfig.class).autowire();
     this.mvc.perform(put("/logout").with(authentication(this.user)).with(csrf())).andExpect(status().isNotFound());
     this.mvc.perform(delete("/logout").with(authentication(this.user)).with(csrf()))
             .andExpect(status().isNotFound());
-    verifyNoInteractions(this.spring.getContext().getBean(LogoutHandler.class));
+    verifyNoInteractions(this.infra.getContext().getBean(LogoutHandler.class));
   }
 
   @Test
   public void saml2LogoutWhenNoRegistrationThen401() throws Exception {
-    this.spring.register(Saml2LogoutDefaultsConfig.class).autowire();
+    this.infra.register(Saml2LogoutDefaultsConfig.class).autowire();
     DefaultSaml2AuthenticatedPrincipal principal = new DefaultSaml2AuthenticatedPrincipal("user",
             Collections.emptyMap());
     principal.setRelyingPartyRegistrationId("wrong");
@@ -257,15 +257,15 @@ public class Saml2LogoutConfigurerTests {
 
   @Test
   public void saml2LogoutWhenCsrfDisabledAndNoAuthenticationThenFinalRedirect() throws Exception {
-    this.spring.register(Saml2LogoutCsrfDisabledConfig.class).autowire();
+    this.infra.register(Saml2LogoutCsrfDisabledConfig.class).autowire();
     this.mvc.perform(post("/logout"));
-    LogoutSuccessHandler logoutSuccessHandler = this.spring.getContext().getBean(LogoutSuccessHandler.class);
+    LogoutSuccessHandler logoutSuccessHandler = this.infra.getContext().getBean(LogoutSuccessHandler.class);
     verify(logoutSuccessHandler).onLogoutSuccess(any(), any());
   }
 
   @Test
   public void saml2LogoutWhenCustomLogoutRequestResolverThenUses() throws Exception {
-    this.spring.register(Saml2LogoutComponentsConfig.class).autowire();
+    this.infra.register(Saml2LogoutComponentsConfig.class).autowire();
     RelyingPartyRegistration registration = this.repository.findByRegistrationId("registration-id");
     Saml2LogoutRequest logoutRequest = Saml2LogoutRequest.withRelyingPartyRegistration(registration)
             .samlRequest(this.rpLogoutRequest)
@@ -280,7 +280,7 @@ public class Saml2LogoutConfigurerTests {
 
   @Test
   public void saml2LogoutRequestWhenDefaultsThenLogsOutAndSendsLogoutResponse() throws Exception {
-    this.spring.register(Saml2LogoutDefaultsConfig.class).autowire();
+    this.infra.register(Saml2LogoutDefaultsConfig.class).autowire();
     DefaultSaml2AuthenticatedPrincipal principal = new DefaultSaml2AuthenticatedPrincipal("user",
             Collections.emptyMap());
     principal.setRelyingPartyRegistrationId("get");
@@ -302,7 +302,7 @@ public class Saml2LogoutConfigurerTests {
 
   @Test
   public void saml2LogoutRequestWhenCustomSecurityContextHolderStrategyThenUses() throws Exception {
-    this.spring.register(Saml2LogoutDefaultsConfig.class, SecurityContextChangedListenerConfig.class).autowire();
+    this.infra.register(Saml2LogoutDefaultsConfig.class, SecurityContextChangedListenerConfig.class).autowire();
     DefaultSaml2AuthenticatedPrincipal principal = new DefaultSaml2AuthenticatedPrincipal("user",
             Collections.emptyMap());
     principal.setRelyingPartyRegistrationId("get");
@@ -326,7 +326,7 @@ public class Saml2LogoutConfigurerTests {
   // gh-11235
   @Test
   public void saml2LogoutRequestWhenLowercaseEncodingThenLogsOutAndSendsLogoutResponse() throws Exception {
-    this.spring.register(Saml2LogoutDefaultsConfig.class).autowire();
+    this.infra.register(Saml2LogoutDefaultsConfig.class).autowire();
     String apLogoutRequest = "nZFNa4QwEIb/iuQeP6K7dYO6FKQg2B622x56G3WwgiY2E8v239fqCksPPfSWIXmfNw+THC9D73yi\r\n"
             + "oU6rlAWuzxxUtW461abs5fzAY3bMEoKhF6Msdasne8KPCck6c1KRXK9SNhklNVBHUsGAJG0tn+8f\r\n"
             + "SylcX45GW13rnjn5HOwU2KXt3dqRpOeZ0cULDGOPrjat1y8t3gL2zFrGnCJPWXkKcR8KCHY8xmrP\r\n"
@@ -357,7 +357,7 @@ public class Saml2LogoutConfigurerTests {
   @Test
   public void saml2LogoutRequestWhenLowercaseEncodingAndDifferentQueryParamOrderThenLogsOutAndSendsLogoutResponse()
           throws Exception {
-    this.spring.register(Saml2LogoutDefaultsConfig.class).autowire();
+    this.infra.register(Saml2LogoutDefaultsConfig.class).autowire();
     String apLogoutRequest = "nZFNa4QwEIb/iuQeP6K7dYO6FKQg2B622x56G3WwgiY2E8v239fqCksPPfSWIXmfNw+THC9D73yi\r\n"
             + "oU6rlAWuzxxUtW461abs5fzAY3bMEoKhF6Msdasne8KPCck6c1KRXK9SNhklNVBHUsGAJG0tn+8f\r\n"
             + "SylcX45GW13rnjn5HOwU2KXt3dqRpOeZ0cULDGOPrjat1y8t3gL2zFrGnCJPWXkKcR8KCHY8xmrP\r\n"
@@ -386,7 +386,7 @@ public class Saml2LogoutConfigurerTests {
 
   @Test
   public void saml2LogoutRequestWhenNoRegistrationThen400() throws Exception {
-    this.spring.register(Saml2LogoutDefaultsConfig.class).autowire();
+    this.infra.register(Saml2LogoutDefaultsConfig.class).autowire();
     DefaultSaml2AuthenticatedPrincipal principal = new DefaultSaml2AuthenticatedPrincipal("user",
             Collections.emptyMap());
     principal.setRelyingPartyRegistrationId("wrong");
@@ -404,7 +404,7 @@ public class Saml2LogoutConfigurerTests {
 
   @Test
   public void saml2LogoutRequestWhenInvalidSamlRequestThen302Redirect() throws Exception {
-    this.spring.register(Saml2LogoutDefaultsConfig.class).autowire();
+    this.infra.register(Saml2LogoutDefaultsConfig.class).autowire();
     this.mvc
             .perform(get("/logout/saml2/slo").param("SAMLRequest", this.apLogoutRequest)
                     .param("RelayState", this.apLogoutRequestRelayState)
@@ -416,7 +416,7 @@ public class Saml2LogoutConfigurerTests {
 
   @Test
   public void saml2LogoutRequestWhenCustomLogoutRequestHandlerThenUses() throws Exception {
-    this.spring.register(Saml2LogoutComponentsConfig.class).autowire();
+    this.infra.register(Saml2LogoutComponentsConfig.class).autowire();
     RelyingPartyRegistration registration = this.repository.findByRegistrationId("registration-id");
     LogoutRequest logoutRequest = TestOpenSamlObjects.assertingPartyLogoutRequest(registration);
     logoutRequest.setIssueInstant(Instant.now());
@@ -434,7 +434,7 @@ public class Saml2LogoutConfigurerTests {
 
   @Test
   public void saml2LogoutResponseWhenDefaultsThenRedirects() throws Exception {
-    this.spring.register(Saml2LogoutDefaultsConfig.class).autowire();
+    this.infra.register(Saml2LogoutDefaultsConfig.class).autowire();
     RelyingPartyRegistration registration = this.repository.findByRegistrationId("get");
     Saml2LogoutRequest logoutRequest = Saml2LogoutRequest.withRelyingPartyRegistration(registration)
             .samlRequest(this.rpLogoutRequest)
@@ -460,7 +460,7 @@ public class Saml2LogoutConfigurerTests {
 
   @Test
   public void saml2LogoutResponseWhenInvalidSamlResponseThen401() throws Exception {
-    this.spring.register(Saml2LogoutDefaultsConfig.class).autowire();
+    this.infra.register(Saml2LogoutDefaultsConfig.class).autowire();
     RelyingPartyRegistration registration = this.repository.findByRegistrationId("registration-id");
     Saml2LogoutRequest logoutRequest = Saml2LogoutRequest.withRelyingPartyRegistration(registration)
             .samlRequest(this.rpLogoutRequest)
@@ -485,7 +485,7 @@ public class Saml2LogoutConfigurerTests {
 
   @Test
   public void saml2LogoutResponseWhenCustomLogoutResponseHandlerThenUses() throws Exception {
-    this.spring.register(Saml2LogoutComponentsConfig.class).autowire();
+    this.infra.register(Saml2LogoutComponentsConfig.class).autowire();
     RelyingPartyRegistration registration = this.repository.findByRegistrationId("get");
     Saml2LogoutRequest logoutRequest = Saml2LogoutRequest.withRelyingPartyRegistration(registration)
             .samlRequest(this.rpLogoutRequest)
@@ -503,7 +503,7 @@ public class Saml2LogoutConfigurerTests {
   // gh-11363
   @Test
   public void saml2LogoutWhenCustomLogoutRequestRepositoryThenUses() throws Exception {
-    this.spring.register(Saml2LogoutComponentsConfig.class).autowire();
+    this.infra.register(Saml2LogoutComponentsConfig.class).autowire();
     RelyingPartyRegistration registration = this.repository.findByRegistrationId("registration-id");
     Saml2LogoutRequest logoutRequest = Saml2LogoutRequest.withRelyingPartyRegistration(registration)
             .samlRequest(this.rpLogoutRequest)
@@ -518,12 +518,12 @@ public class Saml2LogoutConfigurerTests {
 
   @Test
   public void saml2LogoutWhenLogoutGetThenLogsOutAndSendsLogoutRequest() throws Exception {
-    this.spring.register(Saml2LogoutWithHttpGet.class).autowire();
+    this.infra.register(Saml2LogoutWithHttpGet.class).autowire();
     MvcResult result = this.mvc.perform(get("/logout").with(authentication(this.user)))
             .andExpect(status().isFound())
             .andReturn();
     String location = result.getResponse().getHeader("Location");
-    LogoutHandler logoutHandler = this.spring.getContext().getBean(LogoutHandler.class);
+    LogoutHandler logoutHandler = this.infra.getContext().getBean(LogoutHandler.class);
     assertThat(location).startsWith("https://ap.example.org/logout/saml2/request");
     verify(logoutHandler).logout(any(), any());
   }
@@ -532,7 +532,7 @@ public class Saml2LogoutConfigurerTests {
   public void saml2LogoutWhenSaml2LogoutRequestFilterPostProcessedThenUses() {
 
     Saml2DefaultsWithObjectPostProcessorConfig.objectPostProcessor = spy(ReflectingObjectPostProcessor.class);
-    this.spring.register(Saml2DefaultsWithObjectPostProcessorConfig.class).autowire();
+    this.infra.register(Saml2DefaultsWithObjectPostProcessorConfig.class).autowire();
     verify(Saml2DefaultsWithObjectPostProcessorConfig.objectPostProcessor)
             .postProcess(any(Saml2LogoutRequestFilter.class));
 
@@ -542,7 +542,7 @@ public class Saml2LogoutConfigurerTests {
   public void saml2LogoutWhenSaml2LogoutResponseFilterPostProcessedThenUses() {
 
     Saml2DefaultsWithObjectPostProcessorConfig.objectPostProcessor = spy(ReflectingObjectPostProcessor.class);
-    this.spring.register(Saml2DefaultsWithObjectPostProcessorConfig.class).autowire();
+    this.infra.register(Saml2DefaultsWithObjectPostProcessorConfig.class).autowire();
     verify(Saml2DefaultsWithObjectPostProcessorConfig.objectPostProcessor)
             .postProcess(any(Saml2LogoutResponseFilter.class));
 
@@ -552,14 +552,14 @@ public class Saml2LogoutConfigurerTests {
   public void saml2LogoutWhenLogoutFilterPostProcessedThenUses() {
 
     Saml2DefaultsWithObjectPostProcessorConfig.objectPostProcessor = spy(ReflectingObjectPostProcessor.class);
-    this.spring.register(Saml2DefaultsWithObjectPostProcessorConfig.class).autowire();
+    this.infra.register(Saml2DefaultsWithObjectPostProcessorConfig.class).autowire();
     verify(Saml2DefaultsWithObjectPostProcessorConfig.objectPostProcessor, atLeastOnce())
             .postProcess(any(LogoutFilter.class));
 
   }
 
   private <T> T getBean(Class<T> clazz) {
-    return this.spring.getContext().getBean(clazz);
+    return this.infra.getContext().getBean(clazz);
   }
 
   private SamlQueryStringRequestCustomizer samlQueryString() {

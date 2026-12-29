@@ -53,14 +53,14 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 @ExtendWith(InfraTestContextExtension.class)
 public class CustomHttpRequestsAuthorizationManagerFactoryTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   MockMvc mockMvc;
 
   @Test
   void getHelloWhenAnonymousThenForbidden() throws Exception {
-    this.spring.register(SecurityConfiguration.class, TestController.class).autowire();
+    this.infra.register(SecurityConfiguration.class, TestController.class).autowire();
     this.mockMvc.perform(get("/hello").with(anonymous()))
             .andExpect(status().isForbidden())
             .andExpect(unauthenticated());
@@ -68,7 +68,7 @@ public class CustomHttpRequestsAuthorizationManagerFactoryTests {
 
   @Test
   void getHelloWhenAuthenticatedWithNoRolesThenForbidden() throws Exception {
-    this.spring.register(SecurityConfiguration.class, TestController.class).autowire();
+    this.infra.register(SecurityConfiguration.class, TestController.class).autowire();
     Authentication authentication = new TestingAuthenticationToken("user", "", Collections.emptyList());
     this.mockMvc.perform(get("/hello").with(authentication(authentication)))
             .andExpect(status().isForbidden())
@@ -77,7 +77,7 @@ public class CustomHttpRequestsAuthorizationManagerFactoryTests {
 
   @Test
   void getHelloWhenAuthenticatedWithUserRoleThenOk() throws Exception {
-    this.spring.register(SecurityConfiguration.class, TestController.class).autowire();
+    this.infra.register(SecurityConfiguration.class, TestController.class).autowire();
     Authentication authentication = new TestingAuthenticationToken("user", "", "ROLE_USER");
     this.mockMvc.perform(get("/hello").with(authentication(authentication)))
             .andExpect(status().isOk())
@@ -86,7 +86,7 @@ public class CustomHttpRequestsAuthorizationManagerFactoryTests {
 
   @Test
   void getHelloWhenAuthenticatedWithOtherRoleThenForbidden() throws Exception {
-    this.spring.register(SecurityConfiguration.class, TestController.class).autowire();
+    this.infra.register(SecurityConfiguration.class, TestController.class).autowire();
     Authentication authentication = new TestingAuthenticationToken("user", "", "ROLE_OTHER");
     // @formatter:off
 		this.mockMvc.perform(get("/hello").with(authentication(authentication)))

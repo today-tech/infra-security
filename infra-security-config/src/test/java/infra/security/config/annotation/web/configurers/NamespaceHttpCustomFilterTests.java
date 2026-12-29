@@ -61,40 +61,40 @@ import static infra.security.config.Customizer.withDefaults;
 @ExtendWith(InfraTestContextExtension.class)
 public class NamespaceHttpCustomFilterTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Test
 	public void getFiltersWhenFilterAddedBeforeThenBehaviorMatchesNamespace() {
-		this.spring.register(CustomFilterBeforeConfig.class, UserDetailsServiceConfig.class).autowire();
+		this.infra.register(CustomFilterBeforeConfig.class, UserDetailsServiceConfig.class).autowire();
 		assertThatFilters().containsSubsequence(CustomFilter.class, UsernamePasswordAuthenticationFilter.class);
 	}
 
 	@Test
 	public void getFiltersWhenFilterAddedAfterThenBehaviorMatchesNamespace() {
-		this.spring.register(CustomFilterAfterConfig.class, UserDetailsServiceConfig.class).autowire();
+		this.infra.register(CustomFilterAfterConfig.class, UserDetailsServiceConfig.class).autowire();
 		assertThatFilters().containsSubsequence(UsernamePasswordAuthenticationFilter.class, CustomFilter.class);
 	}
 
 	@Test
 	public void getFiltersWhenFilterAddedThenBehaviorMatchesNamespace() {
-		this.spring.register(CustomFilterPositionConfig.class, UserDetailsServiceConfig.class).autowire();
+		this.infra.register(CustomFilterPositionConfig.class, UserDetailsServiceConfig.class).autowire();
 		assertThatFilters().containsExactly(CustomFilter.class);
 	}
 
 	@Test
 	public void getFiltersWhenFilterAddedAtPositionThenBehaviorMatchesNamespace() {
-		this.spring.register(CustomFilterPositionAtConfig.class, UserDetailsServiceConfig.class).autowire();
+		this.infra.register(CustomFilterPositionAtConfig.class, UserDetailsServiceConfig.class).autowire();
 		assertThatFilters().containsExactly(OtherCustomFilter.class);
 	}
 
 	@Test
 	public void getFiltersWhenCustomAuthenticationManagerThenBehaviorMatchesNamespace() {
-		this.spring.register(NoAuthenticationManagerInHttpConfigurationConfig.class).autowire();
+		this.infra.register(NoAuthenticationManagerInHttpConfigurationConfig.class).autowire();
 		assertThatFilters().startsWith(CustomFilter.class);
 	}
 
 	private ListAssert<Class<?>> assertThatFilters() {
-		FilterChainProxy filterChain = this.spring.getContext().getBean(FilterChainProxy.class);
+		FilterChainProxy filterChain = this.infra.getContext().getBean(FilterChainProxy.class);
 		List<Class<?>> filters = filterChain.getFilters("/")
 			.stream()
 			.map(Object::getClass)

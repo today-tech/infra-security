@@ -60,14 +60,14 @@ public class Saml2MetadataConfigurerTests {
 
 	static RelyingPartyRegistration registration = TestRelyingPartyRegistrations.relyingPartyRegistration().build();
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired(required = false)
 	MockMvc mvc;
 
 	@Test
 	void saml2MetadataRegistrationIdWhenDefaultsThenReturnsMetadata() throws Exception {
-		this.spring.register(DefaultConfig.class).autowire();
+		this.infra.register(DefaultConfig.class).autowire();
 		String filename = "saml-" + registration.getRegistrationId() + "-metadata.xml";
 		this.mvc.perform(get("/saml2/metadata/" + registration.getRegistrationId()))
 			.andExpect(status().isOk())
@@ -77,14 +77,14 @@ public class Saml2MetadataConfigurerTests {
 
 	@Test
 	void saml2MetadataRegistrationIdWhenWrongIdThenUnauthorized() throws Exception {
-		this.spring.register(DefaultConfig.class).autowire();
+		this.infra.register(DefaultConfig.class).autowire();
 		this.mvc.perform(get("/saml2/metadata/" + registration.getRegistrationId() + "wrong"))
 			.andExpect(status().isUnauthorized());
 	}
 
 	@Test
 	void saml2MetadataWhenDefaultsThenReturnsMetadata() throws Exception {
-		this.spring.register(DefaultConfig.class).autowire();
+		this.infra.register(DefaultConfig.class).autowire();
 		this.mvc.perform(get("/saml2/metadata"))
 			.andExpect(status().isOk())
 			.andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, containsString("-metadata.xml")))
@@ -93,8 +93,8 @@ public class Saml2MetadataConfigurerTests {
 
 	@Test
 	void saml2MetadataWhenMetadataResponseResolverThenUses() throws Exception {
-		this.spring.register(DefaultConfig.class, MetadataResponseResolverConfig.class).autowire();
-		Saml2MetadataResponseResolver metadataResponseResolver = this.spring.getContext()
+		this.infra.register(DefaultConfig.class, MetadataResponseResolverConfig.class).autowire();
+		Saml2MetadataResponseResolver metadataResponseResolver = this.infra.getContext()
 			.getBean(Saml2MetadataResponseResolver.class);
 		given(metadataResponseResolver.resolve(any(ServerHttpExchange.class)))
 			.willReturn(new Saml2MetadataResponse("metadata", "filename"));
@@ -107,7 +107,7 @@ public class Saml2MetadataConfigurerTests {
 
 	@Test
 	void saml2MetadataWhenMetadataResponseResolverDslThenUses() throws Exception {
-		this.spring.register(MetadataResponseResolverDslConfig.class).autowire();
+		this.infra.register(MetadataResponseResolverDslConfig.class).autowire();
 		this.mvc.perform(get("/saml2/metadata"))
 			.andExpect(status().isOk())
 			.andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, containsString("filename")))
@@ -116,7 +116,7 @@ public class Saml2MetadataConfigurerTests {
 
 	@Test
 	void saml2MetadataWhenMetadataUrlThenUses() throws Exception {
-		this.spring.register(MetadataUrlConfig.class).autowire();
+		this.infra.register(MetadataUrlConfig.class).autowire();
 		String filename = "saml-" + registration.getRegistrationId() + "-metadata.xml";
 		this.mvc.perform(get("/saml/metadata"))
 			.andExpect(status().isOk())
@@ -128,7 +128,7 @@ public class Saml2MetadataConfigurerTests {
 	// gh-19128
 	@Test
 	void saml2MetadataWhenBuilderBeanWithBasePathThenMetadataUrlIgnoresBasePath() throws Exception {
-		this.spring.register(MetadataBuilderBeanConfig.class).autowire();
+		this.infra.register(MetadataBuilderBeanConfig.class).autowire();
 		this.mvc.perform(get("/saml/metadata"))
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString("md:EntityDescriptor")));

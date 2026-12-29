@@ -68,70 +68,70 @@ public class NamespaceHttpHeadersTests {
     defaultHeaders.put("X-XSS-Protection", "0");
   }
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   MockMvc mvc;
 
   @Test
   public void secureRequestWhenDefaultConfigThenBehaviorMatchesNamespace() throws Exception {
-    this.spring.register(HeadersDefaultConfig.class).autowire();
+    this.infra.register(HeadersDefaultConfig.class).autowire();
     this.mvc.perform(get("/").secure(true)).andExpect(includesDefaults());
   }
 
   @Test
   public void secureRequestWhenCacheControlOnlyThenBehaviorMatchesNamespace() throws Exception {
-    this.spring.register(HeadersCacheControlConfig.class).autowire();
+    this.infra.register(HeadersCacheControlConfig.class).autowire();
     this.mvc.perform(get("/").secure(true)).andExpect(includes("Cache-Control", "Expires", "Pragma"));
   }
 
   @Test
   public void secureRequestWhenHstsOnlyThenBehaviorMatchesNamespace() throws Exception {
-    this.spring.register(HstsConfig.class).autowire();
+    this.infra.register(HstsConfig.class).autowire();
     this.mvc.perform(get("/").secure(true)).andExpect(includes("Strict-Transport-Security"));
   }
 
   @Test
   public void requestWhenHstsCustomThenBehaviorMatchesNamespace() throws Exception {
-    this.spring.register(HstsCustomConfig.class).autowire();
+    this.infra.register(HstsCustomConfig.class).autowire();
     this.mvc.perform(get("/"))
             .andExpect(includes(Collections.singletonMap("Strict-Transport-Security", "max-age=15768000")));
   }
 
   @Test
   public void requestWhenFrameOptionsSameOriginThenBehaviorMatchesNamespace() throws Exception {
-    this.spring.register(FrameOptionsSameOriginConfig.class).autowire();
+    this.infra.register(FrameOptionsSameOriginConfig.class).autowire();
     this.mvc.perform(get("/")).andExpect(includes(Collections.singletonMap("X-Frame-Options", "SAMEORIGIN")));
   }
 
   @Test
   public void requestWhenFrameOptionsAllowFromThenBehaviorMatchesNamespace() throws Exception {
-    this.spring.register(FrameOptionsAllowFromConfig.class).autowire();
+    this.infra.register(FrameOptionsAllowFromConfig.class).autowire();
     this.mvc.perform(get("/"))
             .andExpect(includes(Collections.singletonMap("X-Frame-Options", "ALLOW-FROM https://example.com")));
   }
 
   @Test
   public void requestWhenXssOnlyThenBehaviorMatchesNamespace() throws Exception {
-    this.spring.register(XssProtectionConfig.class).autowire();
+    this.infra.register(XssProtectionConfig.class).autowire();
     this.mvc.perform(get("/")).andExpect(includes("X-XSS-Protection"));
   }
 
   @Test
   public void requestWhenXssCustomThenBehaviorMatchesNamespace() throws Exception {
-    this.spring.register(XssProtectionCustomConfig.class).autowire();
+    this.infra.register(XssProtectionCustomConfig.class).autowire();
     this.mvc.perform(get("/")).andExpect(includes(Collections.singletonMap("X-XSS-Protection", "1; mode=block")));
   }
 
   @Test
   public void requestWhenXContentTypeOptionsOnlyThenBehaviorMatchesNamespace() throws Exception {
-    this.spring.register(ContentTypeOptionsConfig.class).autowire();
+    this.infra.register(ContentTypeOptionsConfig.class).autowire();
     this.mvc.perform(get("/")).andExpect(includes("X-Content-Type-Options"));
   }
 
   @Test
   public void requestWhenCustomHeaderOnlyThenBehaviorMatchesNamespace() throws Exception {
-    this.spring.register(HeaderRefConfig.class).autowire();
+    this.infra.register(HeaderRefConfig.class).autowire();
     this.mvc.perform(get("/"))
             .andExpect(includes(Collections.singletonMap("customHeaderName", "customHeaderValue")));
   }

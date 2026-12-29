@@ -44,7 +44,7 @@ import static org.mockito.Mockito.verify;
 @SecurityTestExecutionListeners
 public class AuthorizationManagerWebInvocationPrivilegeEvaluatorConfigTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired(required = false)
   HttpContextTransformer requestTransformer;
@@ -54,7 +54,7 @@ public class AuthorizationManagerWebInvocationPrivilegeEvaluatorConfigTests {
 
   @Test
   void webAndTransformerThenWIPEDelegatesToTransformer() {
-    this.spring.register(WebConfig.class, TransformerConfig.class).autowire();
+    this.infra.register(WebConfig.class, TransformerConfig.class).autowire();
 
     this.wipe.isAllowed("/uri", TestAuthentication.authenticatedUser());
 

@@ -55,21 +55,21 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 @ExtendWith(InfraTestContextExtension.class)
 public class NamespaceHttpRequestCacheTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	MockMvc mvc;
 
 	@Test
 	public void requestWhenCustomRequestCacheThenBehaviorMatchesNamespace() throws Exception {
-		this.spring.register(RequestCacheRefConfig.class).autowire();
+		this.infra.register(RequestCacheRefConfig.class).autowire();
 		this.mvc.perform(get("/")).andExpect(status().isForbidden());
 		verifyBean(RequestCache.class).saveRequest(any(ServerHttpExchange.class));
 	}
 
 	@Test
 	public void requestWhenDefaultConfigurationThenUsesHttpSessionRequestCache() throws Exception {
-		this.spring.register(DefaultRequestCacheRefConfig.class).autowire();
+		this.infra.register(DefaultRequestCacheRefConfig.class).autowire();
 		MvcResult result = this.mvc.perform(get("/")).andExpect(status().isForbidden()).andReturn();
 		Session session = result.getRequest().getSession(false);
 		assertThat(session).isNotNull();
@@ -77,7 +77,7 @@ public class NamespaceHttpRequestCacheTests {
 	}
 
 	private <T> T verifyBean(Class<T> beanClass) {
-		return verify(this.spring.getContext().getBean(beanClass));
+		return verify(this.infra.getContext().getBean(beanClass));
 	}
 
 	@Configuration

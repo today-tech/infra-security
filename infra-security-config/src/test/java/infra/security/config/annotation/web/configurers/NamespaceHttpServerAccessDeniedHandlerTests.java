@@ -54,14 +54,14 @@ import static org.mockito.Mockito.verify;
 @ExtendWith(InfraTestContextExtension.class)
 public class NamespaceHttpServerAccessDeniedHandlerTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   MockMvc mvc;
 
   @Test
   public void requestWhenCustomAccessDeniedPageThenBehaviorMatchesNamespace() throws Exception {
-    this.spring.register(AccessDeniedPageConfig.class).autowire();
+    this.infra.register(AccessDeniedPageConfig.class).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").with(authentication(user())))
 				.andExpect(status().isForbidden())
@@ -71,7 +71,7 @@ public class NamespaceHttpServerAccessDeniedHandlerTests {
 
   @Test
   public void requestWhenCustomAccessDeniedPageInLambdaThenForwardedToCustomPage() throws Exception {
-    this.spring.register(AccessDeniedPageInLambdaConfig.class).autowire();
+    this.infra.register(AccessDeniedPageInLambdaConfig.class).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").with(authentication(user())))
 				.andExpect(status().isForbidden())
@@ -81,7 +81,7 @@ public class NamespaceHttpServerAccessDeniedHandlerTests {
 
   @Test
   public void requestWhenCustomAccessDeniedHandlerThenBehaviorMatchesNamespace() throws Exception {
-    this.spring.register(AccessDeniedHandlerRefConfig.class).autowire();
+    this.infra.register(AccessDeniedHandlerRefConfig.class).autowire();
     this.mvc.perform(get("/").with(authentication(user())));
     verifyBean(AccessDeniedHandler.class).handle(any(ServerHttpExchange.class),
             any(AccessDeniedException.class));
@@ -89,7 +89,7 @@ public class NamespaceHttpServerAccessDeniedHandlerTests {
 
   @Test
   public void requestWhenCustomAccessDeniedHandlerInLambdaThenBehaviorMatchesNamespace() throws Exception {
-    this.spring.register(AccessDeniedHandlerRefInLambdaConfig.class).autowire();
+    this.infra.register(AccessDeniedHandlerRefInLambdaConfig.class).autowire();
     this.mvc.perform(get("/").with(authentication(user())));
     verify(AccessDeniedHandlerRefInLambdaConfig.accessDeniedHandler).handle(any(ServerHttpExchange.class),
             any(AccessDeniedException.class));
@@ -100,7 +100,7 @@ public class NamespaceHttpServerAccessDeniedHandlerTests {
   }
 
   private <T> T verifyBean(Class<T> beanClass) {
-    return verify(this.spring.getContext().getBean(beanClass));
+    return verify(this.infra.getContext().getBean(beanClass));
   }
 
   @Configuration

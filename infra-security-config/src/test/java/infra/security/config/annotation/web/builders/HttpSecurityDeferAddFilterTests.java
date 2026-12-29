@@ -46,12 +46,12 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 @ExtendWith(InfraTestContextExtension.class)
 public class HttpSecurityDeferAddFilterTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Test
   public void addFilterAfterFilterNotRegisteredYetThenThrowIllegalArgument() {
     assertThatExceptionOfType(UnsatisfiedDependencyException.class)
-            .isThrownBy(() -> this.spring.register(MyOtherFilterAfterMyFilterNotRegisteredYetConfig.class).autowire())
+            .isThrownBy(() -> this.infra.register(MyOtherFilterAfterMyFilterNotRegisteredYetConfig.class).autowire())
             .havingRootCause()
             .isInstanceOf(IllegalArgumentException.class);
   }
@@ -59,14 +59,14 @@ public class HttpSecurityDeferAddFilterTests {
   @Test
   public void addFilterBeforeFilterNotRegisteredYetThenThrowIllegalArgument() {
     assertThatExceptionOfType(UnsatisfiedDependencyException.class)
-            .isThrownBy(() -> this.spring.register(MyOtherFilterBeforeMyFilterNotRegisteredYetConfig.class).autowire())
+            .isThrownBy(() -> this.infra.register(MyOtherFilterBeforeMyFilterNotRegisteredYetConfig.class).autowire())
             .havingRootCause()
             .isInstanceOf(IllegalArgumentException.class);
   }
 
   @Test
   public void addFilterAfterWhenSameFilterDifferentPlacesThenOrderCorrect() {
-    this.spring.register(MyFilterMultipleAfterConfig.class).autowire();
+    this.infra.register(MyFilterMultipleAfterConfig.class).autowire();
 
     assertThatFilters().containsSubsequence(WebAsyncManagerIntegrationFilter.class, MyFilter.class,
             ExceptionTranslationFilter.class, MyFilter.class);
@@ -74,7 +74,7 @@ public class HttpSecurityDeferAddFilterTests {
 
   @Test
   public void addFilterBeforeWhenSameFilterDifferentPlacesThenOrderCorrect() {
-    this.spring.register(MyFilterMultipleBeforeConfig.class).autowire();
+    this.infra.register(MyFilterMultipleBeforeConfig.class).autowire();
 
     assertThatFilters().containsSubsequence(MyFilter.class, WebAsyncManagerIntegrationFilter.class, MyFilter.class,
             ExceptionTranslationFilter.class);
@@ -82,7 +82,7 @@ public class HttpSecurityDeferAddFilterTests {
 
   @Test
   public void addFilterAtWhenSameFilterDifferentPlacesThenOrderCorrect() {
-    this.spring.register(MyFilterMultipleAtConfig.class).autowire();
+    this.infra.register(MyFilterMultipleAtConfig.class).autowire();
 
     assertThatFilters().containsSubsequence(MyFilter.class, WebAsyncManagerIntegrationFilter.class, MyFilter.class,
             ExceptionTranslationFilter.class);
@@ -90,7 +90,7 @@ public class HttpSecurityDeferAddFilterTests {
 
   @Test
   public void addFilterAfterWhenAfterCustomFilterThenOrderCorrect() {
-    this.spring.register(MyOtherFilterRelativeToMyFilterAfterConfig.class).autowire();
+    this.infra.register(MyOtherFilterRelativeToMyFilterAfterConfig.class).autowire();
 
     assertThatFilters().containsSubsequence(WebAsyncManagerIntegrationFilter.class, MyFilter.class,
             MyOtherFilter.class);
@@ -98,7 +98,7 @@ public class HttpSecurityDeferAddFilterTests {
 
   @Test
   public void addFilterBeforeWhenBeforeCustomFilterThenOrderCorrect() {
-    this.spring.register(MyOtherFilterRelativeToMyFilterBeforeConfig.class).autowire();
+    this.infra.register(MyOtherFilterRelativeToMyFilterBeforeConfig.class).autowire();
 
     assertThatFilters().containsSubsequence(MyOtherFilter.class, MyFilter.class,
             WebAsyncManagerIntegrationFilter.class);
@@ -106,7 +106,7 @@ public class HttpSecurityDeferAddFilterTests {
 
   @Test
   public void addFilterAtWhenAtCustomFilterThenOrderCorrect() {
-    this.spring.register(MyOtherFilterRelativeToMyFilterAtConfig.class).autowire();
+    this.infra.register(MyOtherFilterRelativeToMyFilterAtConfig.class).autowire();
 
     assertThatFilters().containsSubsequence(WebAsyncManagerIntegrationFilter.class, MyFilter.class,
             MyOtherFilter.class, SecurityContextHolderFilter.class);
@@ -114,7 +114,7 @@ public class HttpSecurityDeferAddFilterTests {
 
   @Test
   public void addFilterBeforeWhenCustomFilterDifferentPlacesThenOrderCorrect() {
-    this.spring.register(MyOtherFilterBeforeToMyFilterMultipleAfterConfig.class).autowire();
+    this.infra.register(MyOtherFilterBeforeToMyFilterMultipleAfterConfig.class).autowire();
 
     assertThatFilters().containsSubsequence(WebAsyncManagerIntegrationFilter.class, MyOtherFilter.class,
             MyFilter.class, ExceptionTranslationFilter.class);
@@ -122,14 +122,14 @@ public class HttpSecurityDeferAddFilterTests {
 
   @Test
   public void addFilterBeforeAndAfterWhenCustomFiltersDifferentPlacesThenOrderCorrect() {
-    this.spring.register(MyAnotherFilterRelativeToMyCustomFiltersMultipleConfig.class).autowire();
+    this.infra.register(MyAnotherFilterRelativeToMyCustomFiltersMultipleConfig.class).autowire();
 
     assertThatFilters().containsSubsequence(HeaderWriterFilter.class, MyFilter.class, MyOtherFilter.class,
             MyOtherFilter.class, MyAnotherFilter.class, MyFilter.class, ExceptionTranslationFilter.class);
   }
 
   private ListAssert<Class<?>> assertThatFilters() {
-    FilterChainProxy filterChain = this.spring.getContext().getBean(FilterChainProxy.class);
+    FilterChainProxy filterChain = this.infra.getContext().getBean(FilterChainProxy.class);
     List<Class<?>> filters = filterChain.getFilters("/")
             .stream()
             .map(Object::getClass)

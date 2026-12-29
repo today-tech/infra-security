@@ -220,7 +220,7 @@ public class OAuth2AuthorizationCodeGrantTests {
 
   private static String consentPage = "/oauth2/consent";
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   private MockMvc mvc;
@@ -289,7 +289,7 @@ public class OAuth2AuthorizationCodeGrantTests {
 
   @Test
   public void requestWhenAuthorizationRequestNotAuthenticatedThenUnauthorized() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredClient().build();
     this.registeredClientRepository.save(registeredClient);
@@ -303,7 +303,7 @@ public class OAuth2AuthorizationCodeGrantTests {
 
   @Test
   public void requestWhenRegisteredClientMissingThenBadRequest() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredClient().build();
 
@@ -316,14 +316,14 @@ public class OAuth2AuthorizationCodeGrantTests {
 
   @Test
   public void requestWhenAuthorizationRequestAuthenticatedThenRedirectToClient() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     assertAuthorizationRequestRedirectsToClient(DEFAULT_AUTHORIZATION_ENDPOINT_URI);
   }
 
   @Test
   public void requestWhenAuthorizationRequestCustomEndpointThenRedirectToClient() throws Exception {
-    this.spring.register(AuthorizationServerConfigurationCustomEndpoints.class).autowire();
+    this.infra.register(AuthorizationServerConfigurationCustomEndpoints.class).autowire();
 
     assertAuthorizationRequestRedirectsToClient(authorizationServerSettings.getAuthorizationEndpoint());
   }
@@ -355,7 +355,7 @@ public class OAuth2AuthorizationCodeGrantTests {
 
   @Test
   public void requestWhenTokenRequestValidThenReturnAccessTokenResponse() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredClient().build();
     this.registeredClientRepository.save(registeredClient);
@@ -380,7 +380,7 @@ public class OAuth2AuthorizationCodeGrantTests {
 
   @Test
   public void requestWhenTokenRequestCustomEndpointThenReturnAccessTokenResponse() throws Exception {
-    this.spring.register(AuthorizationServerConfigurationCustomEndpoints.class).autowire();
+    this.infra.register(AuthorizationServerConfigurationCustomEndpoints.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredClient().build();
     this.registeredClientRepository.save(registeredClient);
@@ -426,7 +426,7 @@ public class OAuth2AuthorizationCodeGrantTests {
 
   @Test
   public void requestWhenPublicClientWithPkceThenReturnAccessTokenResponse() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredPublicClient().build();
     this.registeredClientRepository.save(registeredClient);
@@ -475,7 +475,7 @@ public class OAuth2AuthorizationCodeGrantTests {
   // gh-1430
   @Test
   public void requestWhenPublicClientWithPkceAndCustomRefreshTokenGeneratorThenReturnRefreshToken() throws Exception {
-    this.spring.register(AuthorizationServerConfigurationWithCustomRefreshTokenGenerator.class).autowire();
+    this.infra.register(AuthorizationServerConfigurationWithCustomRefreshTokenGenerator.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredPublicClient()
             .authorizationGrantType(AuthorizationGrantType.REFRESH_TOKEN)
@@ -526,7 +526,7 @@ public class OAuth2AuthorizationCodeGrantTests {
   // gh-1680
   @Test
   public void requestWhenPublicClientWithPkceAndEmptyCodeThenBadRequest() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredPublicClient().build();
     this.registeredClientRepository.save(registeredClient);
@@ -547,7 +547,7 @@ public class OAuth2AuthorizationCodeGrantTests {
 
   @Test
   public void requestWhenConfidentialClientWithPkceAndMissingCodeVerifierThenBadRequest() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredClient().build();
     this.registeredClientRepository.save(registeredClient);
@@ -585,7 +585,7 @@ public class OAuth2AuthorizationCodeGrantTests {
   @Test
   public void requestWhenConfidentialClientWithPkceAndMissingCodeChallengeThenErrorResponseEncoded()
           throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     String redirectUri = "https://example.com/callback-1?param=encoded%20parameter%20value";
     RegisteredClient registeredClient = TestRegisteredClients.registeredClient().redirectUris((redirectUris) -> {
@@ -613,7 +613,7 @@ public class OAuth2AuthorizationCodeGrantTests {
   @Test
   public void requestWhenConfidentialClientWithPkceAndMissingCodeChallengeButCodeVerifierProvidedThenBadRequest()
           throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredClient()
             .clientSettings(ClientSettings.builder().requireProofKey(false).build())
@@ -648,7 +648,7 @@ public class OAuth2AuthorizationCodeGrantTests {
 
   @Test
   public void requestWhenCustomTokenGeneratorThenUsed() throws Exception {
-    this.spring.register(AuthorizationServerConfigurationWithTokenGenerator.class).autowire();
+    this.infra.register(AuthorizationServerConfigurationWithTokenGenerator.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredClient().build();
     this.registeredClientRepository.save(registeredClient);
@@ -666,7 +666,7 @@ public class OAuth2AuthorizationCodeGrantTests {
 
   @Test
   public void requestWhenRequiresConsentThenDisplaysConsentPage() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredClient().scopes((scopes) -> {
       scopes.clear();
@@ -691,7 +691,7 @@ public class OAuth2AuthorizationCodeGrantTests {
 
   @Test
   public void requestWhenConsentRequestThenReturnAccessTokenResponse() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredClient().scopes((scopes) -> {
       scopes.clear();
@@ -752,7 +752,7 @@ public class OAuth2AuthorizationCodeGrantTests {
 
   @Test
   public void requestWhenCustomConsentPageConfiguredThenRedirect() throws Exception {
-    this.spring.register(AuthorizationServerConfigurationCustomConsentPage.class).autowire();
+    this.infra.register(AuthorizationServerConfigurationCustomConsentPage.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredClient().scopes((scopes) -> {
       scopes.clear();
@@ -786,7 +786,7 @@ public class OAuth2AuthorizationCodeGrantTests {
 
   @Test
   public void requestWhenCustomConsentCustomizerConfiguredThenUsed() throws Exception {
-    this.spring.register(AuthorizationServerConfigurationCustomConsentRequest.class).autowire();
+    this.infra.register(AuthorizationServerConfigurationCustomConsentRequest.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredClient()
             .clientSettings(ClientSettings.builder()
@@ -849,7 +849,7 @@ public class OAuth2AuthorizationCodeGrantTests {
 
   @Test
   public void requestWhenAuthorizationEndpointCustomizedThenUsed() throws Exception {
-    this.spring.register(AuthorizationServerConfigurationCustomAuthorizationEndpoint.class).autowire();
+    this.infra.register(AuthorizationServerConfigurationCustomAuthorizationEndpoint.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredClient().build();
     this.registeredClientRepository.save(registeredClient);
@@ -909,7 +909,7 @@ public class OAuth2AuthorizationCodeGrantTests {
   // gh-482
   @Test
   public void requestWhenClientObtainsAccessTokenThenClientAuthenticationNotPersisted() throws Exception {
-    this.spring.register(AuthorizationServerConfigurationWithSecurityContextRepository.class).autowire();
+    this.infra.register(AuthorizationServerConfigurationWithSecurityContextRepository.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredPublicClient().build();
     this.registeredClientRepository.save(registeredClient);
@@ -954,7 +954,7 @@ public class OAuth2AuthorizationCodeGrantTests {
 
   @Test
   public void requestWhenAuthorizationAndTokenRequestIncludesIssuerPathThenIssuerResolvedWithPath() throws Exception {
-    this.spring.register(AuthorizationServerConfigurationWithMultipleIssuersAllowed.class).autowire();
+    this.infra.register(AuthorizationServerConfigurationWithMultipleIssuersAllowed.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredPublicClient().build();
     this.registeredClientRepository.save(registeredClient);
@@ -994,7 +994,7 @@ public class OAuth2AuthorizationCodeGrantTests {
 
   @Test
   public void requestWhenTokenRequestWithDPoPProofThenReturnDPoPBoundAccessToken() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredClient().build();
     this.registeredClientRepository.save(registeredClient);
@@ -1023,7 +1023,7 @@ public class OAuth2AuthorizationCodeGrantTests {
 
   @Test
   public void requestWhenPushedAuthorizationRequestThenReturnAccessTokenResponse() throws Exception {
-    this.spring.register(AuthorizationServerConfigurationWithPushedAuthorizationRequests.class).autowire();
+    this.infra.register(AuthorizationServerConfigurationWithPushedAuthorizationRequests.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredClient().build();
     this.registeredClientRepository.save(registeredClient);
@@ -1082,7 +1082,7 @@ public class OAuth2AuthorizationCodeGrantTests {
   // gh-2182
   @Test
   public void requestWhenPushedAuthorizationRequestAndRequiresConsentThenDisplaysConsentPage() throws Exception {
-    this.spring.register(AuthorizationServerConfigurationWithPushedAuthorizationRequests.class).autowire();
+    this.infra.register(AuthorizationServerConfigurationWithPushedAuthorizationRequests.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredClient().scopes((scopes) -> {
       scopes.clear();
@@ -1121,7 +1121,7 @@ public class OAuth2AuthorizationCodeGrantTests {
   // gh-2182
   @Test
   public void requestWhenPushedAuthorizationRequestAndCustomConsentPageConfiguredThenRedirect() throws Exception {
-    this.spring.register(AuthorizationServerConfigurationWithPushedAuthorizationRequestsAndCustomConsentPage.class)
+    this.infra.register(AuthorizationServerConfigurationWithPushedAuthorizationRequestsAndCustomConsentPage.class)
             .autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredClient().scopes((scopes) -> {

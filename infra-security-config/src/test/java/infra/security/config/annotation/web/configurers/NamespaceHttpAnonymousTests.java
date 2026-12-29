@@ -57,36 +57,36 @@ public class NamespaceHttpAnonymousTests {
 	@Autowired
 	MockMvc mvc;
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Test
 	public void anonymousRequestWhenUsingDefaultAnonymousConfigurationThenUsesAnonymousAuthentication()
 			throws Exception {
-		this.spring.register(AnonymousConfig.class, AnonymousController.class).autowire();
+		this.infra.register(AnonymousConfig.class, AnonymousController.class).autowire();
 		this.mvc.perform(get("/type")).andExpect(content().string(AnonymousAuthenticationToken.class.getSimpleName()));
 	}
 
 	@Test
 	public void anonymousRequestWhenDisablingAnonymousThenDenies() throws Exception {
-		this.spring.register(AnonymousDisabledConfig.class, AnonymousController.class).autowire();
+		this.infra.register(AnonymousDisabledConfig.class, AnonymousController.class).autowire();
 		this.mvc.perform(get("/type")).andExpect(status().isForbidden());
 	}
 
 	@Test
 	public void requestWhenAnonymousThenSendsAnonymousConfiguredAuthorities() throws Exception {
-		this.spring.register(AnonymousGrantedAuthorityConfig.class, AnonymousController.class).autowire();
+		this.infra.register(AnonymousGrantedAuthorityConfig.class, AnonymousController.class).autowire();
 		this.mvc.perform(get("/type")).andExpect(content().string(AnonymousAuthenticationToken.class.getSimpleName()));
 	}
 
 	@Test
 	public void anonymousRequestWhenAnonymousKeyConfiguredThenKeyIsUsed() throws Exception {
-		this.spring.register(AnonymousKeyConfig.class, AnonymousController.class).autowire();
+		this.infra.register(AnonymousKeyConfig.class, AnonymousController.class).autowire();
 		this.mvc.perform(get("/key")).andExpect(content().string(String.valueOf("AnonymousKeyConfig".hashCode())));
 	}
 
 	@Test
 	public void anonymousRequestWhenAnonymousUsernameConfiguredThenUsernameIsUsed() throws Exception {
-		this.spring.register(AnonymousUsernameConfig.class, AnonymousController.class).autowire();
+		this.infra.register(AnonymousUsernameConfig.class, AnonymousController.class).autowire();
 		this.mvc.perform(get("/principal")).andExpect(content().string("AnonymousUsernameConfig"));
 	}
 

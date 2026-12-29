@@ -121,11 +121,11 @@ public class OidcLogoutConfigurerTests {
   @Autowired
   private ClientRegistration clientRegistration;
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Test
   void logoutWhenDefaultsThenRemotelyInvalidatesSessions() throws Exception {
-    this.spring.register(WebServerConfig.class, OidcProviderConfig.class, DefaultConfig.class).autowire();
+    this.infra.register(WebServerConfig.class, OidcProviderConfig.class, DefaultConfig.class).autowire();
     String registrationId = this.clientRegistration.getRegistrationId();
     MockSession session = login();
     String logoutToken = this.mvc.perform(get("/token/logout").session(session))
@@ -142,7 +142,7 @@ public class OidcLogoutConfigurerTests {
 
   @Test
   void logoutWhenInvalidLogoutTokenThenBadRequest() throws Exception {
-    this.spring.register(WebServerConfig.class, OidcProviderConfig.class, DefaultConfig.class).autowire();
+    this.infra.register(WebServerConfig.class, OidcProviderConfig.class, DefaultConfig.class).autowire();
     this.mvc.perform(get("/token/logout")).andExpect(status().isUnauthorized());
     String registrationId = this.clientRegistration.getRegistrationId();
     MvcResult result = this.mvc.perform(get("/oauth2/authorization/" + registrationId))
@@ -172,7 +172,7 @@ public class OidcLogoutConfigurerTests {
 
   @Test
   void logoutWhenLogoutTokenSpecifiesOneSessionThenRemotelyInvalidatesOnlyThatSession() throws Exception {
-    this.spring.register(WebServerConfig.class, OidcProviderConfig.class, DefaultConfig.class).autowire();
+    this.infra.register(WebServerConfig.class, OidcProviderConfig.class, DefaultConfig.class).autowire();
     String registrationId = this.clientRegistration.getRegistrationId();
     MockSession one = login();
     MockSession two = login();
@@ -203,7 +203,7 @@ public class OidcLogoutConfigurerTests {
 
   @Test
   void logoutWhenRemoteLogoutUriThenUses() throws Exception {
-    this.spring.register(WebServerConfig.class, OidcProviderConfig.class, LogoutUriConfig.class).autowire();
+    this.infra.register(WebServerConfig.class, OidcProviderConfig.class, LogoutUriConfig.class).autowire();
     String registrationId = this.clientRegistration.getRegistrationId();
     MockSession one = login();
     String logoutToken = this.mvc.perform(get("/token/logout/all").session(one))
@@ -222,7 +222,7 @@ public class OidcLogoutConfigurerTests {
 
   @Test
   void logoutWhenSelfRemoteLogoutUriThenUses() throws Exception {
-    this.spring.register(WebServerConfig.class, OidcProviderConfig.class, SelfLogoutUriConfig.class).autowire();
+    this.infra.register(WebServerConfig.class, OidcProviderConfig.class, SelfLogoutUriConfig.class).autowire();
     String registrationId = this.clientRegistration.getRegistrationId();
     MockSession session = login();
     String logoutToken = this.mvc.perform(get("/token/logout").session(session))
@@ -239,7 +239,7 @@ public class OidcLogoutConfigurerTests {
 
   @Test
   void logoutWhenDifferentCookieNameThenUses() throws Exception {
-    this.spring.register(OidcProviderConfig.class, CookieConfig.class).autowire();
+    this.infra.register(OidcProviderConfig.class, CookieConfig.class).autowire();
     String registrationId = this.clientRegistration.getRegistrationId();
     MockSession session = login();
     String logoutToken = this.mvc.perform(get("/token/logout").session(session))
@@ -256,8 +256,8 @@ public class OidcLogoutConfigurerTests {
 
   @Test
   void logoutWhenRemoteLogoutFailsThenReportsPartialLogout() throws Exception {
-    this.spring.register(WebServerConfig.class, OidcProviderConfig.class, WithBrokenLogoutConfig.class).autowire();
-    LogoutHandler logoutHandler = this.spring.getContext().getBean(LogoutHandler.class);
+    this.infra.register(WebServerConfig.class, OidcProviderConfig.class, WithBrokenLogoutConfig.class).autowire();
+    LogoutHandler logoutHandler = this.infra.getContext().getBean(LogoutHandler.class);
     willThrow(IllegalStateException.class).given(logoutHandler).logout(any(), any());
     String registrationId = this.clientRegistration.getRegistrationId();
     MockSession one = login();
@@ -276,7 +276,7 @@ public class OidcLogoutConfigurerTests {
 
   @Test
   void logoutWhenCustomComponentsThenUses() throws Exception {
-    this.spring.register(WebServerConfig.class, OidcProviderConfig.class, WithCustomComponentsConfig.class)
+    this.infra.register(WebServerConfig.class, OidcProviderConfig.class, WithCustomComponentsConfig.class)
             .autowire();
     String registrationId = this.clientRegistration.getRegistrationId();
     MockSession session = login();
@@ -290,14 +290,14 @@ public class OidcLogoutConfigurerTests {
                     .param("logout_token", logoutToken))
             .andExpect(status().isOk());
     this.mvc.perform(get("/token/logout").session(session)).andExpect(status().isUnauthorized());
-    OidcSessionRegistry sessionRegistry = this.spring.getContext().getBean(OidcSessionRegistry.class);
+    OidcSessionRegistry sessionRegistry = this.infra.getContext().getBean(OidcSessionRegistry.class);
     verify(sessionRegistry).saveSessionInformation(any());
     verify(sessionRegistry).removeSessionInformation(any(OidcLogoutToken.class));
   }
 
   @Test
   void logoutWhenProviderIssuerMissingThenThrowIllegalArgumentException() throws Exception {
-    this.spring.register(WebServerConfig.class, OidcProviderConfig.class, ProviderIssuerMissingConfig.class)
+    this.infra.register(WebServerConfig.class, OidcProviderConfig.class, ProviderIssuerMissingConfig.class)
             .autowire();
     String registrationId = this.clientRegistration.getRegistrationId();
     MockSession session = login();

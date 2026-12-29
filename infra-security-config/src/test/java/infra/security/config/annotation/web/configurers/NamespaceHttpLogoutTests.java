@@ -61,7 +61,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SecurityTestExecutionListeners
 public class NamespaceHttpLogoutTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   MockMvc mvc;
@@ -72,7 +72,7 @@ public class NamespaceHttpLogoutTests {
   @Test
   @WithMockUser
   public void logoutWhenUsingDefaultsThenMatchesNamespace() throws Exception {
-    this.spring.register(HttpLogoutConfig.class).autowire();
+    this.infra.register(HttpLogoutConfig.class).autowire();
     // @formatter:off
 		this.mvc.perform(post("/logout").with(csrf()))
 				.andExpect(authenticated(false))
@@ -85,7 +85,7 @@ public class NamespaceHttpLogoutTests {
   @Test
   @WithMockUser
   public void logoutWhenDisabledInLambdaThenRespondsWithNotFound() throws Exception {
-    this.spring.register(HttpLogoutDisabledInLambdaConfig.class).autowire();
+    this.infra.register(HttpLogoutDisabledInLambdaConfig.class).autowire();
     MockHttpRequestBuilder logoutRequest = post("/logout").with(csrf()).with(user("user"));
     this.mvc.perform(logoutRequest).andExpect(status().isNotFound());
   }
@@ -96,7 +96,7 @@ public class NamespaceHttpLogoutTests {
   @Test
   @WithMockUser
   public void logoutWhenUsingVariousCustomizationsMatchesNamespace() throws Exception {
-    this.spring.register(CustomHttpLogoutConfig.class).autowire();
+    this.infra.register(CustomHttpLogoutConfig.class).autowire();
     // @formatter:off
 		this.mvc.perform(post("/custom-logout").with(csrf()))
 				.andExpect(authenticated(false))
@@ -110,7 +110,7 @@ public class NamespaceHttpLogoutTests {
   @Test
   @WithMockUser
   public void logoutWhenUsingVariousCustomizationsInLambdaThenMatchesNamespace() throws Exception {
-    this.spring.register(CustomHttpLogoutInLambdaConfig.class).autowire();
+    this.infra.register(CustomHttpLogoutInLambdaConfig.class).autowire();
     // @formatter:off
 		this.mvc.perform(post("/custom-logout").with(csrf()))
 				.andExpect(authenticated(false))
@@ -127,7 +127,7 @@ public class NamespaceHttpLogoutTests {
   @Test
   @WithMockUser
   public void logoutWhenUsingSuccessHandlerRefThenMatchesNamespace() throws Exception {
-    this.spring.register(SuccessHandlerRefHttpLogoutConfig.class).autowire();
+    this.infra.register(SuccessHandlerRefHttpLogoutConfig.class).autowire();
     // @formatter:off
 		this.mvc.perform(post("/logout").with(csrf()))
 				.andExpect(authenticated(false))
@@ -140,7 +140,7 @@ public class NamespaceHttpLogoutTests {
   @Test
   @WithMockUser
   public void logoutWhenUsingSuccessHandlerRefInLambdaThenMatchesNamespace() throws Exception {
-    this.spring.register(SuccessHandlerRefHttpLogoutInLambdaConfig.class).autowire();
+    this.infra.register(SuccessHandlerRefHttpLogoutInLambdaConfig.class).autowire();
     // @formatter:off
 		this.mvc.perform(post("/logout").with(csrf()))
 				.andExpect(authenticated(false))

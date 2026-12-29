@@ -55,7 +55,7 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 @ExtendWith(InfraTestContextExtension.class)
 public class NamespaceHttpBasicTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	MockMvc mvc;
@@ -65,7 +65,7 @@ public class NamespaceHttpBasicTests {
 	 */
 	@Test
 	public void basicAuthenticationWhenUsingDefaultsThenMatchesNamespace() throws Exception {
-		this.spring.register(HttpBasicConfig.class, UserConfig.class).autowire();
+		this.infra.register(HttpBasicConfig.class, UserConfig.class).autowire();
 		this.mvc.perform(get("/")).andExpect(status().isUnauthorized());
 		MockHttpRequestBuilder requestWithInvalidPassword = get("/").with(httpBasic("user", "invalid"));
 		// @formatter:off
@@ -79,7 +79,7 @@ public class NamespaceHttpBasicTests {
 
 	@Test
 	public void basicAuthenticationWhenUsingDefaultsInLambdaThenMatchesNamespace() throws Exception {
-		this.spring.register(HttpBasicLambdaConfig.class, UserConfig.class).autowire();
+		this.infra.register(HttpBasicLambdaConfig.class, UserConfig.class).autowire();
 		this.mvc.perform(get("/")).andExpect(status().isUnauthorized());
 		MockHttpRequestBuilder requestWithInvalidPassword = get("/").with(httpBasic("user", "invalid"));
 		// @formatter:off
@@ -96,7 +96,7 @@ public class NamespaceHttpBasicTests {
 	 */
 	@Test
 	public void basicAuthenticationWhenUsingCustomRealmThenMatchesNamespace() throws Exception {
-		this.spring.register(CustomHttpBasicConfig.class, UserConfig.class).autowire();
+		this.infra.register(CustomHttpBasicConfig.class, UserConfig.class).autowire();
 		MockHttpRequestBuilder requestWithInvalidPassword = get("/").with(httpBasic("user", "invalid"));
 		// @formatter:off
 		this.mvc.perform(requestWithInvalidPassword)
@@ -107,7 +107,7 @@ public class NamespaceHttpBasicTests {
 
 	@Test
 	public void basicAuthenticationWhenUsingCustomRealmInLambdaThenMatchesNamespace() throws Exception {
-		this.spring.register(CustomHttpBasicLambdaConfig.class, UserConfig.class).autowire();
+		this.infra.register(CustomHttpBasicLambdaConfig.class, UserConfig.class).autowire();
 		MockHttpRequestBuilder requestWithInvalidPassword = get("/").with(httpBasic("user", "invalid"));
 		// @formatter:off
 		this.mvc.perform(requestWithInvalidPassword)
@@ -121,8 +121,8 @@ public class NamespaceHttpBasicTests {
 	 */
 	@Test
 	public void basicAuthenticationWhenUsingAuthenticationDetailsSourceRefThenMatchesNamespace() throws Exception {
-		this.spring.register(AuthenticationDetailsSourceHttpBasicConfig.class, UserConfig.class).autowire();
-		AuthenticationDetailsSource<ServerHttpExchange, ?> source = this.spring.getContext()
+		this.infra.register(AuthenticationDetailsSourceHttpBasicConfig.class, UserConfig.class).autowire();
+		AuthenticationDetailsSource<ServerHttpExchange, ?> source = this.infra.getContext()
 			.getBean(AuthenticationDetailsSource.class);
 		this.mvc.perform(get("/").with(httpBasic("user", "password")));
 		verify(source).buildDetails(any(ServerHttpExchange.class));
@@ -131,8 +131,8 @@ public class NamespaceHttpBasicTests {
 	@Test
 	public void basicAuthenticationWhenUsingAuthenticationDetailsSourceRefInLambdaThenMatchesNamespace()
 			throws Exception {
-		this.spring.register(AuthenticationDetailsSourceHttpBasicLambdaConfig.class, UserConfig.class).autowire();
-		AuthenticationDetailsSource<ServerHttpExchange, ?> source = this.spring.getContext()
+		this.infra.register(AuthenticationDetailsSourceHttpBasicLambdaConfig.class, UserConfig.class).autowire();
+		AuthenticationDetailsSource<ServerHttpExchange, ?> source = this.infra.getContext()
 			.getBean(AuthenticationDetailsSource.class);
 		this.mvc.perform(get("/").with(httpBasic("user", "password")));
 		verify(source).buildDetails(any(ServerHttpExchange.class));
@@ -143,7 +143,7 @@ public class NamespaceHttpBasicTests {
 	 */
 	@Test
 	public void basicAuthenticationWhenUsingEntryPointRefThenMatchesNamespace() throws Exception {
-		this.spring.register(EntryPointRefHttpBasicConfig.class, UserConfig.class).autowire();
+		this.infra.register(EntryPointRefHttpBasicConfig.class, UserConfig.class).autowire();
 		this.mvc.perform(get("/")).andExpect(status().is(999));
 		this.mvc.perform(get("/").with(httpBasic("user", "invalid"))).andExpect(status().is(999));
 		this.mvc.perform(get("/").with(httpBasic("user", "password"))).andExpect(status().isNotFound());
@@ -151,7 +151,7 @@ public class NamespaceHttpBasicTests {
 
 	@Test
 	public void basicAuthenticationWhenUsingEntryPointRefInLambdaThenMatchesNamespace() throws Exception {
-		this.spring.register(EntryPointRefHttpBasicLambdaConfig.class, UserConfig.class).autowire();
+		this.infra.register(EntryPointRefHttpBasicLambdaConfig.class, UserConfig.class).autowire();
 		this.mvc.perform(get("/")).andExpect(status().is(999));
 		this.mvc.perform(get("/").with(httpBasic("user", "invalid"))).andExpect(status().is(999));
 		this.mvc.perform(get("/").with(httpBasic("user", "password"))).andExpect(status().isNotFound());

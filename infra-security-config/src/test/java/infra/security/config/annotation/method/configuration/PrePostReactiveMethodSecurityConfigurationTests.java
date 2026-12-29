@@ -80,16 +80,16 @@ import static org.mockito.Mockito.verify;
 @SecurityTestExecutionListeners
 public class PrePostReactiveMethodSecurityConfigurationTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Test
 	@WithMockUser
 	void getCardNumberWhenPostAuthorizeAndNotAdminThenReturnMasked() {
-		this.spring
+		this.infra
 			.register(MethodSecurityServiceEnabledConfig.class,
 					ReactiveMethodSecurityService.CardNumberMaskingPostProcessor.class)
 			.autowire();
-		ReactiveMethodSecurityService service = this.spring.getContext().getBean(ReactiveMethodSecurityService.class);
+		ReactiveMethodSecurityService service = this.infra.getContext().getBean(ReactiveMethodSecurityService.class);
 		StepVerifier.create(service.postAuthorizeGetCardNumberIfAdmin("4444-3333-2222-1111"))
 			.expectNext("****-****-****-1111")
 			.verifyComplete();
@@ -98,10 +98,10 @@ public class PrePostReactiveMethodSecurityConfigurationTests {
 	@Test
 	@WithMockUser
 	void getCardNumberWhenPreAuthorizeAndNotAdminThenReturnMasked() {
-		this.spring
+		this.infra
 			.register(MethodSecurityServiceEnabledConfig.class, ReactiveMethodSecurityService.StarMaskingHandler.class)
 			.autowire();
-		ReactiveMethodSecurityService service = this.spring.getContext().getBean(ReactiveMethodSecurityService.class);
+		ReactiveMethodSecurityService service = this.infra.getContext().getBean(ReactiveMethodSecurityService.class);
 		StepVerifier.create(service.preAuthorizeGetCardNumberIfAdmin("4444-3333-2222-1111"))
 			.expectNext("***")
 			.verifyComplete();
@@ -110,11 +110,11 @@ public class PrePostReactiveMethodSecurityConfigurationTests {
 	@Test
 	@WithMockUser
 	void getCardNumberWhenPreAuthorizeAndNotAdminAndChildHandlerThenResolveCorrectHandlerAndReturnMasked() {
-		this.spring
+		this.infra
 			.register(MethodSecurityServiceEnabledConfig.class, ReactiveMethodSecurityService.StarMaskingHandler.class,
 					ReactiveMethodSecurityService.StartMaskingHandlerChild.class)
 			.autowire();
-		ReactiveMethodSecurityService service = this.spring.getContext().getBean(ReactiveMethodSecurityService.class);
+		ReactiveMethodSecurityService service = this.infra.getContext().getBean(ReactiveMethodSecurityService.class);
 		StepVerifier.create(service.preAuthorizeWithHandlerChildGetCardNumberIfAdmin("4444-3333-2222-1111"))
 			.expectNext("***-child")
 			.verifyComplete();
@@ -123,11 +123,11 @@ public class PrePostReactiveMethodSecurityConfigurationTests {
 	@Test
 	@WithMockUser
 	void preAuthorizeWhenDeniedAndHandlerWithCustomAnnotationThenHandlerCanUseMaskFromOtherAnnotation() {
-		this.spring
+		this.infra
 			.register(MethodSecurityServiceEnabledConfig.class,
 					ReactiveMethodSecurityService.MaskAnnotationHandler.class)
 			.autowire();
-		ReactiveMethodSecurityService service = this.spring.getContext().getBean(ReactiveMethodSecurityService.class);
+		ReactiveMethodSecurityService service = this.infra.getContext().getBean(ReactiveMethodSecurityService.class);
 		StepVerifier.create(service.preAuthorizeDeniedMethodWithMaskAnnotation())
 			.expectNext("methodmask")
 			.verifyComplete();
@@ -136,11 +136,11 @@ public class PrePostReactiveMethodSecurityConfigurationTests {
 	@Test
 	@WithMockUser
 	void preAuthorizeWhenDeniedAndHandlerWithCustomAnnotationInClassThenHandlerCanUseMaskFromOtherAnnotation() {
-		this.spring
+		this.infra
 			.register(MethodSecurityServiceEnabledConfig.class,
 					ReactiveMethodSecurityService.MaskAnnotationHandler.class)
 			.autowire();
-		ReactiveMethodSecurityService service = this.spring.getContext().getBean(ReactiveMethodSecurityService.class);
+		ReactiveMethodSecurityService service = this.infra.getContext().getBean(ReactiveMethodSecurityService.class);
 		StepVerifier.create(service.preAuthorizeDeniedMethodWithNoMaskAnnotation())
 			.expectNext("classmask")
 			.verifyComplete();
@@ -149,42 +149,42 @@ public class PrePostReactiveMethodSecurityConfigurationTests {
 	@Test
 	@WithMockUser(roles = "ADMIN")
 	void postAuthorizeWhenHandlerAndAccessDeniedNotThrownFromPostAuthorizeThenNotHandled() {
-		this.spring
+		this.infra
 			.register(MethodSecurityServiceEnabledConfig.class,
 					ReactiveMethodSecurityService.PostMaskingPostProcessor.class)
 			.autowire();
-		ReactiveMethodSecurityService service = this.spring.getContext().getBean(ReactiveMethodSecurityService.class);
+		ReactiveMethodSecurityService service = this.infra.getContext().getBean(ReactiveMethodSecurityService.class);
 		StepVerifier.create(service.postAuthorizeThrowAccessDeniedManually()).expectNext("***").verifyComplete();
 	}
 
 	@Test
 	@WithMockUser(roles = "ADMIN")
 	void preAuthorizeWhenHandlerAndAccessDeniedNotThrownFromPreAuthorizeThenHandled() {
-		this.spring
+		this.infra
 			.register(MethodSecurityServiceEnabledConfig.class, ReactiveMethodSecurityService.StarMaskingHandler.class)
 			.autowire();
-		ReactiveMethodSecurityService service = this.spring.getContext().getBean(ReactiveMethodSecurityService.class);
+		ReactiveMethodSecurityService service = this.infra.getContext().getBean(ReactiveMethodSecurityService.class);
 		StepVerifier.create(service.preAuthorizeThrowAccessDeniedManually()).expectNext("***").verifyComplete();
 	}
 
 	@Test
 	@WithMockUser
 	void postAuthorizeWhenNullDeniedMetaAnnotationThanWorks() {
-		this.spring
+		this.infra
 			.register(MethodSecurityServiceEnabledConfig.class, ReactiveMethodSecurityService.NullPostProcessor.class)
 			.autowire();
-		ReactiveMethodSecurityService service = this.spring.getContext().getBean(ReactiveMethodSecurityService.class);
+		ReactiveMethodSecurityService service = this.infra.getContext().getBean(ReactiveMethodSecurityService.class);
 		StepVerifier.create(service.postAuthorizeDeniedWithNullDenied()).verifyComplete();
 	}
 
 	@Test
 	@WithMockUser
 	void postAuthorizeWhenDeniedAndHandlerWithCustomAnnotationThenHandlerCanUseMaskFromOtherAnnotation() {
-		this.spring
+		this.infra
 			.register(MethodSecurityServiceEnabledConfig.class,
 					ReactiveMethodSecurityService.MaskAnnotationPostProcessor.class)
 			.autowire();
-		ReactiveMethodSecurityService service = this.spring.getContext().getBean(ReactiveMethodSecurityService.class);
+		ReactiveMethodSecurityService service = this.infra.getContext().getBean(ReactiveMethodSecurityService.class);
 		StepVerifier.create(service.postAuthorizeDeniedMethodWithMaskAnnotation())
 			.expectNext("methodmask")
 			.verifyComplete();
@@ -193,11 +193,11 @@ public class PrePostReactiveMethodSecurityConfigurationTests {
 	@Test
 	@WithMockUser
 	void postAuthorizeWhenDeniedAndHandlerWithCustomAnnotationInClassThenHandlerCanUseMaskFromOtherAnnotation() {
-		this.spring
+		this.infra
 			.register(MethodSecurityServiceEnabledConfig.class,
 					ReactiveMethodSecurityService.MaskAnnotationPostProcessor.class)
 			.autowire();
-		ReactiveMethodSecurityService service = this.spring.getContext().getBean(ReactiveMethodSecurityService.class);
+		ReactiveMethodSecurityService service = this.infra.getContext().getBean(ReactiveMethodSecurityService.class);
 		StepVerifier.create(service.postAuthorizeDeniedMethodWithNoMaskAnnotation())
 			.expectNext("classmask")
 			.verifyComplete();
@@ -206,11 +206,11 @@ public class PrePostReactiveMethodSecurityConfigurationTests {
 	@Test
 	@WithMockUser
 	void postAuthorizeWhenDeniedAndHandlerWithCustomAnnotationUsingBeanThenHandlerCanUseMaskFromOtherAnnotation() {
-		this.spring
+		this.infra
 			.register(MethodSecurityServiceEnabledConfig.class,
 					ReactiveMethodSecurityService.MaskAnnotationPostProcessor.class, MyMasker.class)
 			.autowire();
-		ReactiveMethodSecurityService service = this.spring.getContext().getBean(ReactiveMethodSecurityService.class);
+		ReactiveMethodSecurityService service = this.infra.getContext().getBean(ReactiveMethodSecurityService.class);
 		StepVerifier.create(service.postAuthorizeWithMaskAnnotationUsingBean())
 			.expectNext("ok-masked")
 			.verifyComplete();
@@ -219,42 +219,42 @@ public class PrePostReactiveMethodSecurityConfigurationTests {
 	@Test
 	@WithMockUser(roles = "ADMIN")
 	void postAuthorizeWhenAllowedAndHandlerWithCustomAnnotationUsingBeanThenInvokeMethodNormally() {
-		this.spring
+		this.infra
 			.register(MethodSecurityServiceEnabledConfig.class,
 					ReactiveMethodSecurityService.MaskAnnotationPostProcessor.class, MyMasker.class)
 			.autowire();
-		ReactiveMethodSecurityService service = this.spring.getContext().getBean(ReactiveMethodSecurityService.class);
+		ReactiveMethodSecurityService service = this.infra.getContext().getBean(ReactiveMethodSecurityService.class);
 		StepVerifier.create(service.postAuthorizeWithMaskAnnotationUsingBean()).expectNext("ok").verifyComplete();
 	}
 
 	@Test
 	@WithMockUser
 	void preAuthorizeWhenDeniedAndHandlerWithCustomAnnotationUsingBeanThenHandlerCanUseMaskFromOtherAnnotation() {
-		this.spring
+		this.infra
 			.register(MethodSecurityServiceEnabledConfig.class,
 					ReactiveMethodSecurityService.MaskAnnotationHandler.class, MyMasker.class)
 			.autowire();
-		ReactiveMethodSecurityService service = this.spring.getContext().getBean(ReactiveMethodSecurityService.class);
+		ReactiveMethodSecurityService service = this.infra.getContext().getBean(ReactiveMethodSecurityService.class);
 		StepVerifier.create(service.preAuthorizeWithMaskAnnotationUsingBean()).expectNext("mask").verifyComplete();
 	}
 
 	@Test
 	@WithMockUser(roles = "ADMIN")
 	void preAuthorizeWhenAllowedAndHandlerWithCustomAnnotationUsingBeanThenInvokeMethodNormally() {
-		this.spring
+		this.infra
 			.register(MethodSecurityServiceEnabledConfig.class,
 					ReactiveMethodSecurityService.MaskAnnotationHandler.class, MyMasker.class)
 			.autowire();
-		ReactiveMethodSecurityService service = this.spring.getContext().getBean(ReactiveMethodSecurityService.class);
+		ReactiveMethodSecurityService service = this.infra.getContext().getBean(ReactiveMethodSecurityService.class);
 		StepVerifier.create(service.preAuthorizeWithMaskAnnotationUsingBean()).expectNext("ok").verifyComplete();
 	}
 
 	@Test
 	@WithMockUser(roles = "ADMIN")
 	public void preAuthorizeWhenCustomMethodSecurityExpressionHandlerThenUses() {
-		this.spring.register(MethodSecurityServiceEnabledConfig.class, PermissionEvaluatorConfig.class).autowire();
-		ReactiveMethodSecurityService service = this.spring.getContext().getBean(ReactiveMethodSecurityService.class);
-		PermissionEvaluator permissionEvaluator = this.spring.getContext().getBean(PermissionEvaluator.class);
+		this.infra.register(MethodSecurityServiceEnabledConfig.class, PermissionEvaluatorConfig.class).autowire();
+		ReactiveMethodSecurityService service = this.infra.getContext().getBean(ReactiveMethodSecurityService.class);
+		PermissionEvaluator permissionEvaluator = this.infra.getContext().getBean(PermissionEvaluator.class);
 		given(permissionEvaluator.hasPermission(any(), eq("grant"), any())).willReturn(true);
 		given(permissionEvaluator.hasPermission(any(), eq("deny"), any())).willReturn(false);
 		StepVerifier.create(service.preAuthorizeHasPermission("grant")).expectNext("ok").verifyComplete();
@@ -268,8 +268,8 @@ public class PrePostReactiveMethodSecurityConfigurationTests {
 	@ValueSource(classes = { MetaAnnotationPlaceholderConfig.class })
 	@WithMockUser
 	public void methodeWhenParameterizedPreAuthorizeMetaAnnotationThenPasses(Class<?> config) {
-		this.spring.register(config).autowire();
-		MetaAnnotationService service = this.spring.getContext().getBean(MetaAnnotationService.class);
+		this.infra.register(config).autowire();
+		MetaAnnotationService service = this.infra.getContext().getBean(MetaAnnotationService.class);
 		assertThat(service.hasRole("USER").block()).isTrue();
 	}
 
@@ -277,16 +277,16 @@ public class PrePostReactiveMethodSecurityConfigurationTests {
 	@ValueSource(classes = { MetaAnnotationPlaceholderConfig.class })
 	@WithMockUser
 	public void methodRoleWhenPreAuthorizeMetaAnnotationHardcodedParameterThenPasses(Class<?> config) {
-		this.spring.register(config).autowire();
-		MetaAnnotationService service = this.spring.getContext().getBean(MetaAnnotationService.class);
+		this.infra.register(config).autowire();
+		MetaAnnotationService service = this.infra.getContext().getBean(MetaAnnotationService.class);
 		assertThat(service.hasUserRole().block()).isTrue();
 	}
 
 	@ParameterizedTest
 	@ValueSource(classes = { MetaAnnotationPlaceholderConfig.class })
 	public void methodWhenParameterizedAnnotationThenFails(Class<?> config) {
-		this.spring.register(config).autowire();
-		MetaAnnotationService service = this.spring.getContext().getBean(MetaAnnotationService.class);
+		this.infra.register(config).autowire();
+		MetaAnnotationService service = this.infra.getContext().getBean(MetaAnnotationService.class);
 		assertThatExceptionOfType(IllegalArgumentException.class)
 			.isThrownBy(() -> service.placeholdersOnlyResolvedByMetaAnnotations().block());
 	}
@@ -295,8 +295,8 @@ public class PrePostReactiveMethodSecurityConfigurationTests {
 	@ValueSource(classes = { MetaAnnotationPlaceholderConfig.class })
 	@WithMockUser(authorities = "SCOPE_message:read")
 	public void methodWhenMultiplePlaceholdersHasAuthorityThenPasses(Class<?> config) {
-		this.spring.register(config).autowire();
-		MetaAnnotationService service = this.spring.getContext().getBean(MetaAnnotationService.class);
+		this.infra.register(config).autowire();
+		MetaAnnotationService service = this.infra.getContext().getBean(MetaAnnotationService.class);
 		assertThat(service.readMessage().block()).isEqualTo("message");
 	}
 
@@ -304,8 +304,8 @@ public class PrePostReactiveMethodSecurityConfigurationTests {
 	@ValueSource(classes = { MetaAnnotationPlaceholderConfig.class })
 	@WithMockUser(roles = "ADMIN")
 	public void methodWhenMultiplePlaceholdersHasRoleThenPasses(Class<?> config) {
-		this.spring.register(config).autowire();
-		MetaAnnotationService service = this.spring.getContext().getBean(MetaAnnotationService.class);
+		this.infra.register(config).autowire();
+		MetaAnnotationService service = this.infra.getContext().getBean(MetaAnnotationService.class);
 		assertThat(service.readMessage().block()).isEqualTo("message");
 	}
 
@@ -313,8 +313,8 @@ public class PrePostReactiveMethodSecurityConfigurationTests {
 	@ValueSource(classes = { MetaAnnotationPlaceholderConfig.class })
 	@WithMockUser
 	public void methodWhenPostAuthorizeMetaAnnotationThenAuthorizes(Class<?> config) {
-		this.spring.register(config).autowire();
-		MetaAnnotationService service = this.spring.getContext().getBean(MetaAnnotationService.class);
+		this.infra.register(config).autowire();
+		MetaAnnotationService service = this.infra.getContext().getBean(MetaAnnotationService.class);
 		service.startsWithDave("daveMatthews");
 		assertThatExceptionOfType(AccessDeniedException.class)
 			.isThrownBy(() -> service.startsWithDave("jenniferHarper").block());
@@ -324,8 +324,8 @@ public class PrePostReactiveMethodSecurityConfigurationTests {
 	@ValueSource(classes = { MetaAnnotationPlaceholderConfig.class })
 	@WithMockUser
 	public void methodWhenPreFilterMetaAnnotationThenFilters(Class<?> config) {
-		this.spring.register(config).autowire();
-		MetaAnnotationService service = this.spring.getContext().getBean(MetaAnnotationService.class);
+		this.infra.register(config).autowire();
+		MetaAnnotationService service = this.infra.getContext().getBean(MetaAnnotationService.class);
 		assertThat(service.parametersContainDave(Flux.just("dave", "carla", "vanessa", "paul")).collectList().block())
 			.containsExactly("dave");
 	}
@@ -334,8 +334,8 @@ public class PrePostReactiveMethodSecurityConfigurationTests {
 	@ValueSource(classes = { MetaAnnotationPlaceholderConfig.class })
 	@WithMockUser
 	public void methodWhenPostFilterMetaAnnotationThenFilters(Class<?> config) {
-		this.spring.register(config).autowire();
-		MetaAnnotationService service = this.spring.getContext().getBean(MetaAnnotationService.class);
+		this.infra.register(config).autowire();
+		MetaAnnotationService service = this.infra.getContext().getBean(MetaAnnotationService.class);
 		assertThat(service.resultsContainDave(Flux.just("dave", "carla", "vanessa", "paul")).collectList().block())
 			.containsExactly("dave");
 	}
@@ -343,8 +343,8 @@ public class PrePostReactiveMethodSecurityConfigurationTests {
 	@Test
 	@WithMockUser(authorities = "airplane:read")
 	public void findByIdWhenAuthorizedResultThenAuthorizes() {
-		this.spring.register(AuthorizeResultConfig.class).autowire();
-		FlightRepository flights = this.spring.getContext().getBean(FlightRepository.class);
+		this.infra.register(AuthorizeResultConfig.class).autowire();
+		FlightRepository flights = this.infra.getContext().getBean(FlightRepository.class);
 		Flight flight = flights.findById("1").block();
 		assertThatNoException().isThrownBy(flight::getAltitude);
 		assertThatNoException().isThrownBy(flight::getSeats);
@@ -353,8 +353,8 @@ public class PrePostReactiveMethodSecurityConfigurationTests {
 	@Test
 	@WithMockUser(authorities = "seating:read")
 	public void findByIdWhenUnauthorizedResultThenDenies() {
-		this.spring.register(AuthorizeResultConfig.class).autowire();
-		FlightRepository flights = this.spring.getContext().getBean(FlightRepository.class);
+		this.infra.register(AuthorizeResultConfig.class).autowire();
+		FlightRepository flights = this.infra.getContext().getBean(FlightRepository.class);
 		Flight flight = flights.findById("1").block();
 		assertThatNoException().isThrownBy(flight::getSeats);
 		assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(() -> flight.getAltitude().block());
@@ -363,8 +363,8 @@ public class PrePostReactiveMethodSecurityConfigurationTests {
 	@Test
 	@WithMockUser(authorities = "seating:read")
 	public void findAllWhenUnauthorizedResultThenDenies() {
-		this.spring.register(AuthorizeResultConfig.class).autowire();
-		FlightRepository flights = this.spring.getContext().getBean(FlightRepository.class);
+		this.infra.register(AuthorizeResultConfig.class).autowire();
+		FlightRepository flights = this.infra.getContext().getBean(FlightRepository.class);
 		flights.findAll().collectList().block().forEach((flight) -> {
 			assertThatNoException().isThrownBy(flight::getSeats);
 			assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(() -> flight.getAltitude().block());
@@ -373,16 +373,16 @@ public class PrePostReactiveMethodSecurityConfigurationTests {
 
 	@Test
 	public void removeWhenAuthorizedResultThenRemoves() {
-		this.spring.register(AuthorizeResultConfig.class).autowire();
-		FlightRepository flights = this.spring.getContext().getBean(FlightRepository.class);
+		this.infra.register(AuthorizeResultConfig.class).autowire();
+		FlightRepository flights = this.infra.getContext().getBean(FlightRepository.class);
 		flights.remove("1");
 	}
 
 	@Test
 	@WithMockUser(authorities = "airplane:read")
 	public void findAllWhenPostFilterThenFilters() {
-		this.spring.register(AuthorizeResultConfig.class).autowire();
-		FlightRepository flights = this.spring.getContext().getBean(FlightRepository.class);
+		this.infra.register(AuthorizeResultConfig.class).autowire();
+		FlightRepository flights = this.infra.getContext().getBean(FlightRepository.class);
 		flights.findAll()
 			.collectList()
 			.block()
@@ -394,8 +394,8 @@ public class PrePostReactiveMethodSecurityConfigurationTests {
 	@Test
 	@WithMockUser(authorities = "airplane:read")
 	public void findAllWhenPreFilterThenFilters() {
-		this.spring.register(AuthorizeResultConfig.class).autowire();
-		FlightRepository flights = this.spring.getContext().getBean(FlightRepository.class);
+		this.infra.register(AuthorizeResultConfig.class).autowire();
+		FlightRepository flights = this.infra.getContext().getBean(FlightRepository.class);
 		flights.findAll().collectList().block().forEach((flight) -> {
 			flight.board(Flux.just("John")).block();
 			assertThat(flight.getPassengers().collectList().block()).extracting((p) -> p.getName().block())
@@ -409,8 +409,8 @@ public class PrePostReactiveMethodSecurityConfigurationTests {
 	@Test
 	@WithMockUser(authorities = "seating:read")
 	public void findAllWhenNestedPreAuthorizeThenAuthorizes() {
-		this.spring.register(AuthorizeResultConfig.class).autowire();
-		FlightRepository flights = this.spring.getContext().getBean(FlightRepository.class);
+		this.infra.register(AuthorizeResultConfig.class).autowire();
+		FlightRepository flights = this.infra.getContext().getBean(FlightRepository.class);
 		flights.findAll().collectList().block().forEach((flight) -> {
 			List<Passenger> passengers = flight.getPassengers().collectList().block();
 			passengers.forEach((passenger) -> assertThatExceptionOfType(AccessDeniedException.class)
@@ -421,18 +421,18 @@ public class PrePostReactiveMethodSecurityConfigurationTests {
 	// gh-15352
 	@Test
 	void annotationsInChildClassesDoNotAffectSuperclasses() {
-		this.spring.register(AbstractClassConfig.class).autowire();
-		this.spring.getContext().getBean(ClassInheritingAbstractClassWithNoAnnotations.class).method();
+		this.infra.register(AbstractClassConfig.class).autowire();
+		this.infra.getContext().getBean(ClassInheritingAbstractClassWithNoAnnotations.class).method();
 	}
 
 	// gh-15592
 	@Test
 	void autowireWhenDefaultsThenCreatesExactlyOneAdvisorPerAnnotation() {
-		this.spring.register(MethodSecurityServiceEnabledConfig.class).autowire();
-		AuthorizationAdvisorProxyFactory proxyFactory = this.spring.getContext()
+		this.infra.register(MethodSecurityServiceEnabledConfig.class).autowire();
+		AuthorizationAdvisorProxyFactory proxyFactory = this.infra.getContext()
 			.getBean(AuthorizationAdvisorProxyFactory.class);
 		assertThat(proxyFactory).hasSize(5);
-		assertThat(this.spring.getContext().getBeanNamesForType(AuthorizationAdvisor.class)).hasSize(5)
+		assertThat(this.infra.getContext().getBeanNamesForType(AuthorizationAdvisor.class)).hasSize(5)
 			.containsExactlyInAnyOrder("preFilterAuthorizationMethodInterceptor",
 					"preAuthorizeAuthorizationMethodInterceptor", "postAuthorizeAuthorizationMethodInterceptor",
 					"postFilterAuthorizationMethodInterceptor", "authorizeReturnObjectMethodInterceptor");
@@ -441,11 +441,11 @@ public class PrePostReactiveMethodSecurityConfigurationTests {
 	// gh-15592
 	@Test
 	void autowireWhenAspectJAutoProxyAndFactoryBeanThenExactlyOneAdvisorPerAnnotation() {
-		this.spring.register(AspectJAwareAutoProxyAndFactoryBeansConfig.class).autowire();
-		AuthorizationAdvisorProxyFactory proxyFactory = this.spring.getContext()
+		this.infra.register(AspectJAwareAutoProxyAndFactoryBeansConfig.class).autowire();
+		AuthorizationAdvisorProxyFactory proxyFactory = this.infra.getContext()
 			.getBean(AuthorizationAdvisorProxyFactory.class);
 		assertThat(proxyFactory).hasSize(5);
-		assertThat(this.spring.getContext().getBeanNamesForType(AuthorizationAdvisor.class)).hasSize(5)
+		assertThat(this.infra.getContext().getBeanNamesForType(AuthorizationAdvisor.class)).hasSize(5)
 			.containsExactlyInAnyOrder("preFilterAuthorizationMethodInterceptor",
 					"preAuthorizeAuthorizationMethodInterceptor", "postAuthorizeAuthorizationMethodInterceptor",
 					"postFilterAuthorizationMethodInterceptor", "authorizeReturnObjectMethodInterceptor");
@@ -455,12 +455,12 @@ public class PrePostReactiveMethodSecurityConfigurationTests {
 	@Test
 	@WithMockUser(roles = "ADMIN")
 	public void adviseWhenPrePostEnabledThenEachInterceptorRunsExactlyOnce() {
-		this.spring
+		this.infra
 			.register(MethodSecurityServiceEnabledConfig.class, CustomMethodSecurityExpressionHandlerConfig.class)
 			.autowire();
-		MethodSecurityExpressionHandler expressionHandler = this.spring.getContext()
+		MethodSecurityExpressionHandler expressionHandler = this.infra.getContext()
 			.getBean(MethodSecurityExpressionHandler.class);
-		ReactiveMethodSecurityService service = this.spring.getContext().getBean(ReactiveMethodSecurityService.class);
+		ReactiveMethodSecurityService service = this.infra.getContext().getBean(ReactiveMethodSecurityService.class);
 		service.manyAnnotations(Mono.just(new ArrayList<>(Arrays.asList("harold", "jonathan", "tim", "bo")))).block();
 		verify(expressionHandler, times(4)).createEvaluationContext(any(Authentication.class), any());
 	}
@@ -469,8 +469,8 @@ public class PrePostReactiveMethodSecurityConfigurationTests {
 	@Test
 	@WithMockUser(roles = "uid")
 	public void methodWhenMetaAnnotationPropertiesHasClassProperties() {
-		this.spring.register(MetaAnnotationPlaceholderConfig.class).autowire();
-		MetaAnnotationService service = this.spring.getContext().getBean(MetaAnnotationService.class);
+		this.infra.register(MetaAnnotationPlaceholderConfig.class).autowire();
+		MetaAnnotationService service = this.infra.getContext().getBean(MetaAnnotationService.class);
 		assertThat(service.getIdPath("uid").block()).isEqualTo("uid");
 	}
 

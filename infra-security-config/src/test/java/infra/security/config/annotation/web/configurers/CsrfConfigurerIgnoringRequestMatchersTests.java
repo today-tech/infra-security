@@ -49,25 +49,25 @@ public class CsrfConfigurerIgnoringRequestMatchersTests {
 	@Autowired
 	MockMvc mvc;
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Test
 	public void requestWhenIgnoringRequestMatchersThenAugmentedByConfiguredRequestMatcher() throws Exception {
-		this.spring.register(IgnoringRequestMatchers.class, BasicController.class).autowire();
+		this.infra.register(IgnoringRequestMatchers.class, BasicController.class).autowire();
 		this.mvc.perform(get("/path")).andExpect(status().isForbidden());
 		this.mvc.perform(post("/path")).andExpect(status().isOk());
 	}
 
 	@Test
 	public void requestWhenIgnoringRequestMatchersInLambdaThenAugmentedByConfiguredRequestMatcher() throws Exception {
-		this.spring.register(IgnoringRequestInLambdaMatchers.class, BasicController.class).autowire();
+		this.infra.register(IgnoringRequestInLambdaMatchers.class, BasicController.class).autowire();
 		this.mvc.perform(get("/path")).andExpect(status().isForbidden());
 		this.mvc.perform(post("/path")).andExpect(status().isOk());
 	}
 
 	@Test
 	public void requestWhenIgnoringRequestMatcherThenUnionsWithConfiguredIgnoringAntMatchers() throws Exception {
-		this.spring.register(IgnoringPathsAndMatchers.class, BasicController.class).autowire();
+		this.infra.register(IgnoringPathsAndMatchers.class, BasicController.class).autowire();
 		this.mvc.perform(put("/csrf")).andExpect(status().isForbidden());
 		this.mvc.perform(post("/csrf")).andExpect(status().isOk());
 		this.mvc.perform(put("/no-csrf")).andExpect(status().isOk());
@@ -76,7 +76,7 @@ public class CsrfConfigurerIgnoringRequestMatchersTests {
 	@Test
 	public void requestWhenIgnoringRequestMatcherInLambdaThenUnionsWithConfiguredIgnoringAntMatchers()
 			throws Exception {
-		this.spring.register(IgnoringPathsAndMatchersInLambdaConfig.class, BasicController.class).autowire();
+		this.infra.register(IgnoringPathsAndMatchersInLambdaConfig.class, BasicController.class).autowire();
 		this.mvc.perform(put("/csrf")).andExpect(status().isForbidden());
 		this.mvc.perform(post("/csrf")).andExpect(status().isOk());
 		this.mvc.perform(put("/no-csrf")).andExpect(status().isOk());
@@ -84,7 +84,7 @@ public class CsrfConfigurerIgnoringRequestMatchersTests {
 
 	@Test
 	public void requestWhenIgnoringRequestMatcherPatternThenIgnores() throws Exception {
-		this.spring.register(IgnoringPathsAndMatchersPatternConfig.class, BasicController.class).autowire();
+		this.infra.register(IgnoringPathsAndMatchersPatternConfig.class, BasicController.class).autowire();
 		this.mvc.perform(put("/csrf")).andExpect(status().isForbidden());
 		this.mvc.perform(post("/csrf")).andExpect(status().isForbidden());
 		this.mvc.perform(put("/no-csrf")).andExpect(status().isOk());
@@ -92,7 +92,7 @@ public class CsrfConfigurerIgnoringRequestMatchersTests {
 
 	@Test
 	public void requestWhenIgnoringRequestMatcherPatternInLambdaThenIgnores() throws Exception {
-		this.spring.register(IgnoringPathsAndMatchersPatternInLambdaConfig.class, BasicController.class).autowire();
+		this.infra.register(IgnoringPathsAndMatchersPatternInLambdaConfig.class, BasicController.class).autowire();
 		this.mvc.perform(put("/csrf")).andExpect(status().isForbidden());
 		this.mvc.perform(post("/csrf")).andExpect(status().isForbidden());
 		this.mvc.perform(put("/no-csrf")).andExpect(status().isOk());

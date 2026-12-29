@@ -48,14 +48,14 @@ import static org.mockito.Mockito.mock;
 @ExtendWith(InfraTestContextExtension.class)
 public class HttpsRedirectConfigurerTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   MockMvc mvc;
 
   @Test
   public void getWhenSecureThenDoesNotRedirect() throws Exception {
-    this.spring.register(RedirectToHttpConfig.class).autowire();
+    this.infra.register(RedirectToHttpConfig.class).autowire();
     // @formatter:off
 		this.mvc.perform(get("https://localhost"))
 				.andExpect(status().isNotFound());
@@ -64,7 +64,7 @@ public class HttpsRedirectConfigurerTests {
 
   @Test
   public void getWhenInsecureThenRespondsWithRedirectToSecure() throws Exception {
-    this.spring.register(RedirectToHttpConfig.class).autowire();
+    this.infra.register(RedirectToHttpConfig.class).autowire();
     // @formatter:off
 		this.mvc.perform(get("http://localhost"))
 				.andExpect(status().isFound())
@@ -74,7 +74,7 @@ public class HttpsRedirectConfigurerTests {
 
   @Test
   public void getWhenInsecureAndPathRequiresTransportSecurityThenRedirects() throws Exception {
-    this.spring.register(SometimesRedirectToHttpsConfig.class, UsePathPatternConfig.class).autowire();
+    this.infra.register(SometimesRedirectToHttpsConfig.class, UsePathPatternConfig.class).autowire();
     // @formatter:off
 		this.mvc.perform(get("http://localhost:8080"))
 				.andExpect(status().isNotFound());
@@ -86,8 +86,8 @@ public class HttpsRedirectConfigurerTests {
 
   @Test
   public void getWhenInsecureAndUsingCustomPortMapperThenRespondsWithRedirectToSecurePort() throws Exception {
-    this.spring.register(RedirectToHttpsViaCustomPortsConfig.class).autowire();
-    PortMapper portMapper = this.spring.getContext().getBean(PortMapper.class);
+    this.infra.register(RedirectToHttpsViaCustomPortsConfig.class).autowire();
+    PortMapper portMapper = this.infra.getContext().getBean(PortMapper.class);
     given(portMapper.lookupHttpsPort(4080)).willReturn(4443);
     // @formatter:off
 		this.mvc.perform(get("http://localhost:4080"))

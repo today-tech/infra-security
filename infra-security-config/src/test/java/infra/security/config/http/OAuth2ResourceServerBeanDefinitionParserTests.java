@@ -132,7 +132,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   private static final String CONFIG_LOCATION_PREFIX = "classpath:infra/security/config/http/OAuth2ResourceServerBeanDefinitionParserTests";
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   MockMvc mvc;
@@ -142,7 +142,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void getWhenValidBearerTokenThenAcceptsRequest() throws Exception {
-    this.spring.configLocations(xml("JwtRestOperations"), xml("Jwt")).autowire();
+    this.infra.configLocations(xml("JwtRestOperations"), xml("Jwt")).autowire();
     mockJwksRestOperations(jwks("Default"));
     String token = this.token("ValidNoScopes");
     // @formatter:off
@@ -153,21 +153,21 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void getWhenCustomSecurityContextHolderStrategyThenUses() throws Exception {
-    this.spring.configLocations(xml("JwtRestOperations"), xml("JwtCustomSecurityContextHolderStrategy")).autowire();
+    this.infra.configLocations(xml("JwtRestOperations"), xml("JwtCustomSecurityContextHolderStrategy")).autowire();
     mockJwksRestOperations(jwks("Default"));
     String token = this.token("ValidNoScopes");
     // @formatter:off
 		this.mvc.perform(get("/").header("Authorization", "Bearer " + token))
 				.andExpect(status().isNotFound());
 		// @formatter:on
-    SecurityContextHolderStrategy securityContextHolderStrategy = this.spring.getContext()
+    SecurityContextHolderStrategy securityContextHolderStrategy = this.infra.getContext()
             .getBean(SecurityContextHolderStrategy.class);
     verify(securityContextHolderStrategy, atLeastOnce()).getContext();
   }
 
   @Test
   public void getWhenUsingJwkSetUriThenAcceptsRequest() throws Exception {
-    this.spring.configLocations(xml("WebServer"), xml("JwkSetUri")).autowire();
+    this.infra.configLocations(xml("WebServer"), xml("JwkSetUri")).autowire();
     mockWebServer(jwks("Default"));
     String token = this.token("ValidNoScopes");
     // @formatter:off
@@ -178,7 +178,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void getWhenExpiredBearerTokenThenInvalidToken() throws Exception {
-    this.spring.configLocations(xml("JwtRestOperations"), xml("Jwt")).autowire();
+    this.infra.configLocations(xml("JwtRestOperations"), xml("Jwt")).autowire();
     mockJwksRestOperations(jwks("Default"));
     String token = this.token("Expired");
     // @formatter:off
@@ -190,7 +190,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void getWhenBadJwkEndpointThen500() throws Exception {
-    this.spring.configLocations(xml("JwtRestOperations"), xml("Jwt")).autowire();
+    this.infra.configLocations(xml("JwtRestOperations"), xml("Jwt")).autowire();
     mockJwksRestOperations("malformed");
     String token = this.token("ValidNoScopes");
     // @formatter:off
@@ -201,7 +201,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void getWhenUnavailableJwkEndpointThen500() throws Exception {
-    this.spring.configLocations(xml("WebServer"), xml("JwkSetUri")).autowire();
+    this.infra.configLocations(xml("WebServer"), xml("JwkSetUri")).autowire();
     this.web.shutdown();
     String token = this.token("ValidNoScopes");
     // @formatter:off
@@ -212,7 +212,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void getWhenMalformedBearerTokenThenInvalidToken() throws Exception {
-    this.spring.configLocations(xml("JwkSetUri")).autowire();
+    this.infra.configLocations(xml("JwkSetUri")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").header("Authorization", "Bearer an\"invalid\"token"))
 				.andExpect(status().isUnauthorized())
@@ -222,7 +222,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void getWhenMalformedPayloadThenInvalidToken() throws Exception {
-    this.spring.configLocations(xml("JwtRestOperations"), xml("Jwt")).autowire();
+    this.infra.configLocations(xml("JwtRestOperations"), xml("Jwt")).autowire();
     mockJwksRestOperations(jwks("Default"));
     String token = this.token("MalformedPayload");
     // @formatter:off
@@ -234,7 +234,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void getWhenUnsignedBearerTokenThenInvalidToken() throws Exception {
-    this.spring.configLocations(xml("JwkSetUri")).autowire();
+    this.infra.configLocations(xml("JwkSetUri")).autowire();
     String token = this.token("Unsigned");
     // @formatter:off
 		this.mvc.perform(get("/").header("Authorization", "Bearer " + token))
@@ -245,7 +245,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void getWhenBearerTokenBeforeNotBeforeThenInvalidToken() throws Exception {
-    this.spring.configLocations(xml("JwtRestOperations"), xml("Jwt")).autowire();
+    this.infra.configLocations(xml("JwtRestOperations"), xml("Jwt")).autowire();
     this.mockJwksRestOperations(jwks("Default"));
     String token = this.token("TooEarly");
     // @formatter:off
@@ -257,7 +257,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void getWhenBearerTokenInTwoPlacesThenInvalidRequest() throws Exception {
-    this.spring.configLocations(xml("JwkSetUri")).autowire();
+    this.infra.configLocations(xml("JwkSetUri")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").header("Authorization", "Bearer token").param("access_token", "token"))
 				.andExpect(status().isBadRequest())
@@ -267,7 +267,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void getWhenBearerTokenInTwoParametersThenInvalidRequest() throws Exception {
-    this.spring.configLocations(xml("JwkSetUri")).autowire();
+    this.infra.configLocations(xml("JwkSetUri")).autowire();
     MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
     params.add("access_token", "token1");
     params.add("access_token", "token2");
@@ -280,7 +280,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void postWhenBearerTokenAsFormParameterThenIgnoresToken() throws Exception {
-    this.spring.configLocations(xml("JwkSetUri")).autowire();
+    this.infra.configLocations(xml("JwkSetUri")).autowire();
     this.mvc.perform(post("/") // engage csrf
                     .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_FORM_URLENCODED_VALUE)
                     .param("access_token", "token"))
@@ -292,7 +292,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void getWhenNoBearerTokenThenUnauthorized() throws Exception {
-    this.spring.configLocations(xml("JwkSetUri")).autowire();
+    this.infra.configLocations(xml("JwkSetUri")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isUnauthorized())
@@ -302,7 +302,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void getWhenSufficientlyScopedBearerTokenThenAcceptsRequest() throws Exception {
-    this.spring.configLocations(xml("JwtRestOperations"), xml("Jwt")).autowire();
+    this.infra.configLocations(xml("JwtRestOperations"), xml("Jwt")).autowire();
     mockJwksRestOperations(jwks("Default"));
     String token = this.token("ValidMessageReadScope");
     // @formatter:off
@@ -313,7 +313,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void getWhenInsufficientScopeThenInsufficientScopeError() throws Exception {
-    this.spring.configLocations(xml("JwtRestOperations"), xml("Jwt")).autowire();
+    this.infra.configLocations(xml("JwtRestOperations"), xml("Jwt")).autowire();
     mockJwksRestOperations(jwks("Default"));
     String token = this.token("ValidNoScopes");
     // @formatter:off
@@ -325,7 +325,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void getWhenInsufficientScpThenInsufficientScopeError() throws Exception {
-    this.spring.configLocations(xml("JwtRestOperations"), xml("Jwt")).autowire();
+    this.infra.configLocations(xml("JwtRestOperations"), xml("Jwt")).autowire();
     mockJwksRestOperations(jwks("Default"));
     String token = this.token("ValidMessageWriteScp");
     // @formatter:off
@@ -337,7 +337,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void getWhenAuthorizationServerHasNoMatchingKeyThenInvalidToken() throws Exception {
-    this.spring.configLocations(xml("JwtRestOperations"), xml("Jwt")).autowire();
+    this.infra.configLocations(xml("JwtRestOperations"), xml("Jwt")).autowire();
     mockJwksRestOperations(jwks("Empty"));
     String token = this.token("ValidNoScopes");
     // @formatter:off
@@ -349,7 +349,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void getWhenAuthorizationServerHasMultipleMatchingKeysThenOk() throws Exception {
-    this.spring.configLocations(xml("JwtRestOperations"), xml("Jwt")).autowire();
+    this.infra.configLocations(xml("JwtRestOperations"), xml("Jwt")).autowire();
     mockJwksRestOperations(jwks("TwoKeys"));
     String token = this.token("ValidNoScopes");
     // @formatter:off
@@ -360,7 +360,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void getWhenKeyMatchesByKidThenOk() throws Exception {
-    this.spring.configLocations(xml("JwtRestOperations"), xml("Jwt")).autowire();
+    this.infra.configLocations(xml("JwtRestOperations"), xml("Jwt")).autowire();
     mockJwksRestOperations(jwks("TwoKeys"));
     String token = this.token("Kid");
     // @formatter:off
@@ -371,7 +371,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void postWhenValidBearerTokenAndNoCsrfTokenThenOk() throws Exception {
-    this.spring.configLocations(xml("JwtRestOperations"), xml("Jwt")).autowire();
+    this.infra.configLocations(xml("JwtRestOperations"), xml("Jwt")).autowire();
     mockJwksRestOperations(jwks("Default"));
     String token = this.token("ValidNoScopes");
     // @formatter:off
@@ -382,7 +382,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void postWhenNoBearerTokenThenCsrfDenies() throws Exception {
-    this.spring.configLocations(xml("JwkSetUri")).autowire();
+    this.infra.configLocations(xml("JwkSetUri")).autowire();
     // @formatter:off
 		this.mvc.perform(post("/authenticated"))
 				.andExpect(status().isForbidden())
@@ -393,7 +393,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void postWhenExpiredBearerTokenAndNoCsrfThenInvalidToken() throws Exception {
-    this.spring.configLocations(xml("JwtRestOperations"), xml("Jwt")).autowire();
+    this.infra.configLocations(xml("JwtRestOperations"), xml("Jwt")).autowire();
     mockJwksRestOperations(jwks("Default"));
     String token = this.token("Expired");
     // @formatter:off
@@ -405,7 +405,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void requestWhenJwtThenSessionIsNotCreated() throws Exception {
-    this.spring.configLocations(xml("JwtRestOperations"), xml("Jwt")).autowire();
+    this.infra.configLocations(xml("JwtRestOperations"), xml("Jwt")).autowire();
     mockJwksRestOperations(jwks("Default"));
     String token = this.token("ValidNoScopes");
     // @formatter:off
@@ -418,7 +418,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void requestWhenIntrospectionThenSessionIsNotCreated() throws Exception {
-    this.spring.configLocations(xml("WebServer"), xml("IntrospectionUri")).autowire();
+    this.infra.configLocations(xml("WebServer"), xml("IntrospectionUri")).autowire();
     mockWebServer(json("Active"));
     // @formatter:off
 		MvcResult result = this.mvc.perform(get("/authenticated").header("Authorization", "Bearer token"))
@@ -430,7 +430,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void requestWhenNoBearerTokenThenSessionIsCreated() throws Exception {
-    this.spring.configLocations(xml("JwkSetUri")).autowire();
+    this.infra.configLocations(xml("JwkSetUri")).autowire();
     // @formatter:off
 		MvcResult result = this.mvc.perform(get("/"))
 				.andExpect(status().isUnauthorized())
@@ -441,7 +441,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void requestWhenSessionManagementConfiguredThenUses() throws Exception {
-    this.spring.configLocations(xml("JwtRestOperations"), xml("AlwaysSessionCreation")).autowire();
+    this.infra.configLocations(xml("JwtRestOperations"), xml("AlwaysSessionCreation")).autowire();
     mockJwksRestOperations(jwks("Default"));
     String token = this.token("ValidNoScopes");
     // @formatter:off
@@ -454,11 +454,11 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void getWhenCustomBearerTokenResolverThenUses() throws Exception {
-    this.spring.configLocations(xml("MockBearerTokenResolver"), xml("MockJwtDecoder"), xml("BearerTokenResolver"))
+    this.infra.configLocations(xml("MockBearerTokenResolver"), xml("MockJwtDecoder"), xml("BearerTokenResolver"))
             .autowire();
-    JwtDecoder decoder = this.spring.getContext().getBean(JwtDecoder.class);
+    JwtDecoder decoder = this.infra.getContext().getBean(JwtDecoder.class);
     given(decoder.decode("token")).willReturn(TestJwts.jwt().build());
-    BearerTokenResolver bearerTokenResolver = this.spring.getContext().getBean(BearerTokenResolver.class);
+    BearerTokenResolver bearerTokenResolver = this.infra.getContext().getBean(BearerTokenResolver.class);
     given(bearerTokenResolver.resolve(any(ServerHttpExchange.class))).willReturn("token");
     this.mvc.perform(get("/")).andExpect(status().isNotFound());
     verify(decoder).decode("token");
@@ -467,12 +467,12 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void getWhenCustomAuthenticationConverterThenUses() throws Exception {
-    this.spring
+    this.infra
             .configLocations(xml("MockAuthenticationConverter"), xml("MockJwtDecoder"), xml("AuthenticationConverter"))
             .autowire();
-    JwtDecoder decoder = this.spring.getContext().getBean(JwtDecoder.class);
+    JwtDecoder decoder = this.infra.getContext().getBean(JwtDecoder.class);
     given(decoder.decode("token")).willReturn(TestJwts.jwt().build());
-    AuthenticationConverter authenticationConverter = this.spring.getContext()
+    AuthenticationConverter authenticationConverter = this.infra.getContext()
             .getBean(AuthenticationConverter.class);
     given(authenticationConverter.convert(any(ServerHttpExchange.class)))
             .willReturn(new BearerTokenAuthenticationToken("token"));
@@ -486,8 +486,8 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
   @Test
   public void requestWhenBearerTokenResolverAllowsRequestBodyThenEitherHeaderOrRequestBodyIsAccepted()
           throws Exception {
-    this.spring.configLocations(xml("MockJwtDecoder"), xml("AllowBearerTokenInBody")).autowire();
-    JwtDecoder decoder = this.spring.getContext().getBean(JwtDecoder.class);
+    this.infra.configLocations(xml("MockJwtDecoder"), xml("AllowBearerTokenInBody")).autowire();
+    JwtDecoder decoder = this.infra.getContext().getBean(JwtDecoder.class);
     given(decoder.decode(anyString())).willReturn(TestJwts.jwt().build());
     // @formatter:off
 		this.mvc.perform(get("/authenticated").header("Authorization", "Bearer token"))
@@ -500,8 +500,8 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
   @Test
   public void requestWhenBearerTokenResolverAllowsQueryParameterThenEitherHeaderOrQueryParameterIsAccepted()
           throws Exception {
-    this.spring.configLocations(xml("MockJwtDecoder"), xml("AllowBearerTokenInQuery")).autowire();
-    JwtDecoder decoder = this.spring.getContext().getBean(JwtDecoder.class);
+    this.infra.configLocations(xml("MockJwtDecoder"), xml("AllowBearerTokenInQuery")).autowire();
+    JwtDecoder decoder = this.infra.getContext().getBean(JwtDecoder.class);
     given(decoder.decode(anyString())).willReturn(TestJwts.jwt().build());
     // @formatter:off
 		this.mvc.perform(get("/authenticated").header("Authorization", "Bearer token"))
@@ -515,7 +515,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
   @Test
   public void requestWhenBearerTokenResolverAllowsRequestBodyAndRequestContainsTwoTokensThenInvalidRequest()
           throws Exception {
-    this.spring.configLocations(xml("MockJwtDecoder"), xml("AllowBearerTokenInBody")).autowire();
+    this.infra.configLocations(xml("MockJwtDecoder"), xml("AllowBearerTokenInBody")).autowire();
     // @formatter:off
 		MockHttpRequestBuilder request = post("/authenticated")
 				.header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_FORM_URLENCODED_VALUE)
@@ -531,7 +531,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
   @Test
   public void requestWhenBearerTokenResolverAllowsQueryParameterAndRequestContainsTwoTokensThenInvalidRequest()
           throws Exception {
-    this.spring.configLocations(xml("MockJwtDecoder"), xml("AllowBearerTokenInQuery")).autowire();
+    this.infra.configLocations(xml("MockJwtDecoder"), xml("AllowBearerTokenInQuery")).autowire();
     // @formatter:off
 		MockHttpRequestBuilder request = get("/authenticated")
 				.header("Authorization", "Bearer token")
@@ -544,8 +544,8 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void requestWhenCustomJwtDecoderThenUsed() throws Exception {
-    this.spring.configLocations(xml("MockJwtDecoder"), xml("Jwt")).autowire();
-    JwtDecoder decoder = this.spring.getContext().getBean(JwtDecoder.class);
+    this.infra.configLocations(xml("MockJwtDecoder"), xml("Jwt")).autowire();
+    JwtDecoder decoder = this.infra.getContext().getBean(JwtDecoder.class);
     given(decoder.decode(anyString())).willReturn(TestJwts.jwt().build());
     this.mvc.perform(get("/authenticated").header("Authorization", "Bearer token"))
             .andExpect(status().isNotFound());
@@ -555,19 +555,19 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
   @Test
   public void configureWhenDecoderAndJwkSetUriThenException() {
     assertThatExceptionOfType(BeanDefinitionParsingException.class)
-            .isThrownBy(() -> this.spring.configLocations(xml("JwtDecoderAndJwkSetUri")).autowire());
+            .isThrownBy(() -> this.infra.configLocations(xml("JwtDecoderAndJwkSetUri")).autowire());
   }
 
   @Test
   public void configureWhenAuthenticationConverterAndJwkSetUriThenException() {
     assertThatExceptionOfType(BeanDefinitionStoreException.class).isThrownBy(
-            () -> this.spring.configLocations(xml("AuthenticationConverterAndBearerTokenResolver")).autowire());
+            () -> this.infra.configLocations(xml("AuthenticationConverterAndBearerTokenResolver")).autowire());
   }
 
   @Test
   public void requestWhenRealmNameConfiguredThenUsesOnUnauthenticated() throws Exception {
-    this.spring.configLocations(xml("MockJwtDecoder"), xml("AuthenticationEntryPoint")).autowire();
-    JwtDecoder decoder = this.spring.getContext().getBean(JwtDecoder.class);
+    this.infra.configLocations(xml("MockJwtDecoder"), xml("AuthenticationEntryPoint")).autowire();
+    JwtDecoder decoder = this.infra.getContext().getBean(JwtDecoder.class);
     Mockito.when(decoder.decode(anyString())).thenThrow(BadJwtException.class);
     // @formatter:off
 		this.mvc.perform(get("/authenticated").header("Authorization", "Bearer invalid_token"))
@@ -578,8 +578,8 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void requestWhenRealmNameConfiguredThenUsesOnAccessDenied() throws Exception {
-    this.spring.configLocations(xml("MockJwtDecoder"), xml("AccessDeniedHandler")).autowire();
-    JwtDecoder decoder = this.spring.getContext().getBean(JwtDecoder.class);
+    this.infra.configLocations(xml("MockJwtDecoder"), xml("AccessDeniedHandler")).autowire();
+    JwtDecoder decoder = this.infra.getContext().getBean(JwtDecoder.class);
     given(decoder.decode(anyString())).willReturn(TestJwts.jwt().build());
     // @formatter:off
 		this.mvc.perform(get("/authenticated").header("Authorization", "Bearer insufficiently_scoped"))
@@ -590,10 +590,10 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void requestWhenCustomJwtValidatorFailsThenCorrespondingErrorMessage() throws Exception {
-    this.spring.configLocations(xml("MockJwtValidator"), xml("Jwt")).autowire();
+    this.infra.configLocations(xml("MockJwtValidator"), xml("Jwt")).autowire();
     mockJwksRestOperations(jwks("Default"));
     String token = this.token("ValidNoScopes");
-    OAuth2TokenValidator<Jwt> jwtValidator = this.spring.getContext().getBean(OAuth2TokenValidator.class);
+    OAuth2TokenValidator<Jwt> jwtValidator = this.infra.getContext().getBean(OAuth2TokenValidator.class);
     OAuth2Error error = new OAuth2Error("custom-error", "custom-description", "custom-uri");
     given(jwtValidator.validate(any(Jwt.class))).willReturn(OAuth2TokenValidatorResult.failure(error));
     // @formatter:off
@@ -605,7 +605,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void requestWhenClockSkewSetThenTimestampWindowRelaxedAccordingly() throws Exception {
-    this.spring.configLocations(xml("UnexpiredJwtClockSkew"), xml("Jwt")).autowire();
+    this.infra.configLocations(xml("UnexpiredJwtClockSkew"), xml("Jwt")).autowire();
     mockJwksRestOperations(jwks("Default"));
     String token = this.token("ExpiresAt4687177990");
     // @formatter:off
@@ -616,7 +616,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void requestWhenClockSkewSetButJwtStillTooLateThenReportsExpired() throws Exception {
-    this.spring.configLocations(xml("ExpiredJwtClockSkew"), xml("Jwt")).autowire();
+    this.infra.configLocations(xml("ExpiredJwtClockSkew"), xml("Jwt")).autowire();
     mockJwksRestOperations(jwks("Default"));
     String token = this.token("ExpiresAt4687177990");
     // @formatter:off
@@ -628,16 +628,16 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void requestWhenJwtAuthenticationConverterThenUsed() throws Exception {
-    this.spring
+    this.infra
             .configLocations(xml("MockJwtDecoder"), xml("MockJwtAuthenticationConverter"),
                     xml("JwtAuthenticationConverter"))
             .autowire();
-    Converter<Jwt, JwtAuthenticationToken> jwtAuthenticationConverter = (Converter<Jwt, JwtAuthenticationToken>) this.spring
+    Converter<Jwt, JwtAuthenticationToken> jwtAuthenticationConverter = (Converter<Jwt, JwtAuthenticationToken>) this.infra
             .getContext()
             .getBean("jwtAuthenticationConverter");
     given(jwtAuthenticationConverter.convert(any(Jwt.class)))
             .willReturn(new JwtAuthenticationToken(TestJwts.jwt().build(), Collections.emptyList()));
-    JwtDecoder jwtDecoder = this.spring.getContext().getBean(JwtDecoder.class);
+    JwtDecoder jwtDecoder = this.infra.getContext().getBean(JwtDecoder.class);
     given(jwtDecoder.decode(anyString())).willReturn(TestJwts.jwt().build());
     // @formatter:off
 		this.mvc.perform(get("/").header("Authorization", "Bearer token"))
@@ -648,7 +648,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void requestWhenUsingPublicKeyAndValidTokenThenAuthenticates() throws Exception {
-    this.spring.configLocations(xml("SingleKey"), xml("Jwt")).autowire();
+    this.infra.configLocations(xml("SingleKey"), xml("Jwt")).autowire();
     String token = this.token("ValidNoScopes");
     // @formatter:off
 		this.mvc.perform(get("/").header("Authorization", "Bearer " + token))
@@ -658,7 +658,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void requestWhenUsingPublicKeyAndSignatureFailsThenReturnsInvalidToken() throws Exception {
-    this.spring.configLocations(xml("SingleKey"), xml("Jwt")).autowire();
+    this.infra.configLocations(xml("SingleKey"), xml("Jwt")).autowire();
     String token = this.token("WrongSignature");
     // @formatter:off
 		this.mvc.perform(get("/").header("Authorization", "Bearer " + token))
@@ -668,7 +668,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void requestWhenUsingPublicKeyAlgorithmDoesNotMatchThenReturnsInvalidToken() throws Exception {
-    this.spring.configLocations(xml("SingleKey"), xml("Jwt")).autowire();
+    this.infra.configLocations(xml("SingleKey"), xml("Jwt")).autowire();
     String token = this.token("WrongAlgorithm");
     // @formatter:off
 		this.mvc.perform(get("/").header("Authorization", "Bearer " + token))
@@ -678,7 +678,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void getWhenIntrospectingThenOk() throws Exception {
-    this.spring.configLocations(xml("OpaqueTokenRestOperations"), xml("OpaqueToken")).autowire();
+    this.infra.configLocations(xml("OpaqueTokenRestOperations"), xml("OpaqueToken")).autowire();
     mockJsonRestOperations(json("Active"));
     // @formatter:off
 		this.mvc.perform(get("/authenticated").header("Authorization", "Bearer token"))
@@ -688,7 +688,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void configureWhenIntrospectingWithAuthenticationConverterThenUses() throws Exception {
-    this.spring.configLocations(xml("OpaqueTokenRestOperations"), xml("OpaqueTokenAndAuthenticationConverter"))
+    this.infra.configLocations(xml("OpaqueTokenRestOperations"), xml("OpaqueTokenAndAuthenticationConverter"))
             .autowire();
     mockJsonRestOperations(json("Active"));
     OpaqueTokenAuthenticationConverter converter = bean(OpaqueTokenAuthenticationConverter.class);
@@ -702,7 +702,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void getWhenIntrospectionFailsThenUnauthorized() throws Exception {
-    this.spring.configLocations(xml("OpaqueTokenRestOperations"), xml("OpaqueToken")).autowire();
+    this.infra.configLocations(xml("OpaqueTokenRestOperations"), xml("OpaqueToken")).autowire();
     mockJsonRestOperations(json("Inactive"));
     // @formatter:off
 		MockHttpRequestBuilder request = get("/")
@@ -715,7 +715,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void getWhenIntrospectionLacksScopeThenForbidden() throws Exception {
-    this.spring.configLocations(xml("OpaqueTokenRestOperations"), xml("OpaqueToken")).autowire();
+    this.infra.configLocations(xml("OpaqueTokenRestOperations"), xml("OpaqueToken")).autowire();
     mockJsonRestOperations(json("ActiveNoScopes"));
     // @formatter:off
 		this.mvc.perform(get("/requires-read-scope").header("Authorization", "Bearer token"))
@@ -727,19 +727,19 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
   @Test
   public void configureWhenOnlyIntrospectionUrlThenException() {
     assertThatExceptionOfType(BeanDefinitionParsingException.class)
-            .isThrownBy(() -> this.spring.configLocations(xml("OpaqueTokenHalfConfigured")).autowire());
+            .isThrownBy(() -> this.infra.configLocations(xml("OpaqueTokenHalfConfigured")).autowire());
   }
 
   @Test
   public void configureWhenIntrospectorAndIntrospectionUriThenError() {
     assertThatExceptionOfType(BeanDefinitionParsingException.class)
-            .isThrownBy(() -> this.spring.configLocations(xml("OpaqueTokenAndIntrospectionUri")).autowire());
+            .isThrownBy(() -> this.infra.configLocations(xml("OpaqueTokenAndIntrospectionUri")).autowire());
   }
 
   @Test
   public void getWhenAuthenticationManagerResolverThenUses() throws Exception {
-    this.spring.configLocations(xml("AuthenticationManagerResolver")).autowire();
-    AuthenticationManagerResolver<ServerHttpExchange> authenticationManagerResolver = this.spring.getContext()
+    this.infra.configLocations(xml("AuthenticationManagerResolver")).autowire();
+    AuthenticationManagerResolver<ServerHttpExchange> authenticationManagerResolver = this.infra.getContext()
             .getBean(AuthenticationManagerResolver.class);
     given(authenticationManagerResolver.resolve(any(ServerHttpExchange.class))).willReturn(
             (authentication) -> new JwtAuthenticationToken(TestJwts.jwt().build(), Collections.emptyList()));
@@ -752,8 +752,8 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void getWhenMultipleIssuersThenUsesIssuerClaimToDifferentiate() throws Exception {
-    this.spring.configLocations(xml("WebServer"), xml("MultipleIssuers")).autowire();
-    MockWebServer server = this.spring.getContext().getBean(MockWebServer.class);
+    this.infra.configLocations(xml("WebServer"), xml("MultipleIssuers")).autowire();
+    MockWebServer server = this.infra.getContext().getBean(MockWebServer.class);
     String metadata = "{\n" + "    \"issuer\": \"%s\", \n" + "    \"jwks_uri\": \"%s/.well-known/jwks.json\" \n"
             + "}";
     String jwkSet = jwkSet();
@@ -787,8 +787,8 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
   @Test
   public void requestWhenBasicAndResourceServerEntryPointsThenBearerTokenPresides() throws Exception {
     // different from DSL
-    this.spring.configLocations(xml("MockJwtDecoder"), xml("BasicAndResourceServer")).autowire();
-    JwtDecoder decoder = this.spring.getContext().getBean(JwtDecoder.class);
+    this.infra.configLocations(xml("MockJwtDecoder"), xml("BasicAndResourceServer")).autowire();
+    JwtDecoder decoder = this.infra.getContext().getBean(JwtDecoder.class);
     given(decoder.decode(anyString())).willThrow(BadJwtException.class);
     // @formatter:off
 		this.mvc.perform(get("/authenticated").with(httpBasic("some", "user")))
@@ -806,8 +806,8 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
   @Test
   public void requestWhenFormLoginAndResourceServerEntryPointsThenSessionCreatedByRequest() throws Exception {
     // different from DSL
-    this.spring.configLocations(xml("MockJwtDecoder"), xml("FormAndResourceServer")).autowire();
-    JwtDecoder decoder = this.spring.getContext().getBean(JwtDecoder.class);
+    this.infra.configLocations(xml("MockJwtDecoder"), xml("FormAndResourceServer")).autowire();
+    JwtDecoder decoder = this.infra.getContext().getBean(JwtDecoder.class);
     given(decoder.decode(anyString())).willThrow(BadJwtException.class);
     MvcResult result = this.mvc.perform(get("/authenticated")).andExpect(status().isUnauthorized()).andReturn();
     assertThat(result.getRequest().getSession(false)).isNotNull();
@@ -821,7 +821,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   @Test
   public void getWhenAlsoUsingHttpBasicThenCorrectProviderEngages() throws Exception {
-    this.spring.configLocations(xml("JwtRestOperations"), xml("BasicAndResourceServer")).autowire();
+    this.infra.configLocations(xml("JwtRestOperations"), xml("BasicAndResourceServer")).autowire();
     mockJwksRestOperations(jwks("Default"));
     String token = this.token("ValidNoScopes");
     // @formatter:off
@@ -835,14 +835,14 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
   @Test
   public void configuredWhenMissingJwtAuthenticationProviderThenWiringException() {
     assertThatExceptionOfType(BeanDefinitionParsingException.class)
-            .isThrownBy(() -> this.spring.configLocations(xml("Jwtless")).autowire())
+            .isThrownBy(() -> this.infra.configLocations(xml("Jwtless")).autowire())
             .withMessageContaining("Please select one");
   }
 
   @Test
   public void configureWhenMissingJwkSetUriThenWiringException() {
     assertThatExceptionOfType(BeanDefinitionParsingException.class)
-            .isThrownBy(() -> this.spring.configLocations(xml("JwtHalfConfigured")).autowire())
+            .isThrownBy(() -> this.infra.configLocations(xml("JwtHalfConfigured")).autowire())
             .withMessageContaining("Please specify either");
   }
 
@@ -850,7 +850,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
   public void configureWhenUsingBothAuthenticationManagerResolverAndJwtThenException() {
     assertThatExceptionOfType(BeanDefinitionParsingException.class)
             .isThrownBy(
-                    () -> this.spring.configLocations(xml("AuthenticationManagerResolverPlusOtherConfig")).autowire())
+                    () -> this.infra.configLocations(xml("AuthenticationManagerResolverPlusOtherConfig")).autowire())
             .withMessageContaining("authentication-manager-resolver-ref");
   }
 
@@ -972,7 +972,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
   }
 
   private void mockJwksRestOperations(String response) {
-    RestOperations rest = this.spring.getContext().getBean(RestOperations.class);
+    RestOperations rest = this.infra.getContext().getBean(RestOperations.class);
     HttpHeaders headers = HttpHeaders.forWritable();
     headers.setContentType(MediaType.APPLICATION_JSON);
     ResponseEntity<String> entity = new ResponseEntity<>(response, headers, HttpStatus.OK);
@@ -981,7 +981,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
 
   private void mockJsonRestOperations(String response) {
     try {
-      RestOperations rest = this.spring.getContext().getBean(RestOperations.class);
+      RestOperations rest = this.infra.getContext().getBean(RestOperations.class);
       HttpHeaders headers = HttpHeaders.forWritable();
       headers.setContentType(MediaType.APPLICATION_JSON);
       ResponseEntity<Map<String, Object>> entity = new ResponseEntity<>(JSONObjectUtils.parse(response), headers,
@@ -1015,7 +1015,7 @@ public class OAuth2ResourceServerBeanDefinitionParserTests {
   }
 
   private <T> T bean(Class<T> beanClass) {
-    return this.spring.getContext().getBean(beanClass);
+    return this.infra.getContext().getBean(beanClass);
   }
 
   private String xml(String configName) {

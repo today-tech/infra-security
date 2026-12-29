@@ -73,21 +73,21 @@ public class NamespaceHttpX509Tests {
   private static final User USER = new User("customuser", "password",
           AuthorityUtils.createAuthorityList("ROLE_USER"));
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   MockMvc mvc;
 
   @Test
   public void x509AuthenticationWhenUsingX509DefaultConfigurationThenMatchesNamespace() throws Exception {
-    this.spring.register(X509Config.class, X509Controller.class).autowire();
+    this.infra.register(X509Config.class, X509Controller.class).autowire();
     X509Certificate certificate = loadCert("rod.cer");
     this.mvc.perform(get("/whoami").with(x509(certificate))).andExpect(content().string("rod"));
   }
 
   @Test
   public void x509AuthenticationWhenHasCustomAuthenticationDetailsSourceThenMatchesNamespace() throws Exception {
-    this.spring.register(AuthenticationDetailsSourceRefConfig.class, X509Controller.class).autowire();
+    this.infra.register(AuthenticationDetailsSourceRefConfig.class, X509Controller.class).autowire();
     X509Certificate certificate = loadCert("rod.cer");
     this.mvc.perform(get("/whoami").with(x509(certificate))).andExpect(content().string("rod"));
     verifyBean(AuthenticationDetailsSource.class).buildDetails(any());
@@ -95,28 +95,28 @@ public class NamespaceHttpX509Tests {
 
   @Test
   public void x509AuthenticationWhenHasSubjectPrincipalRegexThenMatchesNamespace() throws Exception {
-    this.spring.register(SubjectPrincipalRegexConfig.class, X509Controller.class).autowire();
+    this.infra.register(SubjectPrincipalRegexConfig.class, X509Controller.class).autowire();
     X509Certificate certificate = loadCert("rodatexampledotcom.cer");
     this.mvc.perform(get("/whoami").with(x509(certificate))).andExpect(content().string("rod"));
   }
 
   @Test
   public void x509AuthenticationWhenHasCustomPrincipalExtractorThenMatchesNamespace() throws Exception {
-    this.spring.register(CustomPrincipalExtractorConfig.class, X509Controller.class).autowire();
+    this.infra.register(CustomPrincipalExtractorConfig.class, X509Controller.class).autowire();
     X509Certificate certificate = loadCert("rodatexampledotcom.cer");
     this.mvc.perform(get("/whoami").with(x509(certificate))).andExpect(content().string("rod@example.com"));
   }
 
   @Test
   public void x509AuthenticationWhenHasCustomUserDetailsServiceThenMatchesNamespace() throws Exception {
-    this.spring.register(UserDetailsServiceRefConfig.class, X509Controller.class).autowire();
+    this.infra.register(UserDetailsServiceRefConfig.class, X509Controller.class).autowire();
     X509Certificate certificate = loadCert("rodatexampledotcom.cer");
     this.mvc.perform(get("/whoami").with(x509(certificate))).andExpect(content().string("customuser"));
   }
 
   @Test
   public void x509AuthenticationWhenHasCustomAuthenticationUserDetailsServiceThenMatchesNamespace() throws Exception {
-    this.spring.register(AuthenticationUserDetailsServiceConfig.class, X509Controller.class).autowire();
+    this.infra.register(AuthenticationUserDetailsServiceConfig.class, X509Controller.class).autowire();
     X509Certificate certificate = loadCert("rodatexampledotcom.cer");
     this.mvc.perform(get("/whoami").with(x509(certificate))).andExpect(content().string("customuser"));
   }
@@ -132,7 +132,7 @@ public class NamespaceHttpX509Tests {
   }
 
   <T> T verifyBean(Class<T> beanClass) {
-    return verify(this.spring.getContext().getBean(beanClass));
+    return verify(this.infra.getContext().getBean(beanClass));
   }
 
   @Configuration

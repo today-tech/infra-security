@@ -60,27 +60,27 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 @ExtendWith(InfraTestContextExtension.class)
 public class NamespaceHttpInterceptUrlTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   MockMvc mvc;
 
   @Test
   public void unauthenticatedRequestWhenUrlRequiresAuthenticationThenBehaviorMatchesNamespace() throws Exception {
-    this.spring.register(HttpInterceptUrlConfig.class).autowire();
+    this.infra.register(HttpInterceptUrlConfig.class).autowire();
     this.mvc.perform(get("/users")).andExpect(status().isForbidden());
   }
 
   @Test
   public void authenticatedRequestWhenUrlRequiresElevatedPrivilegesThenBehaviorMatchesNamespace() throws Exception {
-    this.spring.register(HttpInterceptUrlConfig.class).autowire();
+    this.infra.register(HttpInterceptUrlConfig.class).autowire();
     MockHttpRequestBuilder requestWithUser = get("/users").with(authentication(user("ROLE_USER")));
     this.mvc.perform(requestWithUser).andExpect(status().isForbidden());
   }
 
   @Test
   public void authenticatedRequestWhenAuthorizedThenBehaviorMatchesNamespace() throws Exception {
-    this.spring.register(HttpInterceptUrlConfig.class, BaseController.class).autowire();
+    this.infra.register(HttpInterceptUrlConfig.class, BaseController.class).autowire();
     MockHttpRequestBuilder requestWithAdmin = get("/users").with(authentication(user("ROLE_ADMIN")));
     this.mvc.perform(requestWithAdmin).andExpect(status().isOk()).andReturn();
   }
@@ -88,7 +88,7 @@ public class NamespaceHttpInterceptUrlTests {
   @Test
   @Disabled
   public void requestWhenMappedByPostInterceptUrlThenBehaviorMatchesNamespace() throws Exception {
-    this.spring.register(HttpInterceptUrlConfig.class, BaseController.class).autowire();
+    this.infra.register(HttpInterceptUrlConfig.class, BaseController.class).autowire();
     MockHttpRequestBuilder getWithUser = get("/admin/post").with(authentication(user("ROLE_USER")));
     this.mvc.perform(getWithUser).andExpect(status().isOk());
     MockHttpRequestBuilder postWithUser = post("/admin/post").with(authentication(user("ROLE_USER")));
@@ -100,7 +100,7 @@ public class NamespaceHttpInterceptUrlTests {
 
   @Test
   public void requestWhenRequiresChannelThenBehaviorMatchesNamespace() throws Exception {
-    this.spring.register(HttpInterceptUrlConfig.class).autowire();
+    this.infra.register(HttpInterceptUrlConfig.class).autowire();
     this.mvc.perform(get("/login")).andExpect(redirectedUrl("https://localhost/login"));
     this.mvc.perform(get("/secured/a")).andExpect(redirectedUrl("https://localhost/secured/a"));
     this.mvc.perform(get("https://localhost/user")).andExpect(redirectedUrl("http://localhost/user"));

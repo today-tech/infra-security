@@ -142,7 +142,7 @@ public class OAuth2TokenIntrospectionTests {
 
   private static final HttpMessageConverter<OAuth2AccessTokenResponse> accessTokenHttpResponseConverter = new OAuth2AccessTokenResponseHttpMessageConverter();
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   private MockMvc mvc;
@@ -202,7 +202,7 @@ public class OAuth2TokenIntrospectionTests {
 
   @Test
   public void requestWhenIntrospectValidAccessTokenThenActive() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     RegisteredClient introspectRegisteredClient = TestRegisteredClients.registeredClient2()
             .clientSecret("secret-2")
@@ -261,7 +261,7 @@ public class OAuth2TokenIntrospectionTests {
 
   @Test
   public void requestWhenIntrospectValidRefreshTokenThenActive() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     RegisteredClient introspectRegisteredClient = TestRegisteredClients.registeredClient2()
             .clientSecret("secret-2")
@@ -301,7 +301,7 @@ public class OAuth2TokenIntrospectionTests {
 
   @Test
   public void requestWhenObtainReferenceAccessTokenAndIntrospectThenActive() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     // @formatter:off
 		TokenSettings tokenSettings = TokenSettings.builder()
@@ -369,7 +369,7 @@ public class OAuth2TokenIntrospectionTests {
 
   @Test
   public void requestWhenTokenIntrospectionEndpointCustomizedThenUsed() throws Exception {
-    this.spring.register(AuthorizationServerConfigurationCustomTokenIntrospectionEndpoint.class).autowire();
+    this.infra.register(AuthorizationServerConfigurationCustomTokenIntrospectionEndpoint.class).autowire();
 
     RegisteredClient introspectRegisteredClient = TestRegisteredClients.registeredClient2().build();
     this.registeredClientRepository.save(introspectRegisteredClient);
@@ -424,7 +424,7 @@ public class OAuth2TokenIntrospectionTests {
 
   @Test
   public void requestWhenIntrospectionRequestIncludesIssuerPathThenActive() throws Exception {
-    this.spring.register(AuthorizationServerConfigurationCustomTokenIntrospectionEndpoint.class).autowire();
+    this.infra.register(AuthorizationServerConfigurationCustomTokenIntrospectionEndpoint.class).autowire();
 
     RegisteredClient introspectRegisteredClient = TestRegisteredClients.registeredClient2().build();
     this.registeredClientRepository.save(introspectRegisteredClient);

@@ -54,7 +54,7 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.header;
 @ExtendWith(InfraTestContextExtension.class)
 public class CustomizingFilterTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	MockMvc mvc;
@@ -64,14 +64,14 @@ public class CustomizingFilterTests {
 
 	@Test
 	public void filterChainWhenBasicDefaultThenBasicAuthenticationFilterPresent() {
-		this.spring.register(SecurityConfigBasicDefault.class).autowire();
+		this.infra.register(SecurityConfigBasicDefault.class).autowire();
 		List<Filter> filters = this.filterChainProxy.getFilters("/");
 		assertThat(filters).extracting("class").contains(BasicAuthenticationFilter.class);
 	}
 
 	@Test
 	public void filterChainWhenCustomFilterThenCustomFilterPresent() {
-		this.spring.register(SecurityConfigCustom.class).autowire();
+		this.infra.register(SecurityConfigCustom.class).autowire();
 		List<Filter> filters = this.filterChainProxy.getFilters("/");
 		assertThat(filters).extracting("class").contains(SecurityConfigCustom.MyBasicAuthenticationFilter.class);
 		assertThat(filters).extracting("class").doesNotContain(BasicAuthenticationFilter.class);
@@ -79,13 +79,13 @@ public class CustomizingFilterTests {
 
 	@Test
 	public void requestWhenDisableThenNoWwwAuthenticateHeader() throws Exception {
-		this.spring.register(SecurityConfigDisable.class).autowire();
+		this.infra.register(SecurityConfigDisable.class).autowire();
 		this.mvc.perform(get("/")).andExpect(header().doesNotExist(HttpHeaders.WWW_AUTHENTICATE));
 	}
 
 	@Test
 	public void filterChainWhenIncorrectThenBothFiltersPresent() {
-		this.spring.register(SecurityConfigIncorrect.class).autowire();
+		this.infra.register(SecurityConfigIncorrect.class).autowire();
 		List<Filter> filters = this.filterChainProxy.getFilters("/");
 		assertThat(filters).extracting("class").contains(BasicAuthenticationFilter.class);
 		assertThat(filters).extracting("class").contains(SecurityConfigIncorrect.MyBasicAuthenticationFilter.class);

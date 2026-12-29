@@ -45,26 +45,26 @@ import static infra.security.test.web.servlet.response.SecurityMockMvcResultMatc
 @ExtendWith(InfraTestContextExtension.class)
 public class NamespacePasswordEncoderTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	private MockMvc mockMvc;
 
 	@Test
 	public void passwordEncoderRefWithInMemory() throws Exception {
-		this.spring.register(PasswordEncoderWithInMemoryConfig.class).autowire();
+		this.infra.register(PasswordEncoderWithInMemoryConfig.class).autowire();
 		this.mockMvc.perform(formLogin()).andExpect(authenticated());
 	}
 
 	@Test
 	public void passwordEncoderRefWithJdbc() throws Exception {
-		this.spring.register(PasswordEncoderWithJdbcConfig.class).autowire();
+		this.infra.register(PasswordEncoderWithJdbcConfig.class).autowire();
 		this.mockMvc.perform(formLogin()).andExpect(authenticated());
 	}
 
 	@Test
 	public void passwordEncoderRefWithUserDetailsService() throws Exception {
-		this.spring.register(PasswordEncoderWithUserDetailsServiceConfig.class).autowire();
+		this.infra.register(PasswordEncoderWithUserDetailsServiceConfig.class).autowire();
 		this.mockMvc.perform(formLogin()).andExpect(authenticated());
 	}
 

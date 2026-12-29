@@ -82,14 +82,14 @@ import static org.mockito.Mockito.verifyNoInteractions;
 @ExtendWith(InfraTestContextExtension.class)
 public class ReactiveMethodSecurityConfigurationTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired(required = false)
   DefaultMethodSecurityExpressionHandler methodSecurityExpressionHandler;
 
   @Test
   public void rolePrefixWithGrantedAuthorityDefaults() throws NoSuchMethodException {
-    this.spring.register(WithRolePrefixConfiguration.class).autowire();
+    this.infra.register(WithRolePrefixConfiguration.class).autowire();
     Authentication authentication = TestAuthentication.authenticatedUser(authorities("CUSTOM_ABC"));
     MockMethodInvocation methodInvocation = new MockMethodInvocation(new Foo(), Foo.class, "bar", String.class);
     EvaluationContext context = this.methodSecurityExpressionHandler.createEvaluationContext(authentication,
@@ -103,7 +103,7 @@ public class ReactiveMethodSecurityConfigurationTests {
 
   @Test
   public void rolePrefixWithDefaultConfig() throws NoSuchMethodException {
-    this.spring.register(ReactiveMethodSecurityConfiguration.class).autowire();
+    this.infra.register(ReactiveMethodSecurityConfiguration.class).autowire();
     Authentication authentication = TestAuthentication.authenticatedUser(authorities("ROLE_ABC"));
     MockMethodInvocation methodInvocation = new MockMethodInvocation(new Foo(), Foo.class, "bar", String.class);
     EvaluationContext context = this.methodSecurityExpressionHandler.createEvaluationContext(authentication,
@@ -115,7 +115,7 @@ public class ReactiveMethodSecurityConfigurationTests {
 
   @Test
   public void rolePrefixWithGrantedAuthorityDefaultsAndSubclassWithProxyingEnabled() throws NoSuchMethodException {
-    this.spring.register(SubclassConfig.class).autowire();
+    this.infra.register(SubclassConfig.class).autowire();
     Authentication authentication = TestAuthentication.authenticatedUser(authorities("ROLE_ABC"));
     MockMethodInvocation methodInvocation = new MockMethodInvocation(new Foo(), Foo.class, "bar", String.class);
     EvaluationContext context = this.methodSecurityExpressionHandler.createEvaluationContext(authentication,
@@ -127,8 +127,8 @@ public class ReactiveMethodSecurityConfigurationTests {
 
   @Test
   public void findByIdWhenAuthorizedResultThenAuthorizes() {
-    this.spring.register(AuthorizeResultConfig.class).autowire();
-    FlightRepository flights = this.spring.getContext().getBean(FlightRepository.class);
+    this.infra.register(AuthorizeResultConfig.class).autowire();
+    FlightRepository flights = this.infra.getContext().getBean(FlightRepository.class);
     Authentication pilot = TestAuthentication.authenticatedUser(authorities("airplane:read"));
     StepVerifier
             .create(flights.findById("1")
@@ -146,8 +146,8 @@ public class ReactiveMethodSecurityConfigurationTests {
 
   @Test
   public void findByIdWhenUnauthorizedResultThenDenies() {
-    this.spring.register(AuthorizeResultConfig.class).autowire();
-    FlightRepository flights = this.spring.getContext().getBean(FlightRepository.class);
+    this.infra.register(AuthorizeResultConfig.class).autowire();
+    FlightRepository flights = this.infra.getContext().getBean(FlightRepository.class);
     Authentication pilot = TestAuthentication.authenticatedUser(authorities("seating:read"));
     StepVerifier
             .create(flights.findById("1")
@@ -164,8 +164,8 @@ public class ReactiveMethodSecurityConfigurationTests {
 
   @Test
   public void findAllWhenUnauthorizedResultThenDenies() {
-    this.spring.register(AuthorizeResultConfig.class).autowire();
-    FlightRepository flights = this.spring.getContext().getBean(FlightRepository.class);
+    this.infra.register(AuthorizeResultConfig.class).autowire();
+    FlightRepository flights = this.infra.getContext().getBean(FlightRepository.class);
     Authentication pilot = TestAuthentication.authenticatedUser(authorities("seating:read"));
     StepVerifier
             .create(flights.findAll()
@@ -182,8 +182,8 @@ public class ReactiveMethodSecurityConfigurationTests {
 
   @Test
   public void removeWhenAuthorizedResultThenRemoves() {
-    this.spring.register(AuthorizeResultConfig.class).autowire();
-    FlightRepository flights = this.spring.getContext().getBean(FlightRepository.class);
+    this.infra.register(AuthorizeResultConfig.class).autowire();
+    FlightRepository flights = this.infra.getContext().getBean(FlightRepository.class);
     Authentication pilot = TestAuthentication.authenticatedUser(authorities("seating:read"));
     StepVerifier.create(flights.remove("1").contextWrite(ReactiveSecurityContextHolder.withAuthentication(pilot)))
             .verifyComplete();
@@ -191,8 +191,8 @@ public class ReactiveMethodSecurityConfigurationTests {
 
   @Test
   public void findAllWhenPostFilterThenFilters() {
-    this.spring.register(AuthorizeResultConfig.class).autowire();
-    FlightRepository flights = this.spring.getContext().getBean(FlightRepository.class);
+    this.infra.register(AuthorizeResultConfig.class).autowire();
+    FlightRepository flights = this.infra.getContext().getBean(FlightRepository.class);
     Authentication pilot = TestAuthentication.authenticatedUser(authorities("airplane:read"));
     StepVerifier
             .create(flights.findAll()
@@ -205,8 +205,8 @@ public class ReactiveMethodSecurityConfigurationTests {
 
   @Test
   public void findAllWhenPreFilterThenFilters() {
-    this.spring.register(AuthorizeResultConfig.class).autowire();
-    FlightRepository flights = this.spring.getContext().getBean(FlightRepository.class);
+    this.infra.register(AuthorizeResultConfig.class).autowire();
+    FlightRepository flights = this.infra.getContext().getBean(FlightRepository.class);
     Authentication pilot = TestAuthentication.authenticatedUser(authorities("airplane:read"));
     StepVerifier
             .create(flights.findAll()
@@ -220,8 +220,8 @@ public class ReactiveMethodSecurityConfigurationTests {
 
   @Test
   public void findAllWhenNestedPreAuthorizeThenAuthorizes() {
-    this.spring.register(AuthorizeResultConfig.class).autowire();
-    FlightRepository flights = this.spring.getContext().getBean(FlightRepository.class);
+    this.infra.register(AuthorizeResultConfig.class).autowire();
+    FlightRepository flights = this.infra.getContext().getBean(FlightRepository.class);
     Authentication pilot = TestAuthentication.authenticatedUser(authorities("seating:read"));
     StepVerifier
             .create(flights.findAll()
@@ -234,9 +234,9 @@ public class ReactiveMethodSecurityConfigurationTests {
   @Test
   @WithMockUser
   void getUserWhenNotAuthorizedThenHandlerUsesCustomAuthorizationDecision() {
-    this.spring.register(MethodSecurityServiceConfig.class, CustomResultConfig.class).autowire();
-    ReactiveMethodSecurityService service = this.spring.getContext().getBean(ReactiveMethodSecurityService.class);
-    MethodAuthorizationDeniedHandler handler = this.spring.getContext()
+    this.infra.register(MethodSecurityServiceConfig.class, CustomResultConfig.class).autowire();
+    ReactiveMethodSecurityService service = this.infra.getContext().getBean(ReactiveMethodSecurityService.class);
+    MethodAuthorizationDeniedHandler handler = this.infra.getContext()
             .getBean(MethodAuthorizationDeniedHandler.class);
     assertThat(service.checkCustomResult(false).block()).isNull();
     verify(handler).handleDeniedInvocation(any(), any(Authz.AuthzResult.class));
@@ -249,14 +249,14 @@ public class ReactiveMethodSecurityConfigurationTests {
 
   @Test
   public void prePostMethodWhenObservationRegistryThenObserved() {
-    this.spring.register(MethodSecurityServiceConfig.class, ObservationRegistryConfig.class).autowire();
-    ReactiveMethodSecurityService service = this.spring.getContext().getBean(ReactiveMethodSecurityService.class);
+    this.infra.register(MethodSecurityServiceConfig.class, ObservationRegistryConfig.class).autowire();
+    ReactiveMethodSecurityService service = this.infra.getContext().getBean(ReactiveMethodSecurityService.class);
     Authentication user = TestAuthentication.authenticatedUser();
     StepVerifier
             .create(service.preAuthorizeUser().contextWrite(ReactiveSecurityContextHolder.withAuthentication(user)))
             .expectNextCount(1)
             .verifyComplete();
-    ObservationHandler<?> handler = this.spring.getContext().getBean(ObservationHandler.class);
+    ObservationHandler<?> handler = this.infra.getContext().getBean(ObservationHandler.class);
     verify(handler).onStart(any());
     verify(handler).onStop(any());
     StepVerifier
@@ -269,17 +269,17 @@ public class ReactiveMethodSecurityConfigurationTests {
   @Test
   @WithMockUser
   public void prePostMethodWhenExcludeAuthorizationObservationsThenUnobserved() {
-    this.spring
+    this.infra
             .register(MethodSecurityServiceConfig.class, ObservationRegistryConfig.class,
                     SelectableObservationsConfig.class)
             .autowire();
-    ReactiveMethodSecurityService service = this.spring.getContext().getBean(ReactiveMethodSecurityService.class);
+    ReactiveMethodSecurityService service = this.infra.getContext().getBean(ReactiveMethodSecurityService.class);
     Authentication user = TestAuthentication.authenticatedUser();
     StepVerifier
             .create(service.preAuthorizeUser().contextWrite(ReactiveSecurityContextHolder.withAuthentication(user)))
             .expectNextCount(1)
             .verifyComplete();
-    ObservationHandler<?> handler = this.spring.getContext().getBean(ObservationHandler.class);
+    ObservationHandler<?> handler = this.infra.getContext().getBean(ObservationHandler.class);
     StepVerifier
             .create(service.preAuthorizeAdmin().contextWrite(ReactiveSecurityContextHolder.withAuthentication(user)))
             .expectError()
@@ -289,8 +289,8 @@ public class ReactiveMethodSecurityConfigurationTests {
 
   @Test
   void checkCustomManagerWhenInvokedThenUsesBeanToAuthorize() {
-    this.spring.register(WithRolePrefixConfiguration.class, MethodSecurityServiceConfig.class).autowire();
-    ReactiveMethodSecurityService service = this.spring.getContext().getBean(ReactiveMethodSecurityService.class);
+    this.infra.register(WithRolePrefixConfiguration.class, MethodSecurityServiceConfig.class).autowire();
+    ReactiveMethodSecurityService service = this.infra.getContext().getBean(ReactiveMethodSecurityService.class);
     service.checkCustomManager(2).block();
     assertThatExceptionOfType(AuthorizationDeniedException.class)
             .isThrownBy(() -> service.checkCustomManager(1).block());

@@ -45,7 +45,7 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 @SecurityTestExecutionListeners
 public class UrlAuthorizationsTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	MockMvc mvc;
@@ -53,7 +53,7 @@ public class UrlAuthorizationsTests {
 	@Test
 	@WithMockUser(authorities = "ROLE_USER")
 	public void hasAnyAuthorityWhenAuthoritySpecifiedThenMatchesAuthority() throws Exception {
-		this.spring.register(RoleConfig.class).autowire();
+		this.infra.register(RoleConfig.class).autowire();
 		// @formatter:off
 		this.mvc.perform(get("/role-user-authority"))
 				.andExpect(status().isNotFound());
@@ -67,7 +67,7 @@ public class UrlAuthorizationsTests {
 	@Test
 	@WithMockUser(authorities = "ROLE_ADMIN")
 	public void hasAnyAuthorityWhenAuthoritiesSpecifiedThenMatchesAuthority() throws Exception {
-		this.spring.register(RoleConfig.class).autowire();
+		this.infra.register(RoleConfig.class).autowire();
 		this.mvc.perform(get("/role-user-admin-authority")).andExpect(status().isNotFound());
 		this.mvc.perform(get("/role-user-admin")).andExpect(status().isNotFound());
 		this.mvc.perform(get("/role-user-authority")).andExpect(status().isForbidden());
@@ -76,7 +76,7 @@ public class UrlAuthorizationsTests {
 	@Test
 	@WithMockUser(roles = "USER")
 	public void hasAnyRoleWhenRoleSpecifiedThenMatchesRole() throws Exception {
-		this.spring.register(RoleConfig.class).autowire();
+		this.infra.register(RoleConfig.class).autowire();
 		// @formatter:off
 		this.mvc.perform(get("/role-user"))
 				.andExpect(status().isNotFound());
@@ -88,7 +88,7 @@ public class UrlAuthorizationsTests {
 	@Test
 	@WithMockUser(roles = "ADMIN")
 	public void hasAnyRoleWhenRolesSpecifiedThenMatchesRole() throws Exception {
-		this.spring.register(RoleConfig.class).autowire();
+		this.infra.register(RoleConfig.class).autowire();
 		this.mvc.perform(get("/role-admin-user")).andExpect(status().isForbidden());
 		this.mvc.perform(get("/role-user")).andExpect(status().isForbidden());
 	}
@@ -96,7 +96,7 @@ public class UrlAuthorizationsTests {
 	@Test
 	@WithMockUser(authorities = "USER")
 	public void hasAnyRoleWhenRoleSpecifiedThenDoesNotMatchAuthority() throws Exception {
-		this.spring.register(RoleConfig.class).autowire();
+		this.infra.register(RoleConfig.class).autowire();
 		// @formatter:off
 		this.mvc.perform(get("/role-user"))
 				.andExpect(status().isForbidden());

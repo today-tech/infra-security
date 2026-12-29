@@ -76,7 +76,7 @@ import static org.mockito.Mockito.verify;
 @ExtendWith(InfraTestContextExtension.class)
 public class LogoutConfigurerTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   MockMvc mvc;
@@ -84,42 +84,42 @@ public class LogoutConfigurerTests {
   @Test
   public void configureWhenDefaultLogoutSuccessHandlerForHasNullLogoutHandlerThenException() {
     assertThatExceptionOfType(BeanCreationException.class)
-            .isThrownBy(() -> this.spring.register(NullLogoutSuccessHandlerConfig.class).autowire())
+            .isThrownBy(() -> this.infra.register(NullLogoutSuccessHandlerConfig.class).autowire())
             .withRootCauseInstanceOf(IllegalArgumentException.class);
   }
 
   @Test
   public void configureWhenDefaultLogoutSuccessHandlerForHasNullLogoutHandlerInLambdaThenException() {
     assertThatExceptionOfType(BeanCreationException.class)
-            .isThrownBy(() -> this.spring.register(NullLogoutSuccessHandlerInLambdaConfig.class).autowire())
+            .isThrownBy(() -> this.infra.register(NullLogoutSuccessHandlerInLambdaConfig.class).autowire())
             .withRootCauseInstanceOf(IllegalArgumentException.class);
   }
 
   @Test
   public void configureWhenDefaultLogoutSuccessHandlerForHasNullMatcherThenException() {
     assertThatExceptionOfType(BeanCreationException.class)
-            .isThrownBy(() -> this.spring.register(NullMatcherConfig.class).autowire())
+            .isThrownBy(() -> this.infra.register(NullMatcherConfig.class).autowire())
             .withRootCauseInstanceOf(IllegalArgumentException.class);
   }
 
   @Test
   public void configureWhenDefaultLogoutSuccessHandlerForHasNullMatcherInLambdaThenException() {
     assertThatExceptionOfType(BeanCreationException.class)
-            .isThrownBy(() -> this.spring.register(NullMatcherInLambdaConfig.class).autowire())
+            .isThrownBy(() -> this.infra.register(NullMatcherInLambdaConfig.class).autowire())
             .withRootCauseInstanceOf(IllegalArgumentException.class);
   }
 
   @Test
   public void configureWhenRegisteringObjectPostProcessorThenInvokedOnLogoutFilter() {
-    this.spring.register(ObjectPostProcessorConfig.class).autowire();
-    ObjectPostProcessor<Object> objectPostProcessor = this.spring.getContext()
+    this.infra.register(ObjectPostProcessorConfig.class).autowire();
+    ObjectPostProcessor<Object> objectPostProcessor = this.infra.getContext()
             .getBean(ObjectPostProcessorConfig.class).objectPostProcessor;
     verify(objectPostProcessor).postProcess(any(LogoutFilter.class));
   }
 
   @Test
   public void logoutWhenInvokedTwiceThenUsesOriginalLogoutUrl() throws Exception {
-    this.spring.register(DuplicateDoesNotOverrideConfig.class).autowire();
+    this.infra.register(DuplicateDoesNotOverrideConfig.class).autowire();
     MockHttpRequestBuilder logoutRequest = post("/custom/logout").with(csrf());
     // @formatter:off
 		this.mvc.perform(logoutRequest)
@@ -131,7 +131,7 @@ public class LogoutConfigurerTests {
   // gh-19128
   @Test
   public void logoutWhenBuilderBeanWithBasePathThenLogoutUrlIgnoresBasePath() throws Exception {
-    this.spring.register(LogoutBuilderBeanConfig.class).autowire();
+    this.infra.register(LogoutBuilderBeanConfig.class).autowire();
     // @formatter:off
 		this.mvc.perform(post("/logout").with(csrf()))
 				.andExpect(status().isFound())
@@ -142,7 +142,7 @@ public class LogoutConfigurerTests {
   // SEC-2311
   @Test
   public void logoutWhenGetRequestAndCsrfDisabledThenRedirectsToLogin() throws Exception {
-    this.spring.register(CsrfDisabledConfig.class).autowire();
+    this.infra.register(CsrfDisabledConfig.class).autowire();
     // @formatter:off
 		this.mvc.perform(get("/logout"))
 				.andExpect(status().isFound())
@@ -152,7 +152,7 @@ public class LogoutConfigurerTests {
 
   @Test
   public void logoutWhenPostRequestAndCsrfDisabledThenRedirectsToLogin() throws Exception {
-    this.spring.register(CsrfDisabledConfig.class).autowire();
+    this.infra.register(CsrfDisabledConfig.class).autowire();
     // @formatter:off
 		this.mvc.perform(post("/logout"))
 				.andExpect(status().isFound())
@@ -162,7 +162,7 @@ public class LogoutConfigurerTests {
 
   @Test
   public void logoutWhenPutRequestAndCsrfDisabledThenRedirectsToLogin() throws Exception {
-    this.spring.register(CsrfDisabledConfig.class).autowire();
+    this.infra.register(CsrfDisabledConfig.class).autowire();
     // @formatter:off
 		this.mvc.perform(put("/logout"))
 				.andExpect(status().isFound())
@@ -172,7 +172,7 @@ public class LogoutConfigurerTests {
 
   @Test
   public void logoutWhenDeleteRequestAndCsrfDisabledThenRedirectsToLogin() throws Exception {
-    this.spring.register(CsrfDisabledConfig.class).autowire();
+    this.infra.register(CsrfDisabledConfig.class).autowire();
     // @formatter:off
 		this.mvc.perform(delete("/logout"))
 				.andExpect(status().isFound())
@@ -182,7 +182,7 @@ public class LogoutConfigurerTests {
 
   @Test
   public void logoutWhenGetRequestAndCsrfDisabledAndCustomLogoutUrlThenRedirectsToLogin() throws Exception {
-    this.spring.register(CsrfDisabledAndCustomLogoutConfig.class).autowire();
+    this.infra.register(CsrfDisabledAndCustomLogoutConfig.class).autowire();
     // @formatter:off
 		this.mvc.perform(get("/custom/logout"))
 				.andExpect(status().isFound())
@@ -192,7 +192,7 @@ public class LogoutConfigurerTests {
 
   @Test
   public void logoutWhenPostRequestAndCsrfDisabledAndCustomLogoutUrlThenRedirectsToLogin() throws Exception {
-    this.spring.register(CsrfDisabledAndCustomLogoutConfig.class).autowire();
+    this.infra.register(CsrfDisabledAndCustomLogoutConfig.class).autowire();
     // @formatter:off
 		this.mvc.perform(post("/custom/logout"))
 				.andExpect(status().isFound())
@@ -202,7 +202,7 @@ public class LogoutConfigurerTests {
 
   @Test
   public void logoutWhenPutRequestAndCsrfDisabledAndCustomLogoutUrlThenRedirectsToLogin() throws Exception {
-    this.spring.register(CsrfDisabledAndCustomLogoutConfig.class).autowire();
+    this.infra.register(CsrfDisabledAndCustomLogoutConfig.class).autowire();
     // @formatter:off
 		this.mvc.perform(put("/custom/logout"))
 				.andExpect(status().isFound())
@@ -212,7 +212,7 @@ public class LogoutConfigurerTests {
 
   @Test
   public void logoutWhenDeleteRequestAndCsrfDisabledAndCustomLogoutUrlThenRedirectsToLogin() throws Exception {
-    this.spring.register(CsrfDisabledAndCustomLogoutConfig.class).autowire();
+    this.infra.register(CsrfDisabledAndCustomLogoutConfig.class).autowire();
     // @formatter:off
 		this.mvc.perform(delete("/custom/logout"))
 				.andExpect(status().isFound())
@@ -222,7 +222,7 @@ public class LogoutConfigurerTests {
 
   @Test
   public void logoutWhenCustomLogoutUrlInLambdaThenRedirectsToLogin() throws Exception {
-    this.spring.register(CsrfDisabledAndCustomLogoutInLambdaConfig.class).autowire();
+    this.infra.register(CsrfDisabledAndCustomLogoutInLambdaConfig.class).autowire();
     // @formatter:off
 		this.mvc.perform(get("/custom/logout"))
 				.andExpect(status().isFound())
@@ -234,21 +234,21 @@ public class LogoutConfigurerTests {
   @Test
   public void configureWhenLogoutHandlerNullThenException() {
     assertThatExceptionOfType(BeanCreationException.class)
-            .isThrownBy(() -> this.spring.register(NullLogoutHandlerConfig.class).autowire())
+            .isThrownBy(() -> this.infra.register(NullLogoutHandlerConfig.class).autowire())
             .withRootCauseInstanceOf(IllegalArgumentException.class);
   }
 
   @Test
   public void configureWhenLogoutHandlerNullInLambdaThenException() {
     assertThatExceptionOfType(BeanCreationException.class)
-            .isThrownBy(() -> this.spring.register(NullLogoutHandlerInLambdaConfig.class).autowire())
+            .isThrownBy(() -> this.infra.register(NullLogoutHandlerInLambdaConfig.class).autowire())
             .withRootCauseInstanceOf(IllegalArgumentException.class);
   }
 
   // SEC-3170
   @Test
   public void rememberMeWhenRememberMeServicesNotLogoutHandlerThenRedirectsToLogin() throws Exception {
-    this.spring.register(RememberMeNoLogoutHandler.class).autowire();
+    this.infra.register(RememberMeNoLogoutHandler.class).autowire();
     this.mvc.perform(post("/logout").with(csrf()))
             .andExpect(status().isFound())
             .andExpect(redirectedUrl("/login?logout"));
@@ -256,7 +256,7 @@ public class LogoutConfigurerTests {
 
   @Test
   public void logoutWhenAcceptTextHtmlThenRedirectsToLogin() throws Exception {
-    this.spring.register(BasicSecurityConfig.class).autowire();
+    this.infra.register(BasicSecurityConfig.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder logoutRequest = post("/logout")
 				.with(csrf())
@@ -270,7 +270,7 @@ public class LogoutConfigurerTests {
 
   @Test
   public void logoutWhenCustomSecurityContextHolderStrategyThenUses() throws Exception {
-    this.spring.register(BasicSecurityConfig.class, SecurityContextChangedListenerConfig.class).autowire();
+    this.infra.register(BasicSecurityConfig.class, SecurityContextChangedListenerConfig.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder logoutRequest = post("/logout")
 				.with(csrf())
@@ -280,14 +280,14 @@ public class LogoutConfigurerTests {
 				.andExpect(status().isFound())
 				.andExpect(redirectedUrl("/login?logout"));
 		// @formatter:on
-    SecurityContextHolderStrategy strategy = this.spring.getContext().getBean(SecurityContextHolderStrategy.class);
+    SecurityContextHolderStrategy strategy = this.infra.getContext().getBean(SecurityContextHolderStrategy.class);
     verify(strategy, atLeastOnce()).getContext();
   }
 
   // gh-3282
   @Test
   public void logoutWhenAcceptApplicationJsonThenReturnsStatusNoContent() throws Exception {
-    this.spring.register(BasicSecurityConfig.class).autowire();
+    this.infra.register(BasicSecurityConfig.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder request = post("/logout")
 				.with(csrf())
@@ -300,7 +300,7 @@ public class LogoutConfigurerTests {
   // gh-4831
   @Test
   public void logoutWhenAcceptAllThenReturnsStatusNoContent() throws Exception {
-    this.spring.register(BasicSecurityConfig.class).autowire();
+    this.infra.register(BasicSecurityConfig.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder logoutRequest = post("/logout")
 				.with(csrf())
@@ -313,7 +313,7 @@ public class LogoutConfigurerTests {
   // gh-3902
   @Test
   public void logoutWhenAcceptFromChromeThenRedirectsToLogin() throws Exception {
-    this.spring.register(BasicSecurityConfig.class).autowire();
+    this.infra.register(BasicSecurityConfig.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder request = post("/logout")
 				.with(csrf())
@@ -328,7 +328,7 @@ public class LogoutConfigurerTests {
   // gh-3997
   @Test
   public void logoutWhenXMLHttpRequestThenReturnsStatusNoContent() throws Exception {
-    this.spring.register(BasicSecurityConfig.class).autowire();
+    this.infra.register(BasicSecurityConfig.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder request = post("/logout")
 				.with(csrf())
@@ -341,14 +341,14 @@ public class LogoutConfigurerTests {
 
   @Test
   public void logoutWhenDisabledThenLogoutUrlNotFound() throws Exception {
-    this.spring.register(LogoutDisabledConfig.class).autowire();
+    this.infra.register(LogoutDisabledConfig.class).autowire();
     this.mvc.perform(post("/logout").with(csrf())).andExpect(status().isNotFound());
   }
 
   @Test
   public void logoutWhenCustomSecurityContextRepositoryThenUses() throws Exception {
     CustomSecurityContextRepositoryConfig.repository = mock(SecurityContextRepository.class);
-    this.spring.register(CustomSecurityContextRepositoryConfig.class).autowire();
+    this.infra.register(CustomSecurityContextRepositoryConfig.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder logoutRequest = post("/logout")
 				.with(csrf())
@@ -366,7 +366,7 @@ public class LogoutConfigurerTests {
 
   @Test
   public void logoutWhenNoSecurityContextRepositoryThenHttpSessionSecurityContextRepository() throws Exception {
-    this.spring.register(InvalidateHttpSessionFalseConfig.class).autowire();
+    this.infra.register(InvalidateHttpSessionFalseConfig.class).autowire();
     MockSession session = mock(MockSession.class);
     // @formatter:off
 		MockHttpRequestBuilder logoutRequest = post("/logout")

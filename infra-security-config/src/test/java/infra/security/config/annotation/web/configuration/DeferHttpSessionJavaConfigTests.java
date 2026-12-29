@@ -48,11 +48,11 @@ public class DeferHttpSessionJavaConfigTests {
   @Autowired
   private Service service;
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Test
   public void explicitDeferHttpSession() throws Exception {
-    this.spring.register(DeferHttpSessionConfig.class).autowire();
+    this.infra.register(DeferHttpSessionConfig.class).autowire();
 
     MockRequest request = new MockRequest("GET", "/");
     MockRequest mockRequest = spy(request);

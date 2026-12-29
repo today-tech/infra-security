@@ -72,7 +72,7 @@ import static org.mockito.Mockito.verifyNoMoreInteractions;
 @ExtendWith(InfraTestContextExtension.class)
 public class OAuth2ClientConfigurationTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   private MockMvc mockMvc;
@@ -100,7 +100,7 @@ public class OAuth2ClientConfigurationTests {
     OAuth2AuthorizedClientArgumentResolverConfig.CLIENT_REGISTRATION_REPOSITORY = clientRegistrationRepository;
     OAuth2AuthorizedClientArgumentResolverConfig.AUTHORIZED_CLIENT_REPOSITORY = authorizedClientRepository;
     OAuth2AuthorizedClientArgumentResolverConfig.ACCESS_TOKEN_RESPONSE_CLIENT = accessTokenResponseClient;
-    this.spring.register(OAuth2AuthorizedClientArgumentResolverConfig.class).autowire();
+    this.infra.register(OAuth2AuthorizedClientArgumentResolverConfig.class).autowire();
     // @formatter:off
 		this.mockMvc.perform(get("/authorized-client").with(authentication(authentication)))
 				.andExpect(status().isOk())
@@ -134,7 +134,7 @@ public class OAuth2ClientConfigurationTests {
     OAuth2AuthorizedClientArgumentResolverConfig.CLIENT_REGISTRATION_REPOSITORY = clientRegistrationRepository;
     OAuth2AuthorizedClientArgumentResolverConfig.AUTHORIZED_CLIENT_REPOSITORY = authorizedClientRepository;
     OAuth2AuthorizedClientArgumentResolverConfig.ACCESS_TOKEN_RESPONSE_CLIENT = accessTokenResponseClient;
-    this.spring.register(OAuth2AuthorizedClientArgumentResolverConfig.class).autowire();
+    this.infra.register(OAuth2AuthorizedClientArgumentResolverConfig.class).autowire();
     MockHttpRequestBuilder authenticatedRequest = get("/authorized-client")
             .with(authentication(authentication));
     // @formatter:off
@@ -150,7 +150,7 @@ public class OAuth2ClientConfigurationTests {
   public void loadContextWhenOAuth2AuthorizedClientRepositoryRegisteredTwiceThenThrowNoUniqueBeanDefinitionException() {
     assertThatExceptionOfType(BeanCreationException.class)
             .isThrownBy(
-                    () -> this.spring.register(OAuth2AuthorizedClientRepositoryRegisteredTwiceConfig.class).autowire())
+                    () -> this.infra.register(OAuth2AuthorizedClientRepositoryRegisteredTwiceConfig.class).autowire())
             .withRootCauseInstanceOf(NoUniqueBeanDefinitionException.class)
             .withMessageContaining(
                     "Expected single matching bean of type '" + OAuth2AuthorizedClientRepository.class.getName()
@@ -160,7 +160,7 @@ public class OAuth2ClientConfigurationTests {
   @Test
   public void loadContextWhenClientRegistrationRepositoryNotRegisteredThenThrowNoSuchBeanDefinitionException() {
     assertThatExceptionOfType(Exception.class)
-            .isThrownBy(() -> this.spring.register(ClientRegistrationRepositoryNotRegisteredConfig.class).autowire())
+            .isThrownBy(() -> this.infra.register(ClientRegistrationRepositoryNotRegisteredConfig.class).autowire())
             .withRootCauseInstanceOf(NoSuchBeanDefinitionException.class)
             .withMessageContaining(
                     "No qualifying bean of type '" + ClientRegistrationRepository.class.getName() + "' available");
@@ -171,7 +171,7 @@ public class OAuth2ClientConfigurationTests {
     // @formatter:off
 		assertThatExceptionOfType(Exception.class)
 				.isThrownBy(
-						() -> this.spring.register(ClientRegistrationRepositoryRegisteredTwiceConfig.class).autowire())
+						() -> this.infra.register(ClientRegistrationRepositoryRegisteredTwiceConfig.class).autowire())
 				.withMessageContaining(
 						"expected single matching bean but found 2: clientRegistrationRepository1,clientRegistrationRepository2")
 				.withRootCauseInstanceOf(NoUniqueBeanDefinitionException.class);
@@ -182,7 +182,7 @@ public class OAuth2ClientConfigurationTests {
   public void loadContextWhenAccessTokenResponseClientRegisteredTwiceThenThrowNoUniqueBeanDefinitionException() {
     // @formatter:off
 		assertThatExceptionOfType(BeanCreationException.class)
-				.isThrownBy(() -> this.spring.register(AccessTokenResponseClientRegisteredTwiceConfig.class).autowire())
+				.isThrownBy(() -> this.infra.register(AccessTokenResponseClientRegisteredTwiceConfig.class).autowire())
 				.havingRootCause()
 				.isInstanceOf(NoUniqueBeanDefinitionException.class)
 				.withMessageContaining(
@@ -208,7 +208,7 @@ public class OAuth2ClientConfigurationTests {
     OAuth2AuthorizedClientManagerRegisteredConfig.CLIENT_REGISTRATION_REPOSITORY = clientRegistrationRepository;
     OAuth2AuthorizedClientManagerRegisteredConfig.AUTHORIZED_CLIENT_REPOSITORY = authorizedClientRepository;
     OAuth2AuthorizedClientManagerRegisteredConfig.AUTHORIZED_CLIENT_MANAGER = authorizedClientManager;
-    this.spring.register(OAuth2AuthorizedClientManagerRegisteredConfig.class).autowire();
+    this.infra.register(OAuth2AuthorizedClientManagerRegisteredConfig.class).autowire();
     MockHttpRequestBuilder authenticatedRequest = get("/authorized-client")
             .with(authentication(authentication));
     // @formatter:off

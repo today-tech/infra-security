@@ -28,14 +28,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @ExtendWith(InfraTestContextExtension.class)
 public class ServerHttpSecurityCustomizerBeanTests {
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	private WebTestClient webTest;
 
 	@Test
 	void httpSecurityCustomizer() throws Exception {
-		this.spring.register(
+		this.infra.register(
 				ServerHttpSecurityCustomizerBeanConfiguration.class).autowire();
 		// @formatter:off
 		this.webTest

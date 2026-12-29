@@ -76,7 +76,7 @@ public class OAuth2AuthorizationServerMetadataTests {
 
 	private static JWKSource<SecurityContext> jwkSource;
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	private AuthorizationServerSettings authorizationServerSettings;
@@ -113,7 +113,7 @@ public class OAuth2AuthorizationServerMetadataTests {
 
 	@Test
 	public void requestWhenAuthorizationServerMetadataRequestAndIssuerSetThenUsed() throws Exception {
-		this.spring.register(AuthorizationServerConfiguration.class).autowire();
+		this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
 		this.mvc.perform(get(ISSUER.concat(DEFAULT_OAUTH2_AUTHORIZATION_SERVER_METADATA_ENDPOINT_URI)))
 			.andExpect(status().is2xxSuccessful())
@@ -124,7 +124,7 @@ public class OAuth2AuthorizationServerMetadataTests {
 	@Test
 	public void requestWhenAuthorizationServerMetadataRequestIncludesIssuerPathThenMetadataResponseHasIssuerPath()
 			throws Exception {
-		this.spring.register(AuthorizationServerConfigurationWithMultipleIssuersAllowed.class).autowire();
+		this.infra.register(AuthorizationServerConfigurationWithMultipleIssuersAllowed.class).autowire();
 
 		String host = "https://example.com:8443";
 
@@ -154,7 +154,7 @@ public class OAuth2AuthorizationServerMetadataTests {
 	@Test
 	public void requestWhenAuthorizationServerMetadataRequestAndMetadataCustomizerSetThenReturnCustomMetadataResponse()
 			throws Exception {
-		this.spring.register(AuthorizationServerConfigurationWithMetadataCustomizer.class).autowire();
+		this.infra.register(AuthorizationServerConfigurationWithMetadataCustomizer.class).autowire();
 
 		this.mvc.perform(get(ISSUER.concat(DEFAULT_OAUTH2_AUTHORIZATION_SERVER_METADATA_ENDPOINT_URI)))
 			.andExpect(status().is2xxSuccessful())
@@ -165,7 +165,7 @@ public class OAuth2AuthorizationServerMetadataTests {
 	@Test
 	public void requestWhenAuthorizationServerMetadataRequestAndClientRegistrationEnabledThenMetadataResponseIncludesRegistrationEndpoint()
 			throws Exception {
-		this.spring.register(AuthorizationServerConfigurationWithClientRegistrationEnabled.class).autowire();
+		this.infra.register(AuthorizationServerConfigurationWithClientRegistrationEnabled.class).autowire();
 
 		this.mvc.perform(get(ISSUER.concat(DEFAULT_OAUTH2_AUTHORIZATION_SERVER_METADATA_ENDPOINT_URI)))
 			.andExpect(status().is2xxSuccessful())
@@ -176,7 +176,7 @@ public class OAuth2AuthorizationServerMetadataTests {
 	@Test
 	public void requestWhenAuthorizationServerMetadataRequestAndDeviceCodeGrantEnabledThenMetadataResponseIncludesDeviceAuthorizationEndpoint()
 			throws Exception {
-		this.spring.register(AuthorizationServerConfigurationWithDeviceCodeGrantEnabled.class).autowire();
+		this.infra.register(AuthorizationServerConfigurationWithDeviceCodeGrantEnabled.class).autowire();
 
 		this.mvc.perform(get(ISSUER.concat(DEFAULT_OAUTH2_AUTHORIZATION_SERVER_METADATA_ENDPOINT_URI)))
 			.andExpect(status().is2xxSuccessful())
@@ -188,7 +188,7 @@ public class OAuth2AuthorizationServerMetadataTests {
 	@Test
 	public void requestWhenAuthorizationServerMetadataRequestAndPushedAuthorizationRequestEnabledThenMetadataResponseIncludesPushedAuthorizationRequestEndpoint()
 			throws Exception {
-		this.spring.register(AuthorizationServerConfigurationWithPushedAuthorizationRequestEnabled.class).autowire();
+		this.infra.register(AuthorizationServerConfigurationWithPushedAuthorizationRequestEnabled.class).autowire();
 
 		this.mvc.perform(get(ISSUER.concat(DEFAULT_OAUTH2_AUTHORIZATION_SERVER_METADATA_ENDPOINT_URI)))
 			.andExpect(status().is2xxSuccessful())

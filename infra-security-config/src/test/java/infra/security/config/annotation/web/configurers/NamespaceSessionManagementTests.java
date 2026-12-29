@@ -75,14 +75,14 @@ import static org.mockito.Mockito.verify;
 @ExtendWith(InfraTestContextExtension.class)
 public class NamespaceSessionManagementTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   MockMvc mvc;
 
   @Test
   public void authenticateWhenDefaultSessionManagementThenMatchesNamespace() throws Exception {
-    this.spring.register(SessionManagementConfig.class, BasicController.class, UserDetailsServiceConfig.class)
+    this.infra.register(SessionManagementConfig.class, BasicController.class, UserDetailsServiceConfig.class)
             .autowire();
     MockSession session = new MockSession();
     String sessionId = session.getId();
@@ -97,7 +97,7 @@ public class NamespaceSessionManagementTests {
 
   @Test
   public void authenticateWhenUsingInvalidSessionUrlThenMatchesNamespace() throws Exception {
-    this.spring.register(CustomSessionManagementConfig.class).autowire();
+    this.infra.register(CustomSessionManagementConfig.class).autowire();
     MockHttpRequestBuilder authRequest = get("/auth").with((request, context) -> {
       request.setRequestedSessionIdValid(false);
       request.setRequestedSessionId("id");
@@ -107,18 +107,18 @@ public class NamespaceSessionManagementTests {
 
   @Test
   public void authenticateWhenUsingExpiredUrlThenMatchesNamespace() throws Exception {
-    this.spring.register(CustomSessionManagementConfig.class).autowire();
+    this.infra.register(CustomSessionManagementConfig.class).autowire();
     MockSession session = new MockSession();
     SessionInformation sessionInformation = new SessionInformation(new Object(), session.getId(), new Date(0));
     sessionInformation.expireNow();
-    SessionRegistry sessionRegistry = this.spring.getContext().getBean(SessionRegistry.class);
+    SessionRegistry sessionRegistry = this.infra.getContext().getBean(SessionRegistry.class);
     given(sessionRegistry.getSessionInformation(session.getId())).willReturn(sessionInformation);
     this.mvc.perform(get("/auth").session(session)).andExpect(redirectedUrl("/expired-session"));
   }
 
   @Test
   public void authenticateWhenUsingMaxSessionsThenMatchesNamespace() throws Exception {
-    this.spring.register(CustomSessionManagementConfig.class, BasicController.class, UserDetailsServiceConfig.class)
+    this.infra.register(CustomSessionManagementConfig.class, BasicController.class, UserDetailsServiceConfig.class)
             .autowire();
     this.mvc.perform(get("/auth").with(httpBasic("user", "password"))).andExpect(status().isOk());
     this.mvc.perform(get("/auth").with(httpBasic("user", "password")))
@@ -127,7 +127,7 @@ public class NamespaceSessionManagementTests {
 
   @Test
   public void authenticateWhenUsingFailureUrlThenMatchesNamespace() throws Exception {
-    this.spring.register(CustomSessionManagementConfig.class, BasicController.class, UserDetailsServiceConfig.class)
+    this.infra.register(CustomSessionManagementConfig.class, BasicController.class, UserDetailsServiceConfig.class)
             .autowire();
     MockRequest mock = spy(MockRequest.class);
     mock.setSession(new MockSession());
@@ -143,9 +143,9 @@ public class NamespaceSessionManagementTests {
 
   @Test
   public void authenticateWhenUsingSessionRegistryThenMatchesNamespace() throws Exception {
-    this.spring.register(CustomSessionManagementConfig.class, BasicController.class, UserDetailsServiceConfig.class)
+    this.infra.register(CustomSessionManagementConfig.class, BasicController.class, UserDetailsServiceConfig.class)
             .autowire();
-    SessionRegistry sessionRegistry = this.spring.getContext().getBean(SessionRegistry.class);
+    SessionRegistry sessionRegistry = this.infra.getContext().getBean(SessionRegistry.class);
     MockHttpRequestBuilder request = get("/auth").with(httpBasic("user", "password"));
     this.mvc.perform(request).andExpect(status().isOk());
     verify(sessionRegistry).registerNewSession(any(String.class), any(Object.class));
@@ -154,7 +154,7 @@ public class NamespaceSessionManagementTests {
   // gh-3371
   @Test
   public void authenticateWhenUsingCustomInvalidSessionStrategyThenMatchesNamespace() throws Exception {
-    this.spring.register(InvalidSessionStrategyConfig.class).autowire();
+    this.infra.register(InvalidSessionStrategyConfig.class).autowire();
     MockHttpRequestBuilder authRequest = get("/auth").with((request, context) -> {
       request.setRequestedSessionIdValid(false);
       request.setRequestedSessionId("id");
@@ -166,7 +166,7 @@ public class NamespaceSessionManagementTests {
 
   @Test
   public void authenticateWhenUsingCustomSessionAuthenticationStrategyThenMatchesNamespace() throws Exception {
-    this.spring.register(RefsSessionManagementConfig.class, BasicController.class, UserDetailsServiceConfig.class)
+    this.infra.register(RefsSessionManagementConfig.class, BasicController.class, UserDetailsServiceConfig.class)
             .autowire();
     MockHttpRequestBuilder request = get("/auth").with(httpBasic("user", "password"));
     this.mvc.perform(request).andExpect(status().isOk());
@@ -176,7 +176,7 @@ public class NamespaceSessionManagementTests {
 
   @Test
   public void authenticateWhenNoSessionFixationProtectionThenMatchesNamespace() throws Exception {
-    this.spring
+    this.infra
             .register(SFPNoneSessionManagementConfig.class, BasicController.class, UserDetailsServiceConfig.class)
             .autowire();
     MockSession givenSession = new MockSession();
@@ -196,7 +196,7 @@ public class NamespaceSessionManagementTests {
 
   @Test
   public void authenticateWhenMigrateSessionFixationProtectionThenMatchesNamespace() throws Exception {
-    this.spring
+    this.infra
             .register(SFPMigrateSessionManagementConfig.class, BasicController.class, UserDetailsServiceConfig.class)
             .autowire();
     MockSession givenSession = new MockSession();
@@ -218,7 +218,7 @@ public class NamespaceSessionManagementTests {
   // SEC-2913
   @Test
   public void authenticateWhenUsingSessionFixationProtectionThenUsesNonNullEventPublisher() throws Exception {
-    this.spring.register(SFPPostProcessedConfig.class, UserDetailsServiceConfig.class).autowire();
+    this.infra.register(SFPPostProcessedConfig.class, UserDetailsServiceConfig.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder request = get("/auth")
 				.session(new MockSession())
@@ -230,7 +230,7 @@ public class NamespaceSessionManagementTests {
 
   @Test
   public void authenticateWhenNewSessionFixationProtectionThenMatchesNamespace() throws Exception {
-    this.spring.register(SFPNewSessionSessionManagementConfig.class, UserDetailsServiceConfig.class).autowire();
+    this.infra.register(SFPNewSessionSessionManagementConfig.class, UserDetailsServiceConfig.class).autowire();
     MockSession givenSession = new MockSession();
     String givenSessionId = givenSession.getId();
     givenSession.setAttribute("name", "value");
@@ -247,7 +247,7 @@ public class NamespaceSessionManagementTests {
   }
 
   private <T> T verifyBean(Class<T> clazz) {
-    return verify(this.spring.getContext().getBean(clazz));
+    return verify(this.infra.getContext().getBean(clazz));
   }
 
   private static SessionResultMatcher session() {

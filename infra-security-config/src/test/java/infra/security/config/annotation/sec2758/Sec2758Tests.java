@@ -55,7 +55,7 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 @SecurityTestExecutionListeners
 public class Sec2758Tests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   MockMvc mvc;
@@ -66,14 +66,14 @@ public class Sec2758Tests {
   @WithMockUser(authorities = "CUSTOM")
   @Test
   public void requestWhenNullifyingRolePrefixThenPassivityRestored() throws Exception {
-    this.spring.register(SecurityConfig.class).autowire();
+    this.infra.register(SecurityConfig.class).autowire();
     this.mvc.perform(get("/")).andExpect(status().isOk());
   }
 
   @WithMockUser(authorities = "CUSTOM")
   @Test
   public void methodSecurityWhenNullifyingRolePrefixThenPassivityRestored() {
-    this.spring.register(SecurityConfig.class).autowire();
+    this.infra.register(SecurityConfig.class).autowire();
     this.service.doJsr250();
     this.service.doPreAuthorize();
   }

@@ -118,7 +118,7 @@ public class OAuth2TokenExchangeGrantTests {
 
 	private static NimbusJwtEncoder dPoPProofJwtEncoder;
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	private final HttpMessageConverter<OAuth2AccessTokenResponse> accessTokenResponseHttpMessageConverter = new OAuth2AccessTokenResponseHttpMessageConverter();
 
@@ -167,7 +167,7 @@ public class OAuth2TokenExchangeGrantTests {
 
 	@Test
 	public void requestWhenAccessTokenRequestNotAuthenticatedThenUnauthorized() throws Exception {
-		this.spring.register(AuthorizationServerConfiguration.class).autowire();
+		this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
 		RegisteredClient registeredClient = TestRegisteredClients.registeredClient()
 			.authorizationGrantType(AuthorizationGrantType.TOKEN_EXCHANGE)
@@ -189,7 +189,7 @@ public class OAuth2TokenExchangeGrantTests {
 	@Test
 	public void requestWhenAccessTokenRequestValidAndNoActorTokenThenReturnAccessTokenResponseForImpersonation()
 			throws Exception {
-		this.spring.register(AuthorizationServerConfiguration.class).autowire();
+		this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
 		RegisteredClient registeredClient = TestRegisteredClients.registeredClient()
 			.authorizationGrantType(AuthorizationGrantType.TOKEN_EXCHANGE)
@@ -251,7 +251,7 @@ public class OAuth2TokenExchangeGrantTests {
 	@Test
 	public void requestWhenAccessTokenRequestValidAndActorTokenThenReturnAccessTokenResponseForDelegation()
 			throws Exception {
-		this.spring.register(AuthorizationServerConfiguration.class).autowire();
+		this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
 		RegisteredClient registeredClient = TestRegisteredClients.registeredClient()
 			.authorizationGrantType(AuthorizationGrantType.TOKEN_EXCHANGE)
@@ -327,7 +327,7 @@ public class OAuth2TokenExchangeGrantTests {
 
 	@Test
 	public void requestWhenAccessTokenRequestWithDPoPProofThenReturnDPoPBoundAccessToken() throws Exception {
-		this.spring.register(AuthorizationServerConfiguration.class).autowire();
+		this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
 		RegisteredClient registeredClient = TestRegisteredClients.registeredClient()
 			.authorizationGrantType(AuthorizationGrantType.TOKEN_EXCHANGE)

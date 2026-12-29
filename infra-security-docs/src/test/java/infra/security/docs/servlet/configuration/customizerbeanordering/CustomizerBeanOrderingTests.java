@@ -30,14 +30,14 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 
 @ExtendWith(InfraTestContextExtension.class)
 public class CustomizerBeanOrderingTests {
-	public final InfraTestContext spring = new InfraTestContext(this).mockMvcAfterInfraSecurityOk();
+	public final InfraTestContext infra = new InfraTestContext(this).mockMvcAfterInfraSecurityOk();
 
 	@Autowired
 	private MockMvc mockMvc;
 
 	@Test
 	void authorizationOrdered() throws Exception {
-		this.spring.register(
+		this.infra.register(
 				CustomizerBeanOrderingConfiguration.class).autowire();
 		// @formatter:off
 		this.mockMvc

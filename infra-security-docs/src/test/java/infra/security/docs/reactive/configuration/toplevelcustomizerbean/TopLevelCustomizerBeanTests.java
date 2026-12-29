@@ -31,7 +31,7 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.header;
 
 @ExtendWith(InfraTestContextExtension.class)
 public class TopLevelCustomizerBeanTests {
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	private WebTestClient webTest;
@@ -39,7 +39,7 @@ public class TopLevelCustomizerBeanTests {
 
 	@Test
 	void headersCustomizer() throws Exception {
-		this.spring.register(TopLevelCustomizerBeanConfiguration.class).autowire();
+		this.infra.register(TopLevelCustomizerBeanConfiguration.class).autowire();
 		// @formatter:off
 		this.webTest
 			.get()

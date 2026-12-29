@@ -54,14 +54,14 @@ public class SecurityContextHolderAwareRequestConfigTests {
 
   private static final String CONFIG_LOCATION_PREFIX = "classpath:infra/security/config/http/SecurityContextHolderAwareRequestConfigTests";
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   private MockMvc mvc;
 
   @Test
   public void servletLoginWhenUsingDefaultConfigurationThenUsesInfraSecurity() throws Exception {
-    this.spring.configLocations(this.xml("Simple")).autowire();
+    this.infra.configLocations(this.xml("Simple")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/good-login"))
 				.andExpect(status().isOk())
@@ -71,7 +71,7 @@ public class SecurityContextHolderAwareRequestConfigTests {
 
   @Test
   public void servletAuthenticateWhenUsingDefaultConfigurationThenUsesInfraSecurity() throws Exception {
-    this.spring.configLocations(this.xml("Simple")).autowire();
+    this.infra.configLocations(this.xml("Simple")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/authenticate"))
 				.andExpect(status().isFound())
@@ -81,7 +81,7 @@ public class SecurityContextHolderAwareRequestConfigTests {
 
   @Test
   public void servletLogoutWhenUsingDefaultConfigurationThenUsesInfraSecurity() throws Exception {
-    this.spring.configLocations(this.xml("Simple")).autowire();
+    this.infra.configLocations(this.xml("Simple")).autowire();
     MvcResult result = this.mvc.perform(get("/good-login")).andReturn();
     MockSession session = (MockSession) result.getRequest().getSession(false);
     assertThat(session).isNotNull();
@@ -97,7 +97,7 @@ public class SecurityContextHolderAwareRequestConfigTests {
 
   @Test
   public void servletAuthenticateWhenUsingHttpBasicThenUsesInfraSecurity() throws Exception {
-    this.spring.configLocations(this.xml("HttpBasic")).autowire();
+    this.infra.configLocations(this.xml("HttpBasic")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/authenticate"))
 				.andExpect(status().isUnauthorized())
@@ -107,7 +107,7 @@ public class SecurityContextHolderAwareRequestConfigTests {
 
   @Test
   public void servletAuthenticateWhenUsingFormLoginThenUsesInfraSecurity() throws Exception {
-    this.spring.configLocations(this.xml("FormLogin")).autowire();
+    this.infra.configLocations(this.xml("FormLogin")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/authenticate"))
 				.andExpect(status().isFound())
@@ -117,7 +117,7 @@ public class SecurityContextHolderAwareRequestConfigTests {
 
   @Test
   public void servletLoginWhenUsingMultipleHttpConfigsThenUsesInfraSecurity() throws Exception {
-    this.spring.configLocations(this.xml("MultiHttp")).autowire();
+    this.infra.configLocations(this.xml("MultiHttp")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/good-login"))
 				.andExpect(status().isOk())
@@ -130,7 +130,7 @@ public class SecurityContextHolderAwareRequestConfigTests {
 
   @Test
   public void servletAuthenticateWhenUsingMultipleHttpConfigsThenUsesInfraSecurity() throws Exception {
-    this.spring.configLocations(this.xml("MultiHttp")).autowire();
+    this.infra.configLocations(this.xml("MultiHttp")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/authenticate"))
 				.andExpect(status().isFound())
@@ -143,7 +143,7 @@ public class SecurityContextHolderAwareRequestConfigTests {
 
   @Test
   public void servletLogoutWhenUsingMultipleHttpConfigsThenUsesInfraSecurity() throws Exception {
-    this.spring.configLocations(this.xml("MultiHttp")).autowire();
+    this.infra.configLocations(this.xml("MultiHttp")).autowire();
     MvcResult result = this.mvc.perform(get("/good-login")).andReturn();
     MockSession session = (MockSession) result.getRequest().getSession(false);
     assertThat(session).isNotNull();
@@ -173,7 +173,7 @@ public class SecurityContextHolderAwareRequestConfigTests {
 
   @Test
   public void servletLogoutWhenUsingCustomLogoutThenUsesInfraSecurity() throws Exception {
-    this.spring.configLocations(this.xml("Logout")).autowire();
+    this.infra.configLocations(this.xml("Logout")).autowire();
     this.mvc.perform(get("/authenticate")).andExpect(status().isFound()).andExpect(redirectedUrl("/signin"));
     // @formatter:off
 		MvcResult result = this.mvc.perform(get("/good-login"))
@@ -198,7 +198,7 @@ public class SecurityContextHolderAwareRequestConfigTests {
   @Test
   @WithMockUser
   public void servletIsUserInRoleWhenUsingDefaultConfigThenRoleIsSet() throws Exception {
-    this.spring.configLocations(this.xml("Simple")).autowire();
+    this.infra.configLocations(this.xml("Simple")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/role"))
 				.andExpect(content().string("true"));

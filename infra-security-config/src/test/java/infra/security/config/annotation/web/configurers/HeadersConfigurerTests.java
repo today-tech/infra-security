@@ -62,14 +62,14 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 @ExtendWith(InfraTestContextExtension.class)
 public class HeadersConfigurerTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   MockMvc mvc;
 
   @Test
   public void getWhenHeadersConfiguredThenDefaultHeadersInResponse() throws Exception {
-    this.spring.register(HeadersConfig.class).autowire();
+    this.infra.register(HeadersConfig.class).autowire();
     MvcResult mvcResult = this.mvc.perform(get("/").secure(true))
             .andExpect(header().string(HttpHeaders.X_CONTENT_TYPE_OPTIONS, "nosniff"))
             .andExpect(header().string(HttpHeaders.X_FRAME_OPTIONS, XFrameOptionsMode.DENY.name()))
@@ -86,7 +86,7 @@ public class HeadersConfigurerTests {
 
   @Test
   public void getWhenHeadersConfiguredInLambdaThenDefaultHeadersInResponse() throws Exception {
-    this.spring.register(HeadersInLambdaConfig.class).autowire();
+    this.infra.register(HeadersInLambdaConfig.class).autowire();
     MvcResult mvcResult = this.mvc.perform(get("/").secure(true))
             .andExpect(header().string(HttpHeaders.X_CONTENT_TYPE_OPTIONS, "nosniff"))
             .andExpect(header().string(HttpHeaders.X_FRAME_OPTIONS, XFrameOptionsMode.DENY.name()))
@@ -104,7 +104,7 @@ public class HeadersConfigurerTests {
   @Test
   public void getWhenHeaderDefaultsDisabledAndContentTypeConfiguredThenOnlyContentTypeHeaderInResponse()
           throws Exception {
-    this.spring.register(ContentTypeOptionsConfig.class).autowire();
+    this.infra.register(ContentTypeOptionsConfig.class).autowire();
     MvcResult mvcResult = this.mvc.perform(get("/"))
             .andExpect(header().string(HttpHeaders.X_CONTENT_TYPE_OPTIONS, "nosniff"))
             .andReturn();
@@ -113,7 +113,7 @@ public class HeadersConfigurerTests {
 
   @Test
   public void getWhenOnlyContentTypeConfiguredInLambdaThenOnlyContentTypeHeaderInResponse() throws Exception {
-    this.spring.register(ContentTypeOptionsInLambdaConfig.class).autowire();
+    this.infra.register(ContentTypeOptionsInLambdaConfig.class).autowire();
     MvcResult mvcResult = this.mvc.perform(get("/"))
             .andExpect(header().string(HttpHeaders.X_CONTENT_TYPE_OPTIONS, "nosniff"))
             .andReturn();
@@ -123,7 +123,7 @@ public class HeadersConfigurerTests {
   @Test
   public void getWhenHeaderDefaultsDisabledAndFrameOptionsConfiguredThenOnlyFrameOptionsHeaderInResponse()
           throws Exception {
-    this.spring.register(FrameOptionsConfig.class).autowire();
+    this.infra.register(FrameOptionsConfig.class).autowire();
     MvcResult mvcResult = this.mvc.perform(get("/"))
             .andExpect(header().string(HttpHeaders.X_FRAME_OPTIONS, XFrameOptionsMode.DENY.name()))
             .andReturn();
@@ -133,7 +133,7 @@ public class HeadersConfigurerTests {
   @Test
   public void getWhenHeaderDefaultsDisabledAndHstsConfiguredThenOnlyStrictTransportSecurityHeaderInResponse()
           throws Exception {
-    this.spring.register(HstsConfig.class).autowire();
+    this.infra.register(HstsConfig.class).autowire();
     MvcResult mvcResult = this.mvc.perform(get("/").secure(true))
             .andExpect(header().string(HttpHeaders.STRICT_TRANSPORT_SECURITY, "max-age=31536000 ; includeSubDomains"))
             .andReturn();
@@ -143,7 +143,7 @@ public class HeadersConfigurerTests {
   @Test
   public void getWhenHeaderDefaultsDisabledAndCacheControlConfiguredThenCacheControlAndExpiresAndPragmaHeadersInResponse()
           throws Exception {
-    this.spring.register(CacheControlConfig.class).autowire();
+    this.infra.register(CacheControlConfig.class).autowire();
     MvcResult mvcResult = this.mvc.perform(get("/").secure(true))
             .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-cache, no-store, max-age=0, must-revalidate"))
             .andExpect(header().string(HttpHeaders.EXPIRES, "0"))
@@ -156,7 +156,7 @@ public class HeadersConfigurerTests {
   @Test
   public void getWhenOnlyCacheControlConfiguredInLambdaThenCacheControlAndExpiresAndPragmaHeadersInResponse()
           throws Exception {
-    this.spring.register(CacheControlInLambdaConfig.class).autowire();
+    this.infra.register(CacheControlInLambdaConfig.class).autowire();
     MvcResult mvcResult = this.mvc.perform(get("/").secure(true))
             .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-cache, no-store, max-age=0, must-revalidate"))
             .andExpect(header().string(HttpHeaders.EXPIRES, "0"))
@@ -169,7 +169,7 @@ public class HeadersConfigurerTests {
   @Test
   public void getWhenHeaderDefaultsDisabledAndXssProtectionConfiguredThenOnlyXssProtectionHeaderInResponse()
           throws Exception {
-    this.spring.register(XssProtectionConfig.class).autowire();
+    this.infra.register(XssProtectionConfig.class).autowire();
     MvcResult mvcResult = this.mvc.perform(get("/").secure(true))
             .andExpect(header().string(HttpHeaders.X_XSS_PROTECTION, "0"))
             .andReturn();
@@ -179,7 +179,7 @@ public class HeadersConfigurerTests {
   @Test
   public void getWhenHeaderDefaultsDisabledAndXssProtectionConfiguredEnabledModeBlockThenOnlyXssProtectionHeaderInResponse()
           throws Exception {
-    this.spring.register(XssProtectionValueEnabledModeBlockConfig.class).autowire();
+    this.infra.register(XssProtectionValueEnabledModeBlockConfig.class).autowire();
     MvcResult mvcResult = this.mvc.perform(get("/").secure(true))
             .andExpect(header().string(HttpHeaders.X_XSS_PROTECTION, "1; mode=block"))
             .andReturn();
@@ -188,7 +188,7 @@ public class HeadersConfigurerTests {
 
   @Test
   public void getWhenOnlyXssProtectionConfiguredInLambdaThenOnlyXssProtectionHeaderInResponse() throws Exception {
-    this.spring.register(XssProtectionInLambdaConfig.class).autowire();
+    this.infra.register(XssProtectionInLambdaConfig.class).autowire();
     MvcResult mvcResult = this.mvc.perform(get("/").secure(true))
             .andExpect(header().string(HttpHeaders.X_XSS_PROTECTION, "0"))
             .andReturn();
@@ -198,7 +198,7 @@ public class HeadersConfigurerTests {
   @Test
   public void getWhenHeaderDefaultsDisabledAndXssProtectionConfiguredValueEnabledModeBlockInLambdaThenOnlyXssProtectionHeaderInResponse()
           throws Exception {
-    this.spring.register(XssProtectionValueEnabledModeBlockInLambdaConfig.class).autowire();
+    this.infra.register(XssProtectionValueEnabledModeBlockInLambdaConfig.class).autowire();
     MvcResult mvcResult = this.mvc.perform(get("/").secure(true))
             .andExpect(header().string(HttpHeaders.X_XSS_PROTECTION, "1; mode=block"))
             .andReturn();
@@ -207,7 +207,7 @@ public class HeadersConfigurerTests {
 
   @Test
   public void getWhenFrameOptionsSameOriginConfiguredThenFrameOptionsHeaderHasValueSameOrigin() throws Exception {
-    this.spring.register(HeadersCustomSameOriginConfig.class).autowire();
+    this.infra.register(HeadersCustomSameOriginConfig.class).autowire();
     this.mvc.perform(get("/").secure(true))
             .andExpect(header().string(HttpHeaders.X_FRAME_OPTIONS, XFrameOptionsMode.SAMEORIGIN.name()))
             .andReturn();
@@ -216,7 +216,7 @@ public class HeadersConfigurerTests {
   @Test
   public void getWhenFrameOptionsSameOriginConfiguredInLambdaThenFrameOptionsHeaderHasValueSameOrigin()
           throws Exception {
-    this.spring.register(HeadersCustomSameOriginInLambdaConfig.class).autowire();
+    this.infra.register(HeadersCustomSameOriginInLambdaConfig.class).autowire();
     this.mvc.perform(get("/").secure(true))
             .andExpect(header().string(HttpHeaders.X_FRAME_OPTIONS, XFrameOptionsMode.SAMEORIGIN.name()))
             .andReturn();
@@ -224,7 +224,7 @@ public class HeadersConfigurerTests {
 
   @Test
   public void getWhenContentSecurityPolicyConfiguredThenContentSecurityPolicyHeaderInResponse() throws Exception {
-    this.spring.register(ContentSecurityPolicyDefaultConfig.class).autowire();
+    this.infra.register(ContentSecurityPolicyDefaultConfig.class).autowire();
     ResultMatcher csp = header().string(HttpHeaders.CONTENT_SECURITY_POLICY, "default-src 'self'");
     // @formatter:off
 		MvcResult mvcResult = this.mvc.perform(get("/").secure(true))
@@ -237,7 +237,7 @@ public class HeadersConfigurerTests {
   @Test
   public void getWhenContentSecurityPolicyWithReportOnlyThenContentSecurityPolicyReportOnlyHeaderInResponse()
           throws Exception {
-    this.spring.register(ContentSecurityPolicyReportOnlyConfig.class).autowire();
+    this.infra.register(ContentSecurityPolicyReportOnlyConfig.class).autowire();
     ResultMatcher cspReportOnly = header().string(HttpHeaders.CONTENT_SECURITY_POLICY_REPORT_ONLY,
             "default-src 'self'; script-src trustedscripts.example.com");
     // @formatter:off
@@ -252,7 +252,7 @@ public class HeadersConfigurerTests {
   @Test
   public void getWhenContentSecurityPolicyWithReportOnlyInLambdaThenContentSecurityPolicyReportOnlyHeaderInResponse()
           throws Exception {
-    this.spring.register(ContentSecurityPolicyReportOnlyInLambdaConfig.class).autowire();
+    this.infra.register(ContentSecurityPolicyReportOnlyInLambdaConfig.class).autowire();
     ResultMatcher csp = header().string(HttpHeaders.CONTENT_SECURITY_POLICY_REPORT_ONLY,
             "default-src 'self'; script-src trustedscripts.example.com");
     // @formatter:off
@@ -267,20 +267,20 @@ public class HeadersConfigurerTests {
   @Test
   public void configureWhenContentSecurityPolicyEmptyThenException() {
     assertThatExceptionOfType(BeanCreationException.class)
-            .isThrownBy(() -> this.spring.register(ContentSecurityPolicyInvalidConfig.class).autowire())
+            .isThrownBy(() -> this.infra.register(ContentSecurityPolicyInvalidConfig.class).autowire())
             .withRootCauseInstanceOf(IllegalArgumentException.class);
   }
 
   @Test
   public void configureWhenContentSecurityPolicyEmptyInLambdaThenException() {
     assertThatExceptionOfType(BeanCreationException.class)
-            .isThrownBy(() -> this.spring.register(ContentSecurityPolicyInvalidInLambdaConfig.class).autowire())
+            .isThrownBy(() -> this.infra.register(ContentSecurityPolicyInvalidInLambdaConfig.class).autowire())
             .withRootCauseInstanceOf(IllegalArgumentException.class);
   }
 
   @Test
   public void configureWhenContentSecurityPolicyNoPolicyDirectivesInLambdaThenDefaultHeaderValue() throws Exception {
-    this.spring.register(ContentSecurityPolicyNoDirectivesInLambdaConfig.class).autowire();
+    this.infra.register(ContentSecurityPolicyNoDirectivesInLambdaConfig.class).autowire();
     ResultMatcher csp = header().string(HttpHeaders.CONTENT_SECURITY_POLICY, "default-src 'self'");
     // @formatter:off
 		MvcResult mvcResult = this.mvc.perform(get("/").secure(true))
@@ -292,7 +292,7 @@ public class HeadersConfigurerTests {
 
   @Test
   public void getWhenReferrerPolicyConfiguredThenReferrerPolicyHeaderInResponse() throws Exception {
-    this.spring.register(ReferrerPolicyDefaultConfig.class).autowire();
+    this.infra.register(ReferrerPolicyDefaultConfig.class).autowire();
     ResultMatcher referrerPolicy = header().string("Referrer-Policy", ReferrerPolicy.NO_REFERRER.getPolicy());
     // @formatter:off
 		MvcResult mvcResult = this.mvc.perform(get("/").secure(true))
@@ -304,7 +304,7 @@ public class HeadersConfigurerTests {
 
   @Test
   public void getWhenReferrerPolicyInLambdaThenReferrerPolicyHeaderInResponse() throws Exception {
-    this.spring.register(ReferrerPolicyDefaultInLambdaConfig.class).autowire();
+    this.infra.register(ReferrerPolicyDefaultInLambdaConfig.class).autowire();
     ResultMatcher referrerPolicy = header().string("Referrer-Policy", ReferrerPolicy.NO_REFERRER.getPolicy());
     // @formatter:off
 		MvcResult mvcResult = this.mvc.perform(get("/").secure(true))
@@ -317,7 +317,7 @@ public class HeadersConfigurerTests {
   @Test
   public void getWhenReferrerPolicyConfiguredWithCustomValueThenReferrerPolicyHeaderWithCustomValueInResponse()
           throws Exception {
-    this.spring.register(ReferrerPolicyCustomConfig.class).autowire();
+    this.infra.register(ReferrerPolicyCustomConfig.class).autowire();
     ResultMatcher referrerPolicy = header().string("Referrer-Policy", ReferrerPolicy.SAME_ORIGIN.getPolicy());
     // @formatter:off
 		MvcResult mvcResult = this.mvc.perform(get("/").secure(true))
@@ -329,7 +329,7 @@ public class HeadersConfigurerTests {
 
   @Test
   public void getWhenReferrerPolicyConfiguredWithCustomValueInLambdaThenCustomValueInResponse() throws Exception {
-    this.spring.register(ReferrerPolicyCustomInLambdaConfig.class).autowire();
+    this.infra.register(ReferrerPolicyCustomInLambdaConfig.class).autowire();
     ResultMatcher referrerPolicy = header().string("Referrer-Policy", ReferrerPolicy.SAME_ORIGIN.getPolicy());
     // @formatter:off
 		MvcResult mvcResult = this.mvc.perform(get("/").secure(true))
@@ -341,7 +341,7 @@ public class HeadersConfigurerTests {
 
   @Test
   public void getWhenFeaturePolicyConfiguredThenFeaturePolicyHeaderInResponse() throws Exception {
-    this.spring.register(FeaturePolicyConfig.class).autowire();
+    this.infra.register(FeaturePolicyConfig.class).autowire();
     ResultMatcher featurePolicy = header().string("Feature-Policy", "geolocation 'self'");
     // @formatter:off
 		MvcResult mvcResult = this.mvc.perform(get("/").secure(true))
@@ -354,13 +354,13 @@ public class HeadersConfigurerTests {
   @Test
   public void configureWhenFeaturePolicyEmptyThenException() {
     assertThatExceptionOfType(BeanCreationException.class)
-            .isThrownBy(() -> this.spring.register(FeaturePolicyInvalidConfig.class).autowire())
+            .isThrownBy(() -> this.infra.register(FeaturePolicyInvalidConfig.class).autowire())
             .withRootCauseInstanceOf(IllegalArgumentException.class);
   }
 
   @Test
   public void getWhenPermissionsPolicyConfiguredThenPermissionsPolicyHeaderInResponse() throws Exception {
-    this.spring.register(PermissionsPolicyConfig.class).autowire();
+    this.infra.register(PermissionsPolicyConfig.class).autowire();
     ResultMatcher permissionsPolicy = header().string("Permissions-Policy", "geolocation=(self)");
     // @formatter:off
 		MvcResult mvcResult = this.mvc.perform(get("/").secure(true))
@@ -372,7 +372,7 @@ public class HeadersConfigurerTests {
 
   @Test
   public void getWhenPermissionsPolicyConfiguredWithStringThenPermissionsPolicyHeaderInResponse() throws Exception {
-    this.spring.register(PermissionsPolicyStringConfig.class).autowire();
+    this.infra.register(PermissionsPolicyStringConfig.class).autowire();
     ResultMatcher permissionsPolicy = header().string("Permissions-Policy", "geolocation=(self)");
     // @formatter:off
 		MvcResult mvcResult = this.mvc.perform(get("/").secure(true))
@@ -385,21 +385,21 @@ public class HeadersConfigurerTests {
   @Test
   public void configureWhenPermissionsPolicyEmptyThenException() {
     assertThatExceptionOfType(BeanCreationException.class)
-            .isThrownBy(() -> this.spring.register(PermissionsPolicyInvalidConfig.class).autowire())
+            .isThrownBy(() -> this.infra.register(PermissionsPolicyInvalidConfig.class).autowire())
             .withRootCauseInstanceOf(IllegalArgumentException.class);
   }
 
   @Test
   public void configureWhenPermissionsPolicyStringEmptyThenException() {
     assertThatExceptionOfType(BeanCreationException.class)
-            .isThrownBy(() -> this.spring.register(PermissionsPolicyInvalidStringConfig.class).autowire())
+            .isThrownBy(() -> this.infra.register(PermissionsPolicyInvalidStringConfig.class).autowire())
             .withRootCauseInstanceOf(IllegalArgumentException.class);
   }
 
   @Test
   public void getWhenHstsConfiguredWithPreloadThenStrictTransportSecurityHeaderWithPreloadInResponse()
           throws Exception {
-    this.spring.register(HstsWithPreloadConfig.class).autowire();
+    this.infra.register(HstsWithPreloadConfig.class).autowire();
     ResultMatcher hsts = header().string(HttpHeaders.STRICT_TRANSPORT_SECURITY,
             "max-age=31536000 ; includeSubDomains ; preload");
     // @formatter:off
@@ -413,7 +413,7 @@ public class HeadersConfigurerTests {
   @Test
   public void getWhenHstsConfiguredWithPreloadInLambdaThenStrictTransportSecurityHeaderWithPreloadInResponse()
           throws Exception {
-    this.spring.register(HstsWithPreloadInLambdaConfig.class).autowire();
+    this.infra.register(HstsWithPreloadInLambdaConfig.class).autowire();
     ResultMatcher hsts = header().string(HttpHeaders.STRICT_TRANSPORT_SECURITY,
             "max-age=31536000 ; includeSubDomains ; preload");
     // @formatter:off
@@ -427,7 +427,7 @@ public class HeadersConfigurerTests {
   @Test
   public void getWhenCustomCrossOriginPoliciesInLambdaThenCrossOriginPolicyHeadersWithCustomValuesInResponse()
           throws Exception {
-    this.spring.register(CrossOriginCustomPoliciesInLambdaConfig.class).autowire();
+    this.infra.register(CrossOriginCustomPoliciesInLambdaConfig.class).autowire();
     MvcResult mvcResult = this.mvc.perform(get("/"))
             .andExpect(header().string(HttpHeaders.CROSS_ORIGIN_OPENER_POLICY, "same-origin"))
             .andExpect(header().string(HttpHeaders.CROSS_ORIGIN_EMBEDDER_POLICY, "require-corp"))
@@ -440,7 +440,7 @@ public class HeadersConfigurerTests {
   @Test
   public void getWhenCustomCrossOriginPoliciesThenCrossOriginPolicyHeadersWithCustomValuesInResponse()
           throws Exception {
-    this.spring.register(CrossOriginCustomPoliciesConfig.class).autowire();
+    this.infra.register(CrossOriginCustomPoliciesConfig.class).autowire();
     MvcResult mvcResult = this.mvc.perform(get("/"))
             .andExpect(header().string(HttpHeaders.CROSS_ORIGIN_OPENER_POLICY, "same-origin"))
             .andExpect(header().string(HttpHeaders.CROSS_ORIGIN_EMBEDDER_POLICY, "require-corp"))

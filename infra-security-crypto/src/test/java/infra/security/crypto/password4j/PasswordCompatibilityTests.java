@@ -43,12 +43,12 @@ class PasswordCompatibilityTests {
   // BCrypt Compatibility Tests
   @Test
   void bcryptEncodedWithInfraSecurityShouldMatchWithPassword4j() {
-    BCryptPasswordEncoder springEncoder = new BCryptPasswordEncoder(10);
+    BCryptPasswordEncoder infraEncoder = new BCryptPasswordEncoder(10);
     BcryptPassword4jPasswordEncoder password4jEncoder = new BcryptPassword4jPasswordEncoder(
             BcryptFunction.getInstance(10));
 
-    String encodedBySpring = springEncoder.encode(PASSWORD);
-    boolean matchedByPassword4j = password4jEncoder.matches(PASSWORD, encodedBySpring);
+    String encodedByInfra = infraEncoder.encode(PASSWORD);
+    boolean matchedByPassword4j = password4jEncoder.matches(PASSWORD, encodedByInfra);
 
     assertThat(matchedByPassword4j).isTrue();
   }
@@ -57,23 +57,23 @@ class PasswordCompatibilityTests {
   void bcryptEncodedWithPassword4jShouldMatchWithInfraSecurity() {
     BcryptPassword4jPasswordEncoder password4jEncoder = new BcryptPassword4jPasswordEncoder(
             BcryptFunction.getInstance(10));
-    BCryptPasswordEncoder springEncoder = new BCryptPasswordEncoder(10);
+    BCryptPasswordEncoder infraEncoder = new BCryptPasswordEncoder(10);
 
     String encodedByPassword4j = password4jEncoder.encode(PASSWORD);
-    boolean matchedBySpring = springEncoder.matches(PASSWORD, encodedByPassword4j);
+    boolean matchedByInfra = infraEncoder.matches(PASSWORD, encodedByPassword4j);
 
-    assertThat(matchedBySpring).isTrue();
+    assertThat(matchedByInfra).isTrue();
   }
 
   // Argon2 Compatibility Tests
   @Test
   void argon2EncodedWithInfraSecurityShouldMatchWithPassword4j() {
-    Argon2PasswordEncoder springEncoder = new Argon2PasswordEncoder(16, 32, 1, 4096, 3);
+    Argon2PasswordEncoder infraEncoder = new Argon2PasswordEncoder(16, 32, 1, 4096, 3);
     Argon2Password4jPasswordEncoder password4jEncoder = new Argon2Password4jPasswordEncoder(
             Argon2Function.getInstance(4096, 3, 1, 32, Argon2.ID));
 
-    String encodedBySpring = springEncoder.encode(PASSWORD);
-    boolean matchedByPassword4j = password4jEncoder.matches(PASSWORD, encodedBySpring);
+    String encodedByInfra = infraEncoder.encode(PASSWORD);
+    boolean matchedByPassword4j = password4jEncoder.matches(PASSWORD, encodedByInfra);
 
     assertThat(matchedByPassword4j).isTrue();
   }
@@ -82,23 +82,23 @@ class PasswordCompatibilityTests {
   void argon2EncodedWithPassword4jShouldMatchWithInfraSecurity() {
     Argon2Password4jPasswordEncoder password4jEncoder = new Argon2Password4jPasswordEncoder(
             Argon2Function.getInstance(4096, 3, 1, 32, Argon2.ID));
-    Argon2PasswordEncoder springEncoder = new Argon2PasswordEncoder(16, 32, 1, 4096, 3);
+    Argon2PasswordEncoder infraEncoder = new Argon2PasswordEncoder(16, 32, 1, 4096, 3);
 
     String encodedByPassword4j = password4jEncoder.encode(PASSWORD);
-    boolean matchedBySpring = springEncoder.matches(PASSWORD, encodedByPassword4j);
+    boolean matchedByInfra = infraEncoder.matches(PASSWORD, encodedByPassword4j);
 
-    assertThat(matchedBySpring).isTrue();
+    assertThat(matchedByInfra).isTrue();
   }
 
   // SCrypt Compatibility Tests
   @Test
   void scryptEncodedWithInfraSecurityShouldMatchWithPassword4j() {
-    SCryptPasswordEncoder springEncoder = new SCryptPasswordEncoder(16384, 8, 1, 32, 64);
+    SCryptPasswordEncoder infraEncoder = new SCryptPasswordEncoder(16384, 8, 1, 32, 64);
     ScryptPassword4jPasswordEncoder password4jEncoder = new ScryptPassword4jPasswordEncoder(
             ScryptFunction.getInstance(16384, 8, 1, 32));
 
-    String encodedBySpring = springEncoder.encode(PASSWORD);
-    boolean matchedByPassword4j = password4jEncoder.matches(PASSWORD, encodedBySpring);
+    String encodedByInfra = infraEncoder.encode(PASSWORD);
+    boolean matchedByPassword4j = password4jEncoder.matches(PASSWORD, encodedByInfra);
 
     assertThat(matchedByPassword4j).isTrue();
   }
@@ -107,12 +107,12 @@ class PasswordCompatibilityTests {
   void scryptEncodedWithPassword4jShouldMatchWithInfraSecurity() {
     ScryptPassword4jPasswordEncoder password4jEncoder = new ScryptPassword4jPasswordEncoder(
             ScryptFunction.getInstance(16384, 8, 1, 32));
-    SCryptPasswordEncoder springEncoder = new SCryptPasswordEncoder(16384, 8, 1, 32, 64);
+    SCryptPasswordEncoder infraEncoder = new SCryptPasswordEncoder(16384, 8, 1, 32, 64);
 
     String encodedByPassword4j = password4jEncoder.encode(PASSWORD);
-    boolean matchedBySpring = springEncoder.matches(PASSWORD, encodedByPassword4j);
+    boolean matchedByInfra = infraEncoder.matches(PASSWORD, encodedByPassword4j);
 
-    assertThat(matchedBySpring).isTrue();
+    assertThat(matchedByInfra).isTrue();
   }
 
   // PBKDF2 Compatibility Tests
@@ -123,31 +123,31 @@ class PasswordCompatibilityTests {
     // different output formats. INFRA Security uses hex encoding with a specific
     // format,
     // while our Password4jPasswordEncoder uses salt:hash format with Base64 encoding.
-    Pbkdf2PasswordEncoder springEncoder = Pbkdf2PasswordEncoder.defaultsForInfraSecurity_v5_8();
+    Pbkdf2PasswordEncoder infraEncoder = Pbkdf2PasswordEncoder.defaultsForInfraSecurity_v5_8();
     Pbkdf2Password4jPasswordEncoder password4jEncoder = new Pbkdf2Password4jPasswordEncoder();
 
-    String encodedBySpring = springEncoder.encode(PASSWORD);
+    String encodedByInfra = infraEncoder.encode(PASSWORD);
     String encodedByPassword4j = password4jEncoder.encode(PASSWORD);
 
     // These should NOT match due to different formats
     // INFRA Security will throw an exception when trying to decode Password4j
     // format,
     // which should be treated as a non-match
-    boolean password4jCanMatchSpring = password4jEncoder.matches(PASSWORD, encodedBySpring);
-    boolean springCanMatchPassword4j;
+    boolean password4jCanMatchInfra = password4jEncoder.matches(PASSWORD, encodedByInfra);
+    boolean infraCanMatchPassword4j;
     try {
-      springCanMatchPassword4j = springEncoder.matches(PASSWORD, encodedByPassword4j);
+      infraCanMatchPassword4j = infraEncoder.matches(PASSWORD, encodedByPassword4j);
     }
     catch (IllegalArgumentException ex) {
       // Expected exception due to format incompatibility - treat as non-match
-      springCanMatchPassword4j = false;
+      infraCanMatchPassword4j = false;
     }
 
-    assertThat(password4jCanMatchSpring).isFalse();
-    assertThat(springCanMatchPassword4j).isFalse();
+    assertThat(password4jCanMatchInfra).isFalse();
+    assertThat(infraCanMatchPassword4j).isFalse();
 
     // But each should match its own encoding
-    assertThat(springEncoder.matches(PASSWORD, encodedBySpring)).isTrue();
+    assertThat(infraEncoder.matches(PASSWORD, encodedByInfra)).isTrue();
     assertThat(password4jEncoder.matches(PASSWORD, encodedByPassword4j)).isTrue();
   }
 

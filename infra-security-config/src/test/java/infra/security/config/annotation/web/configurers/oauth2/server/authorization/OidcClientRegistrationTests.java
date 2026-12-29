@@ -158,7 +158,7 @@ public class OidcClientRegistrationTests {
 
   private static JwtEncoder jwtClientAssertionEncoder;
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   private MockMvc mvc;
@@ -242,7 +242,7 @@ public class OidcClientRegistrationTests {
 
   @Test
   public void requestWhenClientRegistrationRequestAuthorizedThenClientRegistrationResponse() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     // @formatter:off
 		OidcClientRegistration clientRegistration = OidcClientRegistration.builder()
@@ -280,7 +280,7 @@ public class OidcClientRegistrationTests {
 
   @Test
   public void requestWhenClientConfigurationRequestAuthorizedThenClientRegistrationResponse() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     OidcClientRegistration clientRegistration = OidcClientRegistration.builder()
             .clientName("client-name")
@@ -331,7 +331,7 @@ public class OidcClientRegistrationTests {
 
   @Test
   public void requestWhenClientRegistrationEndpointCustomizedThenUsed() throws Exception {
-    this.spring.register(CustomClientRegistrationConfiguration.class).autowire();
+    this.infra.register(CustomClientRegistrationConfiguration.class).autowire();
 
     // @formatter:off
 		OidcClientRegistration clientRegistration = OidcClientRegistration.builder()
@@ -380,7 +380,7 @@ public class OidcClientRegistrationTests {
   @Test
   public void requestWhenClientRegistrationEndpointCustomizedWithAuthenticationFailureHandlerThenUsed()
           throws Exception {
-    this.spring.register(CustomClientRegistrationConfiguration.class).autowire();
+    this.infra.register(CustomClientRegistrationConfiguration.class).autowire();
 
     given(authenticationProvider.authenticate(any())).willThrow(new OAuth2AuthenticationException("error"));
 
@@ -394,7 +394,7 @@ public class OidcClientRegistrationTests {
 
   @Test
   public void requestWhenClientRegistersWithSecretThenClientAuthenticationSuccess() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     OidcClientRegistration clientRegistration = OidcClientRegistration.builder()
             .clientName("client-name")
@@ -422,7 +422,7 @@ public class OidcClientRegistrationTests {
   // gh-1344
   @Test
   public void requestWhenClientRegistersWithClientSecretJwtThenClientAuthenticationSuccess() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     // @formatter:off
 		OidcClientRegistration clientRegistration = OidcClientRegistration.builder()
@@ -473,7 +473,7 @@ public class OidcClientRegistrationTests {
 
   @Test
   public void requestWhenClientRegistersWithCustomMetadataThenSavedToRegisteredClient() throws Exception {
-    this.spring.register(CustomClientMetadataConfiguration.class).autowire();
+    this.infra.register(CustomClientMetadataConfiguration.class).autowire();
 
     // @formatter:off
 		OidcClientRegistration clientRegistration = OidcClientRegistration.builder()
@@ -508,7 +508,7 @@ public class OidcClientRegistrationTests {
   // gh-2111
   @Test
   public void requestWhenClientRegistersWithSecretExpirationThenClientRegistrationResponse() throws Exception {
-    this.spring.register(ClientSecretExpirationConfiguration.class).autowire();
+    this.infra.register(ClientSecretExpirationConfiguration.class).autowire();
 
     // @formatter:off
 		OidcClientRegistration clientRegistration = OidcClientRegistration.builder()
@@ -541,7 +541,7 @@ public class OidcClientRegistrationTests {
 
   @Test
   public void requestWhenProtocolRelativeRedirectUriThenBadRequest() throws Exception {
-    this.spring.register(DefaultValidatorConfiguration.class).autowire();
+    this.infra.register(DefaultValidatorConfiguration.class).autowire();
     assertThat(requestWhenInvalidClientMetadataThenBadRequest("""
             {
               "client_name": "client-name",
@@ -553,7 +553,7 @@ public class OidcClientRegistrationTests {
 
   @Test
   public void requestWhenJavascriptSchemeRedirectUriThenBadRequest() throws Exception {
-    this.spring.register(DefaultValidatorConfiguration.class).autowire();
+    this.infra.register(DefaultValidatorConfiguration.class).autowire();
     assertThat(requestWhenInvalidClientMetadataThenBadRequest("""
             {
               "client_name": "client-name",
@@ -565,7 +565,7 @@ public class OidcClientRegistrationTests {
 
   @Test
   public void requestWhenDataSchemeRedirectUriThenBadRequest() throws Exception {
-    this.spring.register(DefaultValidatorConfiguration.class).autowire();
+    this.infra.register(DefaultValidatorConfiguration.class).autowire();
     assertThat(requestWhenInvalidClientMetadataThenBadRequest("""
             {
               "client_name": "client-name",
@@ -577,7 +577,7 @@ public class OidcClientRegistrationTests {
 
   @Test
   public void requestWhenJavascriptSchemePostLogoutRedirectUriThenBadRequest() throws Exception {
-    this.spring.register(DefaultValidatorConfiguration.class).autowire();
+    this.infra.register(DefaultValidatorConfiguration.class).autowire();
     assertThat(requestWhenInvalidClientMetadataThenBadRequest("""
             {
               "client_name": "client-name",
@@ -590,7 +590,7 @@ public class OidcClientRegistrationTests {
 
   @Test
   public void requestWhenDataSchemePostLogoutRedirectUriThenBadRequest() throws Exception {
-    this.spring.register(DefaultValidatorConfiguration.class).autowire();
+    this.infra.register(DefaultValidatorConfiguration.class).autowire();
     assertThat(requestWhenInvalidClientMetadataThenBadRequest("""
             {
               "client_name": "client-name",
@@ -603,7 +603,7 @@ public class OidcClientRegistrationTests {
 
   @Test
   public void requestWhenHttpJwkSetUriThenBadRequest() throws Exception {
-    this.spring.register(DefaultValidatorConfiguration.class).autowire();
+    this.infra.register(DefaultValidatorConfiguration.class).autowire();
     assertThat(requestWhenInvalidClientMetadataThenBadRequest("""
             {
               "client_name": "client-name",
@@ -617,7 +617,7 @@ public class OidcClientRegistrationTests {
 
   @Test
   public void requestWhenArbitraryScopeThenBadRequest() throws Exception {
-    this.spring.register(DefaultValidatorConfiguration.class).autowire();
+    this.infra.register(DefaultValidatorConfiguration.class).autowire();
     assertThat(requestWhenInvalidClientMetadataThenBadRequest("""
             {
               "client_name": "client-name",

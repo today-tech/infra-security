@@ -46,7 +46,7 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 @TestExecutionListeners(WithSecurityContextTestExecutionListener.class)
 public class RequiredAuthoritiesAuthorizationManagerConfigurationTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	MockMvc mockMvc;
@@ -54,7 +54,7 @@ public class RequiredAuthoritiesAuthorizationManagerConfigurationTests {
 	@Test
 	@WithMockUser(username = "admin")
 	void getWhenAdminThenRedirectsToOtt() throws Exception {
-		this.spring.register(AdminMfaAuthorizationManagerConfiguration.class, Http200Controller.class).autowire();
+		this.infra.register(AdminMfaAuthorizationManagerConfiguration.class, Http200Controller.class).autowire();
 		// @formatter:off
 		this.mockMvc.perform(get("/"))
 			.andExpect(status().is3xxRedirection())
@@ -65,7 +65,7 @@ public class RequiredAuthoritiesAuthorizationManagerConfigurationTests {
 	@Test
 	@WithMockUser
 	void getWhenNotAdminThenAllows() throws Exception {
-		this.spring.register(AdminMfaAuthorizationManagerConfiguration.class, Http200Controller.class).autowire();
+		this.infra.register(AdminMfaAuthorizationManagerConfiguration.class, Http200Controller.class).autowire();
 		// @formatter:off
 		this.mockMvc.perform(get("/"))
 			.andExpect(status().isOk())
@@ -76,7 +76,7 @@ public class RequiredAuthoritiesAuthorizationManagerConfigurationTests {
 	@Test
 	@WithMockUser(username = "admin", authorities = { FactorGrantedAuthority.OTT_AUTHORITY, FactorGrantedAuthority.PASSWORD_AUTHORITY })
 	void getWhenAdminAndHasFactorThenAllows() throws Exception {
-		this.spring.register(AdminMfaAuthorizationManagerConfiguration.class, Http200Controller.class).autowire();
+		this.infra.register(AdminMfaAuthorizationManagerConfiguration.class, Http200Controller.class).autowire();
 		// @formatter:off
 		this.mockMvc.perform(get("/"))
 			.andExpect(status().isOk())

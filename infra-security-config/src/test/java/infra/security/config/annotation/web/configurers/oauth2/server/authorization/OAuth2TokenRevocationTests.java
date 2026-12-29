@@ -115,7 +115,7 @@ public class OAuth2TokenRevocationTests {
 
 	private static AuthenticationFailureHandler authenticationFailureHandler;
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	private MockMvc mvc;
@@ -161,7 +161,7 @@ public class OAuth2TokenRevocationTests {
 
 	@Test
 	public void requestWhenRevokeRefreshTokenThenRevoked() throws Exception {
-		this.spring.register(AuthorizationServerConfiguration.class).autowire();
+		this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
 		RegisteredClient registeredClient = TestRegisteredClients.registeredClient().build();
 		this.registeredClientRepository.save(registeredClient);
@@ -187,7 +187,7 @@ public class OAuth2TokenRevocationTests {
 
 	@Test
 	public void requestWhenRevokeAccessTokenThenRevoked() throws Exception {
-		this.spring.register(AuthorizationServerConfiguration.class).autowire();
+		this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
 		RegisteredClient registeredClient = TestRegisteredClients.registeredClient().build();
 		this.registeredClientRepository.save(registeredClient);
@@ -213,7 +213,7 @@ public class OAuth2TokenRevocationTests {
 
 	@Test
 	public void requestWhenRevokeAccessTokenAndRequestIncludesIssuerPathThenRevoked() throws Exception {
-		this.spring.register(AuthorizationServerConfigurationWithMultipleIssuersAllowed.class).autowire();
+		this.infra.register(AuthorizationServerConfigurationWithMultipleIssuersAllowed.class).autowire();
 
 		RegisteredClient registeredClient = TestRegisteredClients.registeredClient().build();
 		this.registeredClientRepository.save(registeredClient);
@@ -242,7 +242,7 @@ public class OAuth2TokenRevocationTests {
 
 	@Test
 	public void requestWhenTokenRevocationEndpointCustomizedThenUsed() throws Exception {
-		this.spring.register(AuthorizationServerConfigurationCustomTokenRevocationEndpoint.class).autowire();
+		this.infra.register(AuthorizationServerConfigurationCustomTokenRevocationEndpoint.class).autowire();
 
 		RegisteredClient registeredClient = TestRegisteredClients.registeredClient().build();
 		this.registeredClientRepository.save(registeredClient);

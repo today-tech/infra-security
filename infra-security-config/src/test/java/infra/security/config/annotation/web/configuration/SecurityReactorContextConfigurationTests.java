@@ -85,7 +85,7 @@ public class SecurityReactorContextConfigurationTests {
 
   private SecurityReactorContextConfiguration.SecurityReactorContextSubscriberRegistrar subscriberRegistrar = new SecurityReactorContextConfiguration.SecurityReactorContextSubscriberRegistrar();
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @BeforeEach
   public void setup() {
@@ -166,7 +166,7 @@ public class SecurityReactorContextConfigurationTests {
   public void createPublisherWhenLastOperatorAddedThenSecurityContextAttributesAvailable() {
     // Trigger the importing of SecurityReactorContextConfiguration via
     // OAuth2ImportSelector
-    this.spring.register(SecurityConfig.class).autowire();
+    this.infra.register(SecurityConfig.class).autowire();
     // Setup for SecurityReactorContextSubscriberRegistrar
     HttpContextHolder
             .set(new MockServerHttpExchange(this.servletRequest, this.servletResponse));
@@ -208,8 +208,8 @@ public class SecurityReactorContextConfigurationTests {
 
   @Test
   public void createPublisherWhenCustomSecurityContextHolderStrategyThenUses() {
-    this.spring.register(SecurityConfig.class, SecurityContextChangedListenerConfig.class).autowire();
-    SecurityContextHolderStrategy strategy = this.spring.getContext().getBean(SecurityContextHolderStrategy.class);
+    this.infra.register(SecurityConfig.class, SecurityContextChangedListenerConfig.class).autowire();
+    SecurityContextHolderStrategy strategy = this.infra.getContext().getBean(SecurityContextHolderStrategy.class);
     strategy.getContext().setAuthentication(this.authentication);
     ClientResponse clientResponseOk = ClientResponse.create(HttpStatus.OK).build();
     // @formatter:off
@@ -240,7 +240,7 @@ public class SecurityReactorContextConfigurationTests {
 
   @Test
   public void createPublisherWhenThreadFactoryIsPlatformThenSecurityContextAttributesAvailable() throws Exception {
-    this.spring.register(SecurityConfig.class).autowire();
+    this.infra.register(SecurityConfig.class).autowire();
 
     ThreadFactory threadFactory = Executors.defaultThreadFactory();
     assertContextAttributesAvailable(threadFactory);
@@ -249,7 +249,7 @@ public class SecurityReactorContextConfigurationTests {
   @Test
   @DisabledOnJre(JRE.JAVA_17)
   public void createPublisherWhenThreadFactoryIsVirtualThenSecurityContextAttributesAvailable() throws Exception {
-    this.spring.register(SecurityConfig.class).autowire();
+    this.infra.register(SecurityConfig.class).autowire();
 
     ThreadFactory threadFactory = new VirtualThreadTaskExecutor().getVirtualThreadFactory();
     assertContextAttributesAvailable(threadFactory);

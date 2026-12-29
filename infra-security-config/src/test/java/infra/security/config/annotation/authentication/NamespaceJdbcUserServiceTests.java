@@ -46,21 +46,21 @@ import static infra.security.test.web.servlet.response.SecurityMockMvcResultMatc
 @ExtendWith(InfraTestContextExtension.class)
 public class NamespaceJdbcUserServiceTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	private MockMvc mockMvc;
 
 	@Test
 	public void jdbcUserService() throws Exception {
-		this.spring.register(DataSourceConfig.class, JdbcUserServiceConfig.class).autowire();
+		this.infra.register(DataSourceConfig.class, JdbcUserServiceConfig.class).autowire();
 		SecurityMockMvcResultMatchers.AuthenticatedMatcher user = authenticated().withUsername("user");
 		this.mockMvc.perform(formLogin()).andExpect(user);
 	}
 
 	@Test
 	public void jdbcUserServiceCustom() throws Exception {
-		this.spring.register(CustomDataSourceConfig.class, CustomJdbcUserServiceSampleConfig.class).autowire();
+		this.infra.register(CustomDataSourceConfig.class, CustomJdbcUserServiceSampleConfig.class).autowire();
 		// @formatter:off
 		SecurityMockMvcResultMatchers.AuthenticatedMatcher dba = authenticated()
 				.withUsername("user")

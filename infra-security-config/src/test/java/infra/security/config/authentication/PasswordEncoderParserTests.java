@@ -37,14 +37,14 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 @ExtendWith(InfraTestContextExtension.class)
 public class PasswordEncoderParserTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	MockMvc mockMvc;
 
 	@Test
 	public void passwordEncoderDefaultsToDelegatingPasswordEncoder() throws Exception {
-		this.spring.configLocations(
+		this.infra.configLocations(
 				"classpath:infra/security/config/authentication/PasswordEncoderParserTests-default.xml")
 			.mockMvcAfterInfraSecurityOk()
 			.autowire();
@@ -56,7 +56,7 @@ public class PasswordEncoderParserTests {
 
 	@Test
 	public void passwordEncoderDefaultsToPasswordEncoderBean() throws Exception {
-		this.spring
+		this.infra
 			.configLocations(
 					"classpath:infra/security/config/authentication/PasswordEncoderParserTests-bean.xml")
 			.mockMvcAfterInfraSecurityOk()

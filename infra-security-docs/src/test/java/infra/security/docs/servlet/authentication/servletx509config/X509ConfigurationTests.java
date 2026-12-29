@@ -42,14 +42,14 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 @ExtendWith(InfraTestContextExtension.class)
 public class X509ConfigurationTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	MockMvc mockMvc;
 
 	@Test
 	void x509WhenDefaultX509Configuration() throws Exception {
-		this.spring.register(DefaultX509Configuration.class, Http200Controller.class).autowire();
+		this.infra.register(DefaultX509Configuration.class, Http200Controller.class).autowire();
 		// @formatter:off
 		this.mockMvc.perform(get("/").with(x509("rod.cer")))
 			.andExpect(status().isOk())
@@ -59,7 +59,7 @@ public class X509ConfigurationTests {
 
 	@Test
 	void x509WhenDefaultX509ConfigurationXml() throws Exception {
-		this.spring.testConfigLocations("DefaultX509Configuration.xml").autowire();
+		this.infra.testConfigLocations("DefaultX509Configuration.xml").autowire();
 		// @formatter:off
 		this.mockMvc.perform(get("/").with(x509("rod.cer")))
 			.andExpect(authenticated().withUsername("rod"));
@@ -68,7 +68,7 @@ public class X509ConfigurationTests {
 
 	@Test
 	void x509WhenCustomX509Configuration() throws Exception {
-		this.spring.register(CustomX509Configuration.class, Http200Controller.class).autowire();
+		this.infra.register(CustomX509Configuration.class, Http200Controller.class).autowire();
 		X509Certificate certificate = X509TestUtils.buildTestCertificate();
 		// @formatter:off
 		this.mockMvc.perform(get("/").with(x509(certificate)))

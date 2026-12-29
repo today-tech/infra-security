@@ -159,7 +159,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
         InfraTestParentApplicationContextExecutionListener.class })
 public class PrePostMethodSecurityConfigurationTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired(required = false)
   MethodSecurityService methodSecurityService;
@@ -173,7 +173,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser
   @Test
   public void customMethodSecurityPreAuthorizeAdminWhenRoleUserThenAccessDeniedException() {
-    this.spring.register(CustomMethodSecurityServiceConfig.class).autowire();
+    this.infra.register(CustomMethodSecurityServiceConfig.class).autowire();
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(this.methodSecurityService::preAuthorizeAdmin)
             .withMessage("Access Denied");
   }
@@ -181,14 +181,14 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser(roles = "ADMIN")
   @Test
   public void customMethodSecurityPreAuthorizeAdminWhenRoleAdminThenPasses() {
-    this.spring.register(CustomMethodSecurityServiceConfig.class).autowire();
+    this.infra.register(CustomMethodSecurityServiceConfig.class).autowire();
     this.methodSecurityService.preAuthorizeAdmin();
   }
 
   @WithMockUser(roles = "ADMIN")
   @Test
   public void preAuthorizeWhenRoleAdminThenAccessDeniedException() {
-    this.spring.register(MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceConfig.class).autowire();
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(this.methodSecurityService::preAuthorize)
             .withMessage("Access Denied");
   }
@@ -196,7 +196,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithAnonymousUser
   @Test
   public void preAuthorizePermitAllWhenRoleAnonymousThenPasses() {
-    this.spring.register(MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceConfig.class).autowire();
     String result = this.methodSecurityService.preAuthorizePermitAll();
     assertThat(result).isNull();
   }
@@ -204,7 +204,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithAnonymousUser
   @Test
   public void preAuthorizeNotAnonymousWhenRoleAnonymousThenAccessDeniedException() {
-    this.spring.register(MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceConfig.class).autowire();
     assertThatExceptionOfType(AccessDeniedException.class)
             .isThrownBy(this.methodSecurityService::preAuthorizeNotAnonymous)
             .withMessage("Access Denied");
@@ -213,14 +213,14 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser
   @Test
   public void preAuthorizeNotAnonymousWhenRoleUserThenPasses() {
-    this.spring.register(MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceConfig.class).autowire();
     this.methodSecurityService.preAuthorizeNotAnonymous();
   }
 
   @WithMockUser
   @Test
   public void securedWhenRoleUserThenAccessDeniedException() {
-    this.spring.register(MethodSecurityServiceEnabledConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceEnabledConfig.class).autowire();
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(this.methodSecurityService::secured)
             .withMessage("Access Denied");
   }
@@ -228,7 +228,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser(roles = "ADMIN")
   @Test
   public void securedWhenRoleAdminThenPasses() {
-    this.spring.register(MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceConfig.class).autowire();
     String result = this.methodSecurityService.secured();
     assertThat(result).isNull();
   }
@@ -236,17 +236,17 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser(roles = "ADMIN")
   @Test
   public void securedUserWhenRoleAdminThenAccessDeniedException() {
-    this.spring.register(MethodSecurityServiceEnabledConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceEnabledConfig.class).autowire();
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(this.methodSecurityService::securedUser)
             .withMessage("Access Denied");
-    SecurityContextHolderStrategy strategy = this.spring.getContext().getBean(SecurityContextHolderStrategy.class);
+    SecurityContextHolderStrategy strategy = this.infra.getContext().getBean(SecurityContextHolderStrategy.class);
     verify(strategy, atLeastOnce()).getContext();
   }
 
   @WithMockUser
   @Test
   public void securedUserWhenRoleUserThenPasses() {
-    this.spring.register(MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceConfig.class).autowire();
     String result = this.methodSecurityService.securedUser();
     assertThat(result).isNull();
   }
@@ -254,7 +254,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser
   @Test
   public void preAuthorizeAdminWhenRoleUserThenAccessDeniedException() {
-    this.spring.register(MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceConfig.class).autowire();
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(this.methodSecurityService::preAuthorizeAdmin)
             .withMessage("Access Denied");
   }
@@ -262,30 +262,30 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser(roles = "ADMIN")
   @Test
   public void preAuthorizeAdminWhenRoleAdminThenPasses() {
-    this.spring.register(MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceConfig.class).autowire();
     this.methodSecurityService.preAuthorizeAdmin();
   }
 
   @WithMockUser(roles = "ADMIN")
   @Test
   public void preAuthorizeAdminWhenSecurityContextHolderStrategyThenUses() {
-    this.spring.register(MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceConfig.class).autowire();
     this.methodSecurityService.preAuthorizeAdmin();
-    SecurityContextHolderStrategy strategy = this.spring.getContext().getBean(SecurityContextHolderStrategy.class);
+    SecurityContextHolderStrategy strategy = this.infra.getContext().getBean(SecurityContextHolderStrategy.class);
     verify(strategy, atLeastOnce()).getContext();
   }
 
   @WithMockUser(roles = { "ADMIN", "USER" })
   @Test
   public void hasAllAuthoritiesRoleUserRoleAdminWhenGranted() {
-    this.spring.register(MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceConfig.class).autowire();
     this.methodSecurityService.hasAllAuthoritiesRoleUserRoleAdmin();
   }
 
   @WithMockUser(roles = { "USER" })
   @Test
   public void hasAllAuthoritiesRoleUserRoleAdminWhenMissingOneThenDenied() {
-    this.spring.register(MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceConfig.class).autowire();
     assertThatExceptionOfType(AccessDeniedException.class)
             .isThrownBy(this.methodSecurityService::hasAllAuthoritiesRoleUserRoleAdmin);
   }
@@ -293,7 +293,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser(roles = { "OTHER" })
   @Test
   public void hasAllAuthoritiesRoleUserRoleAdminWhenAllThenDenied() {
-    this.spring.register(MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceConfig.class).autowire();
     assertThatExceptionOfType(AccessDeniedException.class)
             .isThrownBy(this.methodSecurityService::hasAllAuthoritiesRoleUserRoleAdmin);
   }
@@ -301,14 +301,14 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser(roles = { "ADMIN", "USER" })
   @Test
   public void hasAllRolesRoleUserRoleAdminWhenGranted() {
-    this.spring.register(MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceConfig.class).autowire();
     this.methodSecurityService.hasAllRolesUserAdmin();
   }
 
   @WithMockUser(roles = { "USER" })
   @Test
   public void hasAllRolesRoleUserRoleAdminWhenMissingOneThenDenied() {
-    this.spring.register(MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceConfig.class).autowire();
     assertThatExceptionOfType(AccessDeniedException.class)
             .isThrownBy(this.methodSecurityService::hasAllRolesUserAdmin);
   }
@@ -316,7 +316,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser(roles = { "OTHER" })
   @Test
   public void hasAllRolesRoleUserRoleAdminWhenAllThenDenied() {
-    this.spring.register(MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceConfig.class).autowire();
     assertThatExceptionOfType(AccessDeniedException.class)
             .isThrownBy(this.methodSecurityService::hasAllRolesUserAdmin);
   }
@@ -324,14 +324,14 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser(authorities = "PREFIX_ADMIN")
   @Test
   public void preAuthorizeAdminWhenRoleAdminAndCustomPrefixThenPasses() {
-    this.spring.register(CustomGrantedAuthorityDefaultsConfig.class, MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(CustomGrantedAuthorityDefaultsConfig.class, MethodSecurityServiceConfig.class).autowire();
     this.methodSecurityService.preAuthorizeAdmin();
   }
 
   @WithMockUser
   @Test
   public void postHasPermissionWhenParameterIsNotGrantThenAccessDeniedException() {
-    this.spring.register(CustomPermissionEvaluatorConfig.class, MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(CustomPermissionEvaluatorConfig.class, MethodSecurityServiceConfig.class).autowire();
     assertThatExceptionOfType(AccessDeniedException.class)
             .isThrownBy(() -> this.methodSecurityService.postHasPermission("deny"))
             .withMessage("Access Denied");
@@ -340,7 +340,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser
   @Test
   public void postHasPermissionWhenParameterIsGrantThenPasses() {
-    this.spring.register(CustomPermissionEvaluatorConfig.class, MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(CustomPermissionEvaluatorConfig.class, MethodSecurityServiceConfig.class).autowire();
     String result = this.methodSecurityService.postHasPermission("grant");
     assertThat(result).isNull();
   }
@@ -348,7 +348,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser
   @Test
   public void postAnnotationWhenParameterIsNotGrantThenAccessDeniedException() {
-    this.spring.register(MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceConfig.class).autowire();
     assertThatExceptionOfType(AccessDeniedException.class)
             .isThrownBy(() -> this.methodSecurityService.postAnnotation("deny"))
             .withMessage("Access Denied");
@@ -357,7 +357,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser
   @Test
   public void postAnnotationWhenParameterIsGrantThenPasses() {
-    this.spring.register(MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceConfig.class).autowire();
     String result = this.methodSecurityService.postAnnotation("grant");
     assertThat(result).isNull();
   }
@@ -365,7 +365,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser("bob")
   @Test
   public void methodReturningAListWhenPrePostFiltersConfiguredThenFiltersList() {
-    this.spring.register(BusinessServiceConfig.class).autowire();
+    this.infra.register(BusinessServiceConfig.class).autowire();
     List<String> names = new ArrayList<>();
     names.add("bob");
     names.add("joe");
@@ -378,7 +378,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser("bob")
   @Test
   public void methodReturningAnArrayWhenPostFilterConfiguredThenFiltersArray() {
-    this.spring.register(BusinessServiceConfig.class).autowire();
+    this.infra.register(BusinessServiceConfig.class).autowire();
     List<String> names = new ArrayList<>();
     names.add("bob");
     names.add("joe");
@@ -391,7 +391,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser("bob")
   @Test
   public void securedUserWhenCustomBeforeAdviceConfiguredAndNameBobThenPasses() {
-    this.spring.register(CustomAuthorizationManagerBeforeAdviceConfig.class, MethodSecurityServiceConfig.class)
+    this.infra.register(CustomAuthorizationManagerBeforeAdviceConfig.class, MethodSecurityServiceConfig.class)
             .autowire();
     String result = this.methodSecurityService.securedUser();
     assertThat(result).isNull();
@@ -400,7 +400,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser("joe")
   @Test
   public void securedUserWhenCustomBeforeAdviceConfiguredAndNameNotBobThenAccessDeniedException() {
-    this.spring.register(CustomAuthorizationManagerBeforeAdviceConfig.class, MethodSecurityServiceConfig.class)
+    this.infra.register(CustomAuthorizationManagerBeforeAdviceConfig.class, MethodSecurityServiceConfig.class)
             .autowire();
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(this.methodSecurityService::securedUser)
             .withMessage("Access Denied");
@@ -409,7 +409,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser("bob")
   @Test
   public void securedUserWhenCustomAfterAdviceConfiguredAndNameBobThenGranted() {
-    this.spring.register(CustomAuthorizationManagerAfterAdviceConfig.class, MethodSecurityServiceConfig.class)
+    this.infra.register(CustomAuthorizationManagerAfterAdviceConfig.class, MethodSecurityServiceConfig.class)
             .autowire();
     String result = this.methodSecurityService.securedUser();
     assertThat(result).isEqualTo("granted");
@@ -418,7 +418,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser("joe")
   @Test
   public void securedUserWhenCustomAfterAdviceConfiguredAndNameNotBobThenAccessDeniedException() {
-    this.spring.register(CustomAuthorizationManagerAfterAdviceConfig.class, MethodSecurityServiceConfig.class)
+    this.infra.register(CustomAuthorizationManagerAfterAdviceConfig.class, MethodSecurityServiceConfig.class)
             .autowire();
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(this.methodSecurityService::securedUser)
             .withMessage("Access Denied for User 'joe'");
@@ -427,7 +427,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser(roles = "ADMIN")
   @Test
   public void jsr250WhenRoleAdminThenAccessDeniedException() {
-    this.spring.register(MethodSecurityServiceEnabledConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceEnabledConfig.class).autowire();
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(this.methodSecurityService::jsr250)
             .withMessage("Access Denied");
   }
@@ -435,7 +435,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithAnonymousUser
   @Test
   public void jsr250PermitAllWhenRoleAnonymousThenPasses() {
-    this.spring.register(MethodSecurityServiceEnabledConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceEnabledConfig.class).autowire();
     String result = this.methodSecurityService.jsr250PermitAll();
     assertThat(result).isNull();
   }
@@ -443,17 +443,17 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser(roles = "ADMIN")
   @Test
   public void rolesAllowedUserWhenRoleAdminThenAccessDeniedException() {
-    this.spring.register(BusinessServiceConfig.class).autowire();
+    this.infra.register(BusinessServiceConfig.class).autowire();
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(this.businessService::rolesAllowedUser)
             .withMessage("Access Denied");
-    SecurityContextHolderStrategy strategy = this.spring.getContext().getBean(SecurityContextHolderStrategy.class);
+    SecurityContextHolderStrategy strategy = this.infra.getContext().getBean(SecurityContextHolderStrategy.class);
     verify(strategy, atLeastOnce()).getContext();
   }
 
   @WithMockUser
   @Test
   public void rolesAllowedUserWhenRoleUserThenPasses() {
-    this.spring.register(BusinessServiceConfig.class).autowire();
+    this.infra.register(BusinessServiceConfig.class).autowire();
     this.businessService.rolesAllowedUser();
   }
 
@@ -461,7 +461,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   public void manyAnnotationsWhenMeetsConditionsThenReturnsFilteredList() throws Exception {
     List<String> names = Arrays.asList("harold", "jonathan", "pete", "bo");
-    this.spring.register(MethodSecurityServiceEnabledConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceEnabledConfig.class).autowire();
     List<String> filtered = this.methodSecurityService.manyAnnotations(new ArrayList<>(names));
     assertThat(filtered).hasSize(2);
     assertThat(filtered).containsExactly("harold", "jonathan");
@@ -473,7 +473,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   public void manyAnnotationsWhenUserThenFails() {
     List<String> names = Arrays.asList("harold", "jonathan", "pete", "bo");
-    this.spring.register(MethodSecurityServiceEnabledConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceEnabledConfig.class).autowire();
     assertThatExceptionOfType(AccessDeniedException.class)
             .isThrownBy(() -> this.methodSecurityService.manyAnnotations(new ArrayList<>(names)));
   }
@@ -482,7 +482,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   public void manyAnnotationsWhenShortListThenFails() {
     List<String> names = Arrays.asList("harold", "jonathan", "pete");
-    this.spring.register(MethodSecurityServiceEnabledConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceEnabledConfig.class).autowire();
     assertThatExceptionOfType(AccessDeniedException.class)
             .isThrownBy(() -> this.methodSecurityService.manyAnnotations(new ArrayList<>(names)));
   }
@@ -491,7 +491,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   public void manyAnnotationsWhenAdminThenFails() {
     List<String> names = Arrays.asList("harold", "jonathan", "pete", "bo");
-    this.spring.register(MethodSecurityServiceEnabledConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceEnabledConfig.class).autowire();
     assertThatExceptionOfType(AccessDeniedException.class)
             .isThrownBy(() -> this.methodSecurityService.manyAnnotations(new ArrayList<>(names)));
   }
@@ -499,7 +499,7 @@ public class PrePostMethodSecurityConfigurationTests {
   // gh-3183
   @Test
   public void repeatedAnnotationsWhenPresentThenFails() {
-    this.spring.register(MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceConfig.class).autowire();
     assertThatExceptionOfType(AnnotationConfigurationException.class)
             .isThrownBy(() -> this.methodSecurityService.repeatedAnnotations());
   }
@@ -507,7 +507,7 @@ public class PrePostMethodSecurityConfigurationTests {
   // gh-3183
   @Test
   public void repeatedJsr250AnnotationsWhenPresentThenFails() {
-    this.spring.register(Jsr250Config.class).autowire();
+    this.infra.register(Jsr250Config.class).autowire();
     assertThatExceptionOfType(AnnotationConfigurationException.class)
             .isThrownBy(() -> this.businessService.repeatedAnnotations());
   }
@@ -515,7 +515,7 @@ public class PrePostMethodSecurityConfigurationTests {
   // gh-3183
   @Test
   public void repeatedSecuredAnnotationsWhenPresentThenFails() {
-    this.spring.register(SecuredConfig.class).autowire();
+    this.infra.register(SecuredConfig.class).autowire();
     assertThatExceptionOfType(AnnotationConfigurationException.class)
             .isThrownBy(() -> this.businessService.repeatedAnnotations());
   }
@@ -523,10 +523,10 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser
   @Test
   public void preAuthorizeWhenAuthorizationEventPublisherThenUses() {
-    this.spring.register(MethodSecurityServiceConfig.class, AuthorizationEventPublisherConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceConfig.class, AuthorizationEventPublisherConfig.class).autowire();
     assertThatExceptionOfType(AccessDeniedException.class)
             .isThrownBy(() -> this.methodSecurityService.preAuthorize());
-    AuthorizationEventPublisher publisher = this.spring.getContext().getBean(AuthorizationEventPublisher.class);
+    AuthorizationEventPublisher publisher = this.infra.getContext().getBean(AuthorizationEventPublisher.class);
     verify(publisher).publishAuthorizationEvent(any(Supplier.class), any(MethodInvocation.class),
             any(AuthorizationDecision.class));
   }
@@ -534,9 +534,9 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser
   @Test
   public void postAuthorizeWhenAuthorizationEventPublisherThenUses() {
-    this.spring.register(MethodSecurityServiceConfig.class, AuthorizationEventPublisherConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceConfig.class, AuthorizationEventPublisherConfig.class).autowire();
     this.methodSecurityService.postAnnotation("grant");
-    AuthorizationEventPublisher publisher = this.spring.getContext().getBean(AuthorizationEventPublisher.class);
+    AuthorizationEventPublisher publisher = this.infra.getContext().getBean(AuthorizationEventPublisher.class);
     verify(publisher).publishAuthorizationEvent(any(Supplier.class), any(MethodInvocationResult.class),
             any(AuthorizationDecision.class));
   }
@@ -545,24 +545,24 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser
   @Test
   public void beanInSpelWhenEvaluatedThenLooksUpBean() {
-    this.spring.register(MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceConfig.class).autowire();
     this.methodSecurityService.preAuthorizeBean(true);
   }
 
   @Test
   public void configureWhenAspectJThenRegistersAspects() {
-    this.spring.register(AspectJMethodSecurityServiceConfig.class).autowire();
-    assertThat(this.spring.getContext().containsBean("preFilterAspect$0")).isTrue();
-    assertThat(this.spring.getContext().containsBean("postFilterAspect$0")).isTrue();
-    assertThat(this.spring.getContext().containsBean("preAuthorizeAspect$0")).isTrue();
-    assertThat(this.spring.getContext().containsBean("postAuthorizeAspect$0")).isTrue();
-    assertThat(this.spring.getContext().containsBean("securedAspect$0")).isTrue();
-    assertThat(this.spring.getContext().containsBean("annotationSecurityAspect$0")).isFalse();
+    this.infra.register(AspectJMethodSecurityServiceConfig.class).autowire();
+    assertThat(this.infra.getContext().containsBean("preFilterAspect$0")).isTrue();
+    assertThat(this.infra.getContext().containsBean("postFilterAspect$0")).isTrue();
+    assertThat(this.infra.getContext().containsBean("preAuthorizeAspect$0")).isTrue();
+    assertThat(this.infra.getContext().containsBean("postAuthorizeAspect$0")).isTrue();
+    assertThat(this.infra.getContext().containsBean("securedAspect$0")).isTrue();
+    assertThat(this.infra.getContext().containsBean("annotationSecurityAspect$0")).isFalse();
   }
 
   @Test
   public void configureWhenBeanOverridingDisallowedThenWorks() {
-    this.spring.register(MethodSecurityServiceConfig.class, BusinessServiceConfig.class)
+    this.infra.register(MethodSecurityServiceConfig.class, BusinessServiceConfig.class)
             .postProcessor(disallowBeanOverriding())
             .autowire();
   }
@@ -570,7 +570,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser(roles = "ADMIN")
   @Test
   public void methodSecurityAdminWhenRoleHierarchyBeanAvailableThenUses() {
-    this.spring.register(RoleHierarchyConfig.class, MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(RoleHierarchyConfig.class, MethodSecurityServiceConfig.class).autowire();
     this.methodSecurityService.preAuthorizeUser();
     this.methodSecurityService.securedUser();
     this.methodSecurityService.jsr250RolesAllowedUser();
@@ -579,7 +579,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser
   @Test
   public void methodSecurityUserWhenRoleHierarchyBeanAvailableThenUses() {
-    this.spring.register(RoleHierarchyConfig.class, MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(RoleHierarchyConfig.class, MethodSecurityServiceConfig.class).autowire();
     this.methodSecurityService.preAuthorizeUser();
     this.methodSecurityService.securedUser();
     this.methodSecurityService.jsr250RolesAllowedUser();
@@ -588,7 +588,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser(roles = "ADMIN")
   @Test
   public void methodSecurityAdminWhenAuthorizationEventPublisherBeanAvailableThenUses() {
-    this.spring
+    this.infra
             .register(RoleHierarchyConfig.class, MethodSecurityServiceConfig.class,
                     AuthorizationEventPublisherConfig.class)
             .autowire();
@@ -600,7 +600,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @WithMockUser
   @Test
   public void methodSecurityUserWhenAuthorizationEventPublisherBeanAvailableThenUses() {
-    this.spring
+    this.infra
             .register(RoleHierarchyConfig.class, MethodSecurityServiceConfig.class,
                     AuthorizationEventPublisherConfig.class)
             .autowire();
@@ -611,7 +611,7 @@ public class PrePostMethodSecurityConfigurationTests {
 
   @Test
   public void allAnnotationsWhenAdviceBeforeOffsetPreFilterThenReturnsFilteredList() {
-    this.spring.register(ReturnBeforeOffsetPreFilterConfig.class).autowire();
+    this.infra.register(ReturnBeforeOffsetPreFilterConfig.class).autowire();
     List<String> list = Arrays.asList("DropOnPreFilter", "DropOnPreAuthorize", "DropOnPostAuthorize",
             "DropOnPostFilter", "DoNotDrop");
     List<String> filtered = this.methodSecurityService.allAnnotations(new ArrayList<>(list));
@@ -622,7 +622,7 @@ public class PrePostMethodSecurityConfigurationTests {
 
   @Test
   public void allAnnotationsWhenAdviceBeforeOffsetPreAuthorizeThenReturnsFilteredList() {
-    this.spring.register(ReturnBeforeOffsetPreAuthorizeConfig.class).autowire();
+    this.infra.register(ReturnBeforeOffsetPreAuthorizeConfig.class).autowire();
     List<String> list = Arrays.asList("DropOnPreFilter", "DropOnPreAuthorize", "DropOnPostAuthorize",
             "DropOnPostFilter", "DoNotDrop");
     List<String> filtered = this.methodSecurityService.allAnnotations(new ArrayList<>(list));
@@ -633,7 +633,7 @@ public class PrePostMethodSecurityConfigurationTests {
 
   @Test
   public void allAnnotationsWhenAdviceBeforeOffsetSecuredThenReturnsFilteredList() {
-    this.spring.register(ReturnBeforeOffsetSecuredConfig.class).autowire();
+    this.infra.register(ReturnBeforeOffsetSecuredConfig.class).autowire();
     List<String> list = Arrays.asList("DropOnPreFilter", "DropOnPreAuthorize", "DropOnPostAuthorize",
             "DropOnPostFilter", "DoNotDrop");
     List<String> filtered = this.methodSecurityService.allAnnotations(new ArrayList<>(list));
@@ -644,7 +644,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser
   public void allAnnotationsWhenAdviceBeforeOffsetJsr250WithInsufficientRolesThenFails() {
-    this.spring.register(ReturnBeforeOffsetJsr250Config.class).autowire();
+    this.infra.register(ReturnBeforeOffsetJsr250Config.class).autowire();
     List<String> list = Arrays.asList("DropOnPreFilter", "DropOnPreAuthorize", "DropOnPostAuthorize",
             "DropOnPostFilter", "DoNotDrop");
     assertThatExceptionOfType(AccessDeniedException.class)
@@ -654,7 +654,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser(roles = "SECURED")
   public void allAnnotationsWhenAdviceBeforeOffsetJsr250ThenReturnsFilteredList() {
-    this.spring.register(ReturnBeforeOffsetJsr250Config.class).autowire();
+    this.infra.register(ReturnBeforeOffsetJsr250Config.class).autowire();
     List<String> list = Arrays.asList("DropOnPreFilter", "DropOnPreAuthorize", "DropOnPostAuthorize",
             "DropOnPostFilter", "DoNotDrop");
     List<String> filtered = this.methodSecurityService.allAnnotations(new ArrayList<>(list));
@@ -665,7 +665,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser(roles = { "SECURED" })
   public void allAnnotationsWhenAdviceBeforeOffsetPostAuthorizeWithInsufficientRolesThenFails() {
-    this.spring.register(ReturnBeforeOffsetPostAuthorizeConfig.class).autowire();
+    this.infra.register(ReturnBeforeOffsetPostAuthorizeConfig.class).autowire();
     List<String> list = Arrays.asList("DropOnPreFilter", "DropOnPreAuthorize", "DropOnPostAuthorize",
             "DropOnPostFilter", "DoNotDrop");
     assertThatExceptionOfType(AccessDeniedException.class)
@@ -675,7 +675,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser(roles = { "SECURED", "JSR250" })
   public void allAnnotationsWhenAdviceBeforeOffsetPostAuthorizeThenReturnsFilteredList() {
-    this.spring.register(ReturnBeforeOffsetPostAuthorizeConfig.class).autowire();
+    this.infra.register(ReturnBeforeOffsetPostAuthorizeConfig.class).autowire();
     List<String> list = Arrays.asList("DropOnPreFilter", "DropOnPreAuthorize", "DropOnPostAuthorize",
             "DropOnPostFilter", "DoNotDrop");
     List<String> filtered = this.methodSecurityService.allAnnotations(new ArrayList<>(list));
@@ -686,7 +686,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser(roles = { "SECURED", "JSR250" })
   public void allAnnotationsWhenAdviceBeforeOffsetPostFilterThenReturnsFilteredList() {
-    this.spring.register(ReturnBeforeOffsetPostFilterConfig.class).autowire();
+    this.infra.register(ReturnBeforeOffsetPostFilterConfig.class).autowire();
     List<String> list = Arrays.asList("DropOnPreFilter", "DropOnPreAuthorize", "DropOnPostAuthorize",
             "DropOnPostFilter", "DoNotDrop");
     List<String> filtered = this.methodSecurityService.allAnnotations(new ArrayList<>(list));
@@ -697,7 +697,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser(roles = { "SECURED", "JSR250" })
   public void allAnnotationsWhenAdviceAfterAllOffsetThenReturnsFilteredList() {
-    this.spring.register(ReturnAfterAllOffsetConfig.class).autowire();
+    this.infra.register(ReturnAfterAllOffsetConfig.class).autowire();
     List<String> list = Arrays.asList("DropOnPreFilter", "DropOnPreAuthorize", "DropOnPostAuthorize",
             "DropOnPostFilter", "DoNotDrop");
     List<String> filtered = this.methodSecurityService.allAnnotations(new ArrayList<>(list));
@@ -709,8 +709,8 @@ public class PrePostMethodSecurityConfigurationTests {
   @ValueSource(classes = { MetaAnnotationPlaceholderConfig.class })
   @WithMockUser
   public void methodeWhenParameterizedPreAuthorizeMetaAnnotationThenPasses(Class<?> config) {
-    this.spring.register(config).autowire();
-    MetaAnnotationService service = this.spring.getContext().getBean(MetaAnnotationService.class);
+    this.infra.register(config).autowire();
+    MetaAnnotationService service = this.infra.getContext().getBean(MetaAnnotationService.class);
     assertThat(service.hasRole("USER")).isTrue();
   }
 
@@ -718,16 +718,16 @@ public class PrePostMethodSecurityConfigurationTests {
   @ValueSource(classes = { MetaAnnotationPlaceholderConfig.class })
   @WithMockUser
   public void methodRoleWhenPreAuthorizeMetaAnnotationHardcodedParameterThenPasses(Class<?> config) {
-    this.spring.register(config).autowire();
-    MetaAnnotationService service = this.spring.getContext().getBean(MetaAnnotationService.class);
+    this.infra.register(config).autowire();
+    MetaAnnotationService service = this.infra.getContext().getBean(MetaAnnotationService.class);
     assertThat(service.hasUserRole()).isTrue();
   }
 
   @ParameterizedTest
   @ValueSource(classes = { MetaAnnotationPlaceholderConfig.class })
   public void methodWhenParameterizedAnnotationThenFails(Class<?> config) {
-    this.spring.register(config).autowire();
-    MetaAnnotationService service = this.spring.getContext().getBean(MetaAnnotationService.class);
+    this.infra.register(config).autowire();
+    MetaAnnotationService service = this.infra.getContext().getBean(MetaAnnotationService.class);
     assertThatExceptionOfType(IllegalArgumentException.class)
             .isThrownBy(service::placeholdersOnlyResolvedByMetaAnnotations);
   }
@@ -736,8 +736,8 @@ public class PrePostMethodSecurityConfigurationTests {
   @ValueSource(classes = { MetaAnnotationPlaceholderConfig.class })
   @WithMockUser(authorities = "SCOPE_message:read")
   public void methodWhenMultiplePlaceholdersHasAuthorityThenPasses(Class<?> config) {
-    this.spring.register(config).autowire();
-    MetaAnnotationService service = this.spring.getContext().getBean(MetaAnnotationService.class);
+    this.infra.register(config).autowire();
+    MetaAnnotationService service = this.infra.getContext().getBean(MetaAnnotationService.class);
     assertThat(service.readMessage()).isEqualTo("message");
   }
 
@@ -745,8 +745,8 @@ public class PrePostMethodSecurityConfigurationTests {
   @ValueSource(classes = { MetaAnnotationPlaceholderConfig.class })
   @WithMockUser(roles = "ADMIN")
   public void methodWhenMultiplePlaceholdersHasRoleThenPasses(Class<?> config) {
-    this.spring.register(config).autowire();
-    MetaAnnotationService service = this.spring.getContext().getBean(MetaAnnotationService.class);
+    this.infra.register(config).autowire();
+    MetaAnnotationService service = this.infra.getContext().getBean(MetaAnnotationService.class);
     assertThat(service.readMessage()).isEqualTo("message");
   }
 
@@ -754,8 +754,8 @@ public class PrePostMethodSecurityConfigurationTests {
   @ValueSource(classes = { MetaAnnotationPlaceholderConfig.class })
   @WithMockUser
   public void methodWhenPostAuthorizeMetaAnnotationThenAuthorizes(Class<?> config) {
-    this.spring.register(config).autowire();
-    MetaAnnotationService service = this.spring.getContext().getBean(MetaAnnotationService.class);
+    this.infra.register(config).autowire();
+    MetaAnnotationService service = this.infra.getContext().getBean(MetaAnnotationService.class);
     service.startsWithDave("daveMatthews");
     assertThatExceptionOfType(AccessDeniedException.class)
             .isThrownBy(() -> service.startsWithDave("jenniferHarper"));
@@ -765,8 +765,8 @@ public class PrePostMethodSecurityConfigurationTests {
   @ValueSource(classes = { MetaAnnotationPlaceholderConfig.class })
   @WithMockUser
   public void methodWhenPreFilterMetaAnnotationThenFilters(Class<?> config) {
-    this.spring.register(config).autowire();
-    MetaAnnotationService service = this.spring.getContext().getBean(MetaAnnotationService.class);
+    this.infra.register(config).autowire();
+    MetaAnnotationService service = this.infra.getContext().getBean(MetaAnnotationService.class);
     assertThat(service.parametersContainDave(new ArrayList<>(List.of("dave", "carla", "vanessa", "paul"))))
             .containsExactly("dave");
   }
@@ -775,8 +775,8 @@ public class PrePostMethodSecurityConfigurationTests {
   @ValueSource(classes = { MetaAnnotationPlaceholderConfig.class })
   @WithMockUser
   public void methodWhenPostFilterMetaAnnotationThenFilters(Class<?> config) {
-    this.spring.register(config).autowire();
-    MetaAnnotationService service = this.spring.getContext().getBean(MetaAnnotationService.class);
+    this.infra.register(config).autowire();
+    MetaAnnotationService service = this.infra.getContext().getBean(MetaAnnotationService.class);
     assertThat(service.resultsContainDave(new ArrayList<>(List.of("dave", "carla", "vanessa", "paul"))))
             .containsExactly("dave");
   }
@@ -784,8 +784,8 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser(authorities = "airplane:read")
   public void findByIdWhenAuthorizedResultThenAuthorizes() {
-    this.spring.register(AuthorizeResultConfig.class).autowire();
-    FlightRepository flights = this.spring.getContext().getBean(FlightRepository.class);
+    this.infra.register(AuthorizeResultConfig.class).autowire();
+    FlightRepository flights = this.infra.getContext().getBean(FlightRepository.class);
     Flight flight = flights.findById("1");
     assertThatNoException().isThrownBy(flight::getAltitude);
     assertThatNoException().isThrownBy(flight::getSeats);
@@ -794,8 +794,8 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser(authorities = "seating:read")
   public void findByIdWhenUnauthorizedResultThenDenies() {
-    this.spring.register(AuthorizeResultConfig.class).autowire();
-    FlightRepository flights = this.spring.getContext().getBean(FlightRepository.class);
+    this.infra.register(AuthorizeResultConfig.class).autowire();
+    FlightRepository flights = this.infra.getContext().getBean(FlightRepository.class);
     Flight flight = flights.findById("1");
     assertThatNoException().isThrownBy(flight::getSeats);
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(flight::getAltitude);
@@ -804,8 +804,8 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser(authorities = "airplane:read")
   public void findByIdWhenAuthorizedResponseEntityThenAuthorizes() {
-    this.spring.register(AuthorizeResultConfig.class).autowire();
-    FlightRepository flights = this.spring.getContext().getBean(FlightRepository.class);
+    this.infra.register(AuthorizeResultConfig.class).autowire();
+    FlightRepository flights = this.infra.getContext().getBean(FlightRepository.class);
     Flight flight = flights.webFindById("1").getBody();
     assertThatNoException().isThrownBy(flight::getAltitude);
     assertThatNoException().isThrownBy(flight::getSeats);
@@ -815,8 +815,8 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser(authorities = "seating:read")
   public void findByIdWhenUnauthorizedResponseEntityThenDenies() {
-    this.spring.register(AuthorizeResultConfig.class).autowire();
-    FlightRepository flights = this.spring.getContext().getBean(FlightRepository.class);
+    this.infra.register(AuthorizeResultConfig.class).autowire();
+    FlightRepository flights = this.infra.getContext().getBean(FlightRepository.class);
     Flight flight = flights.webFindById("1").getBody();
     assertThatNoException().isThrownBy(flight::getSeats);
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(flight::getAltitude);
@@ -825,8 +825,8 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser(authorities = "airplane:read")
   public void findByIdWhenAuthorizedModelAndViewThenAuthorizes() {
-    this.spring.register(AuthorizeResultConfig.class).autowire();
-    FlightRepository flights = this.spring.getContext().getBean(FlightRepository.class);
+    this.infra.register(AuthorizeResultConfig.class).autowire();
+    FlightRepository flights = this.infra.getContext().getBean(FlightRepository.class);
     Flight flight = (Flight) flights.webViewFindById("1").getModel().get("flight");
     assertThatNoException().isThrownBy(flight::getAltitude);
     assertThatNoException().isThrownBy(flight::getSeats);
@@ -836,8 +836,8 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser(authorities = "seating:read")
   public void findByIdWhenUnauthorizedModelAndViewThenDenies() {
-    this.spring.register(AuthorizeResultConfig.class).autowire();
-    FlightRepository flights = this.spring.getContext().getBean(FlightRepository.class);
+    this.infra.register(AuthorizeResultConfig.class).autowire();
+    FlightRepository flights = this.infra.getContext().getBean(FlightRepository.class);
     Flight flight = (Flight) flights.webViewFindById("1").getModel().get("flight");
     assertThatNoException().isThrownBy(flight::getSeats);
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(flight::getAltitude);
@@ -847,8 +847,8 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser(authorities = "seating:read")
   public void findAllWhenUnauthorizedResultThenDenies() {
-    this.spring.register(AuthorizeResultConfig.class).autowire();
-    FlightRepository flights = this.spring.getContext().getBean(FlightRepository.class);
+    this.infra.register(AuthorizeResultConfig.class).autowire();
+    FlightRepository flights = this.infra.getContext().getBean(FlightRepository.class);
     flights.findAll().forEachRemaining((flight) -> {
       assertThatNoException().isThrownBy(flight::getSeats);
       assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(flight::getAltitude);
@@ -857,16 +857,16 @@ public class PrePostMethodSecurityConfigurationTests {
 
   @Test
   public void removeWhenAuthorizedResultThenRemoves() {
-    this.spring.register(AuthorizeResultConfig.class).autowire();
-    FlightRepository flights = this.spring.getContext().getBean(FlightRepository.class);
+    this.infra.register(AuthorizeResultConfig.class).autowire();
+    FlightRepository flights = this.infra.getContext().getBean(FlightRepository.class);
     flights.remove("1");
   }
 
   @Test
   @WithMockUser(authorities = "airplane:read")
   public void findAllWhenPostFilterThenFilters() {
-    this.spring.register(AuthorizeResultConfig.class).autowire();
-    FlightRepository flights = this.spring.getContext().getBean(FlightRepository.class);
+    this.infra.register(AuthorizeResultConfig.class).autowire();
+    FlightRepository flights = this.infra.getContext().getBean(FlightRepository.class);
     flights.findAll()
             .forEachRemaining((flight) -> assertThat(flight.getPassengers()).extracting(Passenger::getName)
                     .doesNotContain("Kevin Mitnick"));
@@ -875,8 +875,8 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser(authorities = "airplane:read")
   public void findAllWhenPreFilterThenFilters() {
-    this.spring.register(AuthorizeResultConfig.class).autowire();
-    FlightRepository flights = this.spring.getContext().getBean(FlightRepository.class);
+    this.infra.register(AuthorizeResultConfig.class).autowire();
+    FlightRepository flights = this.infra.getContext().getBean(FlightRepository.class);
     flights.findAll().forEachRemaining((flight) -> {
       flight.board(new ArrayList<>(List.of("John")));
       assertThat(flight.getPassengers()).extracting(Passenger::getName).doesNotContain("John");
@@ -888,8 +888,8 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser(authorities = "seating:read")
   public void findAllWhenNestedPreAuthorizeThenAuthorizes() {
-    this.spring.register(AuthorizeResultConfig.class).autowire();
-    FlightRepository flights = this.spring.getContext().getBean(FlightRepository.class);
+    this.infra.register(AuthorizeResultConfig.class).autowire();
+    FlightRepository flights = this.infra.getContext().getBean(FlightRepository.class);
     flights.findAll().forEachRemaining((flight) -> {
       List<Passenger> passengers = flight.getPassengers();
       passengers.forEach((passenger) -> assertThatExceptionOfType(AccessDeniedException.class)
@@ -900,11 +900,11 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser
   void getCardNumberWhenPostAuthorizeAndNotAdminThenReturnMasked() {
-    this.spring
+    this.infra
             .register(MethodSecurityServiceEnabledConfig.class,
                     MethodSecurityService.CardNumberMaskingPostProcessor.class)
             .autowire();
-    MethodSecurityService service = this.spring.getContext().getBean(MethodSecurityService.class);
+    MethodSecurityService service = this.infra.getContext().getBean(MethodSecurityService.class);
     String cardNumber = service.postAuthorizeGetCardNumberIfAdmin("4444-3333-2222-1111");
     assertThat(cardNumber).isEqualTo("****-****-****-1111");
   }
@@ -912,9 +912,9 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser
   void getCardNumberWhenPreAuthorizeAndNotAdminThenReturnMasked() {
-    this.spring.register(MethodSecurityServiceEnabledConfig.class, MethodSecurityService.StarMaskingHandler.class)
+    this.infra.register(MethodSecurityServiceEnabledConfig.class, MethodSecurityService.StarMaskingHandler.class)
             .autowire();
-    MethodSecurityService service = this.spring.getContext().getBean(MethodSecurityService.class);
+    MethodSecurityService service = this.infra.getContext().getBean(MethodSecurityService.class);
     String cardNumber = service.preAuthorizeGetCardNumberIfAdmin("4444-3333-2222-1111");
     assertThat(cardNumber).isEqualTo("***");
   }
@@ -922,11 +922,11 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser
   void getCardNumberWhenPreAuthorizeAndNotAdminAndChildHandlerThenResolveCorrectHandlerAndReturnMasked() {
-    this.spring
+    this.infra
             .register(MethodSecurityServiceEnabledConfig.class, MethodSecurityService.StarMaskingHandler.class,
                     MethodSecurityService.StartMaskingHandlerChild.class)
             .autowire();
-    MethodSecurityService service = this.spring.getContext().getBean(MethodSecurityService.class);
+    MethodSecurityService service = this.infra.getContext().getBean(MethodSecurityService.class);
     String cardNumber = service.preAuthorizeWithHandlerChildGetCardNumberIfAdmin("4444-3333-2222-1111");
     assertThat(cardNumber).isEqualTo("***-child");
   }
@@ -934,29 +934,29 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser(roles = "ADMIN")
   void preAuthorizeWhenHandlerAndAccessDeniedNotThrownFromPreAuthorizeThenHandled() {
-    this.spring.register(MethodSecurityServiceEnabledConfig.class, MethodSecurityService.StarMaskingHandler.class)
+    this.infra.register(MethodSecurityServiceEnabledConfig.class, MethodSecurityService.StarMaskingHandler.class)
             .autowire();
-    MethodSecurityService service = this.spring.getContext().getBean(MethodSecurityService.class);
+    MethodSecurityService service = this.infra.getContext().getBean(MethodSecurityService.class);
     assertThat(service.preAuthorizeThrowAccessDeniedManually()).isEqualTo("***");
   }
 
   @Test
   @WithMockUser(roles = "ADMIN")
   void postAuthorizeWhenHandlerAndAccessDeniedNotThrownFromPostAuthorizeThenHandled() {
-    this.spring
+    this.infra
             .register(MethodSecurityServiceEnabledConfig.class, MethodSecurityService.PostMaskingPostProcessor.class)
             .autowire();
-    MethodSecurityService service = this.spring.getContext().getBean(MethodSecurityService.class);
+    MethodSecurityService service = this.infra.getContext().getBean(MethodSecurityService.class);
     assertThat(service.postAuthorizeThrowAccessDeniedManually()).isEqualTo("***");
   }
 
   @Test
   @WithMockUser
   void preAuthorizeWhenDeniedAndHandlerWithCustomAnnotationThenHandlerCanUseMaskFromOtherAnnotation() {
-    this.spring
+    this.infra
             .register(MethodSecurityServiceEnabledConfig.class, MethodSecurityService.MaskAnnotationHandler.class)
             .autowire();
-    MethodSecurityService service = this.spring.getContext().getBean(MethodSecurityService.class);
+    MethodSecurityService service = this.infra.getContext().getBean(MethodSecurityService.class);
     String result = service.preAuthorizeDeniedMethodWithMaskAnnotation();
     assertThat(result).isEqualTo("methodmask");
   }
@@ -964,10 +964,10 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser
   void preAuthorizeWhenDeniedAndHandlerWithCustomAnnotationInClassThenHandlerCanUseMaskFromOtherAnnotation() {
-    this.spring
+    this.infra
             .register(MethodSecurityServiceEnabledConfig.class, MethodSecurityService.MaskAnnotationHandler.class)
             .autowire();
-    MethodSecurityService service = this.spring.getContext().getBean(MethodSecurityService.class);
+    MethodSecurityService service = this.infra.getContext().getBean(MethodSecurityService.class);
     String result = service.preAuthorizeDeniedMethodWithNoMaskAnnotation();
     assertThat(result).isEqualTo("classmask");
   }
@@ -975,10 +975,10 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser
   void postAuthorizeWhenDeniedAndHandlerWithCustomAnnotationThenHandlerCanUseMaskFromOtherAnnotation() {
-    this.spring
+    this.infra
             .register(MethodSecurityServiceEnabledConfig.class, MethodSecurityService.MaskAnnotationPostProcessor.class)
             .autowire();
-    MethodSecurityService service = this.spring.getContext().getBean(MethodSecurityService.class);
+    MethodSecurityService service = this.infra.getContext().getBean(MethodSecurityService.class);
     String result = service.postAuthorizeDeniedMethodWithMaskAnnotation();
     assertThat(result).isEqualTo("methodmask");
   }
@@ -986,10 +986,10 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser
   void postAuthorizeWhenDeniedAndHandlerWithCustomAnnotationInClassThenHandlerCanUseMaskFromOtherAnnotation() {
-    this.spring
+    this.infra
             .register(MethodSecurityServiceEnabledConfig.class, MethodSecurityService.MaskAnnotationPostProcessor.class)
             .autowire();
-    MethodSecurityService service = this.spring.getContext().getBean(MethodSecurityService.class);
+    MethodSecurityService service = this.infra.getContext().getBean(MethodSecurityService.class);
     String result = service.postAuthorizeDeniedMethodWithNoMaskAnnotation();
     assertThat(result).isEqualTo("classmask");
   }
@@ -997,11 +997,11 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser
   void postAuthorizeWhenDeniedAndHandlerWithCustomAnnotationUsingBeanThenHandlerCanUseMaskFromOtherAnnotation() {
-    this.spring
+    this.infra
             .register(MethodSecurityServiceEnabledConfig.class, MethodSecurityService.MaskAnnotationPostProcessor.class,
                     MyMasker.class)
             .autowire();
-    MethodSecurityService service = this.spring.getContext().getBean(MethodSecurityService.class);
+    MethodSecurityService service = this.infra.getContext().getBean(MethodSecurityService.class);
     String result = service.postAuthorizeWithMaskAnnotationUsingBean();
     assertThat(result).isEqualTo("ok-masked");
   }
@@ -1009,11 +1009,11 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser(roles = "ADMIN")
   void postAuthorizeWhenAllowedAndHandlerWithCustomAnnotationUsingBeanThenInvokeMethodNormally() {
-    this.spring
+    this.infra
             .register(MethodSecurityServiceEnabledConfig.class, MethodSecurityService.MaskAnnotationPostProcessor.class,
                     MyMasker.class)
             .autowire();
-    MethodSecurityService service = this.spring.getContext().getBean(MethodSecurityService.class);
+    MethodSecurityService service = this.infra.getContext().getBean(MethodSecurityService.class);
     String result = service.postAuthorizeWithMaskAnnotationUsingBean();
     assertThat(result).isEqualTo("ok");
   }
@@ -1021,11 +1021,11 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser
   void preAuthorizeWhenDeniedAndHandlerWithCustomAnnotationUsingBeanThenHandlerCanUseMaskFromOtherAnnotation() {
-    this.spring
+    this.infra
             .register(MethodSecurityServiceEnabledConfig.class, MethodSecurityService.MaskAnnotationHandler.class,
                     MyMasker.class)
             .autowire();
-    MethodSecurityService service = this.spring.getContext().getBean(MethodSecurityService.class);
+    MethodSecurityService service = this.infra.getContext().getBean(MethodSecurityService.class);
     String result = service.preAuthorizeWithMaskAnnotationUsingBean();
     assertThat(result).isEqualTo("mask");
   }
@@ -1033,11 +1033,11 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser(roles = "ADMIN")
   void preAuthorizeWhenAllowedAndHandlerWithCustomAnnotationUsingBeanThenInvokeMethodNormally() {
-    this.spring
+    this.infra
             .register(MethodSecurityServiceEnabledConfig.class, MethodSecurityService.MaskAnnotationHandler.class,
                     MyMasker.class)
             .autowire();
-    MethodSecurityService service = this.spring.getContext().getBean(MethodSecurityService.class);
+    MethodSecurityService service = this.infra.getContext().getBean(MethodSecurityService.class);
     String result = service.preAuthorizeWithMaskAnnotationUsingBean();
     assertThat(result).isEqualTo("ok");
   }
@@ -1045,11 +1045,11 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser
   void getUserWhenAuthorizedAndUserEmailIsProtectedAndNotAuthorizedThenReturnEmailMasked() {
-    this.spring
+    this.infra
             .register(MethodSecurityServiceEnabledConfig.class,
                     UserRecordWithEmailProtected.EmailMaskingPostProcessor.class)
             .autowire();
-    MethodSecurityService service = this.spring.getContext().getBean(MethodSecurityService.class);
+    MethodSecurityService service = this.infra.getContext().getBean(MethodSecurityService.class);
     UserRecordWithEmailProtected user = service.getUserRecordWithEmailProtected();
     assertThat(user.email()).isEqualTo("use******@example.com");
     assertThat(user.name()).isEqualTo("username");
@@ -1058,10 +1058,10 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser
   void getUserWhenNotAuthorizedAndHandlerFallbackValueThenReturnFallbackValue() {
-    this.spring
+    this.infra
             .register(MethodSecurityServiceEnabledConfig.class, MethodSecurityService.UserFallbackDeniedHandler.class)
             .autowire();
-    MethodSecurityService service = this.spring.getContext().getBean(MethodSecurityService.class);
+    MethodSecurityService service = this.infra.getContext().getBean(MethodSecurityService.class);
     UserRecordWithEmailProtected user = service.getUserWithFallbackWhenUnauthorized();
     assertThat(user.email()).isEqualTo("Protected");
     assertThat(user.name()).isEqualTo("Protected");
@@ -1070,9 +1070,9 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser
   void getUserWhenNotAuthorizedThenHandlerUsesCustomAuthorizationDecision() {
-    this.spring.register(MethodSecurityServiceConfig.class, CustomResultConfig.class).autowire();
-    MethodSecurityService service = this.spring.getContext().getBean(MethodSecurityService.class);
-    MethodAuthorizationDeniedHandler handler = this.spring.getContext()
+    this.infra.register(MethodSecurityServiceConfig.class, CustomResultConfig.class).autowire();
+    MethodSecurityService service = this.infra.getContext().getBean(MethodSecurityService.class);
+    MethodAuthorizationDeniedHandler handler = this.infra.getContext()
             .getBean(MethodAuthorizationDeniedHandler.class);
     assertThat(service.checkCustomResult(false)).isNull();
     verify(handler).handleDeniedInvocation(any(), any(Authz.AuthzResult.class));
@@ -1086,18 +1086,18 @@ public class PrePostMethodSecurityConfigurationTests {
   // gh-15352
   @Test
   void annotationsInChildClassesDoNotAffectSuperclasses() {
-    this.spring.register(AbstractClassConfig.class).autowire();
-    this.spring.getContext().getBean(ClassInheritingAbstractClassWithNoAnnotations.class).method();
+    this.infra.register(AbstractClassConfig.class).autowire();
+    this.infra.getContext().getBean(ClassInheritingAbstractClassWithNoAnnotations.class).method();
   }
 
   // gh-15592
   @Test
   void autowireWhenDefaultsThenCreatesExactlyOneAdvisorPerAnnotation() {
-    this.spring.register(MethodSecurityServiceConfig.class).autowire();
-    AuthorizationAdvisorProxyFactory proxyFactory = this.spring.getContext()
+    this.infra.register(MethodSecurityServiceConfig.class).autowire();
+    AuthorizationAdvisorProxyFactory proxyFactory = this.infra.getContext()
             .getBean(AuthorizationAdvisorProxyFactory.class);
     assertThat(proxyFactory).hasSize(5);
-    assertThat(this.spring.getContext().getBeanNamesForType(AuthorizationAdvisor.class)).hasSize(5)
+    assertThat(this.infra.getContext().getBeanNamesForType(AuthorizationAdvisor.class)).hasSize(5)
             .containsExactlyInAnyOrder("preFilterAuthorizationMethodInterceptor",
                     "preAuthorizeAuthorizationMethodInterceptor", "postAuthorizeAuthorizationMethodInterceptor",
                     "postFilterAuthorizationMethodInterceptor", "authorizeReturnObjectMethodInterceptor");
@@ -1106,11 +1106,11 @@ public class PrePostMethodSecurityConfigurationTests {
   // gh-15592
   @Test
   void autowireWhenAspectJAutoProxyAndFactoryBeanThenExactlyOneAdvisorPerAnnotation() {
-    this.spring.register(AspectJAwareAutoProxyAndFactoryBeansConfig.class).autowire();
-    AuthorizationAdvisorProxyFactory proxyFactory = this.spring.getContext()
+    this.infra.register(AspectJAwareAutoProxyAndFactoryBeansConfig.class).autowire();
+    AuthorizationAdvisorProxyFactory proxyFactory = this.infra.getContext()
             .getBean(AuthorizationAdvisorProxyFactory.class);
     assertThat(proxyFactory).hasSize(5);
-    assertThat(this.spring.getContext().getBeanNamesForType(AuthorizationAdvisor.class)).hasSize(5)
+    assertThat(this.infra.getContext().getBeanNamesForType(AuthorizationAdvisor.class)).hasSize(5)
             .containsExactlyInAnyOrder("preFilterAuthorizationMethodInterceptor",
                     "preAuthorizeAuthorizationMethodInterceptor", "postAuthorizeAuthorizationMethodInterceptor",
                     "postFilterAuthorizationMethodInterceptor", "authorizeReturnObjectMethodInterceptor");
@@ -1120,9 +1120,9 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser(roles = "ADMIN")
   public void adviseWhenPrePostEnabledThenEachInterceptorRunsExactlyOnce() {
-    this.spring.register(MethodSecurityServiceConfig.class, CustomMethodSecurityExpressionHandlerConfig.class)
+    this.infra.register(MethodSecurityServiceConfig.class, CustomMethodSecurityExpressionHandlerConfig.class)
             .autowire();
-    MethodSecurityExpressionHandler expressionHandler = this.spring.getContext()
+    MethodSecurityExpressionHandler expressionHandler = this.infra.getContext()
             .getBean(MethodSecurityExpressionHandler.class);
     this.methodSecurityService.manyAnnotations(new ArrayList<>(Arrays.asList("harold", "jonathan", "tim", "bo")));
     verify(expressionHandler, times(4)).createEvaluationContext(any(Supplier.class), any());
@@ -1132,17 +1132,17 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser(roles = "uid")
   public void methodWhenMetaAnnotationPropertiesHasClassProperties() {
-    this.spring.register(MetaAnnotationPlaceholderConfig.class).autowire();
-    MetaAnnotationService service = this.spring.getContext().getBean(MetaAnnotationService.class);
+    this.infra.register(MetaAnnotationPlaceholderConfig.class).autowire();
+    MetaAnnotationService service = this.infra.getContext().getBean(MetaAnnotationService.class);
     assertThat(service.getIdPath("uid")).isEqualTo("uid");
   }
 
   @Test
   @WithMockUser
   public void prePostMethodWhenObservationRegistryThenObserved() {
-    this.spring.register(MethodSecurityServiceEnabledConfig.class, ObservationRegistryConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceEnabledConfig.class, ObservationRegistryConfig.class).autowire();
     this.methodSecurityService.preAuthorizePermitAll();
-    ObservationHandler<?> handler = this.spring.getContext().getBean(ObservationHandler.class);
+    ObservationHandler<?> handler = this.infra.getContext().getBean(ObservationHandler.class);
     verify(handler).onStart(any());
     verify(handler).onStop(any());
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(this.methodSecurityService::preAuthorize);
@@ -1152,9 +1152,9 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser
   public void securedMethodWhenObservationRegistryThenObserved() {
-    this.spring.register(MethodSecurityServiceEnabledConfig.class, ObservationRegistryConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceEnabledConfig.class, ObservationRegistryConfig.class).autowire();
     this.methodSecurityService.securedUser();
-    ObservationHandler<?> handler = this.spring.getContext().getBean(ObservationHandler.class);
+    ObservationHandler<?> handler = this.infra.getContext().getBean(ObservationHandler.class);
     verify(handler).onStart(any());
     verify(handler).onStop(any());
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(this.methodSecurityService::secured);
@@ -1164,9 +1164,9 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser
   public void jsr250MethodWhenObservationRegistryThenObserved() {
-    this.spring.register(MethodSecurityServiceEnabledConfig.class, ObservationRegistryConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceEnabledConfig.class, ObservationRegistryConfig.class).autowire();
     this.methodSecurityService.jsr250RolesAllowedUser();
-    ObservationHandler<?> handler = this.spring.getContext().getBean(ObservationHandler.class);
+    ObservationHandler<?> handler = this.infra.getContext().getBean(ObservationHandler.class);
     verify(handler).onStart(any());
     verify(handler).onStop(any());
     assertThatExceptionOfType(AccessDeniedException.class)
@@ -1177,12 +1177,12 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser
   public void prePostMethodWhenExcludeAuthorizationObservationsThenUnobserved() {
-    this.spring
+    this.infra
             .register(MethodSecurityServiceEnabledConfig.class, ObservationRegistryConfig.class,
                     SelectableObservationsConfig.class)
             .autowire();
     this.methodSecurityService.preAuthorizePermitAll();
-    ObservationHandler<?> handler = this.spring.getContext().getBean(ObservationHandler.class);
+    ObservationHandler<?> handler = this.infra.getContext().getBean(ObservationHandler.class);
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(this.methodSecurityService::preAuthorize);
     verifyNoInteractions(handler);
   }
@@ -1190,43 +1190,43 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   @WithMockUser
   public void securedMethodWhenExcludeAuthorizationObservationsThenUnobserved() {
-    this.spring
+    this.infra
             .register(MethodSecurityServiceEnabledConfig.class, ObservationRegistryConfig.class,
                     SelectableObservationsConfig.class)
             .autowire();
     this.methodSecurityService.securedUser();
-    ObservationHandler<?> handler = this.spring.getContext().getBean(ObservationHandler.class);
+    ObservationHandler<?> handler = this.infra.getContext().getBean(ObservationHandler.class);
     verifyNoInteractions(handler);
   }
 
   @Test
   @WithMockUser
   public void jsr250MethodWhenExcludeAuthorizationObservationsThenUnobserved() {
-    this.spring
+    this.infra
             .register(MethodSecurityServiceEnabledConfig.class, ObservationRegistryConfig.class,
                     SelectableObservationsConfig.class)
             .autowire();
     this.methodSecurityService.jsr250RolesAllowedUser();
-    ObservationHandler<?> handler = this.spring.getContext().getBean(ObservationHandler.class);
+    ObservationHandler<?> handler = this.infra.getContext().getBean(ObservationHandler.class);
     verifyNoInteractions(handler);
   }
 
   @Test
   @WithMockUser
   public void preAuthorizeWhenDenyAllThenPublishesParameterizedAuthorizationDeniedEvent() {
-    this.spring
+    this.infra
             .register(MethodSecurityServiceConfig.class, EventPublisherConfig.class, AuthorizationDeniedListener.class)
             .autowire();
     assertThatExceptionOfType(AccessDeniedException.class)
             .isThrownBy(() -> this.methodSecurityService.preAuthorize());
-    assertThat(this.spring.getContext().getBean(AuthorizationDeniedListener.class).invocations).isEqualTo(1);
+    assertThat(this.infra.getContext().getBean(AuthorizationDeniedListener.class).invocations).isEqualTo(1);
   }
 
   // gh-16819
   @Test
   void autowireWhenDefaultsThenAdvisorAnnotationsAreSorted() {
-    this.spring.register(MethodSecurityServiceConfig.class).autowire();
-    AuthorizationAdvisorProxyFactory proxyFactory = this.spring.getContext()
+    this.infra.register(MethodSecurityServiceConfig.class).autowire();
+    AuthorizationAdvisorProxyFactory proxyFactory = this.infra.getContext()
             .getBean(AuthorizationAdvisorProxyFactory.class);
     AnnotationAwareOrderComparator comparator = AnnotationAwareOrderComparator.INSTANCE;
     AuthorizationAdvisor previous = null;
@@ -1239,7 +1239,7 @@ public class PrePostMethodSecurityConfigurationTests {
 
   @Test
   void getWhenPostAuthorizeAuthenticationNameMatchesThenRespondsWithOk() throws Exception {
-    this.spring.register(WebMvcMethodSecurityConfig.class, BasicController.class).autowire();
+    this.infra.register(WebMvcMethodSecurityConfig.class, BasicController.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder requestWithUser = get("/authorized-person")
 				.param("name", "rob")
@@ -1250,7 +1250,7 @@ public class PrePostMethodSecurityConfigurationTests {
 
   @Test
   void getWhenPostAuthorizeAuthenticationNameNotMatchThenRespondsWithForbidden() throws Exception {
-    this.spring.register(WebMvcMethodSecurityConfig.class, BasicController.class).autowire();
+    this.infra.register(WebMvcMethodSecurityConfig.class, BasicController.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder requestWithUser = get("/authorized-person")
 				.param("name", "john")
@@ -1262,7 +1262,7 @@ public class PrePostMethodSecurityConfigurationTests {
   // gh-17761
   @Test
   void getWhenPostAuthorizeAuthenticationNameNotMatchThenNoExceptionExposedInRequest() throws Exception {
-    this.spring.register(WebMvcMethodSecurityConfig.class, BasicController.class).autowire();
+    this.infra.register(WebMvcMethodSecurityConfig.class, BasicController.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder requestWithUser = get("/authorized-person")
 				.param("name", "john")
@@ -1274,7 +1274,7 @@ public class PrePostMethodSecurityConfigurationTests {
 
   @Test
   void getWhenPostAuthorizeWithinServiceAuthenticationNameMatchesThenRespondsWithOk() throws Exception {
-    this.spring.register(WebMvcMethodSecurityConfig.class, BasicController.class, BasicService.class).autowire();
+    this.infra.register(WebMvcMethodSecurityConfig.class, BasicController.class, BasicService.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder requestWithUser = get("/greetings/authorized-person")
 				.param("name", "rob")
@@ -1287,7 +1287,7 @@ public class PrePostMethodSecurityConfigurationTests {
   @Test
   void getWhenPostAuthorizeWithinServiceAuthenticationNameNotMatchThenCustomHandlerRespondsWithForbidden()
           throws Exception {
-    this.spring
+    this.infra
             .register(WebMvcMethodSecurityConfig.class, BasicController.class, BasicService.class,
                     BasicControllerAdvice.class)
             .autowire();
@@ -1304,7 +1304,7 @@ public class PrePostMethodSecurityConfigurationTests {
 
   @Test
   void getWhenPostAuthorizeAuthenticationNameNotMatchThenCustomHandlerRespondsWithForbidden() throws Exception {
-    this.spring
+    this.infra
             .register(WebMvcMethodSecurityConfig.class, BasicController.class, BasicService.class,
                     BasicControllerAdvice.class)
             .autowire();
@@ -1321,7 +1321,7 @@ public class PrePostMethodSecurityConfigurationTests {
 
   @Test
   void getWhenCustomAdvisorAuthenticationNameMatchesThenRespondsWithOk() throws Exception {
-    this.spring.register(WebMvcMethodSecurityCustomAdvisorConfig.class, BasicController.class).autowire();
+    this.infra.register(WebMvcMethodSecurityCustomAdvisorConfig.class, BasicController.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder requestWithUser = get("/authorized-person")
 				.param("name", "rob")
@@ -1332,7 +1332,7 @@ public class PrePostMethodSecurityConfigurationTests {
 
   @Test
   void getWhenCustomAdvisorAuthenticationNameNotMatchThenRespondsWithForbidden() throws Exception {
-    this.spring.register(WebMvcMethodSecurityCustomAdvisorConfig.class, BasicController.class).autowire();
+    this.infra.register(WebMvcMethodSecurityCustomAdvisorConfig.class, BasicController.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder requestWithUser = get("/authorized-person")
 				.param("name", "john")
@@ -1343,8 +1343,8 @@ public class PrePostMethodSecurityConfigurationTests {
 
   @Test
   void checkCustomManagerWhenInvokedThenUsesBeanToAuthorize() {
-    this.spring.register(MethodSecurityServiceConfig.class).autowire();
-    MethodSecurityService service = this.spring.getContext().getBean(MethodSecurityService.class);
+    this.infra.register(MethodSecurityServiceConfig.class).autowire();
+    MethodSecurityService service = this.infra.getContext().getBean(MethodSecurityService.class);
     service.checkCustomManager(2);
     assertThatExceptionOfType(AuthorizationDeniedException.class).isThrownBy(() -> service.checkCustomManager(1));
   }

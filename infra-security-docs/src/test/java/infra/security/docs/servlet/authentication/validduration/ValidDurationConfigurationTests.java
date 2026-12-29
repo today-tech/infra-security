@@ -51,14 +51,14 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 @TestExecutionListeners(WithSecurityContextTestExecutionListener.class)
 public class ValidDurationConfigurationTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	MockMvc mockMvc;
 
 	@Test
 	void adminWhenExpiredThenRequired() throws Exception {
-		this.spring.register(
+		this.infra.register(
 				ValidDurationConfiguration.class, Http200Controller.class).autowire();
 		// @formatter:off
 		this.mockMvc.perform(get("/admin/").with(admin(Duration.ofMinutes(31))))
@@ -69,7 +69,7 @@ public class ValidDurationConfigurationTests {
 
 	@Test
 	void adminWhenNotExpiredThenOk() throws Exception {
-		this.spring.register(
+		this.infra.register(
 				ValidDurationConfiguration.class, Http200Controller.class).autowire();
 		// @formatter:off
 		this.mockMvc.perform(get("/admin/").with(admin(Duration.ofMinutes(29))))
@@ -79,7 +79,7 @@ public class ValidDurationConfigurationTests {
 
 	@Test
 	void settingsWhenExpiredThenRequired() throws Exception {
-		this.spring.register(
+		this.infra.register(
 				ValidDurationConfiguration.class, Http200Controller.class).autowire();
 		// @formatter:off
 		this.mockMvc.perform(get("/user/settings").with(user(Duration.ofMinutes(61))))
@@ -90,7 +90,7 @@ public class ValidDurationConfigurationTests {
 
 	@Test
 	void settingsWhenNotExpiredThenOk() throws Exception {
-		this.spring.register(
+		this.infra.register(
 				ValidDurationConfiguration.class, Http200Controller.class).autowire();
 		// @formatter:off
 		this.mockMvc.perform(get("/user/settings").with(user(Duration.ofMinutes(59))))

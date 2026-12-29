@@ -55,7 +55,7 @@ import static org.mockito.Mockito.verify;
 @ExtendWith(InfraTestContextExtension.class)
 public class EnableWebSecurityTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   private MockMvc mockMvc;
@@ -63,7 +63,7 @@ public class EnableWebSecurityTests {
   @Test
   public void loadConfigWhenChildConfigExtendsSecurityConfigThenSecurityConfigInherited() throws Exception {
     Appender<ILoggingEvent> appender = mockAppenderFor("Security Debugger");
-    this.spring.register(ChildSecurityConfig.class).autowire();
+    this.infra.register(ChildSecurityConfig.class).autowire();
     this.mockMvc.perform(get("/"));
     verify(appender, atLeastOnce()).doAppend(any(ILoggingEvent.class));
   }
@@ -79,36 +79,36 @@ public class EnableWebSecurityTests {
   // gh-14370
   @Test
   public void loadConfigWhenEnableWebMvcDebugConfigThenContextIsBuilt() {
-    assertThatNoException().isThrownBy(() -> this.spring.register(EnableWebMvcDebugConfig.class).autowire());
+    assertThatNoException().isThrownBy(() -> this.infra.register(EnableWebMvcDebugConfig.class).autowire());
   }
 
   @Test
   public void configureWhenEnableWebMvcThenAuthenticationPrincipalResolvable() throws Exception {
-    this.spring.register(AuthenticationPrincipalConfig.class).autowire();
+    this.infra.register(AuthenticationPrincipalConfig.class).autowire();
     this.mockMvc.perform(get("/").with(authentication(new TestingAuthenticationToken("user1", "password"))))
             .andExpect(content().string("user1"));
   }
 
   @Test
   public void securityFilterChainWhenEnableWebMvcThenAuthenticationPrincipalResolvable() throws Exception {
-    this.spring.register(SecurityFilterChainAuthenticationPrincipalConfig.class).autowire();
+    this.infra.register(SecurityFilterChainAuthenticationPrincipalConfig.class).autowire();
     this.mockMvc.perform(get("/").with(authentication(new TestingAuthenticationToken("user1", "password"))))
             .andExpect(content().string("user1"));
   }
 
   @Test
   public void enableWebSecurityWhenNoConfigurationAnnotationThenBeanProxyingEnabled() {
-    this.spring.register(BeanProxyEnabledByDefaultConfig.class).autowire();
-    Child childBean = this.spring.getContext().getBean(Child.class);
-    Parent parentBean = this.spring.getContext().getBean(Parent.class);
+    this.infra.register(BeanProxyEnabledByDefaultConfig.class).autowire();
+    Child childBean = this.infra.getContext().getBean(Child.class);
+    Parent parentBean = this.infra.getContext().getBean(Parent.class);
     assertThat(parentBean.getChild()).isSameAs(childBean);
   }
 
   @Test
   public void enableWebSecurityWhenProxyBeanMethodsFalseThenBeanProxyingDisabled() {
-    this.spring.register(BeanProxyDisabledConfig.class).autowire();
-    Child childBean = this.spring.getContext().getBean(Child.class);
-    Parent parentBean = this.spring.getContext().getBean(Parent.class);
+    this.infra.register(BeanProxyDisabledConfig.class).autowire();
+    Child childBean = this.infra.getContext().getBean(Child.class);
+    Parent parentBean = this.infra.getContext().getBean(Parent.class);
     assertThat(parentBean.getChild()).isNotSameAs(childBean);
   }
 

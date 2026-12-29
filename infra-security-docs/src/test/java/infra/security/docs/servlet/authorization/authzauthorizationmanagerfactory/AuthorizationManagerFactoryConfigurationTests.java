@@ -53,14 +53,14 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 @ExtendWith(InfraTestContextExtension.class)
 public class AuthorizationManagerFactoryConfigurationTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	MockMvc mockMvc;
 
 	@Test
 	void getAnonymousWhenCustomAnonymousClassThenOk() throws Exception {
-		this.spring.register(AuthorizationManagerFactoryConfiguration.class, SecurityConfiguration.class,
+		this.infra.register(AuthorizationManagerFactoryConfiguration.class, SecurityConfiguration.class,
 				TestController.class).autowire();
 		Authentication authentication = new Anonymous("anonymous");
 		// @formatter:off
@@ -72,7 +72,7 @@ public class AuthorizationManagerFactoryConfigurationTests {
 
 	@Test
 	void getAnonymousWhenAuthenticatedThenForbidden() throws Exception {
-		this.spring.register(AuthorizationManagerFactoryConfiguration.class, SecurityConfiguration.class,
+		this.infra.register(AuthorizationManagerFactoryConfiguration.class, SecurityConfiguration.class,
 				TestController.class).autowire();
 		Authentication authentication = new TestingAuthenticationToken("user", "", "role_user");
 		// @formatter:off
@@ -84,7 +84,7 @@ public class AuthorizationManagerFactoryConfigurationTests {
 
 	@Test
 	void getRememberMeWhenCustomRememberMeClassThenOk() throws Exception {
-		this.spring.register(AuthorizationManagerFactoryConfiguration.class, SecurityConfiguration.class,
+		this.infra.register(AuthorizationManagerFactoryConfiguration.class, SecurityConfiguration.class,
 				TestController.class).autowire();
 		Authentication authentication = new RememberMe("rememberMe");
 		// @formatter:off
@@ -96,7 +96,7 @@ public class AuthorizationManagerFactoryConfigurationTests {
 
 	@Test
 	void getRememberMeWhenAuthenticatedThenForbidden() throws Exception {
-		this.spring.register(AuthorizationManagerFactoryConfiguration.class, SecurityConfiguration.class,
+		this.infra.register(AuthorizationManagerFactoryConfiguration.class, SecurityConfiguration.class,
 				TestController.class).autowire();
 		Authentication authentication = new TestingAuthenticationToken("user", "", "role_user");
 		// @formatter:off
@@ -108,7 +108,7 @@ public class AuthorizationManagerFactoryConfigurationTests {
 
 	@Test
 	void getUserWhenCustomUserRoleThenOk() throws Exception {
-		this.spring.register(AuthorizationManagerFactoryConfiguration.class, SecurityConfiguration.class,
+		this.infra.register(AuthorizationManagerFactoryConfiguration.class, SecurityConfiguration.class,
 				TestController.class).autowire();
 		Authentication authentication = new TestingAuthenticationToken("user", "", "role_user");
 		// @formatter:off
@@ -120,7 +120,7 @@ public class AuthorizationManagerFactoryConfigurationTests {
 
 	@Test
 	void getUserWhenCustomAdminRoleThenOk() throws Exception {
-		this.spring.register(AuthorizationManagerFactoryConfiguration.class, SecurityConfiguration.class,
+		this.infra.register(AuthorizationManagerFactoryConfiguration.class, SecurityConfiguration.class,
 				TestController.class).autowire();
 		Authentication authentication = new TestingAuthenticationToken("admin", "", "role_admin");
 		// @formatter:off
@@ -132,7 +132,7 @@ public class AuthorizationManagerFactoryConfigurationTests {
 
 	@Test
 	void getPreAuthorizeWhenCustomUserRoleThenOk() throws Exception {
-		this.spring.register(AuthorizationManagerFactoryConfiguration.class, SecurityConfiguration.class,
+		this.infra.register(AuthorizationManagerFactoryConfiguration.class, SecurityConfiguration.class,
 				TestController.class).autowire();
 		Authentication authentication = new TestingAuthenticationToken("user", "", "role_user");
 		// @formatter:off
@@ -144,7 +144,7 @@ public class AuthorizationManagerFactoryConfigurationTests {
 
 	@Test
 	void getPreAuthorizeWhenCustomAdminRoleThenOk() throws Exception {
-		this.spring.register(AuthorizationManagerFactoryConfiguration.class, SecurityConfiguration.class,
+		this.infra.register(AuthorizationManagerFactoryConfiguration.class, SecurityConfiguration.class,
 				TestController.class).autowire();
 		Authentication authentication = new TestingAuthenticationToken("admin", "", "role_admin");
 		// @formatter:off
@@ -156,7 +156,7 @@ public class AuthorizationManagerFactoryConfigurationTests {
 
 	@Test
 	void getPreAuthorizeWhenOtherRoleThenForbidden() throws Exception {
-		this.spring.register(AuthorizationManagerFactoryConfiguration.class, SecurityConfiguration.class,
+		this.infra.register(AuthorizationManagerFactoryConfiguration.class, SecurityConfiguration.class,
 				TestController.class).autowire();
 		Authentication authentication = new TestingAuthenticationToken("other", "", "role_other");
 		// @formatter:off

@@ -112,7 +112,7 @@ public class OidcUserInfoTests {
 
   private static SecurityContextRepository securityContextRepository;
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   private MockMvc mvc;
@@ -166,7 +166,7 @@ public class OidcUserInfoTests {
 
   @Test
   public void requestWhenUserInfoRequestGetThenUserInfoResponse() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     OAuth2Authorization authorization = createAuthorization();
     this.authorizationService.save(authorization);
@@ -182,7 +182,7 @@ public class OidcUserInfoTests {
 
   @Test
   public void requestWhenUserInfoRequestPostThenUserInfoResponse() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     OAuth2Authorization authorization = createAuthorization();
     this.authorizationService.save(authorization);
@@ -198,7 +198,7 @@ public class OidcUserInfoTests {
 
   @Test
   public void requestWhenUserInfoRequestIncludesIssuerPathThenUserInfoResponse() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     OAuth2Authorization authorization = createAuthorization();
     this.authorizationService.save(authorization);
@@ -216,7 +216,7 @@ public class OidcUserInfoTests {
 
   @Test
   public void requestWhenUserInfoEndpointCustomizedThenUsed() throws Exception {
-    this.spring.register(CustomUserInfoConfiguration.class).autowire();
+    this.infra.register(CustomUserInfoConfiguration.class).autowire();
 
     OAuth2Authorization authorization = createAuthorization();
     this.authorizationService.save(authorization);
@@ -252,7 +252,7 @@ public class OidcUserInfoTests {
 
   @Test
   public void requestWhenUserInfoEndpointCustomizedWithAuthenticationProviderThenUsed() throws Exception {
-    this.spring.register(CustomUserInfoConfiguration.class).autowire();
+    this.infra.register(CustomUserInfoConfiguration.class).autowire();
 
     OAuth2Authorization authorization = createAuthorization();
     this.authorizationService.save(authorization);
@@ -279,7 +279,7 @@ public class OidcUserInfoTests {
 
   @Test
   public void requestWhenUserInfoEndpointCustomizedWithAuthenticationFailureHandlerThenUsed() throws Exception {
-    this.spring.register(CustomUserInfoConfiguration.class).autowire();
+    this.infra.register(CustomUserInfoConfiguration.class).autowire();
 
     given(userInfoMapper.apply(any())).willReturn(createUserInfo());
     willAnswer((invocation) -> {
@@ -304,7 +304,7 @@ public class OidcUserInfoTests {
   // gh-482
   @Test
   public void requestWhenUserInfoRequestThenBearerTokenAuthenticationNotPersisted() throws Exception {
-    this.spring.register(AuthorizationServerConfigurationWithSecurityContextRepository.class).autowire();
+    this.infra.register(AuthorizationServerConfigurationWithSecurityContextRepository.class).autowire();
 
     OAuth2Authorization authorization = createAuthorization();
     this.authorizationService.save(authorization);

@@ -70,7 +70,7 @@ import static org.mockito.Mockito.verify;
 @ExtendWith(InfraTestContextExtension.class)
 public class OneTimeTokenLoginConfigurerTests {
 
-  public InfraTestContext spring = new InfraTestContext(this);
+  public InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired(required = false)
   MockMvc mvc;
@@ -86,7 +86,7 @@ public class OneTimeTokenLoginConfigurerTests {
 
   @Test
   void oneTimeTokenWhenCorrectTokenThenCanAuthenticate() throws Exception {
-    this.spring.register(OneTimeTokenDefaultConfig.class).autowire();
+    this.infra.register(OneTimeTokenDefaultConfig.class).autowire();
     this.mvc.perform(post("/ott/generate").param("username", "user").with(csrf()))
         .andExpectAll(status().isFound(), redirectedUrl("/login/ott"));
 
@@ -99,7 +99,7 @@ public class OneTimeTokenLoginConfigurerTests {
   // gh-19128
   @Test
   void oneTimeTokenWhenBuilderBeanWithBasePathThenGenerateAndLoginUrlsIgnoreBasePath() throws Exception {
-    this.spring.register(OneTimeTokenBuilderBeanConfig.class).autowire();
+    this.infra.register(OneTimeTokenBuilderBeanConfig.class).autowire();
     this.mvc.perform(post("/ott/generate").param("username", "user").with(csrf()))
         .andExpectAll(status().isFound(), redirectedUrl("/login/ott"));
 
@@ -111,7 +111,7 @@ public class OneTimeTokenLoginConfigurerTests {
 
   @Test
   void oneTimeTokenWhenDifferentAuthenticationUrlsThenCanAuthenticate() throws Exception {
-    this.spring.register(OneTimeTokenDifferentUrlsConfig.class).autowire();
+    this.infra.register(OneTimeTokenDifferentUrlsConfig.class).autowire();
     this.mvc.perform(post("/generateurl").param("username", "user").with(csrf()))
         .andExpectAll(status().isFound(), redirectedUrl("/redirected"));
 
@@ -123,7 +123,7 @@ public class OneTimeTokenLoginConfigurerTests {
 
   @Test
   void oneTimeTokenWhenCorrectTokenUsedTwiceThenSecondTimeFails() throws Exception {
-    this.spring.register(OneTimeTokenDefaultConfig.class).autowire();
+    this.infra.register(OneTimeTokenDefaultConfig.class).autowire();
     this.mvc.perform(post("/ott/generate").param("username", "user").with(csrf()))
         .andExpectAll(status().isFound(), redirectedUrl("/login/ott"));
 
@@ -138,7 +138,7 @@ public class OneTimeTokenLoginConfigurerTests {
 
   @Test
   void oneTimeTokenWhenWrongTokenThenAuthenticationFail() throws Exception {
-    this.spring.register(OneTimeTokenDefaultConfig.class).autowire();
+    this.infra.register(OneTimeTokenDefaultConfig.class).autowire();
     this.mvc.perform(post("/ott/generate").param("username", "user").with(csrf()))
         .andExpectAll(status().isFound(), redirectedUrl("/login/ott"));
 
@@ -150,7 +150,7 @@ public class OneTimeTokenLoginConfigurerTests {
 
   @Test
   void oneTimeTokenWhenConfiguredThenServesCss() throws Exception {
-    this.spring.register(OneTimeTokenDefaultConfig.class).autowire();
+    this.infra.register(OneTimeTokenDefaultConfig.class).autowire();
     this.mvc.perform(get("/default-ui.css"))
         .andExpect(status().isOk())
         .andExpect(content().string(Matchers.containsString("body {")));
@@ -158,7 +158,7 @@ public class OneTimeTokenLoginConfigurerTests {
 
   @Test
   void oneTimeTokenWhenConfiguredThenRendersRequestTokenForm() throws Exception {
-    this.spring.register(OneTimeTokenDefaultConfig.class).autowire();
+    this.infra.register(OneTimeTokenDefaultConfig.class).autowire();
     CsrfToken csrfToken = new DefaultCsrfToken("X-CSRF-TOKEN", "_csrf", "BaseSpringSpec_CSRFTOKEN");
     String csrfAttributeName = HttpSessionCsrfTokenRepository.class.getName().concat(".CSRF_TOKEN");
     //@formatter:off
@@ -201,14 +201,14 @@ public class OneTimeTokenLoginConfigurerTests {
 
   @Test
   void oneTimeTokenWhenLoginPageConfiguredThenRedirects() throws Exception {
-    this.spring.register(OneTimeTokenLoginPageConfig.class).autowire();
+    this.infra.register(OneTimeTokenLoginPageConfig.class).autowire();
     this.mvc.perform(get("/login")).andExpect(status().isFound()).andExpect(redirectedUrl("/custom-login"));
   }
 
   @Test
   void oneTimeTokenWhenNoTokenGenerationSuccessHandlerThenException() {
     assertThatException()
-        .isThrownBy(() -> this.spring.register(OneTimeTokenNoGeneratedOttHandlerConfig.class).autowire())
+        .isThrownBy(() -> this.infra.register(OneTimeTokenNoGeneratedOttHandlerConfig.class).autowire())
         .havingRootCause()
         .isInstanceOf(IllegalStateException.class)
         .withMessage("""
@@ -219,7 +219,7 @@ public class OneTimeTokenLoginConfigurerTests {
 
   @Test
   void oneTimeTokenWhenCustomTokenExpirationTimeSetThenAuthenticate() throws Exception {
-    this.spring.register(OneTimeTokenConfigWithCustomImpls.class).autowire();
+    this.infra.register(OneTimeTokenConfigWithCustomImpls.class).autowire();
     GenerateOneTimeTokenRequest expectedGenerateRequest = new GenerateOneTimeTokenRequest("username-123",
         Duration.ofMinutes(10));
     OneTimeToken ott = new DefaultOneTimeToken("token-123", expectedGenerateRequest.getUsername(),
@@ -234,7 +234,7 @@ public class OneTimeTokenLoginConfigurerTests {
   }
 
   private OneTimeToken getLastToken() {
-    OneTimeToken lastToken = this.spring.getContext()
+    OneTimeToken lastToken = this.infra.getContext()
         .getBean(TestOneTimeTokenGenerationSuccessHandler.class).lastToken;
     return lastToken;
   }

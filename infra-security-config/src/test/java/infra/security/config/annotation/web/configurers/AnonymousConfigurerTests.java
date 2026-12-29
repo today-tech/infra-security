@@ -59,58 +59,58 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 @ExtendWith(InfraTestContextExtension.class)
 public class AnonymousConfigurerTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	private MockMvc mockMvc;
 
 	@Test
 	public void requestWhenAnonymousTwiceInvokedThenDoesNotOverride() throws Exception {
-		this.spring.register(InvokeTwiceDoesNotOverride.class, PrincipalController.class).autowire();
+		this.infra.register(InvokeTwiceDoesNotOverride.class, PrincipalController.class).autowire();
 		this.mockMvc.perform(get("/")).andExpect(content().string("principal"));
 	}
 
 	@Test
 	public void requestWhenAnonymousPrincipalInLambdaThenPrincipalUsed() throws Exception {
-		this.spring.register(AnonymousPrincipalInLambdaConfig.class, PrincipalController.class).autowire();
+		this.infra.register(AnonymousPrincipalInLambdaConfig.class, PrincipalController.class).autowire();
 		this.mockMvc.perform(get("/")).andExpect(content().string("principal"));
 	}
 
 	@Test
 	public void requestWhenCustomSecurityContextHolderStrategyThenUses() throws Exception {
-		this.spring
+		this.infra
 			.register(AnonymousPrincipalInLambdaConfig.class, SecurityContextChangedListenerConfig.class,
 					PrincipalController.class)
 			.autowire();
 		this.mockMvc.perform(get("/")).andExpect(content().string("principal"));
-		SecurityContextChangedListener listener = this.spring.getContext()
+		SecurityContextChangedListener listener = this.infra.getContext()
 			.getBean(SecurityContextChangedListener.class);
 		verify(listener).securityContextChanged(setAuthentication(AnonymousAuthenticationToken.class));
 	}
 
 	@Test
 	public void requestWhenAnonymousDisabledInLambdaThenRespondsWithForbidden() throws Exception {
-		this.spring.register(AnonymousDisabledInLambdaConfig.class, PrincipalController.class).autowire();
+		this.infra.register(AnonymousDisabledInLambdaConfig.class, PrincipalController.class).autowire();
 		this.mockMvc.perform(get("/")).andExpect(status().isForbidden());
 	}
 
 	@Test
 	public void requestWhenAnonymousWithDefaultsInLambdaThenRespondsWithOk() throws Exception {
-		this.spring.register(AnonymousWithDefaultsInLambdaConfig.class, PrincipalController.class).autowire();
+		this.infra.register(AnonymousWithDefaultsInLambdaConfig.class, PrincipalController.class).autowire();
 		this.mockMvc.perform(get("/")).andExpect(status().isOk());
 	}
 
 	// gh-14941
 	@Test
 	public void shouldReturnMyCustomAnonymousConfig() throws Exception {
-		this.spring.register(AnonymousInCustomConfigurer.class, PrincipalController.class).autowire();
+		this.infra.register(AnonymousInCustomConfigurer.class, PrincipalController.class).autowire();
 		this.mockMvc.perform(get("/")).andExpect(status().isOk()).andExpect(content().string("myAnonymousUser"));
 	}
 
 	@Test
 	public void anonymousAuthenticationWhenUsingAuthenticationDetailsSourceRefThenMatchesNamespace() throws Exception {
-		this.spring.register(AuthenticationDetailsSourceAnonymousConfig.class).autowire();
-		AuthenticationDetailsSource<ServerHttpExchange, ?> source = this.spring.getContext()
+		this.infra.register(AuthenticationDetailsSourceAnonymousConfig.class).autowire();
+		AuthenticationDetailsSource<ServerHttpExchange, ?> source = this.infra.getContext()
 			.getBean(AuthenticationDetailsSource.class);
 		this.mockMvc.perform(get("/"));
 		verify(source).buildDetails(any(ServerHttpExchange.class));

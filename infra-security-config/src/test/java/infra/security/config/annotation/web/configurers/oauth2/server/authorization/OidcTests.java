@@ -154,7 +154,7 @@ public class OidcTests {
 
   private static SessionRegistry sessionRegistry;
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   private MockMvc mvc;
@@ -203,7 +203,7 @@ public class OidcTests {
 
   @Test
   public void requestWhenAuthenticationRequestThenTokenResponseIncludesIdToken() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredClient().scope(OidcScopes.OPENID).build();
     this.registeredClientRepository.save(registeredClient);
@@ -264,7 +264,7 @@ public class OidcTests {
   // gh-1224
   @Test
   public void requestWhenRefreshTokenRequestThenIdTokenContainsSidClaim() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredClient().scope(OidcScopes.OPENID).build();
     this.registeredClientRepository.save(registeredClient);
@@ -327,7 +327,7 @@ public class OidcTests {
 
   @Test
   public void requestWhenLogoutRequestThenLogout() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredClient().scope(OidcScopes.OPENID).build();
     this.registeredClientRepository.save(registeredClient);
@@ -383,7 +383,7 @@ public class OidcTests {
 
   @Test
   public void requestWhenLogoutRequestWithOtherUsersIdTokenThenNotLogout() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     // Login user1
     RegisteredClient registeredClient1 = TestRegisteredClients.registeredClient().scope(OidcScopes.OPENID).build();
@@ -471,7 +471,7 @@ public class OidcTests {
 
   @Test
   public void requestWhenCustomTokenGeneratorThenUsed() throws Exception {
-    this.spring.register(AuthorizationServerConfigurationWithTokenGenerator.class).autowire();
+    this.infra.register(AuthorizationServerConfigurationWithTokenGenerator.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredClient().scope(OidcScopes.OPENID).build();
     this.registeredClientRepository.save(registeredClient);
@@ -492,7 +492,7 @@ public class OidcTests {
   @Test
   public void requestWhenAuthenticationRequestWithOfflineAccessScopeThenTokenResponseIncludesRefreshToken()
           throws Exception {
-    this.spring.register(AuthorizationServerConfigurationWithCustomRefreshTokenGenerator.class).autowire();
+    this.infra.register(AuthorizationServerConfigurationWithCustomRefreshTokenGenerator.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredClient()
             .scope(OidcScopes.OPENID)
@@ -536,7 +536,7 @@ public class OidcTests {
   @Test
   public void requestWhenAuthenticationRequestWithoutOfflineAccessScopeThenTokenResponseDoesNotIncludeRefreshToken()
           throws Exception {
-    this.spring.register(AuthorizationServerConfigurationWithCustomRefreshTokenGenerator.class).autowire();
+    this.infra.register(AuthorizationServerConfigurationWithCustomRefreshTokenGenerator.class).autowire();
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredClient().scope(OidcScopes.OPENID).build();
     this.registeredClientRepository.save(registeredClient);

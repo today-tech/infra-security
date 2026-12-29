@@ -33,7 +33,7 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 @ExtendWith(InfraExtension.class)
 @SecurityTestExecutionListeners
 public class MethodSecurityHasScopeConfigurationTests {
-	public final InfraTestContext spring = new InfraTestContext(this).mockMvcAfterInfraSecurityOk();
+	public final InfraTestContext infra = new InfraTestContext(this).mockMvcAfterInfraSecurityOk();
 
 	@Autowired
 	private MessageService messages;
@@ -41,35 +41,35 @@ public class MethodSecurityHasScopeConfigurationTests {
 	@Test
 	@WithMockUser(authorities = "SCOPE_message:read")
 	void readMessageWhenMessageReadThenAllowed() {
-		this.spring.register(MethodSecurityHasScopeConfiguration.class, MessageService.class).autowire();
+		this.infra.register(MethodSecurityHasScopeConfiguration.class, MessageService.class).autowire();
 		this.messages.readMessage();
 	}
 
 	@Test
 	@WithMockUser
 	void readMessageWhenNoScopeThenDenied() {
-		this.spring.register(MethodSecurityHasScopeConfiguration.class, MessageService.class).autowire();
+		this.infra.register(MethodSecurityHasScopeConfiguration.class, MessageService.class).autowire();
 		assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(this.messages::readMessage);
 	}
 
 	@Test
 	@WithMockUser(authorities = { "SCOPE_message:read", "FACTOR_BEARER", "FACTOR_X509" })
 	void mfaReadMessageWhenMessageReadAndFactorsThenAllowed() {
-		this.spring.register(MethodSecurityHasScopeMfaConfiguration.class, MessageService.class).autowire();
+		this.infra.register(MethodSecurityHasScopeMfaConfiguration.class, MessageService.class).autowire();
 		this.messages.readMessage();
 	}
 
 	@Test
 	@WithMockUser(authorities = { "SCOPE_message:read" })
 	void mfaReadMessageWhenMessageReadThenDenied() {
-		this.spring.register(MethodSecurityHasScopeMfaConfiguration.class, MessageService.class).autowire();
+		this.infra.register(MethodSecurityHasScopeMfaConfiguration.class, MessageService.class).autowire();
 		assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(this.messages::readMessage);
 	}
 
 	@Test
 	@WithMockUser
 	void mfaReadMessageWhenNoScopeThenDenied() {
-		this.spring.register(MethodSecurityHasScopeMfaConfiguration.class, MessageService.class).autowire();
+		this.infra.register(MethodSecurityHasScopeMfaConfiguration.class, MessageService.class).autowire();
 		assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(this.messages::readMessage);
 	}
 }

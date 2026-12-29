@@ -151,7 +151,7 @@ public class Saml2LoginConfigurerTests {
   @Autowired
   SecurityContextRepository securityContextRepository;
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired(required = false)
   MockMvc mvc;
@@ -199,7 +199,7 @@ public class Saml2LoginConfigurerTests {
 
   @Test
   public void saml2LoginWhenDefaultsThenSaml2AuthenticatedPrincipal() throws Exception {
-    this.spring.register(Saml2LoginConfig.class, ResourceController.class).autowire();
+    this.infra.register(Saml2LoginConfig.class, ResourceController.class).autowire();
     // @formatter:off
 		MockSession session = (MockSession) this.mvc
 				.perform(post("/login/saml2/sso/registration-id")
@@ -212,7 +212,7 @@ public class Saml2LoginConfigurerTests {
 
   @Test
   public void saml2LoginWhenCustomSecurityContextHolderStrategyThenUses() throws Exception {
-    this.spring
+    this.infra
             .register(Saml2LoginConfig.class, SecurityContextChangedListenerConfig.class, ResourceController.class)
             .autowire();
     // @formatter:off
@@ -223,9 +223,9 @@ public class Saml2LoginConfigurerTests {
 		this.mvc.perform(get("/").session(session))
 				.andExpect(content().string("test@saml.user"));
 		// @formatter:on
-    SecurityContextHolderStrategy strategy = this.spring.getContext().getBean(SecurityContextHolderStrategy.class);
+    SecurityContextHolderStrategy strategy = this.infra.getContext().getBean(SecurityContextHolderStrategy.class);
     verify(strategy, atLeastOnce()).getContext();
-    SecurityContextChangedListener listener = this.spring.getContext()
+    SecurityContextChangedListener listener = this.infra.getContext()
             .getBean(SecurityContextChangedListener.class);
     verify(listener, times(2)).securityContextChanged(setAuthentication(Saml2Authentication.class));
   }
@@ -233,27 +233,27 @@ public class Saml2LoginConfigurerTests {
   @Test
   public void saml2LoginWhenConfiguringAuthenticationManagerThenTheManagerIsUsed() throws Exception {
     // setup application context
-    this.spring.register(Saml2LoginConfigWithCustomAuthenticationManager.class).autowire();
+    this.infra.register(Saml2LoginConfigWithCustomAuthenticationManager.class).autowire();
     performSaml2Login("ROLE_AUTH_MANAGER");
   }
 
   @Test
   public void saml2LoginWhenDefaultAndSamlAuthenticationManagerThenSamlManagerIsUsed() throws Exception {
-    this.spring.register(Saml2LoginConfigWithDefaultAndCustomAuthenticationManager.class).autowire();
+    this.infra.register(Saml2LoginConfigWithDefaultAndCustomAuthenticationManager.class).autowire();
     performSaml2Login("ROLE_AUTH_MANAGER");
   }
 
   // gh-19128
   @Test
   public void saml2LoginWhenBuilderBeanWithBasePathThenAuthenticateUriIgnoresBasePath() throws Exception {
-    this.spring.register(Saml2LoginBuilderBeanConfig.class).autowire();
+    this.infra.register(Saml2LoginBuilderBeanConfig.class).autowire();
     MvcResult result = this.mvc.perform(get("/saml2/authenticate/registration-id")).andReturn();
     assertThat(result.getResponse().getRedirectedUrl()).contains("SAMLRequest");
   }
 
   @Test
   public void authenticationRequestWhenAuthenticationRequestResolverBeanThenUses() throws Exception {
-    this.spring.register(CustomAuthenticationRequestResolverBean.class).autowire();
+    this.infra.register(CustomAuthenticationRequestResolverBean.class).autowire();
     MvcResult result = this.mvc.perform(get("/saml2/authenticate/registration-id")).andReturn();
     UriComponents components = UriComponentsBuilder.forURIString(result.getResponse().getRedirectedUrl()).build();
     String samlRequest = components.getQueryParams().getFirst("SAMLRequest");
@@ -264,7 +264,7 @@ public class Saml2LoginConfigurerTests {
 
   @Test
   public void authenticationRequestWhenAuthenticationRequestResolverDslThenUses() throws Exception {
-    this.spring.register(CustomAuthenticationRequestResolverDsl.class).autowire();
+    this.infra.register(CustomAuthenticationRequestResolverDsl.class).autowire();
     MvcResult result = this.mvc.perform(get("/saml2/authenticate/registration-id")).andReturn();
     UriComponents components = UriComponentsBuilder.forURIString(result.getResponse().getRedirectedUrl()).build();
     String samlRequest = components.getQueryParams().getFirst("SAMLRequest");
@@ -275,7 +275,7 @@ public class Saml2LoginConfigurerTests {
 
   @Test
   public void authenticateWhenCustomAuthenticationConverterThenUses() throws Exception {
-    this.spring.register(CustomAuthenticationConverter.class).autowire();
+    this.infra.register(CustomAuthenticationConverter.class).autowire();
     RelyingPartyRegistration relyingPartyRegistration = this.repository.findByRegistrationId("registration-id");
     String response = new String(Saml2Utils.samlDecode(SIGNED_RESPONSE));
     given(CustomAuthenticationConverter.authenticationConverter.convert(any(ServerHttpExchange.class)))
@@ -290,8 +290,8 @@ public class Saml2LoginConfigurerTests {
 
   @Test
   public void authenticateWhenCustomAuthenticationConverterBeanThenUses() throws Exception {
-    this.spring.register(CustomAuthenticationConverterBean.class).autowire();
-    Saml2AuthenticationTokenConverter authenticationConverter = this.spring.getContext()
+    this.infra.register(CustomAuthenticationConverterBean.class).autowire();
+    Saml2AuthenticationTokenConverter authenticationConverter = this.infra.getContext()
             .getBean(Saml2AuthenticationTokenConverter.class);
     RelyingPartyRegistration relyingPartyRegistration = this.repository.findByRegistrationId("registration-id");
     String response = new String(Saml2Utils.samlDecode(SIGNED_RESPONSE));
@@ -307,7 +307,7 @@ public class Saml2LoginConfigurerTests {
 
   @Test
   public void authenticateWithInvalidDeflatedSAMLResponseThenFailureHandlerUses() throws Exception {
-    this.spring.register(CustomAuthenticationFailureHandler.class).autowire();
+    this.infra.register(CustomAuthenticationFailureHandler.class).autowire();
     byte[] invalidDeflated = "invalid".getBytes();
     String encoded = Saml2Utils.samlEncode(invalidDeflated);
     MockHttpRequestBuilder request = get("/login/saml2/sso/registration-id").queryParam("SAMLResponse",
@@ -325,10 +325,10 @@ public class Saml2LoginConfigurerTests {
 
   @Test
   public void authenticationRequestWhenCustomAuthnRequestRepositoryThenUses() throws Exception {
-    this.spring.register(CustomAuthenticationRequestRepository.class).autowire();
+    this.infra.register(CustomAuthenticationRequestRepository.class).autowire();
     MockHttpRequestBuilder request = get("/saml2/authenticate/registration-id");
     this.mvc.perform(request).andExpect(status().isFound());
-    Saml2AuthenticationRequestRepository<AbstractSaml2AuthenticationRequest> repository = this.spring.getContext()
+    Saml2AuthenticationRequestRepository<AbstractSaml2AuthenticationRequest> repository = this.infra.getContext()
             .getBean(Saml2AuthenticationRequestRepository.class);
     verify(repository).saveAuthenticationRequest(any(AbstractSaml2AuthenticationRequest.class),
             any(ServerHttpExchange.class));
@@ -336,10 +336,10 @@ public class Saml2LoginConfigurerTests {
 
   @Test
   public void authenticateWhenCustomAuthnRequestRepositoryThenUses() throws Exception {
-    this.spring.register(CustomAuthenticationRequestRepository.class).autowire();
+    this.infra.register(CustomAuthenticationRequestRepository.class).autowire();
     MockHttpRequestBuilder request = post("/login/saml2/sso/registration-id").param("SAMLResponse",
             SIGNED_RESPONSE);
-    Saml2AuthenticationRequestRepository<AbstractSaml2AuthenticationRequest> repository = this.spring.getContext()
+    Saml2AuthenticationRequestRepository<AbstractSaml2AuthenticationRequest> repository = this.infra.getContext()
             .getBean(Saml2AuthenticationRequestRepository.class);
     this.mvc.perform(request);
     verify(repository).loadAuthenticationRequest(any(ServerHttpExchange.class));
@@ -348,10 +348,10 @@ public class Saml2LoginConfigurerTests {
 
   @Test
   public void authenticationRequestWhenCustomAuthenticationRequestUriRepositoryThenUses() throws Exception {
-    this.spring.register(CustomAuthenticationRequestUriCustomAuthenticationConverter.class).autowire();
+    this.infra.register(CustomAuthenticationRequestUriCustomAuthenticationConverter.class).autowire();
     MockHttpRequestBuilder request = get("/custom/auth/registration-id");
     this.mvc.perform(request).andExpect(status().isFound());
-    Saml2AuthenticationRequestRepository<AbstractSaml2AuthenticationRequest> repository = this.spring.getContext()
+    Saml2AuthenticationRequestRepository<AbstractSaml2AuthenticationRequest> repository = this.infra.getContext()
             .getBean(Saml2AuthenticationRequestRepository.class);
     verify(repository).saveAuthenticationRequest(any(AbstractSaml2AuthenticationRequest.class),
             any(ServerHttpExchange.class));
@@ -359,7 +359,7 @@ public class Saml2LoginConfigurerTests {
 
   @Test
   public void authenticationRequestWhenCustomAuthenticationRequestPathRepositoryThenUses() throws Exception {
-    this.spring.register(CustomAuthenticationRequestUriQuery.class).autowire();
+    this.infra.register(CustomAuthenticationRequestUriQuery.class).autowire();
     MockHttpRequestBuilder request = get("/custom/auth/sso");
     this.mvc.perform(request)
             .andExpect(status().isFound())
@@ -373,13 +373,13 @@ public class Saml2LoginConfigurerTests {
   @Test
   public void saml2LoginWhenLoginProcessingUrlWithoutRegistrationIdAndDefaultAuthenticationConverterThenAutowires()
           throws Exception {
-    this.spring.register(CustomLoginProcessingUrlDefaultAuthenticationConverter.class).autowire();
+    this.infra.register(CustomLoginProcessingUrlDefaultAuthenticationConverter.class).autowire();
   }
 
   @Test
   public void authenticateWhenCustomLoginProcessingUrlAndCustomAuthenticationConverterThenAuthenticate()
           throws Exception {
-    this.spring.register(CustomLoginProcessingUrlCustomAuthenticationConverter.class).autowire();
+    this.infra.register(CustomLoginProcessingUrlCustomAuthenticationConverter.class).autowire();
     RelyingPartyRegistration relyingPartyRegistration = this.repository.findByRegistrationId("registration-id");
     String response = new String(Saml2Utils.samlDecode(SIGNED_RESPONSE));
     given(AUTHENTICATION_CONVERTER.convert(any(ServerHttpExchange.class)))
@@ -394,8 +394,8 @@ public class Saml2LoginConfigurerTests {
   @Test
   public void authenticateWhenCustomLoginProcessingUrlAndSaml2AuthenticationTokenConverterBeanThenAuthenticate()
           throws Exception {
-    this.spring.register(CustomLoginProcessingUrlSaml2AuthenticationTokenConverterBean.class).autowire();
-    Saml2AuthenticationTokenConverter authenticationConverter = this.spring.getContext()
+    this.infra.register(CustomLoginProcessingUrlSaml2AuthenticationTokenConverterBean.class).autowire();
+    Saml2AuthenticationTokenConverter authenticationConverter = this.infra.getContext()
             .getBean(Saml2AuthenticationTokenConverter.class);
     RelyingPartyRegistration relyingPartyRegistration = this.repository.findByRegistrationId("registration-id");
     String response = new String(Saml2Utils.samlDecode(SIGNED_RESPONSE));
@@ -411,7 +411,7 @@ public class Saml2LoginConfigurerTests {
   // gh-11657
   @Test
   public void getFaviconWhenDefaultConfigurationThenDoesNotSaveAuthnRequest() throws Exception {
-    this.spring.register(Saml2LoginConfig.class).autowire();
+    this.infra.register(Saml2LoginConfig.class).autowire();
     this.mvc.perform(get("/favicon.ico").accept(MediaType.TEXT_HTML))
             .andExpect(status().isFound())
             .andExpect(redirectedUrl("/login"));
@@ -422,8 +422,8 @@ public class Saml2LoginConfigurerTests {
 
   @Test
   public void saml2LoginWhenCustomAuthenticationProviderThenUses() throws Exception {
-    this.spring.register(CustomAuthenticationProviderConfig.class).autowire();
-    AuthenticationProvider provider = this.spring.getContext().getBean(AuthenticationProvider.class);
+    this.infra.register(CustomAuthenticationProviderConfig.class).autowire();
+    AuthenticationProvider provider = this.infra.getContext().getBean(AuthenticationProvider.class);
     this.mvc.perform(post("/login/saml2/sso/registration-id").param("SAMLResponse", SIGNED_RESPONSE))
             .andExpect(status().isFound());
     verify(provider).authenticate(any());

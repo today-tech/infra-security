@@ -83,7 +83,7 @@ import static org.mockito.Mockito.withSettings;
 @ExtendWith(InfraTestContextExtension.class)
 public class SessionManagementConfigurerTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   MockMvc mvc;
@@ -91,7 +91,7 @@ public class SessionManagementConfigurerTests {
   @Test
   public void sessionManagementWhenConfiguredThenDoesNotOverrideRequestCache() throws Exception {
     SessionManagementRequestCacheConfig.REQUEST_CACHE = mock(RequestCache.class);
-    this.spring.register(SessionManagementRequestCacheConfig.class).autowire();
+    this.infra.register(SessionManagementRequestCacheConfig.class).autowire();
     this.mvc.perform(get("/"));
     verify(SessionManagementRequestCacheConfig.REQUEST_CACHE).getMatchingRequest(any(ServerHttpExchange.class));
   }
@@ -102,7 +102,7 @@ public class SessionManagementConfigurerTests {
     given(SessionManagementSecurityContextRepositoryConfig.SECURITY_CONTEXT_REPO
             .loadDeferredContext(any(ServerHttpExchange.class)))
             .willReturn(new TestDeferredSecurityContext(mock(SecurityContext.class), false));
-    this.spring.register(SessionManagementSecurityContextRepositoryConfig.class).autowire();
+    this.infra.register(SessionManagementSecurityContextRepositoryConfig.class).autowire();
     this.mvc.perform(get("/"));
   }
 
@@ -112,7 +112,7 @@ public class SessionManagementConfigurerTests {
     given(SessionManagementSecurityContextRepositoryConfig.SECURITY_CONTEXT_REPO
             .loadDeferredContext(any(ServerHttpExchange.class)))
             .willReturn(new TestDeferredSecurityContext(mock(SecurityContext.class), false));
-    this.spring.register(SessionManagementSecurityContextRepositoryConfig.class).autowire();
+    this.infra.register(SessionManagementSecurityContextRepositoryConfig.class).autowire();
     this.mvc.perform(get("/"));
     verify(SessionManagementSecurityContextRepositoryConfig.SECURITY_CONTEXT_REPO)
             .containsContext(any(ServerHttpExchange.class));
@@ -120,7 +120,7 @@ public class SessionManagementConfigurerTests {
 
   @Test
   public void sessionManagementWhenInvokedTwiceThenUsesOriginalSessionCreationPolicy() throws Exception {
-    this.spring.register(InvokeTwiceDoesNotOverride.class).autowire();
+    this.infra.register(InvokeTwiceDoesNotOverride.class).autowire();
     MvcResult mvcResult = this.mvc.perform(get("/")).andReturn();
     Session session = mvcResult.getRequest().getSession(false);
     assertThat(session).isNull();
@@ -130,7 +130,7 @@ public class SessionManagementConfigurerTests {
   @Test
   public void getWhenSessionFixationDisabledAndConcurrencyControlEnabledThenSessionIsNotInvalidated()
           throws Exception {
-    this.spring.register(DisableSessionFixationEnableConcurrencyControlConfig.class).autowire();
+    this.infra.register(DisableSessionFixationEnableConcurrencyControlConfig.class).autowire();
     MockSession session = new MockSession();
     String sessionId = session.getId();
     // @formatter:off
@@ -146,7 +146,7 @@ public class SessionManagementConfigurerTests {
 
   @Test
   public void authenticateWhenNewSessionFixationProtectionInLambdaThenCreatesNewSession() throws Exception {
-    this.spring.register(SFPNewSessionInLambdaConfig.class).autowire();
+    this.infra.register(SFPNewSessionInLambdaConfig.class).autowire();
     MockSession givenSession = new MockSession();
     String givenSessionId = givenSession.getId();
     givenSession.setAttribute("name", "value");
@@ -166,7 +166,7 @@ public class SessionManagementConfigurerTests {
 
   @Test
   public void loginWhenUserLoggedInAndMaxSessionsIsOneThenLoginPrevented() throws Exception {
-    this.spring.register(ConcurrencyControlConfig.class).autowire();
+    this.infra.register(ConcurrencyControlConfig.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder firstRequest = post("/login")
 				.with(csrf())
@@ -185,7 +185,7 @@ public class SessionManagementConfigurerTests {
 
   @Test
   public void loginWhenUserSessionExpiredAndMaxSessionsIsOneThenLoggedIn() throws Exception {
-    this.spring.register(ConcurrencyControlConfig.class).autowire();
+    this.infra.register(ConcurrencyControlConfig.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder firstRequest = post("/login")
 				.with(csrf())
@@ -195,7 +195,7 @@ public class SessionManagementConfigurerTests {
 				.andReturn();
 		// @formatter:on
     Session authenticatedSession = mvcResult.getRequest().getSession();
-    this.spring.getContext().publishEvent(new HttpSessionDestroyedEvent(authenticatedSession));
+    this.infra.getContext().publishEvent(new HttpSessionDestroyedEvent(authenticatedSession));
     // @formatter:off
 		MockHttpRequestBuilder secondRequest = post("/login")
 				.with(csrf())
@@ -209,7 +209,7 @@ public class SessionManagementConfigurerTests {
 
   @Test
   public void loginWhenUserLoggedInAndMaxSessionsOneInLambdaThenLoginPrevented() throws Exception {
-    this.spring.register(ConcurrencyControlInLambdaConfig.class).autowire();
+    this.infra.register(ConcurrencyControlInLambdaConfig.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder firstRequest = post("/login")
 				.with(csrf())
@@ -230,7 +230,7 @@ public class SessionManagementConfigurerTests {
 
   @Test
   public void loginWhenAdminUserLoggedInAndSessionLimitIsConfiguredThenLoginSuccessfully() throws Exception {
-    this.spring.register(ConcurrencyControlWithSessionLimitConfig.class).autowire();
+    this.infra.register(ConcurrencyControlWithSessionLimitConfig.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder requestBuilder = post("/login")
 				.with(csrf())
@@ -256,7 +256,7 @@ public class SessionManagementConfigurerTests {
 
   @Test
   public void loginWhenAdminUserLoggedInAndSessionLimitIsConfiguredThenLoginPrevented() throws Exception {
-    this.spring.register(ConcurrencyControlWithSessionLimitConfig.class).autowire();
+    this.infra.register(ConcurrencyControlWithSessionLimitConfig.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder requestBuilder = post("/login")
 				.with(csrf())
@@ -285,7 +285,7 @@ public class SessionManagementConfigurerTests {
 
   @Test
   public void loginWhenUserLoggedInAndSessionLimitIsConfiguredThenLoginPrevented() throws Exception {
-    this.spring.register(ConcurrencyControlWithSessionLimitConfig.class).autowire();
+    this.infra.register(ConcurrencyControlWithSessionLimitConfig.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder requestBuilder = post("/login")
 				.with(csrf())
@@ -306,7 +306,7 @@ public class SessionManagementConfigurerTests {
 
   @Test
   public void requestWhenSessionCreationPolicyStateLessInLambdaThenNoSessionCreated() throws Exception {
-    this.spring.register(SessionCreationPolicyStateLessInLambdaConfig.class).autowire();
+    this.infra.register(SessionCreationPolicyStateLessInLambdaConfig.class).autowire();
     MvcResult mvcResult = this.mvc.perform(get("/")).andReturn();
     Session session = mvcResult.getRequest().getSession(false);
     assertThat(session).isNull();
@@ -315,21 +315,21 @@ public class SessionManagementConfigurerTests {
   @Test
   public void configureWhenRegisteringObjectPostProcessorThenInvokedOnSessionManagementFilter() {
     ObjectPostProcessorConfig.objectPostProcessor = spy(ReflectingObjectPostProcessor.class);
-    this.spring.register(ObjectPostProcessorConfig.class).autowire();
+    this.infra.register(ObjectPostProcessorConfig.class).autowire();
     verify(ObjectPostProcessorConfig.objectPostProcessor).postProcess(any(SessionManagementFilter.class));
   }
 
   @Test
   public void configureWhenRegisteringObjectPostProcessorThenInvokedOnConcurrentSessionFilter() {
     ObjectPostProcessorConfig.objectPostProcessor = spy(ReflectingObjectPostProcessor.class);
-    this.spring.register(ObjectPostProcessorConfig.class).autowire();
+    this.infra.register(ObjectPostProcessorConfig.class).autowire();
     verify(ObjectPostProcessorConfig.objectPostProcessor).postProcess(any(ConcurrentSessionFilter.class));
   }
 
   @Test
   public void configureWhenRegisteringObjectPostProcessorThenInvokedOnConcurrentSessionControlAuthenticationStrategy() {
     ObjectPostProcessorConfig.objectPostProcessor = spy(ReflectingObjectPostProcessor.class);
-    this.spring.register(ObjectPostProcessorConfig.class).autowire();
+    this.infra.register(ObjectPostProcessorConfig.class).autowire();
     verify(ObjectPostProcessorConfig.objectPostProcessor)
             .postProcess(any(ConcurrentSessionControlAuthenticationStrategy.class));
   }
@@ -337,7 +337,7 @@ public class SessionManagementConfigurerTests {
   @Test
   public void configureWhenRegisteringObjectPostProcessorThenInvokedOnCompositeSessionAuthenticationStrategy() {
     ObjectPostProcessorConfig.objectPostProcessor = spy(ReflectingObjectPostProcessor.class);
-    this.spring.register(ObjectPostProcessorConfig.class).autowire();
+    this.infra.register(ObjectPostProcessorConfig.class).autowire();
     verify(ObjectPostProcessorConfig.objectPostProcessor)
             .postProcess(any(CompositeSessionAuthenticationStrategy.class));
   }
@@ -345,7 +345,7 @@ public class SessionManagementConfigurerTests {
   @Test
   public void configureWhenRegisteringObjectPostProcessorThenInvokedOnRegisterSessionAuthenticationStrategy() {
     ObjectPostProcessorConfig.objectPostProcessor = spy(ReflectingObjectPostProcessor.class);
-    this.spring.register(ObjectPostProcessorConfig.class).autowire();
+    this.infra.register(ObjectPostProcessorConfig.class).autowire();
     verify(ObjectPostProcessorConfig.objectPostProcessor)
             .postProcess(any(RegisterSessionAuthenticationStrategy.class));
   }
@@ -353,7 +353,7 @@ public class SessionManagementConfigurerTests {
   @Test
   public void configureWhenRegisteringObjectPostProcessorThenInvokedOnChangeSessionIdAuthenticationStrategy() {
     ObjectPostProcessorConfig.objectPostProcessor = spy(ReflectingObjectPostProcessor.class);
-    this.spring.register(ObjectPostProcessorConfig.class).autowire();
+    this.infra.register(ObjectPostProcessorConfig.class).autowire();
     verify(ObjectPostProcessorConfig.objectPostProcessor)
             .postProcess(any(ChangeSessionIdAuthenticationStrategy.class));
   }
@@ -364,7 +364,7 @@ public class SessionManagementConfigurerTests {
     SharedTrustResolverConfig.TR = mock(AuthenticationTrustResolver.class,
             withSettings().defaultAnswer(Answers.CALLS_REAL_METHODS));
     given(SharedTrustResolverConfig.TR.isAnonymous(any())).willReturn(false);
-    this.spring.register(SharedTrustResolverConfig.class).autowire();
+    this.infra.register(SharedTrustResolverConfig.class).autowire();
     MvcResult mvcResult = this.mvc.perform(get("/")).andReturn();
     assertThat(mvcResult.getRequest().getSession(false)).isNotNull();
   }
@@ -372,7 +372,7 @@ public class SessionManagementConfigurerTests {
   @Test
   public void whenOneSessionRegistryBeanThenUseIt() throws Exception {
     SessionRegistryOneBeanConfig.SESSION_REGISTRY = mock(SessionRegistry.class);
-    this.spring.register(SessionRegistryOneBeanConfig.class).autowire();
+    this.infra.register(SessionRegistryOneBeanConfig.class).autowire();
     MockSession session = new MockSession();
     this.mvc.perform(get("/").session(session));
     verify(SessionRegistryOneBeanConfig.SESSION_REGISTRY).getSessionInformation(session.getId());
@@ -382,7 +382,7 @@ public class SessionManagementConfigurerTests {
   public void whenTwoSessionRegistryBeansThenUseNeither() throws Exception {
     SessionRegistryTwoBeansConfig.SESSION_REGISTRY_ONE = mock(SessionRegistry.class);
     SessionRegistryTwoBeansConfig.SESSION_REGISTRY_TWO = mock(SessionRegistry.class);
-    this.spring.register(SessionRegistryTwoBeansConfig.class).autowire();
+    this.infra.register(SessionRegistryTwoBeansConfig.class).autowire();
     MockSession session = new MockSession();
     this.mvc.perform(get("/").session(session));
     verifyNoInteractions(SessionRegistryTwoBeansConfig.SESSION_REGISTRY_ONE);
@@ -392,7 +392,7 @@ public class SessionManagementConfigurerTests {
   @Test
   public void loginWhenSessionCreationPolicyStatelessThenSecurityContextIsAvailableInRequestAttributes()
           throws Exception {
-    this.spring.register(HttpBasicSessionCreationPolicyStatelessConfig.class).autowire();
+    this.infra.register(HttpBasicSessionCreationPolicyStatelessConfig.class).autowire();
     // @formatter:off
 		MvcResult mvcResult = this.mvc.perform(get("/").with(httpBasic("user", "password")))
 				.andExpect(status().isOk())

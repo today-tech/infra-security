@@ -93,7 +93,7 @@ public class RsaKeyConversionServicePostProcessorTests {
   @Value("custom:simple.pub")
   RSAPublicKey samePublicKey;
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @BeforeEach
   public void setUp() {
@@ -117,19 +117,19 @@ public class RsaKeyConversionServicePostProcessorTests {
 
   @Test
   public void valueWhenReferringToClasspathPublicKeyThenConverts() {
-    this.spring.register(CustomResourceLoaderConfig.class, DefaultConfig.class).autowire();
+    this.infra.register(CustomResourceLoaderConfig.class, DefaultConfig.class).autowire();
     assertThat(this.publicKey.getModulus().bitLength()).isEqualTo(1024);
   }
 
   @Test
   public void valueWhenReferringToClasspathPrivateKeyThenConverts() {
-    this.spring.register(CustomResourceLoaderConfig.class, DefaultConfig.class).autowire();
+    this.infra.register(CustomResourceLoaderConfig.class, DefaultConfig.class).autowire();
     assertThat(this.privateKey.getModulus().bitLength()).isEqualTo(2048);
   }
 
   @Test
   public void valueWhenReferringToCustomResourceLoadedPublicKeyThenConverts() {
-    this.spring.register(CustomResourceLoaderConfig.class, DefaultConfig.class).autowire();
+    this.infra.register(CustomResourceLoaderConfig.class, DefaultConfig.class).autowire();
     assertThat(this.samePublicKey.getModulus().bitLength()).isEqualTo(1024);
   }
 
@@ -137,7 +137,7 @@ public class RsaKeyConversionServicePostProcessorTests {
   public void valueWhenOverridingConversionServiceThenUsed() {
     assertThatExceptionOfType(Exception.class)
             .isThrownBy(
-                    () -> this.spring.register(OverrideConversionServiceConfig.class, DefaultConfig.class).autowire())
+                    () -> this.infra.register(OverrideConversionServiceConfig.class, DefaultConfig.class).autowire())
             .withRootCauseInstanceOf(IllegalArgumentException.class);
   }
 

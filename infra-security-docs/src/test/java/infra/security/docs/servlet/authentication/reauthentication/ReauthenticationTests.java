@@ -46,7 +46,7 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 @TestExecutionListeners(WithSecurityContextTestExecutionListener.class)
 public class ReauthenticationTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	MockMvc mockMvc;
@@ -54,7 +54,7 @@ public class ReauthenticationTests {
 	@Test
 	@WithMockUser
 	void formLoginWhenSimpleConfigurationThenPermits() throws Exception {
-		this.spring.register(SimpleConfiguration.class, Http200Controller.class).autowire();
+		this.infra.register(SimpleConfiguration.class, Http200Controller.class).autowire();
 		// @formatter:off
 		this.mockMvc.perform(get("/"))
 			.andExpect(status().isOk())
@@ -65,7 +65,7 @@ public class ReauthenticationTests {
 	@Test
 	@WithMockUser
 	void formLoginWhenRequireOttConfigurationThenRedirectsToOtt() throws Exception {
-		this.spring.register(RequireOttConfiguration.class, Http200Controller.class).autowire();
+		this.infra.register(RequireOttConfiguration.class, Http200Controller.class).autowire();
 		// @formatter:off
 		this.mockMvc.perform(get("/profile"))
 			.andExpect(status().is3xxRedirection())
@@ -76,7 +76,7 @@ public class ReauthenticationTests {
 	@Test
 	@WithMockUser(authorities = FactorGrantedAuthority.OTT_AUTHORITY)
 	void ottWhenRequireOttConfigurationThenAllows() throws Exception {
-		this.spring.register(RequireOttConfiguration.class, Http200Controller.class).autowire();
+		this.infra.register(RequireOttConfiguration.class, Http200Controller.class).autowire();
 		// @formatter:off
 		this.mockMvc.perform(get("/profile"))
 			.andExpect(status().isOk())

@@ -34,17 +34,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 @ExtendWith(InfraTestContextExtension.class)
 public class SecurityDebugBeanFactoryPostProcessorTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Test
 	public void contextRefreshWhenInDebugModeAndDependencyHasAutowiredConstructorThenDebugModeStillWorks() {
 		// SEC-1885
-		this.spring.configLocations(
+		this.infra.configLocations(
 				"classpath:infra/security/config/debug/SecurityDebugBeanFactoryPostProcessorTests-context.xml")
 			.autowire();
-		assertThat(this.spring.getContext().getBean(BeanIds.INFRA_SECURITY_FILTER_CHAIN))
+		assertThat(this.infra.getContext().getBean(BeanIds.INFRA_SECURITY_FILTER_CHAIN))
 			.isInstanceOf(DebugFilter.class);
-		assertThat(this.spring.getContext().getBean(BeanIds.FILTER_CHAIN_PROXY)).isInstanceOf(FilterChainProxy.class);
+		assertThat(this.infra.getContext().getBean(BeanIds.FILTER_CHAIN_PROXY)).isInstanceOf(FilterChainProxy.class);
 	}
 
 }

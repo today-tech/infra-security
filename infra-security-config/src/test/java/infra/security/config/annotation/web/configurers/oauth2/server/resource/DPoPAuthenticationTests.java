@@ -95,7 +95,7 @@ public class DPoPAuthenticationTests {
 
   private static NimbusJwtEncoder clientJwtEncoder;
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   private MockMvc mvc;
@@ -113,7 +113,7 @@ public class DPoPAuthenticationTests {
 
   @Test
   public void requestWhenDPoPAndBearerAuthenticationThenUnauthorized() throws Exception {
-    this.spring.register(SecurityConfig.class, ResourceEndpoints.class).autowire();
+    this.infra.register(SecurityConfig.class, ResourceEndpoints.class).autowire();
     Set<String> scope = Collections.singleton("resource1.read");
     String accessToken = generateAccessToken(scope, CLIENT_EC_KEY);
     String dPoPProof = generateDPoPProof(HttpMethod.GET.name(), "http://localhost/resource1", accessToken);
@@ -130,7 +130,7 @@ public class DPoPAuthenticationTests {
 
   @Test
   public void requestWhenDPoPAccessTokenMalformedThenUnauthorized() throws Exception {
-    this.spring.register(SecurityConfig.class, ResourceEndpoints.class).autowire();
+    this.infra.register(SecurityConfig.class, ResourceEndpoints.class).autowire();
     Set<String> scope = Collections.singleton("resource1.read");
     String accessToken = generateAccessToken(scope, CLIENT_EC_KEY);
     String dPoPProof = generateDPoPProof(HttpMethod.GET.name(), "http://localhost/resource1", accessToken);
@@ -146,7 +146,7 @@ public class DPoPAuthenticationTests {
 
   @Test
   public void requestWhenMultipleDPoPProofsThenUnauthorized() throws Exception {
-    this.spring.register(SecurityConfig.class, ResourceEndpoints.class).autowire();
+    this.infra.register(SecurityConfig.class, ResourceEndpoints.class).autowire();
     Set<String> scope = Collections.singleton("resource1.read");
     String accessToken = generateAccessToken(scope, CLIENT_EC_KEY);
     String dPoPProof = generateDPoPProof(HttpMethod.GET.name(), "http://localhost/resource1", accessToken);
@@ -163,7 +163,7 @@ public class DPoPAuthenticationTests {
 
   @Test
   public void requestWhenDPoPAuthenticationValidThenAccessed() throws Exception {
-    this.spring.register(SecurityConfig.class, ResourceEndpoints.class).autowire();
+    this.infra.register(SecurityConfig.class, ResourceEndpoints.class).autowire();
     Set<String> scope = Collections.singleton("resource1.read");
     String accessToken = generateAccessToken(scope, CLIENT_EC_KEY);
     String dPoPProof = generateDPoPProof(HttpMethod.GET.name(), "http://localhost/resource1", accessToken);

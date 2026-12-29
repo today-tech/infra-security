@@ -44,14 +44,14 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 @ExtendWith(InfraTestContextExtension.class)
 public class PasswordManagementConfigurerTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	MockMvc mvc;
 
 	@Test
 	public void whenChangePasswordPageNotSetThenDefaultChangePasswordPageUsed() throws Exception {
-		this.spring.register(PasswordManagementWithDefaultChangePasswordPageConfig.class).autowire();
+		this.infra.register(PasswordManagementWithDefaultChangePasswordPageConfig.class).autowire();
 
 		this.mvc.perform(get("/.well-known/change-password"))
 			.andExpect(status().isFound())
@@ -60,7 +60,7 @@ public class PasswordManagementConfigurerTests {
 
 	@Test
 	public void whenChangePasswordPageSetThenSpecifiedChangePasswordPageUsed() throws Exception {
-		this.spring.register(PasswordManagementWithCustomChangePasswordPageConfig.class).autowire();
+		this.infra.register(PasswordManagementWithCustomChangePasswordPageConfig.class).autowire();
 
 		this.mvc.perform(get("/.well-known/change-password"))
 			.andExpect(status().isFound())
@@ -70,7 +70,7 @@ public class PasswordManagementConfigurerTests {
 	// gh-19128
 	@Test
 	public void changePasswordWhenBuilderBeanWithBasePathThenChangePasswordUrlIgnoresBasePath() throws Exception {
-		this.spring.register(PasswordManagementBuilderBeanConfig.class).autowire();
+		this.infra.register(PasswordManagementBuilderBeanConfig.class).autowire();
 
 		this.mvc.perform(get("/.well-known/change-password"))
 			.andExpect(status().isFound())

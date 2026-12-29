@@ -40,19 +40,19 @@ import static infra.security.test.web.servlet.response.SecurityMockMvcResultMatc
 @ExtendWith(InfraTestContextExtension.class)
 public class PasswordEncoderConfigurerTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	private MockMvc mockMvc;
 
 	@Test
 	public void passwordEncoderRefWhenNoAuthenticationManagerBeanThenNoExceptionThrown() {
-		this.spring.register(PasswordEncoderConfig.class).autowire();
+		this.infra.register(PasswordEncoderConfig.class).autowire();
 	}
 
 	@Test
 	public void passwordEncoderRefWhenAuthenticationManagerBuilderThenAuthenticationSuccess() throws Exception {
-		this.spring.register(PasswordEncoderNoAuthManagerLoadsConfig.class).autowire();
+		this.infra.register(PasswordEncoderNoAuthManagerLoadsConfig.class).autowire();
 		this.mockMvc.perform(formLogin()).andExpect(authenticated());
 	}
 

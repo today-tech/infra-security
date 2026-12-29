@@ -49,11 +49,11 @@ public class MultiHttpBlockConfigTests {
 	@Autowired
 	MockMvc mvc;
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Test
 	public void requestWhenUsingMutuallyExclusiveHttpElementsThenIsRoutedAccordingly() throws Exception {
-		this.spring.configLocations(this.xml("DistinctHttpElements")).autowire();
+		this.infra.configLocations(this.xml("DistinctHttpElements")).autowire();
 		// @formatter:off
 		this.mvc.perform(get("/first").with(httpBasic("user", "password")))
 				.andExpect(status().isOk());
@@ -70,14 +70,14 @@ public class MultiHttpBlockConfigTests {
 	@Test
 	public void configureWhenUsingDuplicateHttpElementsThenThrowsWiringException() {
 		assertThatExceptionOfType(BeanCreationException.class)
-			.isThrownBy(() -> this.spring.configLocations(this.xml("IdenticalHttpElements")).autowire())
+			.isThrownBy(() -> this.infra.configLocations(this.xml("IdenticalHttpElements")).autowire())
 			.withCauseInstanceOf(IllegalArgumentException.class);
 	}
 
 	@Test
 	public void configureWhenUsingIndenticallyPatternedHttpElementsThenThrowsWiringException() {
 		assertThatExceptionOfType(BeanCreationException.class)
-			.isThrownBy(() -> this.spring.configLocations(this.xml("IdenticallyPatternedHttpElements")).autowire())
+			.isThrownBy(() -> this.infra.configLocations(this.xml("IdenticallyPatternedHttpElements")).autowire())
 			.withCauseInstanceOf(IllegalArgumentException.class);
 	}
 
@@ -87,7 +87,7 @@ public class MultiHttpBlockConfigTests {
 	@Test
 	public void requestWhenTargettingAuthenticationManagersToCorrespondingHttpElementsThenAuthenticationProceeds()
 			throws Exception {
-		this.spring.configLocations(this.xml("Sec1937")).autowire();
+		this.infra.configLocations(this.xml("Sec1937")).autowire();
 		// @formatter:off
 		MockHttpRequestBuilder basicLoginRequest = get("/first")
 				.with(httpBasic("first", "password"))

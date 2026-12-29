@@ -88,7 +88,7 @@ import static org.mockito.Mockito.verify;
 @ExtendWith(InfraTestContextExtension.class)
 public class WebSecurityConfigurationTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   public InfraTestContext child = new InfraTestContext(this);
 
@@ -97,8 +97,8 @@ public class WebSecurityConfigurationTests {
 
   @Test
   public void loadConfigWhenSecurityFilterChainsHaveOrderThenFilterChainsOrdered() {
-    this.spring.register(SortedSecurityFilterChainConfig.class).autowire();
-    FilterChainProxy filterChainProxy = this.spring.getContext().getBean(FilterChainProxy.class);
+    this.infra.register(SortedSecurityFilterChainConfig.class).autowire();
+    FilterChainProxy filterChainProxy = this.infra.getContext().getBean(FilterChainProxy.class);
     List<SecurityFilterChain> filterChains = filterChainProxy.getFilterChains();
     assertThat(filterChains).hasSize(4);
     MockRequest request = new MockRequest("GET", "/role1/**");
@@ -113,8 +113,8 @@ public class WebSecurityConfigurationTests {
 
   @Test
   public void loadConfigWhenSecurityFilterChainsHaveOrderOnBeanDefinitionsThenFilterChainsOrdered() {
-    this.spring.register(OrderOnBeanDefinitionsSecurityFilterChainConfig.class).autowire();
-    FilterChainProxy filterChainProxy = this.spring.getContext().getBean(FilterChainProxy.class);
+    this.infra.register(OrderOnBeanDefinitionsSecurityFilterChainConfig.class).autowire();
+    FilterChainProxy filterChainProxy = this.infra.getContext().getBean(FilterChainProxy.class);
     List<SecurityFilterChain> filterChains = filterChainProxy.getFilterChains();
     assertThat(filterChains).hasSize(2);
     MockRequest request = new MockRequest("GET", "/role1/**");
@@ -126,39 +126,39 @@ public class WebSecurityConfigurationTests {
   @Test
   public void loadConfigWhenWebInvocationPrivilegeEvaluatorSetThenIsRegistered() {
     PrivilegeEvaluatorConfigurerAdapterConfig.PRIVILEGE_EVALUATOR = mock(WebInvocationPrivilegeEvaluator.class);
-    this.spring.register(PrivilegeEvaluatorConfigurerAdapterConfig.class).autowire();
-    assertThat(this.spring.getContext().getBean(WebInvocationPrivilegeEvaluator.class))
+    this.infra.register(PrivilegeEvaluatorConfigurerAdapterConfig.class).autowire();
+    assertThat(this.infra.getContext().getBean(WebInvocationPrivilegeEvaluator.class))
             .isSameAs(PrivilegeEvaluatorConfigurerAdapterConfig.PRIVILEGE_EVALUATOR);
   }
 
   @Test
   public void loadConfigWhenSecurityExpressionHandlerSetThenIsRegistered() {
-    this.spring.register(WebSecurityExpressionHandlerConfig.class).autowire();
-    assertThat(this.spring.getContext().getBean("webSecurityExpressionHandler", SecurityExpressionHandler.class))
-            .isSameAs(this.spring.getContext().getBean("mock"));
+    this.infra.register(WebSecurityExpressionHandlerConfig.class).autowire();
+    assertThat(this.infra.getContext().getBean("webSecurityExpressionHandler", SecurityExpressionHandler.class))
+            .isSameAs(this.infra.getContext().getBean("mock"));
   }
 
   @Test
   public void loadConfigWhenSecurityExpressionHandlerIsNullThenException() {
     assertThatExceptionOfType(BeanCreationException.class)
-            .isThrownBy(() -> this.spring.register(NullWebSecurityExpressionHandlerConfig.class).autowire())
+            .isThrownBy(() -> this.infra.register(NullWebSecurityExpressionHandlerConfig.class).autowire())
             .havingRootCause()
             .isExactlyInstanceOf(IllegalArgumentException.class);
   }
 
   @Test
   public void loadConfigWhenDefaultSecurityExpressionHandlerThenDefaultIsRegistered() {
-    this.spring.register(WebSecurityExpressionHandlerDefaultsConfig.class).autowire();
-    assertThat(this.spring.getContext().getBean(SecurityExpressionHandler.class))
+    this.infra.register(WebSecurityExpressionHandlerDefaultsConfig.class).autowire();
+    assertThat(this.infra.getContext().getBean(SecurityExpressionHandler.class))
             .isInstanceOf(AbstractSecurityExpressionHandler.class);
   }
 
   @Test
   public void securityExpressionHandlerWhenRoleHierarchyBeanThenRoleHierarchyUsed() {
-    this.spring.register(WebSecurityExpressionHandlerRoleHierarchyBeanConfig.class).autowire();
+    this.infra.register(WebSecurityExpressionHandlerRoleHierarchyBeanConfig.class).autowire();
     TestingAuthenticationToken authentication = new TestingAuthenticationToken("user", "notused", "ROLE_ADMIN");
     FilterInvocation invocation = new FilterInvocation(new MockServerHttpExchange(new MockRequest("GET", "")), new MockFilterChain());
-    AbstractSecurityExpressionHandler handler = this.spring.getContext()
+    AbstractSecurityExpressionHandler handler = this.infra.getContext()
             .getBean(AbstractSecurityExpressionHandler.class);
     EvaluationContext evaluationContext = handler.createEvaluationContext(authentication, invocation);
     Expression expression = handler.getExpressionParser().parseExpression("hasRole('ROLE_USER')");
@@ -168,10 +168,10 @@ public class WebSecurityConfigurationTests {
 
   @Test
   public void securityExpressionHandlerWhenPermissionEvaluatorBeanThenPermissionEvaluatorUsed() {
-    this.spring.register(WebSecurityExpressionHandlerPermissionEvaluatorBeanConfig.class).autowire();
+    this.infra.register(WebSecurityExpressionHandlerPermissionEvaluatorBeanConfig.class).autowire();
     TestingAuthenticationToken authentication = new TestingAuthenticationToken("user", "notused");
     FilterInvocation invocation = new FilterInvocation(new MockServerHttpExchange(new MockRequest("GET", "")), new MockFilterChain());
-    AbstractSecurityExpressionHandler handler = this.spring.getContext()
+    AbstractSecurityExpressionHandler handler = this.infra.getContext()
             .getBean(AbstractSecurityExpressionHandler.class);
     EvaluationContext evaluationContext = handler.createEvaluationContext(authentication, invocation);
     Expression expression = handler.getExpressionParser().parseExpression("hasPermission(#study,'DELETE')");
@@ -181,23 +181,23 @@ public class WebSecurityConfigurationTests {
 
   @Test
   public void loadConfigWhenDefaultWebInvocationPrivilegeEvaluatorThenRequestMatcherIsRegistered() {
-    this.spring.register(WebInvocationPrivilegeEvaluatorDefaultsConfig.class).autowire();
-    assertThat(this.spring.getContext().getBean(WebInvocationPrivilegeEvaluator.class))
+    this.infra.register(WebInvocationPrivilegeEvaluatorDefaultsConfig.class).autowire();
+    assertThat(this.infra.getContext().getBean(WebInvocationPrivilegeEvaluator.class))
             .isInstanceOf(RequestMatcherDelegatingWebInvocationPrivilegeEvaluator.class);
   }
 
   @Test
   public void loadConfigWhenSecurityFilterChainBeanThenDefaultWebInvocationPrivilegeEvaluatorIsRegistered() {
-    this.spring.register(AuthorizeRequestsFilterChainConfig.class).autowire();
+    this.infra.register(AuthorizeRequestsFilterChainConfig.class).autowire();
 
-    assertThat(this.spring.getContext().getBean(WebInvocationPrivilegeEvaluator.class))
+    assertThat(this.infra.getContext().getBean(WebInvocationPrivilegeEvaluator.class))
             .isInstanceOf(RequestMatcherDelegatingWebInvocationPrivilegeEvaluator.class);
   }
 
   // SEC-2303
   @Test
   public void loadConfigWhenDefaultSecurityExpressionHandlerThenBeanResolverSet() throws Exception {
-    this.spring.register(DefaultExpressionHandlerSetsBeanResolverConfig.class).autowire();
+    this.infra.register(DefaultExpressionHandlerSetsBeanResolverConfig.class).autowire();
     this.mockMvc.perform(get("/")).andExpect(status().isOk());
     this.mockMvc.perform(post("/")).andExpect(status().isForbidden());
   }
@@ -205,13 +205,13 @@ public class WebSecurityConfigurationTests {
   // SEC-2461
   @Test
   public void loadConfigWhenMultipleWebSecurityConfigurationThenContextLoads() {
-    this.spring.register(ParentConfig.class).autowire();
+    this.infra.register(ParentConfig.class).autowire();
     this.child.register(ChildConfig.class);
-    this.child.getContext().setParent(this.spring.getContext());
+    this.child.getContext().setParent(this.infra.getContext());
     this.child.autowire();
-    assertThat(this.spring.getContext().getBean("infraSecurityFilterChain")).isNotNull();
+    assertThat(this.infra.getContext().getBean("infraSecurityFilterChain")).isNotNull();
     assertThat(this.child.getContext().getBean("infraSecurityFilterChain")).isNotNull();
-    assertThat(this.spring.getContext().containsBean("infraSecurityFilterChain")).isTrue();
+    assertThat(this.infra.getContext().containsBean("infraSecurityFilterChain")).isTrue();
     assertThat(this.child.getContext().containsBean("infraSecurityFilterChain")).isTrue();
   }
 
@@ -224,8 +224,8 @@ public class WebSecurityConfigurationTests {
 
   @Test
   public void loadConfigWhenOnlyWebSecurityCustomizerThenDefaultFilterChainCreated() {
-    this.spring.register(WebSecurityCustomizerConfig.class).autowire();
-    FilterChainProxy filterChainProxy = this.spring.getContext().getBean(FilterChainProxy.class);
+    this.infra.register(WebSecurityCustomizerConfig.class).autowire();
+    FilterChainProxy filterChainProxy = this.infra.getContext().getBean(FilterChainProxy.class);
     List<SecurityFilterChain> filterChains = filterChainProxy.getFilterChains();
     assertThat(filterChains).hasSize(3);
     MockRequest request = new MockRequest("GET", "/ignore1");
@@ -240,8 +240,8 @@ public class WebSecurityConfigurationTests {
 
   @Test
   public void loadConfigWhenWebSecurityCustomizerAndFilterChainThenFilterChainsOrdered() {
-    this.spring.register(CustomizerAndFilterChainConfig.class).autowire();
-    FilterChainProxy filterChainProxy = this.spring.getContext().getBean(FilterChainProxy.class);
+    this.infra.register(CustomizerAndFilterChainConfig.class).autowire();
+    FilterChainProxy filterChainProxy = this.infra.getContext().getBean(FilterChainProxy.class);
     List<SecurityFilterChain> filterChains = filterChainProxy.getFilterChains();
     assertThat(filterChains).hasSize(3);
     MockRequest request = new MockRequest("GET", "/ignore1");
@@ -258,8 +258,8 @@ public class WebSecurityConfigurationTests {
 
   @Test
   public void loadConfigWhenCustomizersHaveOrderThenCustomizersOrdered() {
-    this.spring.register(OrderedCustomizerConfig.class).autowire();
-    FilterChainProxy filterChainProxy = this.spring.getContext().getBean(FilterChainProxy.class);
+    this.infra.register(OrderedCustomizerConfig.class).autowire();
+    FilterChainProxy filterChainProxy = this.infra.getContext().getBean(FilterChainProxy.class);
     List<SecurityFilterChain> filterChains = filterChainProxy.getFilterChains();
     assertThat(filterChains).hasSize(3);
     MockRequest request = new MockRequest("GET", "/ignore1");
@@ -272,23 +272,23 @@ public class WebSecurityConfigurationTests {
 
   @Test
   public void loadConfigWhenTwoSecurityFilterChainsThenRequestMatcherDelegatingWebInvocationPrivilegeEvaluator() {
-    this.spring.register(TwoSecurityFilterChainConfig.class).autowire();
-    assertThat(this.spring.getContext().getBean(WebInvocationPrivilegeEvaluator.class))
+    this.infra.register(TwoSecurityFilterChainConfig.class).autowire();
+    assertThat(this.infra.getContext().getBean(WebInvocationPrivilegeEvaluator.class))
             .isInstanceOf(RequestMatcherDelegatingWebInvocationPrivilegeEvaluator.class);
   }
 
   @Test
   public void loadConfigWhenTwoSecurityFilterChainDebugThenRequestMatcherDelegatingWebInvocationPrivilegeEvaluator() {
-    this.spring.register(TwoSecurityFilterChainConfig.class).autowire();
-    assertThat(this.spring.getContext().getBean(WebInvocationPrivilegeEvaluator.class))
+    this.infra.register(TwoSecurityFilterChainConfig.class).autowire();
+    assertThat(this.infra.getContext().getBean(WebInvocationPrivilegeEvaluator.class))
             .isInstanceOf(RequestMatcherDelegatingWebInvocationPrivilegeEvaluator.class);
   }
 
   // gh-10554
   @Test
   public void loadConfigWhenMultipleSecurityFilterChainsThenWebInvocationPrivilegeEvaluatorApplySecurity() {
-    this.spring.register(MultipleSecurityFilterChainConfig.class).autowire();
-    WebInvocationPrivilegeEvaluator privilegeEvaluator = this.spring.getContext()
+    this.infra.register(MultipleSecurityFilterChainConfig.class).autowire();
+    WebInvocationPrivilegeEvaluator privilegeEvaluator = this.infra.getContext()
             .getBean(WebInvocationPrivilegeEvaluator.class);
     assertUserPermissions(privilegeEvaluator);
     assertAdminPermissions(privilegeEvaluator);
@@ -298,8 +298,8 @@ public class WebSecurityConfigurationTests {
   // gh-10554
   @Test
   public void loadConfigWhenMultipleSecurityFilterChainAndIgnoringThenWebInvocationPrivilegeEvaluatorAcceptsNullAuthenticationOnIgnored() {
-    this.spring.register(MultipleSecurityFilterChainIgnoringConfig.class).autowire();
-    WebInvocationPrivilegeEvaluator privilegeEvaluator = this.spring.getContext()
+    this.infra.register(MultipleSecurityFilterChainIgnoringConfig.class).autowire();
+    WebInvocationPrivilegeEvaluator privilegeEvaluator = this.infra.getContext()
             .getBean(WebInvocationPrivilegeEvaluator.class);
     assertUserPermissions(privilegeEvaluator);
     assertAdminPermissions(privilegeEvaluator);
@@ -314,8 +314,8 @@ public class WebSecurityConfigurationTests {
 
   @Test
   public void loadConfigWhenUsePathPatternThenEvaluates() {
-    this.spring.register(UsePathPatternConfig.class).autowire();
-    WebInvocationPrivilegeEvaluator privilegeEvaluator = this.spring.getContext()
+    this.infra.register(UsePathPatternConfig.class).autowire();
+    WebInvocationPrivilegeEvaluator privilegeEvaluator = this.infra.getContext()
             .getBean(WebInvocationPrivilegeEvaluator.class);
     assertUserPermissions(privilegeEvaluator);
     assertAdminPermissions(privilegeEvaluator);
@@ -326,7 +326,7 @@ public class WebSecurityConfigurationTests {
     assertThat(privilegeEvaluator.isAllowed("/another", null)).isTrue();
     assertThat(privilegeEvaluator.isAllowed("/ignoring1", null)).isTrue();
     assertThat(privilegeEvaluator.isAllowed("/ignoring1/child", null)).isTrue();
-    AuthorizationManagerWebInvocationPrivilegeEvaluator.HttpContextTransformer requestTransformer = this.spring
+    AuthorizationManagerWebInvocationPrivilegeEvaluator.HttpContextTransformer requestTransformer = this.infra
             .getContext()
             .getBean(AuthorizationManagerWebInvocationPrivilegeEvaluator.HttpContextTransformer.class);
     verify(requestTransformer, atLeastOnce()).transform(any());
@@ -336,15 +336,15 @@ public class WebSecurityConfigurationTests {
   @Test
   public void loadConfigWhenTwoSecurityFilterChainsPresentAndSecondWithAnyRequestThenException() {
     assertThatExceptionOfType(BeanCreationException.class)
-            .isThrownBy(() -> this.spring.register(MultipleAnyRequestSecurityFilterChainConfig.class).autowire())
+            .isThrownBy(() -> this.infra.register(MultipleAnyRequestSecurityFilterChainConfig.class).autowire())
             .havingRootCause()
             .isInstanceOf(IllegalArgumentException.class);
   }
 
   @Test
   public void avoidUnnecessaryHttpSecurityInstantiationWhenProvideOneSecurityFilterChain() {
-    this.spring.register(SecurityFilterChainConfig.class).autowire();
-    assertThat(this.spring.getContext().getBean(CountHttpSecurityBeanPostProcessor.class).instantiationCount)
+    this.infra.register(SecurityFilterChainConfig.class).autowire();
+    assertThat(this.infra.getContext().getBean(CountHttpSecurityBeanPostProcessor.class).instantiationCount)
             .isEqualTo(1);
   }
 

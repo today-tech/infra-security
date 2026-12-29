@@ -86,7 +86,7 @@ public class OAuth2AuthorizedClientManagerRegistrarTests {
 
   private static OAuth2AccessTokenResponseClient<? super AbstractOAuth2AuthorizationGrantRequest> MOCK_RESPONSE_CLIENT;
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   private OAuth2AuthorizedClientManager authorizedClientManager;
@@ -114,13 +114,13 @@ public class OAuth2AuthorizedClientManagerRegistrarTests {
 
   @Test
   public void loadContextWhenOAuth2ClientEnabledThenConfigured() {
-    this.spring.configLocations(xml("minimal")).autowire();
+    this.infra.configLocations(xml("minimal")).autowire();
     assertThat(this.authorizedClientManager).isNotNull();
   }
 
   @Test
   public void authorizeWhenAuthorizationCodeAuthorizedClientProviderBeanThenUsed() {
-    this.spring.configLocations(xml("providers")).autowire();
+    this.infra.configLocations(xml("providers")).autowire();
 
     TestingAuthenticationToken authentication = new TestingAuthenticationToken("user", null);
     // @formatter:off
@@ -142,13 +142,13 @@ public class OAuth2AuthorizedClientManagerRegistrarTests {
 
   @Test
   public void authorizeWhenRefreshTokenAccessTokenResponseClientBeanThenUsed() {
-    this.spring.configLocations(xml("clients")).autowire();
+    this.infra.configLocations(xml("clients")).autowire();
     testRefreshTokenGrant();
   }
 
   @Test
   public void authorizeWhenRefreshTokenAuthorizedClientProviderBeanThenUsed() {
-    this.spring.configLocations(xml("providers")).autowire();
+    this.infra.configLocations(xml("providers")).autowire();
     testRefreshTokenGrant();
   }
 
@@ -188,13 +188,13 @@ public class OAuth2AuthorizedClientManagerRegistrarTests {
 
   @Test
   public void authorizeWhenClientCredentialsAccessTokenResponseClientBeanThenUsed() {
-    this.spring.configLocations(xml("clients")).autowire();
+    this.infra.configLocations(xml("clients")).autowire();
     testClientCredentialsGrant();
   }
 
   @Test
   public void authorizeWhenClientCredentialsAuthorizedClientProviderBeanThenUsed() {
-    this.spring.configLocations(xml("providers")).autowire();
+    this.infra.configLocations(xml("providers")).autowire();
     testClientCredentialsGrant();
   }
 
@@ -228,13 +228,13 @@ public class OAuth2AuthorizedClientManagerRegistrarTests {
 
   @Test
   public void authorizeWhenJwtBearerAccessTokenResponseClientBeanThenUsed() {
-    this.spring.configLocations(xml("clients")).autowire();
+    this.infra.configLocations(xml("clients")).autowire();
     testJwtBearerGrant();
   }
 
   @Test
   public void authorizeWhenJwtBearerAuthorizedClientProviderBeanThenUsed() {
-    this.spring.configLocations(xml("providers")).autowire();
+    this.infra.configLocations(xml("providers")).autowire();
     testJwtBearerGrant();
   }
 
@@ -267,13 +267,13 @@ public class OAuth2AuthorizedClientManagerRegistrarTests {
 
   @Test
   public void authorizeWhenTokenExchangeAccessTokenResponseClientBeanThenUsed() {
-    this.spring.configLocations(xml("clients")).autowire();
+    this.infra.configLocations(xml("clients")).autowire();
     testTokenExchangeGrant();
   }
 
   @Test
   public void authorizeWhenTokenExchangeAuthorizedClientProviderBeanThenUsed() {
-    this.spring.configLocations(xml("providers")).autowire();
+    this.infra.configLocations(xml("providers")).autowire();
     testTokenExchangeGrant();
   }
 

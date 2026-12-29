@@ -91,30 +91,30 @@ import static org.mockito.Mockito.verify;
 @ExtendWith(InfraTestContextExtension.class)
 public class FormLoginConfigurerTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   private MockMvc mockMvc;
 
   @Test
   public void requestCache() throws Exception {
-    this.spring.register(RequestCacheConfig.class, AuthenticationTestConfiguration.class).autowire();
-    RequestCacheConfig config = this.spring.getContext().getBean(RequestCacheConfig.class);
+    this.infra.register(RequestCacheConfig.class, AuthenticationTestConfiguration.class).autowire();
+    RequestCacheConfig config = this.infra.getContext().getBean(RequestCacheConfig.class);
     this.mockMvc.perform(formLogin()).andExpect(authenticated());
     verify(config.requestCache).getRequest(any());
   }
 
   @Test
   public void requestCacheAsBean() throws Exception {
-    this.spring.register(RequestCacheBeanConfig.class, AuthenticationTestConfiguration.class).autowire();
-    RequestCache requestCache = this.spring.getContext().getBean(RequestCache.class);
+    this.infra.register(RequestCacheBeanConfig.class, AuthenticationTestConfiguration.class).autowire();
+    RequestCache requestCache = this.infra.getContext().getBean(RequestCache.class);
     this.mockMvc.perform(formLogin()).andExpect(authenticated());
     verify(requestCache).getRequest(any());
   }
 
   @Test
   public void loginWhenFormLoginConfiguredThenHasDefaultUsernameAndPasswordParameterNames() throws Exception {
-    this.spring.register(FormLoginConfig.class).autowire();
+    this.infra.register(FormLoginConfig.class).autowire();
     // @formatter:off
 		SecurityMockMvcRequestBuilders.FormLoginRequestBuilder loginRequest = formLogin()
 				.user("username", "user")
@@ -127,7 +127,7 @@ public class FormLoginConfigurerTests {
 
   @Test
   public void formLoginWhenSecurityContextHolderStrategyThenUses() throws Exception {
-    this.spring.register(FormLoginConfig.class, SecurityContextChangedListenerConfig.class).autowire();
+    this.infra.register(FormLoginConfig.class, SecurityContextChangedListenerConfig.class).autowire();
     // @formatter:off
 		SecurityMockMvcRequestBuilders.FormLoginRequestBuilder loginRequest = formLogin()
 				.user("username", "user")
@@ -136,16 +136,16 @@ public class FormLoginConfigurerTests {
 				.andExpect(status().isFound())
 				.andExpect(redirectedUrl("/"));
 		// @formatter:on
-    SecurityContextHolderStrategy strategy = this.spring.getContext().getBean(SecurityContextHolderStrategy.class);
+    SecurityContextHolderStrategy strategy = this.infra.getContext().getBean(SecurityContextHolderStrategy.class);
     verify(strategy, atLeastOnce()).getContext();
-    SecurityContextChangedListener listener = this.spring.getContext()
+    SecurityContextChangedListener listener = this.infra.getContext()
             .getBean(SecurityContextChangedListener.class);
     verify(listener).securityContextChanged(setAuthentication(UsernamePasswordAuthenticationToken.class));
   }
 
   @Test
   public void loginWhenFormLoginConfiguredThenHasDefaultFailureUrl() throws Exception {
-    this.spring.register(FormLoginConfig.class).autowire();
+    this.infra.register(FormLoginConfig.class).autowire();
     // @formatter:off
 		this.mockMvc.perform(formLogin().user("invalid"))
 				.andExpect(status().isFound())
@@ -156,7 +156,7 @@ public class FormLoginConfigurerTests {
   // gh-19128
   @Test
   public void loginWhenBuilderBeanWithBasePathThenLoginProcessingUrlIgnoresBasePath() throws Exception {
-    this.spring.register(FormLoginBuilderBeanConfig.class).autowire();
+    this.infra.register(FormLoginBuilderBeanConfig.class).autowire();
     // @formatter:off
 		this.mockMvc.perform(formLogin().user("invalid"))
 				.andExpect(status().isFound())
@@ -166,7 +166,7 @@ public class FormLoginConfigurerTests {
 
   @Test
   public void loginWhenFormLoginConfiguredThenHasDefaultSuccessUrl() throws Exception {
-    this.spring.register(FormLoginConfig.class).autowire();
+    this.infra.register(FormLoginConfig.class).autowire();
     // @formatter:off
 		this.mockMvc.perform(formLogin())
 				.andExpect(status().isFound())
@@ -176,19 +176,19 @@ public class FormLoginConfigurerTests {
 
   @Test
   public void getLoginPageWhenFormLoginConfiguredThenNotSecured() throws Exception {
-    this.spring.register(FormLoginConfig.class).autowire();
+    this.infra.register(FormLoginConfig.class).autowire();
     this.mockMvc.perform(get("/login")).andExpect(status().isFound());
   }
 
   @Test
   public void loginWhenFormLoginConfiguredThenSecured() throws Exception {
-    this.spring.register(FormLoginConfig.class).autowire();
+    this.infra.register(FormLoginConfig.class).autowire();
     this.mockMvc.perform(post("/login")).andExpect(status().isForbidden());
   }
 
   @Test
   public void requestProtectedWhenFormLoginConfiguredThenRedirectsToLogin() throws Exception {
-    this.spring.register(FormLoginConfig.class).autowire();
+    this.infra.register(FormLoginConfig.class).autowire();
     // @formatter:off
 		this.mockMvc.perform(get("/private"))
 				.andExpect(status().isFound())
@@ -198,7 +198,7 @@ public class FormLoginConfigurerTests {
 
   @Test
   public void loginWhenFormLoginDefaultsInLambdaThenHasDefaultUsernameAndPasswordParameterNames() throws Exception {
-    this.spring.register(FormLoginInLambdaConfig.class).autowire();
+    this.infra.register(FormLoginInLambdaConfig.class).autowire();
     // @formatter:off
 		SecurityMockMvcRequestBuilders.FormLoginRequestBuilder loginRequest = formLogin()
 				.user("username", "user")
@@ -211,7 +211,7 @@ public class FormLoginConfigurerTests {
 
   @Test
   public void loginWhenFormLoginDefaultsInLambdaThenHasDefaultFailureUrl() throws Exception {
-    this.spring.register(FormLoginInLambdaConfig.class).autowire();
+    this.infra.register(FormLoginInLambdaConfig.class).autowire();
     // @formatter:off
 		this.mockMvc.perform(formLogin().user("invalid"))
 				.andExpect(status().isFound())
@@ -221,7 +221,7 @@ public class FormLoginConfigurerTests {
 
   @Test
   public void loginWhenFormLoginDefaultsInLambdaThenHasDefaultSuccessUrl() throws Exception {
-    this.spring.register(FormLoginInLambdaConfig.class).autowire();
+    this.infra.register(FormLoginInLambdaConfig.class).autowire();
     // @formatter:off
 		this.mockMvc.perform(formLogin())
 				.andExpect(status().isFound())
@@ -231,19 +231,19 @@ public class FormLoginConfigurerTests {
 
   @Test
   public void getLoginPageWhenFormLoginDefaultsInLambdaThenNotSecured() throws Exception {
-    this.spring.register(FormLoginInLambdaConfig.class).autowire();
+    this.infra.register(FormLoginInLambdaConfig.class).autowire();
     this.mockMvc.perform(get("/login")).andExpect(status().isOk());
   }
 
   @Test
   public void loginWhenFormLoginDefaultsInLambdaThenSecured() throws Exception {
-    this.spring.register(FormLoginInLambdaConfig.class).autowire();
+    this.infra.register(FormLoginInLambdaConfig.class).autowire();
     this.mockMvc.perform(post("/login")).andExpect(status().isForbidden());
   }
 
   @Test
   public void requestProtectedWhenFormLoginDefaultsInLambdaThenRedirectsToLogin() throws Exception {
-    this.spring.register(FormLoginInLambdaConfig.class).autowire();
+    this.infra.register(FormLoginInLambdaConfig.class).autowire();
     // @formatter:off
 		this.mockMvc.perform(get("/private"))
 				.andExpect(status().isFound())
@@ -253,7 +253,7 @@ public class FormLoginConfigurerTests {
 
   @Test
   public void getLoginPageWhenFormLoginPermitAllThenPermittedAndNoRedirect() throws Exception {
-    this.spring.register(FormLoginConfigPermitAll.class).autowire();
+    this.infra.register(FormLoginConfigPermitAll.class).autowire();
     // @formatter:off
 		this.mockMvc.perform(get("/login"))
 				.andExpect(status().isOk())
@@ -263,7 +263,7 @@ public class FormLoginConfigurerTests {
 
   @Test
   public void getLoginPageWithErrorQueryWhenFormLoginPermitAllThenPermittedAndNoRedirect() throws Exception {
-    this.spring.register(FormLoginConfigPermitAll.class).autowire();
+    this.infra.register(FormLoginConfigPermitAll.class).autowire();
     // @formatter:off
 		this.mockMvc.perform(get("/login?error"))
 				.andExpect(status().isOk())
@@ -273,7 +273,7 @@ public class FormLoginConfigurerTests {
 
   @Test
   public void loginWhenFormLoginPermitAllAndInvalidUserThenRedirectsToLoginPageWithError() throws Exception {
-    this.spring.register(FormLoginConfigPermitAll.class).autowire();
+    this.infra.register(FormLoginConfigPermitAll.class).autowire();
     // @formatter:off
 		this.mockMvc.perform(formLogin().user("invalid"))
 				.andExpect(status().isFound())
@@ -283,19 +283,19 @@ public class FormLoginConfigurerTests {
 
   @Test
   public void getLoginPageWhenCustomLoginPageThenPermittedAndNoRedirect() throws Exception {
-    this.spring.register(FormLoginDefaultsConfig.class).autowire();
+    this.infra.register(FormLoginDefaultsConfig.class).autowire();
     this.mockMvc.perform(get("/authenticate")).andExpect(redirectedUrl(null));
   }
 
   @Test
   public void getLoginPageWithErrorQueryWhenCustomLoginPageThenPermittedAndNoRedirect() throws Exception {
-    this.spring.register(FormLoginDefaultsConfig.class).autowire();
+    this.infra.register(FormLoginDefaultsConfig.class).autowire();
     this.mockMvc.perform(get("/authenticate?error")).andExpect(redirectedUrl(null));
   }
 
   @Test
   public void loginWhenCustomLoginPageAndInvalidUserThenRedirectsToCustomLoginPageWithError() throws Exception {
-    this.spring.register(FormLoginDefaultsConfig.class).autowire();
+    this.infra.register(FormLoginDefaultsConfig.class).autowire();
     SecurityMockMvcRequestBuilders.FormLoginRequestBuilder request = formLogin("/authenticate").user("invalid");
     // @formatter:off
 		this.mockMvc.perform(request)
@@ -306,25 +306,25 @@ public class FormLoginConfigurerTests {
 
   @Test
   public void logoutWhenCustomLoginPageThenRedirectsToCustomLoginPage() throws Exception {
-    this.spring.register(FormLoginDefaultsConfig.class).autowire();
+    this.infra.register(FormLoginDefaultsConfig.class).autowire();
     this.mockMvc.perform(logout()).andExpect(redirectedUrl("/authenticate?logout"));
   }
 
   @Test
   public void getLoginPageWithLogoutQueryWhenCustomLoginPageThenPermittedAndNoRedirect() throws Exception {
-    this.spring.register(FormLoginDefaultsConfig.class).autowire();
+    this.infra.register(FormLoginDefaultsConfig.class).autowire();
     this.mockMvc.perform(get("/authenticate?logout")).andExpect(redirectedUrl(null));
   }
 
   @Test
   public void getLoginPageWhenCustomLoginPageInLambdaThenPermittedAndNoRedirect() throws Exception {
-    this.spring.register(FormLoginDefaultsInLambdaConfig.class).autowire();
+    this.infra.register(FormLoginDefaultsInLambdaConfig.class).autowire();
     this.mockMvc.perform(get("/authenticate")).andExpect(redirectedUrl(null));
   }
 
   @Test
   public void loginWhenCustomLoginProcessingUrlThenRedirectsToHome() throws Exception {
-    this.spring.register(FormLoginLoginProcessingUrlConfig.class).autowire();
+    this.infra.register(FormLoginLoginProcessingUrlConfig.class).autowire();
     // @formatter:off
 		this.mockMvc.perform(formLogin("/loginCheck"))
 				.andExpect(status().isFound())
@@ -334,7 +334,7 @@ public class FormLoginConfigurerTests {
 
   @Test
   public void loginWhenCustomLoginProcessingUrlInLambdaThenRedirectsToHome() throws Exception {
-    this.spring.register(FormLoginLoginProcessingUrlInLambdaConfig.class).autowire();
+    this.infra.register(FormLoginLoginProcessingUrlInLambdaConfig.class).autowire();
     // @formatter:off
 		this.mockMvc.perform(formLogin("/loginCheck"))
 				.andExpect(status().isFound())
@@ -346,7 +346,7 @@ public class FormLoginConfigurerTests {
   public void requestWhenCustomPortMapperThenPortMapperUsed() throws Exception {
     FormLoginUsesPortMapperConfig.PORT_MAPPER = mock(PortMapper.class);
     given(FormLoginUsesPortMapperConfig.PORT_MAPPER.lookupHttpsPort(any())).willReturn(9443);
-    this.spring.register(FormLoginUsesPortMapperConfig.class).autowire();
+    this.infra.register(FormLoginUsesPortMapperConfig.class).autowire();
     // @formatter:off
 		this.mockMvc.perform(get("http://localhost:9090"))
 				.andExpect(status().isFound())
@@ -357,7 +357,7 @@ public class FormLoginConfigurerTests {
 
   @Test
   public void failureUrlWhenPermitAllAndFailureHandlerThenSecured() throws Exception {
-    this.spring.register(PermitAllIgnoresFailureHandlerConfig.class).autowire();
+    this.infra.register(PermitAllIgnoresFailureHandlerConfig.class).autowire();
     // @formatter:off
 		this.mockMvc.perform(get("/login?error"))
 				.andExpect(status().isFound())
@@ -367,7 +367,7 @@ public class FormLoginConfigurerTests {
 
   @Test
   public void formLoginWhenInvokedTwiceThenUsesOriginalUsernameParameter() throws Exception {
-    this.spring.register(DuplicateInvocationsDoesNotOverrideConfig.class).autowire();
+    this.infra.register(DuplicateInvocationsDoesNotOverrideConfig.class).autowire();
     SecurityMockMvcRequestBuilders.FormLoginRequestBuilder loginRequest = formLogin().user("custom-username",
             "user");
     this.mockMvc.perform(loginRequest).andExpect(authenticated());
@@ -375,21 +375,21 @@ public class FormLoginConfigurerTests {
 
   @Test
   public void loginWhenInvalidLoginAndFailureForwardUrlThenForwardsToFailureForwardUrl() throws Exception {
-    this.spring.register(FormLoginUserForwardAuthenticationSuccessAndFailureConfig.class).autowire();
+    this.infra.register(FormLoginUserForwardAuthenticationSuccessAndFailureConfig.class).autowire();
     SecurityMockMvcRequestBuilders.FormLoginRequestBuilder loginRequest = formLogin().user("invalid");
     this.mockMvc.perform(loginRequest).andExpect(forwardedUrl("/failure_forward_url"));
   }
 
   @Test
   public void loginWhenSuccessForwardUrlThenForwardsToSuccessForwardUrl() throws Exception {
-    this.spring.register(FormLoginUserForwardAuthenticationSuccessAndFailureConfig.class).autowire();
+    this.infra.register(FormLoginUserForwardAuthenticationSuccessAndFailureConfig.class).autowire();
     this.mockMvc.perform(formLogin()).andExpect(forwardedUrl("/success_forward_url"));
   }
 
   @Test
   public void configureWhenRegisteringObjectPostProcessorThenInvokedOnUsernamePasswordAuthenticationFilter() {
     ObjectPostProcessorConfig.objectPostProcessor = spy(ReflectingObjectPostProcessor.class);
-    this.spring.register(ObjectPostProcessorConfig.class).autowire();
+    this.infra.register(ObjectPostProcessorConfig.class).autowire();
     verify(ObjectPostProcessorConfig.objectPostProcessor)
             .postProcess(any(UsernamePasswordAuthenticationFilter.class));
   }
@@ -397,20 +397,20 @@ public class FormLoginConfigurerTests {
   @Test
   public void configureWhenRegisteringObjectPostProcessorThenInvokedOnLoginUrlAuthenticationEntryPoint() {
     ObjectPostProcessorConfig.objectPostProcessor = spy(ReflectingObjectPostProcessor.class);
-    this.spring.register(ObjectPostProcessorConfig.class).autowire();
+    this.infra.register(ObjectPostProcessorConfig.class).autowire();
     verify(ObjectPostProcessorConfig.objectPostProcessor).postProcess(any(LoginUrlAuthenticationEntryPoint.class));
   }
 
   @Test
   public void configureWhenRegisteringObjectPostProcessorThenInvokedOnExceptionTranslationFilter() {
     ObjectPostProcessorConfig.objectPostProcessor = spy(ReflectingObjectPostProcessor.class);
-    this.spring.register(ObjectPostProcessorConfig.class).autowire();
+    this.infra.register(ObjectPostProcessorConfig.class).autowire();
     verify(ObjectPostProcessorConfig.objectPostProcessor).postProcess(any(ExceptionTranslationFilter.class));
   }
 
   @Test
   void requestWhenUnauthenticatedThenRequiresTwoSteps() throws Exception {
-    this.spring.register(MfaDslConfig.class, UserConfig.class).autowire();
+    this.infra.register(MfaDslConfig.class, UserConfig.class).autowire();
     UserDetails user = PasswordEncodedUser.user();
     this.mockMvc.perform(get("/profile").with(user(user)))
             .andExpect(status().is3xxRedirection())
@@ -449,7 +449,7 @@ public class FormLoginConfigurerTests {
 
   @Test
   void requestWhenUnauthenticatedX509ThenRequiresTwoSteps() throws Exception {
-    this.spring.register(MfaDslX509Config.class, UserConfig.class, BasicMfaController.class).autowire();
+    this.infra.register(MfaDslX509Config.class, UserConfig.class, BasicMfaController.class).autowire();
     this.mockMvc.perform(get("/profile")).andExpect(status().is3xxRedirection());
     this.mockMvc.perform(get("/profile").with(user(User.withUsername("rod").authorities("profile:read").build())))
             .andExpect(status().isForbidden());

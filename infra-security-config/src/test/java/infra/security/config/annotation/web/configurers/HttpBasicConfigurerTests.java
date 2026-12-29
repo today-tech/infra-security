@@ -85,20 +85,20 @@ import static org.mockito.Mockito.verify;
 @ExtendWith(InfraTestContextExtension.class)
 public class HttpBasicConfigurerTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   MockMvc mvc;
 
   @Test
   public void configureWhenRegisteringObjectPostProcessorThenInvokedOnBasicAuthenticationFilter() {
-    this.spring.register(ObjectPostProcessorConfig.class).autowire();
+    this.infra.register(ObjectPostProcessorConfig.class).autowire();
     verify(ObjectPostProcessorConfig.objectPostProcessor).postProcess(any(BasicAuthenticationFilter.class));
   }
 
   @Test
   public void httpBasicWhenUsingDefaultsInLambdaThenResponseIncludesBasicChallenge() throws Exception {
-    this.spring.register(DefaultsLambdaEntryPointConfig.class).autowire();
+    this.infra.register(DefaultsLambdaEntryPointConfig.class).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isUnauthorized())
@@ -109,7 +109,7 @@ public class HttpBasicConfigurerTests {
   // SEC-2198
   @Test
   public void httpBasicWhenUsingDefaultsThenResponseIncludesBasicChallenge() throws Exception {
-    this.spring.register(DefaultsEntryPointConfig.class).autowire();
+    this.infra.register(DefaultsEntryPointConfig.class).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isUnauthorized())
@@ -120,7 +120,7 @@ public class HttpBasicConfigurerTests {
   @Test
   public void httpBasicWhenUsingCustomAuthenticationEntryPointThenResponseIncludesBasicChallenge() throws Exception {
     CustomAuthenticationEntryPointConfig.ENTRY_POINT = mock(AuthenticationEntryPoint.class);
-    this.spring.register(CustomAuthenticationEntryPointConfig.class).autowire();
+    this.infra.register(CustomAuthenticationEntryPointConfig.class).autowire();
     this.mvc.perform(get("/"));
     verify(CustomAuthenticationEntryPointConfig.ENTRY_POINT).commence(any(ServerHttpExchange.class),
             any(AuthenticationException.class));
@@ -128,7 +128,7 @@ public class HttpBasicConfigurerTests {
 
   @Test
   public void httpBasicWhenInvokedTwiceThenUsesOriginalEntryPoint() throws Exception {
-    this.spring.register(DuplicateDoesNotOverrideConfig.class).autowire();
+    this.infra.register(DuplicateDoesNotOverrideConfig.class).autowire();
     this.mvc.perform(get("/"));
     verify(DuplicateDoesNotOverrideConfig.ENTRY_POINT).commence(any(ServerHttpExchange.class),
             any(AuthenticationException.class));
@@ -137,7 +137,7 @@ public class HttpBasicConfigurerTests {
   // SEC-3019
   @Test
   public void httpBasicWhenRememberMeConfiguredThenSetsRememberMeCookie() throws Exception {
-    this.spring.register(BasicUsesRememberMeConfig.class, Home.class).autowire();
+    this.infra.register(BasicUsesRememberMeConfig.class, Home.class).autowire();
     MockHttpRequestBuilder rememberMeRequest = get("/").with(httpBasic("user", "password"))
             .param("remember-me", "true");
     this.mvc.perform(rememberMeRequest).andExpect(cookie().exists("remember-me"));
@@ -145,7 +145,7 @@ public class HttpBasicConfigurerTests {
 
   @Test
   public void httpBasicWhenDefaultsThenAcceptsBasicCredentials() throws Exception {
-    this.spring.register(HttpBasic.class, Users.class, Home.class).autowire();
+    this.infra.register(HttpBasic.class, Users.class, Home.class).autowire();
     this.mvc.perform(get("/").with(httpBasic("user", "password")))
             .andExpect(status().isOk())
             .andExpect(content().string("user"));
@@ -153,19 +153,19 @@ public class HttpBasicConfigurerTests {
 
   @Test
   public void httpBasicWhenCustomSecurityContextHolderStrategyThenUses() throws Exception {
-    this.spring.register(HttpBasic.class, Users.class, Home.class, SecurityContextChangedListenerConfig.class)
+    this.infra.register(HttpBasic.class, Users.class, Home.class, SecurityContextChangedListenerConfig.class)
             .autowire();
     this.mvc.perform(get("/").with(httpBasic("user", "password")))
             .andExpect(status().isOk())
             .andExpect(content().string("user"));
-    SecurityContextChangedListener listener = this.spring.getContext()
+    SecurityContextChangedListener listener = this.infra.getContext()
             .getBean(SecurityContextChangedListener.class);
     verify(listener).securityContextChanged(setAuthentication(UsernamePasswordAuthenticationToken.class));
   }
 
   @Test
   public void httpBasicWhenUsingCustomSecurityContextRepositoryThenUses() throws Exception {
-    this.spring.register(CustomSecurityContextRepositoryConfig.class, Users.class, Home.class).autowire();
+    this.infra.register(CustomSecurityContextRepositoryConfig.class, Users.class, Home.class).autowire();
     this.mvc.perform(get("/").with(httpBasic("user", "password")))
             .andExpect(status().isOk())
             .andExpect(content().string("user"));
@@ -175,8 +175,8 @@ public class HttpBasicConfigurerTests {
 
   @Test
   public void httpBasicWhenObservationRegistryThenObserves() throws Exception {
-    this.spring.register(HttpBasic.class, Users.class, Home.class, ObservationRegistryConfig.class).autowire();
-    ObservationHandler<Observation.Context> handler = this.spring.getContext().getBean(ObservationHandler.class);
+    this.infra.register(HttpBasic.class, Users.class, Home.class, ObservationRegistryConfig.class).autowire();
+    ObservationHandler<Observation.Context> handler = this.infra.getContext().getBean(ObservationHandler.class);
     this.mvc.perform(get("/").with(httpBasic("user", "password")))
             .andExpect(status().isOk())
             .andExpect(content().string("user"));
@@ -192,11 +192,11 @@ public class HttpBasicConfigurerTests {
 
   @Test
   public void httpBasicWhenExcludeAuthenticationObservationsThenUnobserved() throws Exception {
-    this.spring
+    this.infra
             .register(HttpBasic.class, Users.class, Home.class, ObservationRegistryConfig.class,
                     SelectableObservationsConfig.class)
             .autowire();
-    ObservationHandler<Observation.Context> handler = this.spring.getContext().getBean(ObservationHandler.class);
+    ObservationHandler<Observation.Context> handler = this.infra.getContext().getBean(ObservationHandler.class);
     this.mvc.perform(get("/").with(httpBasic("user", "password")))
             .andExpect(status().isOk())
             .andExpect(content().string("user"));

@@ -47,18 +47,18 @@ public class SessionManagementConfigTransientAuthenticationTests {
 	@Autowired
 	MockMvc mvc;
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Test
 	public void postWhenTransientAuthenticationThenNoSessionCreated() throws Exception {
-		this.spring.configLocations(this.xml("WithTransientAuthentication")).autowire();
+		this.infra.configLocations(this.xml("WithTransientAuthentication")).autowire();
 		MvcResult result = this.mvc.perform(post("/login")).andReturn();
 		assertThat(result.getRequest().getSession(false)).isNull();
 	}
 
 	@Test
 	public void postWhenTransientAuthenticationThenAlwaysSessionOverrides() throws Exception {
-		this.spring.configLocations(this.xml("CreateSessionAlwaysWithTransientAuthentication")).autowire();
+		this.infra.configLocations(this.xml("CreateSessionAlwaysWithTransientAuthentication")).autowire();
 		MvcResult result = this.mvc.perform(post("/login")).andReturn();
 		assertThat(result.getRequest().getSession(false)).isNotNull();
 	}

@@ -55,7 +55,7 @@ import static org.mockito.Mockito.verify;
 @ExtendWith(InfraTestContextExtension.class)
 public class HttpConfigurationTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   private MockMvc mockMvc;
@@ -63,7 +63,7 @@ public class HttpConfigurationTests {
   @Test
   public void configureWhenAddFilterUnregisteredThenThrowsBeanCreationException() {
     assertThatExceptionOfType(BeanCreationException.class)
-            .isThrownBy(() -> this.spring.register(UnregisteredFilterConfig.class).autowire())
+            .isThrownBy(() -> this.infra.register(UnregisteredFilterConfig.class).autowire())
             .withMessageContaining("The Filter class " + UnregisteredFilter.class.getName()
                     + " does not have a registered order and cannot be added without a specified order."
                     + " Consider using addFilterBefore or addFilterAfter instead.");
@@ -72,14 +72,14 @@ public class HttpConfigurationTests {
   @Test
   public void configureWhenAddFilterCasAuthenticationFilterThenFilterAdded() throws Exception {
     CasAuthenticationFilterConfig.CAS_AUTHENTICATION_FILTER = spy(new CasAuthenticationFilter());
-    this.spring.register(CasAuthenticationFilterConfig.class).autowire();
+    this.infra.register(CasAuthenticationFilterConfig.class).autowire();
     this.mockMvc.perform(get("/"));
     verify(CasAuthenticationFilterConfig.CAS_AUTHENTICATION_FILTER).doFilter(any(ServerHttpExchange.class), any(FilterChain.class));
   }
 
   @Test
   public void configureWhenConfigIsRequestMatchersJavadocThenAuthorizationApplied() throws Exception {
-    this.spring.register(RequestMatcherRegistryConfigs.class).autowire();
+    this.infra.register(RequestMatcherRegistryConfigs.class).autowire();
     this.mockMvc.perform(get("/oauth/a")).andExpect(status().isUnauthorized());
     this.mockMvc.perform(get("/oauth/b")).andExpect(status().isUnauthorized());
     this.mockMvc.perform(get("/api/a")).andExpect(status().isUnauthorized());

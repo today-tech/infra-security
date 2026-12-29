@@ -70,24 +70,24 @@ public class AuthenticationManagerBeanDefinitionParserTests {
 			+ "</authentication-manager>";
 	// @formatter:on
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Test
 	// SEC-1225
 	public void providersAreRegisteredAsTopLevelBeans() {
-		ConfigurableApplicationContext context = this.spring.context(CONTEXT).getContext();
+		ConfigurableApplicationContext context = this.infra.context(CONTEXT).getContext();
 		assertThat(context.getBeansOfType(AuthenticationProvider.class)).hasSize(1);
 	}
 
 	@Test
 	public void eventPublishersAreRegisteredAsTopLevelBeans() {
-		ConfigurableApplicationContext context = this.spring.context(CONTEXT).getContext();
+		ConfigurableApplicationContext context = this.infra.context(CONTEXT).getContext();
 		assertThat(context.getBeansOfType(AuthenticationEventPublisher.class)).hasSize(1);
 	}
 
 	@Test
 	public void onlyOneEventPublisherIsRegisteredForMultipleAuthenticationManagers() {
-		ConfigurableApplicationContext context = this.spring.context(CONTEXT + '\n' + CONTEXT_MULTI).getContext();
+		ConfigurableApplicationContext context = this.infra.context(CONTEXT + '\n' + CONTEXT_MULTI).getContext();
 		assertThat(context.getBeansOfType(AuthenticationEventPublisher.class)).hasSize(1);
 	}
 
@@ -97,13 +97,13 @@ public class AuthenticationManagerBeanDefinitionParserTests {
 		InMemoryXmlWebApplicationContext xmlContext = new InMemoryXmlWebApplicationContext(
 				CONTEXT + '\n' + CONTEXT_MULTI);
 		xmlContext.setAllowBeanDefinitionOverriding(false);
-		ConfigurableApplicationContext context = this.spring.context(xmlContext).getContext();
+		ConfigurableApplicationContext context = this.infra.context(xmlContext).getContext();
 		assertThat(context.getBeansOfType(AuthenticationManager.class)).hasSize(2);
 	}
 
 	@Test
 	public void eventsArePublishedByDefault() throws Exception {
-		ConfigurableApplicationContext appContext = this.spring.context(CONTEXT).getContext();
+		ConfigurableApplicationContext appContext = this.infra.context(CONTEXT).getContext();
 		AuthListener listener = new AuthListener();
 		appContext.addApplicationListener(listener);
 		ProviderManager pm = (ProviderManager) appContext.getBeansOfType(ProviderManager.class).values().toArray()[0];
@@ -116,14 +116,14 @@ public class AuthenticationManagerBeanDefinitionParserTests {
 
 	@Test
 	public void credentialsAreClearedByDefault() {
-		ConfigurableApplicationContext appContext = this.spring.context(CONTEXT).getContext();
+		ConfigurableApplicationContext appContext = this.infra.context(CONTEXT).getContext();
 		ProviderManager pm = (ProviderManager) appContext.getBeansOfType(ProviderManager.class).values().toArray()[0];
 		assertThat(pm.isEraseCredentialsAfterAuthentication()).isTrue();
 	}
 
 	@Test
 	public void clearCredentialsPropertyIsRespected() {
-		ConfigurableApplicationContext appContext = this.spring
+		ConfigurableApplicationContext appContext = this.infra
 			.context("<authentication-manager erase-credentials='false'/>")
 			.getContext();
 		ProviderManager pm = (ProviderManager) appContext.getBeansOfType(ProviderManager.class).values().toArray()[0];
@@ -136,7 +136,7 @@ public class AuthenticationManagerBeanDefinitionParserTests {
 	@Test
 	public void passwordEncoderBeanUsed() throws Exception {
 		// @formatter:off
-		this.spring.context("<b:bean id='passwordEncoder' class='infra.security.crypto.password.NoOpPasswordEncoder' factory-method='getInstance'/>"
+		this.infra.context("<b:bean id='passwordEncoder' class='infra.security.crypto.password.NoOpPasswordEncoder' factory-method='getInstance'/>"
 				+ "<user-service>"
 				+ "  <user name='user' password='password' authorities='ROLE_A,ROLE_B' />"
 				+ "</user-service>"

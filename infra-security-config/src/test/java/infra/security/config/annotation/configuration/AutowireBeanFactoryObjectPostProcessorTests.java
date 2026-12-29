@@ -54,14 +54,14 @@ import static org.mockito.Mockito.verify;
 @ExtendWith(InfraTestContextExtension.class)
 public class AutowireBeanFactoryObjectPostProcessorTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   private ObjectPostProcessor<Object> objectObjectPostProcessor;
 
   @Test
   public void postProcessWhenApplicationContextAwareThenAwareInvoked() {
-    this.spring.register(Config.class).autowire();
+    this.infra.register(Config.class).autowire();
     ApplicationContextAware toPostProcess = mock(ApplicationContextAware.class);
     this.objectObjectPostProcessor.postProcess(toPostProcess);
     verify(toPostProcess).setApplicationContext(isNotNull());
@@ -69,7 +69,7 @@ public class AutowireBeanFactoryObjectPostProcessorTests {
 
   @Test
   public void postProcessWhenApplicationEventPublisherAwareThenAwareInvoked() {
-    this.spring.register(Config.class).autowire();
+    this.infra.register(Config.class).autowire();
     ApplicationEventPublisherAware toPostProcess = mock(ApplicationEventPublisherAware.class);
     this.objectObjectPostProcessor.postProcess(toPostProcess);
     verify(toPostProcess).setApplicationEventPublisher(isNotNull());
@@ -77,7 +77,7 @@ public class AutowireBeanFactoryObjectPostProcessorTests {
 
   @Test
   public void postProcessWhenBeanClassLoaderAwareThenAwareInvoked() {
-    this.spring.register(Config.class).autowire();
+    this.infra.register(Config.class).autowire();
     BeanClassLoaderAware toPostProcess = mock(BeanClassLoaderAware.class);
     this.objectObjectPostProcessor.postProcess(toPostProcess);
     verify(toPostProcess).setBeanClassLoader(isNotNull());
@@ -85,7 +85,7 @@ public class AutowireBeanFactoryObjectPostProcessorTests {
 
   @Test
   public void postProcessWhenBeanFactoryAwareThenAwareInvoked() {
-    this.spring.register(Config.class).autowire();
+    this.infra.register(Config.class).autowire();
     BeanFactoryAware toPostProcess = mock(BeanFactoryAware.class);
     this.objectObjectPostProcessor.postProcess(toPostProcess);
     verify(toPostProcess).setBeanFactory(isNotNull());
@@ -93,7 +93,7 @@ public class AutowireBeanFactoryObjectPostProcessorTests {
 
   @Test
   public void postProcessWhenEnvironmentAwareThenAwareInvoked() {
-    this.spring.register(Config.class).autowire();
+    this.infra.register(Config.class).autowire();
     EnvironmentAware toPostProcess = mock(EnvironmentAware.class);
     this.objectObjectPostProcessor.postProcess(toPostProcess);
     verify(toPostProcess).setEnvironment(isNotNull());
@@ -101,7 +101,7 @@ public class AutowireBeanFactoryObjectPostProcessorTests {
 
   @Test
   public void postProcessWhenMessageSourceAwareThenAwareInvoked() {
-    this.spring.register(Config.class).autowire();
+    this.infra.register(Config.class).autowire();
     MessageSourceAware toPostProcess = mock(MessageSourceAware.class);
     this.objectObjectPostProcessor.postProcess(toPostProcess);
     verify(toPostProcess).setMessageSource(isNotNull());
@@ -109,25 +109,25 @@ public class AutowireBeanFactoryObjectPostProcessorTests {
 
   @Test
   public void postProcessWhenDisposableBeanThenAwareInvoked() throws Exception {
-    this.spring.register(Config.class).autowire();
+    this.infra.register(Config.class).autowire();
     DisposableBean toPostProcess = mock(DisposableBean.class);
     this.objectObjectPostProcessor.postProcess(toPostProcess);
-    this.spring.getContext().close();
+    this.infra.getContext().close();
     verify(toPostProcess).destroy();
   }
 
   @Test
   public void postProcessWhenSmartInitializingSingletonThenAwareInvoked() {
-    this.spring.register(Config.class, SmartConfig.class).autowire();
-    SmartConfig config = this.spring.getContext().getBean(SmartConfig.class);
+    this.infra.register(Config.class, SmartConfig.class).autowire();
+    SmartConfig config = this.infra.getContext().getBean(SmartConfig.class);
     verify(config.toTest).afterSingletonsInstantiated();
   }
 
   @Test
   // SEC-2382
   public void autowireBeanFactoryWhenBeanNameAutoProxyCreatorThenWorks() {
-    this.spring.testConfigLocations("AutowireBeanFactoryObjectPostProcessorTests-aopconfig.xml").autowire();
-    MyAdvisedBean bean = this.spring.getContext().getBean(MyAdvisedBean.class);
+    this.infra.testConfigLocations("AutowireBeanFactoryObjectPostProcessorTests-aopconfig.xml").autowire();
+    MyAdvisedBean bean = this.infra.getContext().getBean(MyAdvisedBean.class);
     assertThat(bean.doStuff()).isEqualTo("null");
   }
 
@@ -140,8 +140,8 @@ public class AutowireBeanFactoryObjectPostProcessorTests {
       proxyFactory.setProxyTargetClass(!Modifier.isFinal(MyClass.class.getModifiers()));
       MyClass myClass = (MyClass) proxyFactory.getProxy();
 
-      this.spring.register(Config.class, myClass.getClass()).autowire();
-      this.spring.getContext().getBean(myClass.getClass()).setIdentifier("0000");
+      this.infra.register(Config.class, myClass.getClass()).autowire();
+      this.infra.getContext().getBean(myClass.getClass()).setIdentifier("0000");
 
       MyClass postProcessed = this.objectObjectPostProcessor.postProcess(myClass);
       assertThat(postProcessed.getIdentifier()).isEqualTo("0000");
@@ -157,7 +157,7 @@ public class AutowireBeanFactoryObjectPostProcessorTests {
       proxyFactory.setProxyTargetClass(!Modifier.isFinal(MyClass.class.getModifiers()));
       MyClass myClass = (MyClass) proxyFactory.getProxy();
 
-      this.spring.register(Config.class).autowire();
+      this.infra.register(Config.class).autowire();
 
       assertThatException().isThrownBy(() -> this.objectObjectPostProcessor.postProcess(myClass))
               .havingRootCause()

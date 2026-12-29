@@ -70,18 +70,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 @ExtendWith(InfraTestContextExtension.class)
 public class DefaultFiltersTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Test
   public void defaultTheWebSecurityConfigurerAdapter() {
-    this.spring.register(FilterChainProxyBuilderMissingConfig.class);
-    assertThat(this.spring.getContext().getBean(FilterChainProxy.class)).isNotNull();
+    this.infra.register(FilterChainProxyBuilderMissingConfig.class);
+    assertThat(this.infra.getContext().getBean(FilterChainProxy.class)).isNotNull();
   }
 
   @Test
   public void nullWebInvocationPrivilegeEvaluator() {
-    this.spring.register(NullWebInvocationPrivilegeEvaluatorConfig.class, UserDetailsServiceConfig.class);
-    List<SecurityFilterChain> filterChains = this.spring.getContext()
+    this.infra.register(NullWebInvocationPrivilegeEvaluatorConfig.class, UserDetailsServiceConfig.class);
+    List<SecurityFilterChain> filterChains = this.infra.getContext()
             .getBean(FilterChainProxy.class)
             .getFilterChains();
     assertThat(filterChains).hasSize(1);
@@ -97,8 +97,8 @@ public class DefaultFiltersTests {
 
   @Test
   public void filterChainProxyBuilderIgnoringResources() {
-    this.spring.register(FilterChainProxyBuilderIgnoringConfig.class, UserDetailsServiceConfig.class);
-    List<SecurityFilterChain> filterChains = this.spring.getContext()
+    this.infra.register(FilterChainProxyBuilderIgnoringConfig.class, UserDetailsServiceConfig.class);
+    List<SecurityFilterChain> filterChains = this.infra.getContext()
             .getBean(FilterChainProxy.class)
             .getFilterChains();
     assertThat(filterChains).hasSize(2);
@@ -123,7 +123,7 @@ public class DefaultFiltersTests {
 
   @Test
   public void defaultFiltersPermitAll() throws Exception {
-    this.spring.register(DefaultFiltersConfigPermitAll.class, UserDetailsServiceConfig.class);
+    this.infra.register(DefaultFiltersConfigPermitAll.class, UserDetailsServiceConfig.class);
     MockResponse response = new MockResponse();
     MockRequest request = new MockRequest("POST", "/logout");
     CsrfToken csrfToken = new DefaultCsrfToken("X-CSRF-TOKEN", "_csrf", "BaseSpringSpec_CSRFTOKEN");
@@ -134,7 +134,7 @@ public class DefaultFiltersTests {
     handler.handle(context, () -> csrfToken);
     CsrfToken token = (CsrfToken) request.getAttribute(CsrfToken.class.getName());
     request.setParameter(token.getParameterName(), token.getToken());
-    this.spring.getContext()
+    this.infra.getContext()
             .getBean("infraSecurityFilterChain", Filter.class)
             .doFilter(context, new MockFilterChain());
     assertThat(response.getRedirectedUrl()).isEqualTo("/login?logout");

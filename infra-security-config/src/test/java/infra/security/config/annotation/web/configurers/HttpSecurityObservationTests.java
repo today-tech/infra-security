@@ -59,16 +59,16 @@ public class HttpSecurityObservationTests {
 	@Autowired
 	MockMvc mvc;
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Test
 	public void getWhenUsingObservationRegistryThenObservesRequest() throws Exception {
-		this.spring.register(ObservationRegistryConfig.class).autowire();
+		this.infra.register(ObservationRegistryConfig.class).autowire();
 		// @formatter:off
 		this.mvc.perform(get("/").with(httpBasic("user", "password")))
 				.andExpect(status().isNotFound());
 		// @formatter:on
-		ObservationHandler<Observation.Context> handler = this.spring.getContext().getBean(ObservationHandler.class);
+		ObservationHandler<Observation.Context> handler = this.infra.getContext().getBean(ObservationHandler.class);
 		ArgumentCaptor<Observation.Context> captor = ArgumentCaptor.forClass(Observation.Context.class);
 		verify(handler, times(5)).onStart(captor.capture());
 		Iterator<Observation.Context> contexts = captor.getAllValues().iterator();

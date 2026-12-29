@@ -47,7 +47,7 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 @SecurityTestExecutionListeners
 public class NamespaceGlobalMethodSecurityTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired(required = false)
   private MethodSecurityService service;
@@ -55,21 +55,21 @@ public class NamespaceGlobalMethodSecurityTests {
   @Test
   @WithMockUser
   public void methodSecurityWhenCustomAfterInvocationManagerThenAuthorizes() {
-    this.spring.register(CustomAfterInvocationManagerConfig.class, MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(CustomAfterInvocationManagerConfig.class, MethodSecurityServiceConfig.class).autowire();
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(() -> this.service.preAuthorizePermitAll());
   }
 
   @Test
   @WithMockUser
   public void methodSecurityWhenCustomAuthenticationManagerThenAuthorizes() {
-    this.spring.register(CustomAuthenticationConfig.class, MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(CustomAuthenticationConfig.class, MethodSecurityServiceConfig.class).autowire();
     assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> this.service.preAuthorize());
   }
 
   @Test
   @WithMockUser
   public void methodSecurityWhenJsr250EnabledThenAuthorizes() {
-    this.spring.register(Jsr250Config.class, MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(Jsr250Config.class, MethodSecurityServiceConfig.class).autowire();
     this.service.preAuthorize();
     this.service.secured();
     this.service.jsr250PermitAll();
@@ -79,7 +79,7 @@ public class NamespaceGlobalMethodSecurityTests {
   @Test
   @WithMockUser
   public void methodSecurityWhenCustomMethodSecurityMetadataSourceThenAuthorizes() {
-    this.spring.register(CustomMethodSecurityMetadataSourceConfig.class, MethodSecurityServiceConfig.class)
+    this.infra.register(CustomMethodSecurityMetadataSourceConfig.class, MethodSecurityServiceConfig.class)
             .autowire();
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(() -> this.service.preAuthorize());
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(() -> this.service.secured());
@@ -89,7 +89,7 @@ public class NamespaceGlobalMethodSecurityTests {
   @Test
   @WithMockUser
   public void methodSecurityWhenPrePostEnabledThenPreAuthorizes() {
-    this.spring.register(PreAuthorizeConfig.class, MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(PreAuthorizeConfig.class, MethodSecurityServiceConfig.class).autowire();
     this.service.secured();
     this.service.jsr250();
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(() -> this.service.preAuthorize());
@@ -98,7 +98,7 @@ public class NamespaceGlobalMethodSecurityTests {
   @Test
   @WithMockUser
   public void methodSecurityWhenPrePostEnabledAndCustomGlobalMethodSecurityConfigurationThenPreAuthorizes() {
-    this.spring.register(PreAuthorizeExtendsGMSCConfig.class, MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(PreAuthorizeExtendsGMSCConfig.class, MethodSecurityServiceConfig.class).autowire();
     this.service.secured();
     this.service.jsr250();
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(() -> this.service.preAuthorize());
@@ -107,7 +107,7 @@ public class NamespaceGlobalMethodSecurityTests {
   @Test
   @WithMockUser
   public void methodSecurityWhenProxyTargetClassThenDoesNotWireToInterface() {
-    this.spring.register(ProxyTargetClassConfig.class, MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(ProxyTargetClassConfig.class, MethodSecurityServiceConfig.class).autowire();
     // make sure service was actually proxied
     assertThat(this.service.getClass().getInterfaces()).doesNotContain(MethodSecurityService.class);
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(() -> this.service.preAuthorize());
@@ -116,7 +116,7 @@ public class NamespaceGlobalMethodSecurityTests {
   @Test
   @WithMockUser
   public void methodSecurityWhenDefaultProxyThenWiresToInterface() {
-    this.spring.register(DefaultProxyConfig.class, MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(DefaultProxyConfig.class, MethodSecurityServiceConfig.class).autowire();
     assertThat(this.service.getClass().getInterfaces()).contains(MethodSecurityService.class);
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(() -> this.service.preAuthorize());
   }
@@ -124,7 +124,7 @@ public class NamespaceGlobalMethodSecurityTests {
   @Test
   @WithMockUser
   public void methodSecurityWhenCustomRunAsManagerThenRunAsWrapsAuthentication() {
-    this.spring.register(CustomRunAsManagerConfig.class, MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(CustomRunAsManagerConfig.class, MethodSecurityServiceConfig.class).autowire();
     assertThat(this.service.runAs().getAuthorities())
             .anyMatch((authority) -> "ROLE_RUN_AS_SUPER".equals(authority.getAuthority()));
   }
@@ -132,7 +132,7 @@ public class NamespaceGlobalMethodSecurityTests {
   @Test
   @WithMockUser
   public void methodSecurityWhenSecuredEnabledThenSecures() {
-    this.spring.register(SecuredConfig.class, MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(SecuredConfig.class, MethodSecurityServiceConfig.class).autowire();
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(() -> this.service.secured());
     this.service.securedUser();
     this.service.preAuthorize();
@@ -143,14 +143,14 @@ public class NamespaceGlobalMethodSecurityTests {
   @WithMockUser
   public void methodSecurityWhenMissingEnableAnnotationThenShowsHelpfulError() {
     assertThatExceptionOfType(Exception.class)
-            .isThrownBy(() -> this.spring.register(ExtendsNoEnableAnntotationConfig.class).autowire())
+            .isThrownBy(() -> this.infra.register(ExtendsNoEnableAnntotationConfig.class).autowire())
             .withStackTraceContaining(EnableMethodSecurity.class.getName() + " is required");
   }
 
   @Test
   @WithMockUser
   public void methodSecurityWhenImportingGlobalMethodSecurityConfigurationSubclassThenAuthorizes() {
-    this.spring.register(ImportSubclassGMSCConfig.class, MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(ImportSubclassGMSCConfig.class, MethodSecurityServiceConfig.class).autowire();
     this.service.secured();
     this.service.jsr250();
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(() -> this.service.preAuthorize());

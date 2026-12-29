@@ -59,14 +59,14 @@ public class HttpConfigTests {
 
   private static final String CONFIG_LOCATION_PREFIX = "classpath:infra/security/config/http/HttpConfigTests";
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   MockMvc mvc;
 
   @Test
   public void getWhenUsingMinimalConfigurationThenRedirectsToLogin() throws Exception {
-    this.spring.configLocations(this.xml("Minimal")).autowire();
+    this.infra.configLocations(this.xml("Minimal")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isFound())
@@ -76,7 +76,7 @@ public class HttpConfigTests {
 
   @Test
   public void getWhenUsingMinimalAuthorizationManagerThenRedirectsToLogin() throws Exception {
-    this.spring.configLocations(this.xml("MinimalAuthorizationManager")).autowire();
+    this.infra.configLocations(this.xml("MinimalAuthorizationManager")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/"))
 				.andExpect(status().isFound())
@@ -86,8 +86,8 @@ public class HttpConfigTests {
 
   @Test
   public void getWhenUsingAuthorizationManagerThenRedirectsToLogin() throws Exception {
-    this.spring.configLocations(this.xml("AuthorizationManager")).autowire();
-    AuthorizationManager<ServerHttpExchange> authorizationManager = this.spring.getContext()
+    this.infra.configLocations(this.xml("AuthorizationManager")).autowire();
+    AuthorizationManager<ServerHttpExchange> authorizationManager = this.infra.getContext()
             .getBean(AuthorizationManager.class);
     given(authorizationManager.authorize(any(), any())).willReturn(new AuthorizationDecision(false));
     // @formatter:off
@@ -100,10 +100,10 @@ public class HttpConfigTests {
 
   @Test
   public void getWhenUsingMinimalConfigurationThenPreventsSessionAsUrlParameter() throws Exception {
-    this.spring.configLocations(this.xml("Minimal")).autowire();
+    this.infra.configLocations(this.xml("Minimal")).autowire();
     MockRequest request = new MockRequest("GET", "/");
     MockResponse response = new MockResponse();
-    FilterChainProxy proxy = this.spring.getContext().getBean(FilterChainProxy.class);
+    FilterChainProxy proxy = this.infra.getContext().getBean(FilterChainProxy.class);
     proxy.doFilter(new MockServerHttpExchange(request), (req) -> {
 
     });
@@ -113,12 +113,12 @@ public class HttpConfigTests {
 
   @Test
   public void getWhenUsingObservationRegistryThenObservesRequest() throws Exception {
-    this.spring.configLocations(this.xml("WithObservationRegistry")).autowire();
+    this.infra.configLocations(this.xml("WithObservationRegistry")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").with(httpBasic("user", "password")))
 				.andExpect(status().isNotFound());
 		// @formatter:on
-    ObservationHandler<Observation.Context> handler = this.spring.getContext().getBean(ObservationHandler.class);
+    ObservationHandler<Observation.Context> handler = this.infra.getContext().getBean(ObservationHandler.class);
     ArgumentCaptor<Observation.Context> captor = ArgumentCaptor.forClass(Observation.Context.class);
     verify(handler, times(5)).onStart(captor.capture());
     Iterator<Observation.Context> contexts = captor.getAllValues().iterator();

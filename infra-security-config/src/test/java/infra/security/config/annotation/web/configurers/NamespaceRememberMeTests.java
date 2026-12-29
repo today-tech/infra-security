@@ -73,14 +73,14 @@ import static org.mockito.Mockito.verifyNoMoreInteractions;
 @ExtendWith(InfraTestContextExtension.class)
 public class NamespaceRememberMeTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   MockMvc mvc;
 
   @Test
   public void rememberMeLoginWhenUsingDefaultsThenMatchesNamespace() throws Exception {
-    this.spring.register(RememberMeConfig.class, SecurityController.class).autowire();
+    this.infra.register(RememberMeConfig.class, SecurityController.class).autowire();
     MvcResult result = this.mvc.perform(post("/login").with(rememberMeLogin())).andReturn();
     MockSession session = (MockSession) result.getRequest().getSession();
     Cookie rememberMe = result.getResponse().getCookie("remember-me");
@@ -113,7 +113,7 @@ public class NamespaceRememberMeTests {
   @Test
   public void logoutWhenCustomRememberMeServicesDeclaredThenUses() throws Exception {
     RememberMeServicesRefConfig.REMEMBER_ME_SERVICES = mock(RememberMeServicesWithoutLogoutHandler.class);
-    this.spring.register(RememberMeServicesRefConfig.class).autowire();
+    this.infra.register(RememberMeServicesRefConfig.class).autowire();
     this.mvc.perform(get("/"));
     verify(RememberMeServicesRefConfig.REMEMBER_ME_SERVICES).autoLogin(any(ServerHttpExchange.class));
     this.mvc.perform(post("/login").with(csrf()));
@@ -123,7 +123,7 @@ public class NamespaceRememberMeTests {
   @Test
   public void rememberMeLoginWhenAuthenticationSuccessHandlerDeclaredThenUses() throws Exception {
     AuthSuccessConfig.SUCCESS_HANDLER = mock(AuthenticationSuccessHandler.class);
-    this.spring.register(AuthSuccessConfig.class).autowire();
+    this.infra.register(AuthSuccessConfig.class).autowire();
     MvcResult result = this.mvc.perform(post("/login").with(rememberMeLogin())).andReturn();
     verifyNoMoreInteractions(AuthSuccessConfig.SUCCESS_HANDLER);
     Cookie rememberMe = result.getResponse().getCookie("remember-me");
@@ -134,7 +134,7 @@ public class NamespaceRememberMeTests {
 
   @Test
   public void rememberMeLoginWhenKeyDeclaredThenMatchesNamespace() throws Exception {
-    this.spring.register(WithoutKeyConfig.class, SecurityController.class).autowire();
+    this.infra.register(WithoutKeyConfig.class, SecurityController.class).autowire();
     MockHttpRequestBuilder requestWithRememberme = post("/without-key/login").with(rememberMeLogin());
     // @formatter:off
 		Cookie withoutKey = this.mvc.perform(requestWithRememberme)
@@ -164,14 +164,14 @@ public class NamespaceRememberMeTests {
   @Test
   public void rememberMeLoginWhenDeclaredTokenRepositoryThenMatchesNamespace() throws Exception {
     TokenRepositoryRefConfig.TOKEN_REPOSITORY = mock(PersistentTokenRepository.class);
-    this.spring.register(TokenRepositoryRefConfig.class).autowire();
+    this.infra.register(TokenRepositoryRefConfig.class).autowire();
     this.mvc.perform(post("/login").with(rememberMeLogin()));
     verify(TokenRepositoryRefConfig.TOKEN_REPOSITORY).createNewToken(any(PersistentRememberMeToken.class));
   }
 
   @Test
   public void rememberMeLoginWhenTokenValidityDeclaredThenMatchesNamespace() throws Exception {
-    this.spring.register(TokenValiditySecondsConfig.class).autowire();
+    this.infra.register(TokenValiditySecondsConfig.class).autowire();
     // @formatter:off
 		Cookie expiredRememberMe = this.mvc.perform(post("/login").with(rememberMeLogin()))
 				.andReturn()
@@ -183,7 +183,7 @@ public class NamespaceRememberMeTests {
 
   @Test
   public void rememberMeLoginWhenUsingDefaultsThenCookieMaxAgeMatchesNamespace() throws Exception {
-    this.spring.register(RememberMeConfig.class).autowire();
+    this.infra.register(RememberMeConfig.class).autowire();
     // @formatter:off
 		Cookie expiredRememberMe = this.mvc.perform(post("/login").with(rememberMeLogin()))
 				.andReturn()
@@ -195,7 +195,7 @@ public class NamespaceRememberMeTests {
 
   @Test
   public void rememberMeLoginWhenUsingSecureCookieThenMatchesNamespace() throws Exception {
-    this.spring.register(UseSecureCookieConfig.class).autowire();
+    this.infra.register(UseSecureCookieConfig.class).autowire();
     // @formatter:off
 		Cookie secureCookie = this.mvc.perform(post("/login").with(rememberMeLogin()))
 				.andReturn()
@@ -207,7 +207,7 @@ public class NamespaceRememberMeTests {
 
   @Test
   public void rememberMeLoginWhenUsingDefaultsThenCookieSecurityMatchesNamespace() throws Exception {
-    this.spring.register(RememberMeConfig.class).autowire();
+    this.infra.register(RememberMeConfig.class).autowire();
     // @formatter:off
 		Cookie secureCookie = this.mvc.perform(post("/login").with(rememberMeLogin()).secure(true))
 				.andReturn()
@@ -219,7 +219,7 @@ public class NamespaceRememberMeTests {
 
   @Test
   public void rememberMeLoginWhenParameterSpecifiedThenMatchesNamespace() throws Exception {
-    this.spring.register(RememberMeParameterConfig.class).autowire();
+    this.infra.register(RememberMeParameterConfig.class).autowire();
     MockHttpRequestBuilder loginWithRememberme = post("/login").with(rememberMeLogin("rememberMe", true));
     // @formatter:off
 		Cookie rememberMe = this.mvc.perform(loginWithRememberme)
@@ -233,7 +233,7 @@ public class NamespaceRememberMeTests {
   // SEC-2880
   @Test
   public void rememberMeLoginWhenCookieNameDeclaredThenMatchesNamespace() throws Exception {
-    this.spring.register(RememberMeCookieNameConfig.class).autowire();
+    this.infra.register(RememberMeCookieNameConfig.class).autowire();
     // @formatter:off
 		Cookie rememberMe = this.mvc.perform(post("/login").with(rememberMeLogin()))
 				.andReturn()
@@ -246,7 +246,7 @@ public class NamespaceRememberMeTests {
   @Test
   public void rememberMeLoginWhenGlobalUserDetailsServiceDeclaredThenMatchesNamespace() throws Exception {
     DefaultsUserDetailsServiceWithDaoConfig.USERDETAILS_SERVICE = mock(UserDetailsService.class);
-    this.spring.register(DefaultsUserDetailsServiceWithDaoConfig.class).autowire();
+    this.infra.register(DefaultsUserDetailsServiceWithDaoConfig.class).autowire();
     this.mvc.perform(post("/login").with(rememberMeLogin()));
     verify(DefaultsUserDetailsServiceWithDaoConfig.USERDETAILS_SERVICE).loadUserByUsername("user");
   }
@@ -254,7 +254,7 @@ public class NamespaceRememberMeTests {
   @Test
   public void rememberMeLoginWhenUserDetailsServiceDeclaredThenMatchesNamespace() throws Exception {
     UserServiceRefConfig.USERDETAILS_SERVICE = mock(UserDetailsService.class);
-    this.spring.register(UserServiceRefConfig.class).autowire();
+    this.infra.register(UserServiceRefConfig.class).autowire();
     User user = new User("user", "password", AuthorityUtils.createAuthorityList("ROLE_USER"));
     given(UserServiceRefConfig.USERDETAILS_SERVICE.loadUserByUsername("user")).willReturn(user);
     this.mvc.perform(post("/login").with(rememberMeLogin()));

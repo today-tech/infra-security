@@ -49,7 +49,7 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 @SecurityTestExecutionListeners
 public class AuthorizationProxyConfigurationTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	AuthorizationProxyFactory proxyFactory;
@@ -57,7 +57,7 @@ public class AuthorizationProxyConfigurationTests {
 	@WithMockUser
 	@Test
 	public void proxyWhenNotPreAuthorizedThenDenies() {
-		this.spring.register(DefaultsConfig.class).autowire();
+		this.infra.register(DefaultsConfig.class).autowire();
 		Toaster toaster = this.proxyFactory.proxy(new Toaster());
 		assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(toaster::makeToast)
 			.withMessage("Access Denied");
@@ -68,7 +68,7 @@ public class AuthorizationProxyConfigurationTests {
 	@WithMockUser(roles = "ADMIN")
 	@Test
 	public void proxyWhenPreAuthorizedThenAllows() {
-		this.spring.register(DefaultsConfig.class).autowire();
+		this.infra.register(DefaultsConfig.class).autowire();
 		Toaster toaster = this.proxyFactory.proxy(new Toaster());
 		toaster.makeToast();
 		assertThat(toaster.extractBread()).isEqualTo("yummy");
@@ -76,7 +76,7 @@ public class AuthorizationProxyConfigurationTests {
 
 	@Test
 	public void proxyReactiveWhenNotPreAuthorizedThenDenies() {
-		this.spring.register(ReactiveDefaultsConfig.class).autowire();
+		this.infra.register(ReactiveDefaultsConfig.class).autowire();
 		Toaster toaster = this.proxyFactory.proxy(new Toaster());
 		Authentication user = TestAuthentication.authenticatedUser();
 		StepVerifier
@@ -89,7 +89,7 @@ public class AuthorizationProxyConfigurationTests {
 
 	@Test
 	public void proxyReactiveWhenPreAuthorizedThenAllows() {
-		this.spring.register(ReactiveDefaultsConfig.class).autowire();
+		this.infra.register(ReactiveDefaultsConfig.class).autowire();
 		Toaster toaster = this.proxyFactory.proxy(new Toaster());
 		Authentication admin = TestAuthentication.authenticatedAdmin();
 		StepVerifier

@@ -52,7 +52,7 @@ public class HttpCorsConfigTests {
 
   private static final String CONFIG_LOCATION_PREFIX = "classpath:infra/security/config/http/HttpCorsConfigTests";
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   MockMvc mvc;
@@ -60,7 +60,7 @@ public class HttpCorsConfigTests {
   @Test
   public void autowireWhenMissingMvcThenGivesInformativeError() {
     assertThatExceptionOfType(BeanCreationException.class)
-            .isThrownBy(() -> this.spring.configLocations(this.xml("RequiresMvc")).autowire())
+            .isThrownBy(() -> this.infra.configLocations(this.xml("RequiresMvc")).autowire())
             .havingRootCause()
             .withMessageContaining(
                     "Please ensure INFRA Security & Web MVC are configured in a shared ApplicationContext");
@@ -68,7 +68,7 @@ public class HttpCorsConfigTests {
 
   @Test
   public void getWhenUsingCorsThenDoesInfraSecurityCorsHandshake() throws Exception {
-    this.spring.configLocations(this.xml("WithCors")).autowire();
+    this.infra.configLocations(this.xml("WithCors")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").with(this.approved()))
 				.andExpect(corsResponseHeaders())
@@ -81,7 +81,7 @@ public class HttpCorsConfigTests {
 
   @Test
   public void getWhenUsingCustomCorsConfigurationSourceThenDoesInfraSecurityCorsHandshake() throws Exception {
-    this.spring.configLocations(this.xml("WithCorsConfigurationSource")).autowire();
+    this.infra.configLocations(this.xml("WithCorsConfigurationSource")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").with(this.approved()))
 				.andExpect(corsResponseHeaders())
@@ -94,7 +94,7 @@ public class HttpCorsConfigTests {
 
   @Test
   public void getWhenUsingCustomCorsFilterThenDoesSPringSecurityCorsHandshake() throws Exception {
-    this.spring.configLocations(this.xml("WithCorsFilter")).autowire();
+    this.infra.configLocations(this.xml("WithCorsFilter")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/").with(this.approved()))
 				.andExpect(corsResponseHeaders())

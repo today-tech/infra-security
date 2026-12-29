@@ -59,14 +59,14 @@ public class OAuth2ProtectedResourceMetadataTests {
 
 	private static final String ISSUER_2 = "https://provider2.com";
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	private MockMvc mvc;
 
 	@Test
 	public void requestWhenProtectedResourceMetadataRequestThenReturnMetadataResponse() throws Exception {
-		this.spring.register(ResourceServerConfiguration.class).autowire();
+		this.infra.register(ResourceServerConfiguration.class).autowire();
 
 		this.mvc.perform(get(RESOURCE.concat(DEFAULT_OAUTH2_PROTECTED_RESOURCE_METADATA_ENDPOINT_URI)))
 			.andExpect(status().is2xxSuccessful())
@@ -83,7 +83,7 @@ public class OAuth2ProtectedResourceMetadataTests {
 	@Test
 	public void requestWhenProtectedResourceMetadataRequestIncludesResourcePathThenMetadataResponseHasResourcePath()
 			throws Exception {
-		this.spring.register(ResourceServerConfiguration.class).autowire();
+		this.infra.register(ResourceServerConfiguration.class).autowire();
 
 		String host = RESOURCE;
 
@@ -112,7 +112,7 @@ public class OAuth2ProtectedResourceMetadataTests {
 	@Test
 	public void requestWhenProtectedResourceMetadataRequestAndMetadataCustomizerSetThenReturnCustomMetadataResponse()
 			throws Exception {
-		this.spring.register(ResourceServerConfigurationWithMetadataCustomizer.class).autowire();
+		this.infra.register(ResourceServerConfigurationWithMetadataCustomizer.class).autowire();
 
 		this.mvc.perform(get(RESOURCE.concat(DEFAULT_OAUTH2_PROTECTED_RESOURCE_METADATA_ENDPOINT_URI)))
 			.andExpect(status().is2xxSuccessful())

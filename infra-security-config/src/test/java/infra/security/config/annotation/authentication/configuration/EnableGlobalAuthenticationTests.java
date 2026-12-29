@@ -35,29 +35,29 @@ import static org.assertj.core.api.Assertions.assertThat;
 @ExtendWith(InfraTestContextExtension.class)
 public class EnableGlobalAuthenticationTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	// gh-4086
 	@Test
 	public void authenticationConfigurationWhenGetAuthenticationManagerThenNotNull() throws Exception {
-		this.spring.register(Config.class).autowire();
-		AuthenticationConfiguration auth = this.spring.getContext().getBean(AuthenticationConfiguration.class);
+		this.infra.register(Config.class).autowire();
+		AuthenticationConfiguration auth = this.infra.getContext().getBean(AuthenticationConfiguration.class);
 		assertThat(auth.getAuthenticationManager()).isNotNull();
 	}
 
 	@Test
 	public void enableGlobalAuthenticationWhenNoConfigurationAnnotationThenBeanProxyingEnabled() {
-		this.spring.register(BeanProxyEnabledByDefaultConfig.class).autowire();
-		Child childBean = this.spring.getContext().getBean(Child.class);
-		Parent parentBean = this.spring.getContext().getBean(Parent.class);
+		this.infra.register(BeanProxyEnabledByDefaultConfig.class).autowire();
+		Child childBean = this.infra.getContext().getBean(Child.class);
+		Parent parentBean = this.infra.getContext().getBean(Parent.class);
 		assertThat(parentBean.getChild()).isSameAs(childBean);
 	}
 
 	@Test
 	public void enableGlobalAuthenticationWhenProxyBeanMethodsFalseThenBeanProxyingDisabled() {
-		this.spring.register(BeanProxyDisabledConfig.class).autowire();
-		Child childBean = this.spring.getContext().getBean(Child.class);
-		Parent parentBean = this.spring.getContext().getBean(Parent.class);
+		this.infra.register(BeanProxyDisabledConfig.class).autowire();
+		Child childBean = this.infra.getContext().getBean(Child.class);
+		Parent parentBean = this.infra.getContext().getBean(Parent.class);
 		assertThat(parentBean.getChild()).isNotSameAs(childBean);
 	}
 

@@ -44,7 +44,7 @@ import static infra.test.web.reactive.server.UserWebTestClientConfigurer.x509;
 @ExtendWith(InfraTestContextExtension.class)
 public class X509ConfigurationTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	WebTestClient client;
 
@@ -59,7 +59,7 @@ public class X509ConfigurationTests {
 
 	@Test
 	void x509WhenDefaultX509Configuration() throws Exception {
-		this.spring.register(DefaultX509Configuration.class).autowire();
+		this.infra.register(DefaultX509Configuration.class).autowire();
 		X509Certificate certificate = loadCert("rod.cer");
 		// @formatter:off
 		this.client
@@ -73,7 +73,7 @@ public class X509ConfigurationTests {
 
 	@Test
 	void x509WhenCustomX509Configuration() throws Exception {
-		this.spring.register(CustomX509Configuration.class).autowire();
+		this.infra.register(CustomX509Configuration.class).autowire();
 		X509Certificate certificate = X509TestUtils.buildTestCertificate();
 		// @formatter:off
 		this.client

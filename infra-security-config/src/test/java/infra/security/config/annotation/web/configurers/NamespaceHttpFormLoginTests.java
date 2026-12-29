@@ -58,14 +58,14 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.redirectedUrl;
 @ExtendWith(InfraTestContextExtension.class)
 public class NamespaceHttpFormLoginTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	MockMvc mvc;
 
 	@Test
 	public void formLoginWhenDefaultConfigurationThenMatchesNamespace() throws Exception {
-		this.spring.register(FormLoginConfig.class, UserDetailsServiceConfig.class).autowire();
+		this.infra.register(FormLoginConfig.class, UserDetailsServiceConfig.class).autowire();
 		this.mvc.perform(get("/")).andExpect(redirectedUrl("/login"));
 		this.mvc.perform(post("/login").with(csrf())).andExpect(redirectedUrl("/login?error"));
 		// @formatter:off
@@ -79,7 +79,7 @@ public class NamespaceHttpFormLoginTests {
 
 	@Test
 	public void formLoginWithCustomEndpointsThenBehaviorMatchesNamespace() throws Exception {
-		this.spring.register(FormLoginCustomConfig.class, UserDetailsServiceConfig.class).autowire();
+		this.infra.register(FormLoginCustomConfig.class, UserDetailsServiceConfig.class).autowire();
 		this.mvc.perform(get("/")).andExpect(redirectedUrl("/authentication/login"));
 		this.mvc.perform(post("/authentication/login/process").with(csrf()))
 			.andExpect(redirectedUrl("/authentication/login?failed"));
@@ -94,7 +94,7 @@ public class NamespaceHttpFormLoginTests {
 
 	@Test
 	public void formLoginWithCustomHandlersThenBehaviorMatchesNamespace() throws Exception {
-		this.spring.register(FormLoginCustomRefsConfig.class, UserDetailsServiceConfig.class).autowire();
+		this.infra.register(FormLoginCustomRefsConfig.class, UserDetailsServiceConfig.class).autowire();
 		this.mvc.perform(get("/")).andExpect(redirectedUrl("/login"));
 		this.mvc.perform(post("/login").with(csrf())).andExpect(redirectedUrl("/custom/failure"));
 		verifyBean(WebAuthenticationDetailsSource.class).buildDetails(any(ServerHttpExchange.class));
@@ -108,7 +108,7 @@ public class NamespaceHttpFormLoginTests {
 	}
 
 	private <T> T verifyBean(Class<T> beanClass) {
-		return verify(this.spring.getContext().getBean(beanClass));
+		return verify(this.infra.getContext().getBean(beanClass));
 	}
 
 	@Configuration

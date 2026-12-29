@@ -77,7 +77,7 @@ import static org.mockito.Mockito.verify;
 @ExtendWith(InfraTestContextExtension.class)
 public class AuthenticationConfigurationTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired(required = false)
   private Service service;
@@ -89,7 +89,7 @@ public class AuthenticationConfigurationTests {
 
   @Test
   public void orderingAutowiredOnEnableMethodSecurity() {
-    this.spring
+    this.infra
             .register(AuthenticationTestConfiguration.class, GlobalMethodSecurityAutowiredConfig.class,
                     ServicesConfig.class)
             .autowire();
@@ -100,7 +100,7 @@ public class AuthenticationConfigurationTests {
 
   @Test
   public void orderingAutowiredOnEnableWebSecurity() {
-    this.spring
+    this.infra
             .register(AuthenticationTestConfiguration.class, WebSecurityConfig.class,
                     GlobalMethodSecurityAutowiredConfig.class, ServicesConfig.class)
             .autowire();
@@ -111,18 +111,18 @@ public class AuthenticationConfigurationTests {
 
   @Test
   public void getAuthenticationManagerWhenNoAuthenticationThenNull() throws Exception {
-    this.spring.register(AuthenticationConfiguration.class, ObjectPostProcessorConfiguration.class).autowire();
-    assertThat(this.spring.getContext().getBean(AuthenticationConfiguration.class).getAuthenticationManager())
+    this.infra.register(AuthenticationConfiguration.class, ObjectPostProcessorConfiguration.class).autowire();
+    assertThat(this.infra.getContext().getBean(AuthenticationConfiguration.class).getAuthenticationManager())
             .isNull();
   }
 
   @Test
   public void getAuthenticationManagerWhenNoOpGlobalAuthenticationConfigurerAdapterThenNull() throws Exception {
-    this.spring
+    this.infra
             .register(AuthenticationConfiguration.class, ObjectPostProcessorConfiguration.class,
                     NoOpGlobalAuthenticationConfigurerAdapter.class)
             .autowire();
-    assertThat(this.spring.getContext().getBean(AuthenticationConfiguration.class).getAuthenticationManager())
+    assertThat(this.infra.getContext().getBean(AuthenticationConfiguration.class).getAuthenticationManager())
             .isNull();
   }
 
@@ -130,11 +130,11 @@ public class AuthenticationConfigurationTests {
   public void getAuthenticationWhenGlobalAuthenticationConfigurerAdapterThenAuthenticates() throws Exception {
     UsernamePasswordAuthenticationToken token = UsernamePasswordAuthenticationToken.unauthenticated("user",
             "password");
-    this.spring
+    this.infra
             .register(AuthenticationConfiguration.class, ObjectPostProcessorConfiguration.class,
                     UserGlobalAuthenticationConfigurerAdapter.class)
             .autowire();
-    AuthenticationManager authentication = this.spring.getContext()
+    AuthenticationManager authentication = this.infra.getContext()
             .getBean(AuthenticationConfiguration.class)
             .getAuthenticationManager();
     assertThat(authentication.authenticate(token).getName()).isEqualTo(token.getName());
@@ -144,11 +144,11 @@ public class AuthenticationConfigurationTests {
   public void getAuthenticationWhenAuthenticationManagerBeanThenAuthenticates() throws Exception {
     UsernamePasswordAuthenticationToken token = UsernamePasswordAuthenticationToken.unauthenticated("user",
             "password");
-    this.spring
+    this.infra
             .register(AuthenticationConfiguration.class, ObjectPostProcessorConfiguration.class,
                     AuthenticationManagerBeanConfig.class)
             .autowire();
-    AuthenticationManager authentication = this.spring.getContext()
+    AuthenticationManager authentication = this.infra.getContext()
             .getBean(AuthenticationConfiguration.class)
             .getAuthenticationManager();
     given(authentication.authenticate(token)).willReturn(TestAuthentication.authenticatedUser());
@@ -157,11 +157,11 @@ public class AuthenticationConfigurationTests {
 
   @Test
   public void getAuthenticationWhenMultipleThenOrdered() throws Exception {
-    this.spring
+    this.infra
             .register(AuthenticationConfiguration.class, ObjectPostProcessorConfiguration.class,
                     AuthenticationManagerBeanConfig.class)
             .autowire();
-    AuthenticationConfiguration config = this.spring.getContext().getBean(AuthenticationConfiguration.class);
+    AuthenticationConfiguration config = this.infra.getContext().getBean(AuthenticationConfiguration.class);
     config.setGlobalAuthenticationConfigurers(Arrays.asList(new LowestOrderGlobalAuthenticationConfigurerAdapter(),
             new HighestOrderGlobalAuthenticationConfigurerAdapter(),
             new DefaultOrderGlobalAuthenticationConfigurerAdapter()));
@@ -169,8 +169,8 @@ public class AuthenticationConfigurationTests {
 
   @Test
   public void getAuthenticationWhenConfiguredThenBootNotTrigger() throws Exception {
-    this.spring.register(AuthenticationConfiguration.class, ObjectPostProcessorConfiguration.class).autowire();
-    AuthenticationConfiguration config = this.spring.getContext().getBean(AuthenticationConfiguration.class);
+    this.infra.register(AuthenticationConfiguration.class, ObjectPostProcessorConfiguration.class).autowire();
+    AuthenticationConfiguration config = this.infra.getContext().getBean(AuthenticationConfiguration.class);
     config.setGlobalAuthenticationConfigurers(Arrays.asList(new ConfiguresInMemoryConfigurerAdapter(),
             new BootGlobalAuthenticationConfigurerAdapter()));
     AuthenticationManager authenticationManager = config.getAuthenticationManager();
@@ -181,8 +181,8 @@ public class AuthenticationConfigurationTests {
 
   @Test
   public void getAuthenticationWhenNotConfiguredThenBootTrigger() throws Exception {
-    this.spring.register(AuthenticationConfiguration.class, ObjectPostProcessorConfiguration.class).autowire();
-    AuthenticationConfiguration config = this.spring.getContext().getBean(AuthenticationConfiguration.class);
+    this.infra.register(AuthenticationConfiguration.class, ObjectPostProcessorConfiguration.class).autowire();
+    AuthenticationConfiguration config = this.infra.getContext().getBean(AuthenticationConfiguration.class);
     config.setGlobalAuthenticationConfigurers(Arrays.asList(new BootGlobalAuthenticationConfigurerAdapter()));
     AuthenticationManager authenticationManager = config.getAuthenticationManager();
     authenticationManager.authenticate(UsernamePasswordAuthenticationToken.unauthenticated("boot", "password"));
@@ -191,18 +191,18 @@ public class AuthenticationConfigurationTests {
   // gh-2531
   @Test
   public void getAuthenticationManagerWhenPostProcessThenUsesBeanClassLoaderOnProxyFactoryBean() throws Exception {
-    this.spring.register(Sec2531Config.class).autowire();
-    ObjectPostProcessor<Object> opp = this.spring.getContext().getBean(ObjectPostProcessor.class);
+    this.infra.register(Sec2531Config.class).autowire();
+    ObjectPostProcessor<Object> opp = this.infra.getContext().getBean(ObjectPostProcessor.class);
     given(opp.postProcess(any())).willAnswer((a) -> a.getArgument(0));
-    AuthenticationConfiguration config = this.spring.getContext().getBean(AuthenticationConfiguration.class);
+    AuthenticationConfiguration config = this.infra.getContext().getBean(AuthenticationConfiguration.class);
     config.getAuthenticationManager();
     verify(opp).postProcess(any(ProxyFactoryBean.class));
   }
 
   @Test
   public void getAuthenticationManagerWhenSec2822ThenCannotForceAuthenticationAlreadyBuilt() throws Exception {
-    this.spring.register(Sec2822WebSecurity.class, Sec2822UseAuth.class, Sec2822Config.class).autowire();
-    this.spring.getContext().getBean(AuthenticationConfiguration.class).getAuthenticationManager();
+    this.infra.register(Sec2822WebSecurity.class, Sec2822UseAuth.class, Sec2822Config.class).autowire();
+    this.infra.getContext().getBean(AuthenticationConfiguration.class).getAuthenticationManager();
     // no exception
   }
 
@@ -210,9 +210,9 @@ public class AuthenticationConfigurationTests {
   @Test
   public void getAuthenticationWhenUserDetailsServiceBeanThenAuthenticationManagerUsesUserDetailsServiceBean()
           throws Exception {
-    this.spring.register(UserDetailsServiceBeanConfig.class).autowire();
-    UserDetailsService uds = this.spring.getContext().getBean(UserDetailsService.class);
-    AuthenticationManager am = this.spring.getContext()
+    this.infra.register(UserDetailsServiceBeanConfig.class).autowire();
+    UserDetailsService uds = this.infra.getContext().getBean(UserDetailsService.class);
+    AuthenticationManager am = this.infra.getContext()
             .getBean(AuthenticationConfiguration.class)
             .getAuthenticationManager();
     given(uds.loadUserByUsername("user")).willReturn(PasswordEncodedUser.user(), PasswordEncodedUser.user());
@@ -225,9 +225,9 @@ public class AuthenticationConfigurationTests {
   public void getAuthenticationWhenUserDetailsServiceAndPasswordEncoderBeanThenEncoderUsed() throws Exception {
     UserDetails user = new User("user", "$2a$10$FBAKClV1zBIOOC9XMXf3AO8RoGXYVYsfvUdoLxGkd/BnXEn4tqT3u",
             AuthorityUtils.createAuthorityList("ROLE_USER"));
-    this.spring.register(UserDetailsServiceBeanWithPasswordEncoderConfig.class).autowire();
-    UserDetailsService uds = this.spring.getContext().getBean(UserDetailsService.class);
-    AuthenticationManager am = this.spring.getContext()
+    this.infra.register(UserDetailsServiceBeanWithPasswordEncoderConfig.class).autowire();
+    UserDetailsService uds = this.infra.getContext().getBean(UserDetailsService.class);
+    AuthenticationManager am = this.infra.getContext()
             .getBean(AuthenticationConfiguration.class)
             .getAuthenticationManager();
     given(uds.loadUserByUsername("user")).willReturn(User.withUserDetails(user).build(),
@@ -240,10 +240,10 @@ public class AuthenticationConfigurationTests {
   @Test
   public void getAuthenticationWhenUserDetailsServiceAndPasswordManagerThenManagerUsed() throws Exception {
     UserDetails user = new User("user", "{noop}password", AuthorityUtils.createAuthorityList("ROLE_USER"));
-    this.spring.register(UserDetailsPasswordManagerBeanConfig.class).autowire();
-    UserDetailsPasswordManagerBeanConfig.Manager manager = this.spring.getContext()
+    this.infra.register(UserDetailsPasswordManagerBeanConfig.class).autowire();
+    UserDetailsPasswordManagerBeanConfig.Manager manager = this.infra.getContext()
             .getBean(UserDetailsPasswordManagerBeanConfig.Manager.class);
-    AuthenticationManager am = this.spring.getContext()
+    AuthenticationManager am = this.infra.getContext()
             .getBean(AuthenticationConfiguration.class)
             .getAuthenticationManager();
     given(manager.loadUserByUsername("user")).willReturn(User.withUserDetails(user).build(),
@@ -256,9 +256,9 @@ public class AuthenticationConfigurationTests {
   @Test
   public void getAuthenticationWhenAuthenticationProviderAndUserDetailsBeanThenAuthenticationProviderUsed()
           throws Exception {
-    this.spring.register(AuthenticationProviderBeanAndUserDetailsServiceConfig.class).autowire();
-    AuthenticationProvider ap = this.spring.getContext().getBean(AuthenticationProvider.class);
-    AuthenticationManager am = this.spring.getContext()
+    this.infra.register(AuthenticationProviderBeanAndUserDetailsServiceConfig.class).autowire();
+    AuthenticationProvider ap = this.infra.getContext().getBean(AuthenticationProvider.class);
+    AuthenticationManager am = this.infra.getContext()
             .getBean(AuthenticationConfiguration.class)
             .getAuthenticationManager();
     given(ap.supports(any())).willReturn(true);
@@ -269,9 +269,9 @@ public class AuthenticationConfigurationTests {
   // gh-3091
   @Test
   public void getAuthenticationWhenAuthenticationProviderBeanThenUsed() throws Exception {
-    this.spring.register(AuthenticationProviderBeanConfig.class).autowire();
-    AuthenticationProvider ap = this.spring.getContext().getBean(AuthenticationProvider.class);
-    AuthenticationManager am = this.spring.getContext()
+    this.infra.register(AuthenticationProviderBeanConfig.class).autowire();
+    AuthenticationProvider ap = this.infra.getContext().getBean(AuthenticationProvider.class);
+    AuthenticationManager am = this.infra.getContext()
             .getBean(AuthenticationConfiguration.class)
             .getAuthenticationManager();
     given(ap.supports(any())).willReturn(true);
@@ -281,14 +281,14 @@ public class AuthenticationConfigurationTests {
 
   @Test
   public void EnableMethodSecurityWhenPreAuthorizeThenNoException() {
-    this.spring.register(UsesPreAuthorizeMethodSecurityConfig.class, AuthenticationManagerBeanConfig.class)
+    this.infra.register(UsesPreAuthorizeMethodSecurityConfig.class, AuthenticationManagerBeanConfig.class)
             .autowire();
     // no exception
   }
 
   @Test
   public void EnableMethodSecurityWhenPreAuthorizeThenUsesMethodSecurityService() {
-    this.spring
+    this.infra
             .register(ServicesConfig.class, UsesPreAuthorizeMethodSecurityConfig.class,
                     AuthenticationManagerBeanConfig.class)
             .autowire();
@@ -297,23 +297,23 @@ public class AuthenticationConfigurationTests {
 
   @Test
   public void getAuthenticationManagerBeanWhenMultipleDefinedAndOnePrimaryThenNoException() throws Exception {
-    this.spring.register(MultipleAuthenticationManagerBeanConfig.class).autowire();
-    this.spring.getContext().getBeanFactory().getBean(AuthenticationConfiguration.class).getAuthenticationManager();
+    this.infra.register(MultipleAuthenticationManagerBeanConfig.class).autowire();
+    this.infra.getContext().getBeanFactory().getBean(AuthenticationConfiguration.class).getAuthenticationManager();
   }
 
   @Test
   public void getAuthenticationManagerWhenAuthenticationConfigurationSubclassedThenBuildsUsingBean()
           throws Exception {
-    this.spring.register(AuthenticationConfigurationSubclass.class).autowire();
-    AuthenticationManagerBuilder ap = this.spring.getContext().getBean(AuthenticationManagerBuilder.class);
-    this.spring.getContext().getBean(AuthenticationConfiguration.class).getAuthenticationManager();
+    this.infra.register(AuthenticationConfigurationSubclass.class).autowire();
+    AuthenticationManagerBuilder ap = this.infra.getContext().getBean(AuthenticationManagerBuilder.class);
+    this.infra.getContext().getBean(AuthenticationConfiguration.class).getAuthenticationManager();
     assertThatExceptionOfType(AlreadyBuiltException.class).isThrownBy(ap::build);
   }
 
   @Test
   public void configureWhenDefaultsThenDefaultAuthenticationEventPublisher() {
-    this.spring.register(AuthenticationConfiguration.class, ObjectPostProcessorConfiguration.class).autowire();
-    AuthenticationManagerBuilder authenticationManagerBuilder = this.spring.getContext()
+    this.infra.register(AuthenticationConfiguration.class, ObjectPostProcessorConfiguration.class).autowire();
+    AuthenticationManagerBuilder authenticationManagerBuilder = this.infra.getContext()
             .getBean(AuthenticationManagerBuilder.class);
     AuthenticationEventPublisher eventPublisher = (AuthenticationEventPublisher) ReflectionTestUtils
             .getField(authenticationManagerBuilder, "eventPublisher");
@@ -322,11 +322,11 @@ public class AuthenticationConfigurationTests {
 
   @Test
   public void configureWhenCustomAuthenticationEventPublisherThenCustomAuthenticationEventPublisher() {
-    this.spring
+    this.infra
             .register(AuthenticationConfiguration.class, ObjectPostProcessorConfiguration.class,
                     CustomAuthenticationEventPublisherConfig.class)
             .autowire();
-    AuthenticationManagerBuilder authenticationManagerBuilder = this.spring.getContext()
+    AuthenticationManagerBuilder authenticationManagerBuilder = this.infra.getContext()
             .getBean(AuthenticationManagerBuilder.class);
     AuthenticationEventPublisher eventPublisher = (AuthenticationEventPublisher) ReflectionTestUtils
             .getField(authenticationManagerBuilder, "eventPublisher");

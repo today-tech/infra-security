@@ -41,7 +41,7 @@ import static infra.security.test.web.servlet.response.SecurityMockMvcResultMatc
 @ExtendWith(InfraTestContextExtension.class)
 public class NamespaceAuthenticationProviderTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	private MockMvc mockMvc;
@@ -49,14 +49,14 @@ public class NamespaceAuthenticationProviderTests {
 	@Test
 	// authentication-provider@ref
 	public void authenticationProviderRef() throws Exception {
-		this.spring.register(AuthenticationProviderRefConfig.class).autowire();
+		this.infra.register(AuthenticationProviderRefConfig.class).autowire();
 		this.mockMvc.perform(formLogin()).andExpect(authenticated().withUsername("user"));
 	}
 
 	@Test
 	// authentication-provider@user-service-ref
 	public void authenticationProviderUserServiceRef() throws Exception {
-		this.spring.register(AuthenticationProviderRefConfig.class).autowire();
+		this.infra.register(AuthenticationProviderRefConfig.class).autowire();
 		this.mockMvc.perform(formLogin()).andExpect(authenticated().withUsername("user"));
 	}
 

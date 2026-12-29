@@ -137,7 +137,7 @@ public class OAuth2ClientRegistrationTests {
 
   private static JWKSource<SecurityContext> jwkSource;
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   private MockMvc mvc;
@@ -208,7 +208,7 @@ public class OAuth2ClientRegistrationTests {
 
   @Test
   public void requestWhenClientRegistrationRequestAuthorizedThenClientRegistrationResponse() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     // @formatter:off
 		OAuth2ClientRegistration clientRegistration = OAuth2ClientRegistration.builder()
@@ -228,7 +228,7 @@ public class OAuth2ClientRegistrationTests {
 
   @Test
   public void requestWhenOpenClientRegistrationRequestThenClientRegistrationResponse() throws Exception {
-    this.spring.register(OpenClientRegistrationConfiguration.class).autowire();
+    this.infra.register(OpenClientRegistrationConfiguration.class).autowire();
 
     // @formatter:off
 		OAuth2ClientRegistration clientRegistration = OAuth2ClientRegistration.builder()
@@ -257,7 +257,7 @@ public class OAuth2ClientRegistrationTests {
 
   @Test
   public void requestWhenClientRegistrationEndpointCustomizedThenUsed() throws Exception {
-    this.spring.register(CustomClientRegistrationConfiguration.class).autowire();
+    this.infra.register(CustomClientRegistrationConfiguration.class).autowire();
 
     // @formatter:off
 		OAuth2ClientRegistration clientRegistration = OAuth2ClientRegistration.builder()
@@ -303,7 +303,7 @@ public class OAuth2ClientRegistrationTests {
   @Test
   public void requestWhenClientRegistrationEndpointCustomizedWithAuthenticationFailureHandlerThenUsed()
           throws Exception {
-    this.spring.register(CustomClientRegistrationConfiguration.class).autowire();
+    this.infra.register(CustomClientRegistrationConfiguration.class).autowire();
 
     given(authenticationProvider.authenticate(any())).willThrow(new OAuth2AuthenticationException("error"));
 
@@ -315,7 +315,7 @@ public class OAuth2ClientRegistrationTests {
 
   @Test
   public void requestWhenClientRegistersWithSecretThenClientAuthenticationSuccess() throws Exception {
-    this.spring.register(AuthorizationServerConfiguration.class).autowire();
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
     // @formatter:off
 		OAuth2ClientRegistration clientRegistration = OAuth2ClientRegistration.builder()
@@ -344,7 +344,7 @@ public class OAuth2ClientRegistrationTests {
 
   @Test
   public void requestWhenClientRegistersWithCustomMetadataThenSavedToRegisteredClient() throws Exception {
-    this.spring.register(CustomClientMetadataConfiguration.class).autowire();
+    this.infra.register(CustomClientMetadataConfiguration.class).autowire();
 
     // @formatter:off
 		OAuth2ClientRegistration clientRegistration = OAuth2ClientRegistration.builder()
@@ -379,7 +379,7 @@ public class OAuth2ClientRegistrationTests {
 
   @Test
   public void requestWhenClientRegistersWithSecretExpirationThenClientRegistrationResponse() throws Exception {
-    this.spring.register(ClientSecretExpirationConfiguration.class).autowire();
+    this.infra.register(ClientSecretExpirationConfiguration.class).autowire();
 
     // @formatter:off
 		OAuth2ClientRegistration clientRegistration = OAuth2ClientRegistration.builder()
@@ -412,7 +412,7 @@ public class OAuth2ClientRegistrationTests {
 
   @Test
   public void requestWhenClientRegistersWithCustomTokenSettingsThenSavedToRegisteredClient() throws Exception {
-    this.spring.register(CustomTokenSettingsConfiguration.class).autowire();
+    this.infra.register(CustomTokenSettingsConfiguration.class).autowire();
 
     // @formatter:off
 		OAuth2ClientRegistration clientRegistration = OAuth2ClientRegistration.builder()
@@ -436,7 +436,7 @@ public class OAuth2ClientRegistrationTests {
 
   @Test
   public void requestWhenProtocolRelativeRedirectUriThenBadRequest() throws Exception {
-    this.spring.register(DefaultValidatorConfiguration.class).autowire();
+    this.infra.register(DefaultValidatorConfiguration.class).autowire();
     assertThat(requestWhenInvalidClientMetadataThenBadRequest("""
             {
               "client_name": "client-name",
@@ -448,7 +448,7 @@ public class OAuth2ClientRegistrationTests {
 
   @Test
   public void requestWhenJavascriptSchemeRedirectUriThenBadRequest() throws Exception {
-    this.spring.register(DefaultValidatorConfiguration.class).autowire();
+    this.infra.register(DefaultValidatorConfiguration.class).autowire();
     assertThat(requestWhenInvalidClientMetadataThenBadRequest("""
             {
               "client_name": "client-name",
@@ -460,7 +460,7 @@ public class OAuth2ClientRegistrationTests {
 
   @Test
   public void requestWhenDataSchemeRedirectUriThenBadRequest() throws Exception {
-    this.spring.register(DefaultValidatorConfiguration.class).autowire();
+    this.infra.register(DefaultValidatorConfiguration.class).autowire();
     assertThat(requestWhenInvalidClientMetadataThenBadRequest("""
             {
               "client_name": "client-name",
@@ -472,7 +472,7 @@ public class OAuth2ClientRegistrationTests {
 
   @Test
   public void requestWhenHttpJwkSetUriThenBadRequest() throws Exception {
-    this.spring.register(DefaultValidatorConfiguration.class).autowire();
+    this.infra.register(DefaultValidatorConfiguration.class).autowire();
     assertThat(requestWhenInvalidClientMetadataThenBadRequest("""
             {
               "client_name": "client-name",
@@ -486,7 +486,7 @@ public class OAuth2ClientRegistrationTests {
 
   @Test
   public void requestWhenArbitraryScopeThenBadRequest() throws Exception {
-    this.spring.register(DefaultValidatorConfiguration.class).autowire();
+    this.infra.register(DefaultValidatorConfiguration.class).autowire();
     assertThat(requestWhenInvalidClientMetadataThenBadRequest("""
             {
               "client_name": "client-name",

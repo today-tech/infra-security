@@ -45,14 +45,14 @@ public class FormLoginBeanDefinitionParserTests {
 
 	private static final String CONFIG_LOCATION_PREFIX = "classpath:infra/security/config/http/FormLoginBeanDefinitionParserTests";
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	MockMvc mvc;
 
 	@Test
 	public void getLoginWhenAutoConfigThenShowsDefaultLoginPage() throws Exception {
-		this.spring.configLocations(this.xml("Simple")).autowire();
+		this.infra.configLocations(this.xml("Simple")).autowire();
 		String expectedContent = """
 				<!DOCTYPE html>
 				<html lang="en">
@@ -92,13 +92,13 @@ public class FormLoginBeanDefinitionParserTests {
 
 	@Test
 	public void getLogoutWhenAutoConfigThenShowsDefaultLogoutPage() throws Exception {
-		this.spring.configLocations(this.xml("AutoConfig")).autowire();
+		this.infra.configLocations(this.xml("AutoConfig")).autowire();
 		this.mvc.perform(get("/logout")).andExpect(content().string(containsString("action=\"/logout\"")));
 	}
 
 	@Test
 	public void getLoginWhenConfiguredWithCustomAttributesThenLoginPageReflects() throws Exception {
-		this.spring.configLocations(this.xml("WithCustomAttributes")).autowire();
+		this.infra.configLocations(this.xml("WithCustomAttributes")).autowire();
 
 		String expectedContent = """
 				<!DOCTYPE html>
@@ -140,7 +140,7 @@ public class FormLoginBeanDefinitionParserTests {
 
 	@Test
 	public void failedLoginWhenConfiguredWithCustomAuthenticationFailureThenForwardsAccordingly() throws Exception {
-		this.spring.configLocations(this.xml("WithAuthenticationFailureForwardUrl")).autowire();
+		this.infra.configLocations(this.xml("WithAuthenticationFailureForwardUrl")).autowire();
 		// @formatter:off
 		MockHttpRequestBuilder loginRequest = post("/login")
 				.param("username", "bob")
@@ -154,7 +154,7 @@ public class FormLoginBeanDefinitionParserTests {
 
 	@Test
 	public void successfulLoginWhenConfiguredWithCustomAuthenticationSuccessThenForwardsAccordingly() throws Exception {
-		this.spring.configLocations(this.xml("WithAuthenticationSuccessForwardUrl")).autowire();
+		this.infra.configLocations(this.xml("WithAuthenticationSuccessForwardUrl")).autowire();
 		// @formatter:off
 		MockHttpRequestBuilder loginRequest = post("/login")
 				.param("username", "user")

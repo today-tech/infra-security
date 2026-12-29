@@ -51,12 +51,12 @@ public class ExceptionHandlingConfigurerAccessDeniedHandlerTests {
   @Autowired
   MockMvc mvc;
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Test
   @WithMockUser(roles = "ANYTHING")
   public void getWhenAccessDeniedOverriddenThenCustomizesResponseByRequest() throws Exception {
-    this.spring.register(RequestMatcherBasedAccessDeniedHandlerConfig.class).autowire();
+    this.infra.register(RequestMatcherBasedAccessDeniedHandlerConfig.class).autowire();
     this.mvc.perform(get("/hello")).andExpect(status().isIAmATeapot());
     this.mvc.perform(get("/goodbye")).andExpect(status().isForbidden());
   }
@@ -64,7 +64,7 @@ public class ExceptionHandlingConfigurerAccessDeniedHandlerTests {
   @Test
   @WithMockUser(roles = "ANYTHING")
   public void getWhenAccessDeniedOverriddenInLambdaThenCustomizesResponseByRequest() throws Exception {
-    this.spring.register(RequestMatcherBasedAccessDeniedHandlerInLambdaConfig.class).autowire();
+    this.infra.register(RequestMatcherBasedAccessDeniedHandlerInLambdaConfig.class).autowire();
     this.mvc.perform(get("/hello")).andExpect(status().isIAmATeapot());
     this.mvc.perform(get("/goodbye")).andExpect(status().isForbidden());
   }
@@ -72,7 +72,7 @@ public class ExceptionHandlingConfigurerAccessDeniedHandlerTests {
   @Test
   @WithMockUser(roles = "ANYTHING")
   public void getWhenAccessDeniedOverriddenByOnlyOneHandlerThenAllRequestsUseThatHandler() throws Exception {
-    this.spring.register(SingleRequestMatcherAccessDeniedHandlerConfig.class).autowire();
+    this.infra.register(SingleRequestMatcherAccessDeniedHandlerConfig.class).autowire();
     this.mvc.perform(get("/hello")).andExpect(status().isIAmATeapot());
     this.mvc.perform(get("/goodbye")).andExpect(status().isIAmATeapot());
   }

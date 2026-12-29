@@ -46,11 +46,11 @@ public class HttpSecurityAuthenticationManagerTests {
 	@Autowired
 	MockMvc mvc;
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Test
 	public void authenticationManagerWhenConfiguredThenUsed() throws Exception {
-		this.spring.register(AuthenticationManagerConfig.class).autowire();
+		this.infra.register(AuthenticationManagerConfig.class).autowire();
 
 		given(AuthenticationManagerConfig.AUTHENTICATION_MANAGER.authenticate(any()))
 			.willReturn(new TestingAuthenticationToken("user", "test", "ROLE_USER"));
@@ -63,7 +63,7 @@ public class HttpSecurityAuthenticationManagerTests {
 	@Test
 	public void authenticationManagerWhenBuilderAndAuthenticationManagerConfiguredThenBuilderIgnored()
 			throws Exception {
-		this.spring.register(AuthenticationManagerBuilderConfig.class).autowire();
+		this.infra.register(AuthenticationManagerBuilderConfig.class).autowire();
 
 		given(AuthenticationManagerBuilderConfig.AUTHENTICATION_MANAGER.authenticate(any()))
 			.willReturn(new TestingAuthenticationToken("user", "test", "ROLE_USER"));

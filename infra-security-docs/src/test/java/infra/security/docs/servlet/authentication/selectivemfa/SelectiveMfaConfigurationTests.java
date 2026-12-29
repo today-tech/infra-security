@@ -47,7 +47,7 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 @TestExecutionListeners(WithSecurityContextTestExecutionListener.class)
 public class SelectiveMfaConfigurationTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	MockMvc mockMvc;
@@ -55,7 +55,7 @@ public class SelectiveMfaConfigurationTests {
 	@Test
 	@WithMockUser(authorities = { FactorGrantedAuthority.PASSWORD_AUTHORITY, "ROLE_ADMIN" })
 	void adminWhenMissingOttThenRequired() throws Exception {
-		this.spring.register(SelectiveMfaConfiguration.class, Http200Controller.class).autowire();
+		this.infra.register(SelectiveMfaConfiguration.class, Http200Controller.class).autowire();
 		// @formatter:off
 		this.mockMvc.perform(get("/admin/"))
 				.andExpect(status().is3xxRedirection())
@@ -66,7 +66,7 @@ public class SelectiveMfaConfigurationTests {
 	@Test
 	@WithMockUser(authorities = { FactorGrantedAuthority.PASSWORD_AUTHORITY, FactorGrantedAuthority.OTT_AUTHORITY, "ROLE_ADMIN" })
 	void adminWhenMfaThenAllowed() throws Exception {
-		this.spring.register(SelectiveMfaConfiguration.class, Http200Controller.class).autowire();
+		this.infra.register(SelectiveMfaConfiguration.class, Http200Controller.class).autowire();
 		// @formatter:off
 		this.mockMvc.perform(get("/admin/"))
 			.andExpect(status().isOk())
@@ -77,7 +77,7 @@ public class SelectiveMfaConfigurationTests {
 	@Test
 	@WithMockUser(authorities = { FactorGrantedAuthority.PASSWORD_AUTHORITY, "ROLE_ADMIN" })
 	void userSettingsRequiresMfa() throws Exception {
-		this.spring.register(SelectiveMfaConfiguration.class, Http200Controller.class).autowire();
+		this.infra.register(SelectiveMfaConfiguration.class, Http200Controller.class).autowire();
 		// @formatter:off
 		this.mockMvc.perform(get("/admin/"))
 			.andExpect(status().is3xxRedirection())
@@ -88,7 +88,7 @@ public class SelectiveMfaConfigurationTests {
 	@Test
 	@WithMockUser(authorities = { FactorGrantedAuthority.PASSWORD_AUTHORITY, "ROLE_USER" })
 	void userSettingsWhenMissingOttThenRequired() throws Exception {
-		this.spring.register(SelectiveMfaConfiguration.class, Http200Controller.class).autowire();
+		this.infra.register(SelectiveMfaConfiguration.class, Http200Controller.class).autowire();
 		// @formatter:off
 		this.mockMvc.perform(get("/user/settings/"))
 				.andExpect(status().is3xxRedirection())
@@ -99,7 +99,7 @@ public class SelectiveMfaConfigurationTests {
 	@Test
 	@WithMockUser(roles = "USER")
 	void rootDoesNotRequireMfa() throws Exception {
-		this.spring.register(SelectiveMfaConfiguration.class, Http200Controller.class).autowire();
+		this.infra.register(SelectiveMfaConfiguration.class, Http200Controller.class).autowire();
 		// @formatter:off
 		this.mockMvc.perform(get("/"))
 				.andExpect(status().isOk());

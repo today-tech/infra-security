@@ -49,7 +49,7 @@ public class InterceptUrlConfigTests {
 
   private static final String CONFIG_LOCATION_PREFIX = "classpath:infra/security/config/http/InterceptUrlConfigTests";
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   MockMvc mvc;
@@ -59,7 +59,7 @@ public class InterceptUrlConfigTests {
    */
   @Test
   public void requestWhenMethodIsSpecifiedThenItIsNotGivenPriority() throws Exception {
-    this.spring.configLocations(this.xml("Sec2256")).autowire();
+    this.infra.configLocations(this.xml("Sec2256")).autowire();
     // @formatter:off
 		this.mvc.perform(post("/path").with(userCredentials()))
 				.andExpect(status().isOk());
@@ -73,14 +73,14 @@ public class InterceptUrlConfigTests {
    */
   @Test
   public void requestWhenMethodIsSpecifiedAndAuthorizationManagerThenItIsNotGivenPriority() throws Exception {
-    this.spring.configLocations(this.xml("Sec2256AuthorizationManager")).autowire();
+    this.infra.configLocations(this.xml("Sec2256AuthorizationManager")).autowire();
     // @formatter:off
 		this.mvc.perform(post("/path").with(userCredentials()))
 				.andExpect(status().isOk());
 		this.mvc.perform(get("/path").with(userCredentials()))
 				.andExpect(status().isOk());
 		// @formatter:on
-    assertThat(this.spring.getContext().getBean(AuthorizationManager.class)).isNotNull();
+    assertThat(this.infra.getContext().getBean(AuthorizationManager.class)).isNotNull();
   }
 
   /**
@@ -88,7 +88,7 @@ public class InterceptUrlConfigTests {
    */
   @Test
   public void requestWhenUsingPatchThenAuthorizesRequestsAccordingly() throws Exception {
-    this.spring.configLocations(this.xml("PatchMethod")).autowire();
+    this.infra.configLocations(this.xml("PatchMethod")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/path").with(userCredentials()))
 				.andExpect(status().isOk());
@@ -104,7 +104,7 @@ public class InterceptUrlConfigTests {
    */
   @Test
   public void requestWhenUsingPatchAndAuthorizationManagerThenAuthorizesRequestsAccordingly() throws Exception {
-    this.spring.configLocations(this.xml("PatchMethodAuthorizationManager")).autowire();
+    this.infra.configLocations(this.xml("PatchMethodAuthorizationManager")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/path").with(userCredentials()))
 				.andExpect(status().isForbidden());
@@ -113,12 +113,12 @@ public class InterceptUrlConfigTests {
 		this.mvc.perform(patch("/path").with(adminCredentials()))
 				.andExpect(status().isOk());
 		// @formatter:on
-    assertThat(this.spring.getContext().getBean(AuthorizationManager.class)).isNotNull();
+    assertThat(this.infra.getContext().getBean(AuthorizationManager.class)).isNotNull();
   }
 
   @Test
   public void requestWhenUsingHasAnyRoleThenAuthorizesRequestsAccordingly() throws Exception {
-    this.spring.configLocations(this.xml("HasAnyRole")).autowire();
+    this.infra.configLocations(this.xml("HasAnyRole")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/path").with(userCredentials()))
 				.andExpect(status().isOk());
@@ -129,14 +129,14 @@ public class InterceptUrlConfigTests {
 
   @Test
   public void requestWhenUsingHasAnyRoleAndAuthorizationManagerThenAuthorizesRequestsAccordingly() throws Exception {
-    this.spring.configLocations(this.xml("HasAnyRoleAuthorizationManager")).autowire();
+    this.infra.configLocations(this.xml("HasAnyRoleAuthorizationManager")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/path").with(userCredentials()))
 				.andExpect(status().isOk());
 		this.mvc.perform(get("/path").with(adminCredentials()))
 				.andExpect(status().isForbidden());
 		// @formatter:on
-    assertThat(this.spring.getContext().getBean(AuthorizationManager.class)).isNotNull();
+    assertThat(this.infra.getContext().getBean(AuthorizationManager.class)).isNotNull();
   }
 
   /**
@@ -144,7 +144,7 @@ public class InterceptUrlConfigTests {
    */
   @Test
   public void requestWhenUsingPathVariablesThenAuthorizesRequestsAccordingly() throws Exception {
-    this.spring.configLocations(this.xml("PathVariables")).autowire();
+    this.infra.configLocations(this.xml("PathVariables")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/path/user/path").with(userCredentials()))
 				.andExpect(status().isOk());
@@ -161,7 +161,7 @@ public class InterceptUrlConfigTests {
   @Test
   public void requestWhenUsingPathVariablesAndAuthorizationManagerThenAuthorizesRequestsAccordingly()
           throws Exception {
-    this.spring.configLocations(this.xml("PathVariablesAuthorizationManager")).autowire();
+    this.infra.configLocations(this.xml("PathVariablesAuthorizationManager")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/path/user/path").with(userCredentials()))
 				.andExpect(status().isOk());
@@ -170,7 +170,7 @@ public class InterceptUrlConfigTests {
 		this.mvc.perform(get("/path").with(userCredentials()))
 				.andExpect(status().isForbidden());
 		// @formatter:on
-    assertThat(this.spring.getContext().getBean(AuthorizationManager.class)).isNotNull();
+    assertThat(this.infra.getContext().getBean(AuthorizationManager.class)).isNotNull();
   }
 
   /**
@@ -178,7 +178,7 @@ public class InterceptUrlConfigTests {
    */
   @Test
   public void requestWhenUsingCamelCasePathVariablesThenAuthorizesRequestsAccordingly() throws Exception {
-    this.spring.configLocations(this.xml("CamelCasePathVariables")).autowire();
+    this.infra.configLocations(this.xml("CamelCasePathVariables")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/path/user/path").with(userCredentials()))
 				.andExpect(status().isOk());
@@ -195,7 +195,7 @@ public class InterceptUrlConfigTests {
   @Test
   public void requestWhenUsingCamelCasePathVariablesAndAuthorizationManagerThenAuthorizesRequestsAccordingly()
           throws Exception {
-    this.spring.configLocations(this.xml("CamelCasePathVariablesAuthorizationManager")).autowire();
+    this.infra.configLocations(this.xml("CamelCasePathVariablesAuthorizationManager")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/path/user/path").with(userCredentials()))
 				.andExpect(status().isOk());
@@ -204,7 +204,7 @@ public class InterceptUrlConfigTests {
 		this.mvc.perform(get("/PATH/user/path").with(userCredentials()))
 				.andExpect(status().isForbidden());
 		// @formatter:on
-    assertThat(this.spring.getContext().getBean(AuthorizationManager.class)).isNotNull();
+    assertThat(this.infra.getContext().getBean(AuthorizationManager.class)).isNotNull();
   }
 
   /**
@@ -212,7 +212,7 @@ public class InterceptUrlConfigTests {
    */
   @Test
   public void requestWhenUsingPathVariablesAndTypeConversionThenAuthorizesRequestsAccordingly() throws Exception {
-    this.spring.configLocations(this.xml("TypeConversionPathVariables")).autowire();
+    this.infra.configLocations(this.xml("TypeConversionPathVariables")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/path/1/path").with(userCredentials()))
 				.andExpect(status().isOk());
@@ -227,19 +227,19 @@ public class InterceptUrlConfigTests {
   @Test
   public void requestWhenUsingPathVariablesAndTypeConversionAndAuthorizationManagerThenAuthorizesRequestsAccordingly()
           throws Exception {
-    this.spring.configLocations(this.xml("TypeConversionPathVariablesAuthorizationManager")).autowire();
+    this.infra.configLocations(this.xml("TypeConversionPathVariablesAuthorizationManager")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/path/1/path").with(userCredentials()))
 				.andExpect(status().isOk());
 		this.mvc.perform(get("/path/2/path").with(userCredentials()))
 				.andExpect(status().isForbidden());
 		// @formatter:on
-    assertThat(this.spring.getContext().getBean(AuthorizationManager.class)).isNotNull();
+    assertThat(this.infra.getContext().getBean(AuthorizationManager.class)).isNotNull();
   }
 
   @Test
   public void requestWhenUsingMvcMatchersAndPathVariablesThenAuthorizesRequestsAccordingly() throws Exception {
-    this.spring.configLocations(this.xml("MvcMatchersPathVariables")).autowire();
+    this.infra.configLocations(this.xml("MvcMatchersPathVariables")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/path/user/path").with(userCredentials()))
 				.andExpect(status().isOk());
@@ -253,7 +253,7 @@ public class InterceptUrlConfigTests {
   @Test
   public void requestWhenUsingMvcMatchersAndPathVariablesAndAuthorizationManagerThenAuthorizesRequestsAccordingly()
           throws Exception {
-    this.spring.configLocations(this.xml("MvcMatchersPathVariablesAuthorizationManager")).autowire();
+    this.infra.configLocations(this.xml("MvcMatchersPathVariablesAuthorizationManager")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/path/user/path").with(userCredentials()))
 				.andExpect(status().isOk());
@@ -262,50 +262,50 @@ public class InterceptUrlConfigTests {
 		this.mvc.perform(get("/PATH/user/path").with(userCredentials()))
 				.andExpect(status().isForbidden());
 		// @formatter:on
-    assertThat(this.spring.getContext().getBean(AuthorizationManager.class)).isNotNull();
+    assertThat(this.infra.getContext().getBean(AuthorizationManager.class)).isNotNull();
   }
 
   @Test
   public void configureWhenUsingRegexMatcherAndServletPathThenThrowsException() {
     assertThatExceptionOfType(BeanDefinitionParsingException.class)
-            .isThrownBy(() -> this.spring.configLocations(this.xml("RegexMatcherServletPath")).autowire());
+            .isThrownBy(() -> this.infra.configLocations(this.xml("RegexMatcherServletPath")).autowire());
   }
 
   @Test
   public void configureWhenUsingRegexMatcherAndServletPathAndAuthorizationManagerThenThrowsException() {
     assertThatExceptionOfType(BeanDefinitionParsingException.class).isThrownBy(
-            () -> this.spring.configLocations(this.xml("RegexMatcherServletPathAuthorizationManager")).autowire());
+            () -> this.infra.configLocations(this.xml("RegexMatcherServletPathAuthorizationManager")).autowire());
   }
 
   @Test
   public void configureWhenUsingCiRegexMatcherAndServletPathThenThrowsException() {
     assertThatExceptionOfType(BeanDefinitionParsingException.class)
-            .isThrownBy(() -> this.spring.configLocations(this.xml("CiRegexMatcherServletPath")).autowire());
+            .isThrownBy(() -> this.infra.configLocations(this.xml("CiRegexMatcherServletPath")).autowire());
   }
 
   @Test
   public void configureWhenUsingCiRegexMatcherAndServletPathAndAuthorizationManagerThenThrowsException() {
     assertThatExceptionOfType(BeanDefinitionParsingException.class)
-            .isThrownBy(() -> this.spring.configLocations(this.xml("CiRegexMatcherServletPathAuthorizationManager"))
+            .isThrownBy(() -> this.infra.configLocations(this.xml("CiRegexMatcherServletPathAuthorizationManager"))
                     .autowire());
   }
 
   @Test
   public void configureWhenUsingDefaultMatcherAndServletPathThenNoException() {
     assertThatNoException()
-            .isThrownBy(() -> this.spring.configLocations(this.xml("DefaultMatcherServletPath")).autowire());
+            .isThrownBy(() -> this.infra.configLocations(this.xml("DefaultMatcherServletPath")).autowire());
   }
 
   @Test
   public void configureWhenUsingDefaultMatcherAndServletPathAndAuthorizationManagerThenNoException() {
     assertThatNoException()
-            .isThrownBy(() -> this.spring.configLocations(this.xml("DefaultMatcherServletPathAuthorizationManager"))
+            .isThrownBy(() -> this.infra.configLocations(this.xml("DefaultMatcherServletPathAuthorizationManager"))
                     .autowire());
   }
 
   @Test
   public void requestWhenUsingDefaultMatcherAndServletPathThenAuthorizesRequestsAccordingly() throws Exception {
-    this.spring.configLocations(this.xml("DefaultMatcherServletPath")).autowire();
+    this.infra.configLocations(this.xml("DefaultMatcherServletPath")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/spring/path").with(userCredentials()))
 				.andExpect(status().isForbidden());
@@ -317,19 +317,19 @@ public class InterceptUrlConfigTests {
   @Test
   public void requestWhenUsingDefaultMatcherAndServletPathAndAuthorizationManagerThenAuthorizesRequestsAccordingly()
           throws Exception {
-    this.spring.configLocations(this.xml("DefaultMatcherServletPathAuthorizationManager")).autowire();
+    this.infra.configLocations(this.xml("DefaultMatcherServletPathAuthorizationManager")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/spring/path").with(userCredentials()))
 				.andExpect(status().isForbidden());
 		this.mvc.perform(get("/path").with(userCredentials()))
 				.andExpect(status().isOk());
 		// @formatter:on
-    assertThat(this.spring.getContext().getBean(AuthorizationManager.class)).isNotNull();
+    assertThat(this.infra.getContext().getBean(AuthorizationManager.class)).isNotNull();
   }
 
   @Test
   public void requestWhenUsingRegexMatcherThenAuthorizesRequestsAccordingly() throws Exception {
-    this.spring.configLocations(this.xml("RegexMatcher")).autowire();
+    this.infra.configLocations(this.xml("RegexMatcher")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/path").with(userCredentials()))
 				.andExpect(status().isForbidden());
@@ -341,19 +341,19 @@ public class InterceptUrlConfigTests {
   @Test
   public void requestWhenUsingRegexMatcherAndAuthorizationManagerThenAuthorizesRequestsAccordingly()
           throws Exception {
-    this.spring.configLocations(this.xml("RegexMatcherAuthorizationManager")).autowire();
+    this.infra.configLocations(this.xml("RegexMatcherAuthorizationManager")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/path").with(userCredentials()))
 				.andExpect(status().isForbidden());
 		this.mvc.perform(get("/other").with(userCredentials()))
 				.andExpect(status().isNotFound());
 		// @formatter:on
-    assertThat(this.spring.getContext().getBean(AuthorizationManager.class)).isNotNull();
+    assertThat(this.infra.getContext().getBean(AuthorizationManager.class)).isNotNull();
   }
 
   @Test
   public void requestWhenUsingCiRegexMatcherThenAuthorizesRequestsAccordingly() throws Exception {
-    this.spring.configLocations(this.xml("CiRegexMatcher")).autowire();
+    this.infra.configLocations(this.xml("CiRegexMatcher")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/path").with(userCredentials()))
 				.andExpect(status().isForbidden());
@@ -365,20 +365,20 @@ public class InterceptUrlConfigTests {
   @Test
   public void requestWhenUsingCiRegexMatcherAndAuthorizationManagerThenAuthorizesRequestsAccordingly()
           throws Exception {
-    this.spring.configLocations(this.xml("CiRegexMatcherAuthorizationManager")).autowire();
+    this.infra.configLocations(this.xml("CiRegexMatcherAuthorizationManager")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/path").with(userCredentials()))
 				.andExpect(status().isForbidden());
 		this.mvc.perform(get("/PATH").with(userCredentials()))
 				.andExpect(status().isForbidden());
 		// @formatter:on
-    assertThat(this.spring.getContext().getBean(AuthorizationManager.class)).isNotNull();
+    assertThat(this.infra.getContext().getBean(AuthorizationManager.class)).isNotNull();
   }
 
   @Test
   public void requestWhenUsingFilterAllDispatcherTypesAndAuthorizationManagerThenAuthorizesRequestsAccordingly()
           throws Exception {
-    this.spring.configLocations(this.xml("AuthorizationManagerFilterAllDispatcherTypes")).autowire();
+    this.infra.configLocations(this.xml("AuthorizationManagerFilterAllDispatcherTypes")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/path").with(userCredentials()))
 				.andExpect(status().isOk());
@@ -389,7 +389,7 @@ public class InterceptUrlConfigTests {
 		this.mvc.perform(get("/path").with((request,context) -> {
 		})).andExpect(status().isUnauthorized());
 		// @formatter:on
-    assertThat(this.spring.getContext().getBean(AuthorizationManager.class)).isNotNull();
+    assertThat(this.infra.getContext().getBean(AuthorizationManager.class)).isNotNull();
   }
 
   /**
@@ -398,7 +398,7 @@ public class InterceptUrlConfigTests {
   @Test
   public void configWhenInterceptUrlMissingAccessThenException() {
     assertThatExceptionOfType(BeanDefinitionParsingException.class)
-            .isThrownBy(() -> this.spring.configLocations(this.xml("MissingAccess")).autowire())
+            .isThrownBy(() -> this.infra.configLocations(this.xml("MissingAccess")).autowire())
             .withMessageContaining("access attribute cannot be empty or null");
   }
 
@@ -408,7 +408,7 @@ public class InterceptUrlConfigTests {
   @Test
   public void configWhenInterceptUrlEmptyAccessThenException() {
     assertThatExceptionOfType(BeanDefinitionParsingException.class)
-            .isThrownBy(() -> this.spring.configLocations(this.xml("EmptyAccess")).autowire())
+            .isThrownBy(() -> this.infra.configLocations(this.xml("EmptyAccess")).autowire())
             .withMessageContaining("access attribute cannot be empty or null");
   }
 
@@ -417,7 +417,7 @@ public class InterceptUrlConfigTests {
    */
   @Test
   public void configWhenInterceptUrlValidAccessThenLoads() {
-    assertThatNoException().isThrownBy(() -> this.spring.configLocations(this.xml("ValidAccess")).autowire());
+    assertThatNoException().isThrownBy(() -> this.infra.configLocations(this.xml("ValidAccess")).autowire());
   }
 
   /**
@@ -426,7 +426,7 @@ public class InterceptUrlConfigTests {
   @Test
   public void configWhenUseAuthorizationManagerFalseAndMissingAccessThenException() {
     assertThatExceptionOfType(BeanDefinitionParsingException.class)
-            .isThrownBy(() -> this.spring.configLocations(this.xml("MissingAccessLegacy")).autowire())
+            .isThrownBy(() -> this.infra.configLocations(this.xml("MissingAccessLegacy")).autowire())
             .withMessageContaining("access attribute cannot be empty or null");
   }
 
@@ -436,7 +436,7 @@ public class InterceptUrlConfigTests {
   @Test
   public void configWhenUseAuthorizationManagerFalseAndEmptyAccessThenException() {
     assertThatExceptionOfType(BeanDefinitionParsingException.class)
-            .isThrownBy(() -> this.spring.configLocations(this.xml("EmptyAccessLegacy")).autowire())
+            .isThrownBy(() -> this.infra.configLocations(this.xml("EmptyAccessLegacy")).autowire())
             .withMessageContaining("access attribute cannot be empty or null");
   }
 

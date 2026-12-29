@@ -87,7 +87,7 @@ import static org.mockito.Mockito.verify;
 @ExtendWith(InfraTestContextExtension.class)
 public class RememberMeConfigurerTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   MockMvc mvc;
@@ -95,14 +95,14 @@ public class RememberMeConfigurerTests {
   @Test
   public void postWhenNoUserDetailsServiceThenException() {
     assertThatExceptionOfType(UnsatisfiedDependencyException.class)
-            .isThrownBy(() -> this.spring.register(NullUserDetailsConfig.class).autowire())
+            .isThrownBy(() -> this.infra.register(NullUserDetailsConfig.class).autowire())
             .withMessageContaining("userDetailsService is required");
   }
 
   @Test
   public void configureWhenRegisteringObjectPostProcessorThenInvokedOnRememberMeAuthenticationFilter() {
-    this.spring.register(ObjectPostProcessorConfig.class).autowire();
-    verify(this.spring.getContext().getBean(ObjectPostProcessorConfig.class).objectPostProcessor)
+    this.infra.register(ObjectPostProcessorConfig.class).autowire();
+    verify(this.infra.getContext().getBean(ObjectPostProcessorConfig.class).objectPostProcessor)
             .postProcess(any(RememberMeAuthenticationFilter.class));
   }
 
@@ -110,7 +110,7 @@ public class RememberMeConfigurerTests {
   public void rememberMeWhenInvokedTwiceThenUsesOriginalUserDetailsService() throws Exception {
     given(DuplicateDoesNotOverrideConfig.userDetailsService.loadUserByUsername(anyString()))
             .willReturn(new User("user", "password", Collections.emptyList()));
-    this.spring.register(DuplicateDoesNotOverrideConfig.class).autowire();
+    this.infra.register(DuplicateDoesNotOverrideConfig.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder request = get("/")
 				.with(httpBasic("user", "password"))
@@ -122,7 +122,7 @@ public class RememberMeConfigurerTests {
 
   @Test
   public void rememberMeWhenUserDetailsServiceNotConfiguredThenUsesBean() throws Exception {
-    this.spring.register(UserDetailsServiceBeanConfig.class).autowire();
+    this.infra.register(UserDetailsServiceBeanConfig.class).autowire();
     MvcResult mvcResult = this.mvc
             .perform(post("/login").with(csrf())
                     .param("username", "user")
@@ -140,7 +140,7 @@ public class RememberMeConfigurerTests {
 
   @Test
   public void rememberMeWhenCustomSecurityContextHolderStrategyThenUses() throws Exception {
-    this.spring.register(UserDetailsServiceBeanConfig.class, SecurityContextChangedListenerConfig.class).autowire();
+    this.infra.register(UserDetailsServiceBeanConfig.class, SecurityContextChangedListenerConfig.class).autowire();
     MvcResult mvcResult = this.mvc
             .perform(post("/login").with(csrf())
                     .param("username", "user")
@@ -154,12 +154,12 @@ public class RememberMeConfigurerTests {
 				.withAuthentication((auth) -> assertThat(auth).isInstanceOf(RememberMeAuthenticationToken.class));
 		// @formatter:on
     this.mvc.perform(request).andExpect(remembermeAuthentication);
-    verify(this.spring.getContext().getBean(SecurityContextHolderStrategy.class), atLeastOnce()).getContext();
+    verify(this.infra.getContext().getBean(SecurityContextHolderStrategy.class), atLeastOnce()).getContext();
   }
 
   @Test
   public void loginWhenRememberMeTrueThenRespondsWithRememberMeCookie() throws Exception {
-    this.spring.register(RememberMeConfig.class).autowire();
+    this.infra.register(RememberMeConfig.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder request = post("/login")
 				.with(csrf())
@@ -172,7 +172,7 @@ public class RememberMeConfigurerTests {
 
   @Test
   public void getWhenRememberMeCookieThenAuthenticationIsRememberMeAuthenticationToken() throws Exception {
-    this.spring.register(RememberMeConfig.class).autowire();
+    this.infra.register(RememberMeConfig.class).autowire();
     MvcResult mvcResult = this.mvc
             .perform(post("/login").with(csrf())
                     .param("username", "user")
@@ -190,7 +190,7 @@ public class RememberMeConfigurerTests {
 
   @Test
   public void logoutWhenRememberMeCookieThenAuthenticationIsRememberMeCookieExpired() throws Exception {
-    this.spring.register(RememberMeConfig.class).autowire();
+    this.infra.register(RememberMeConfig.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder loginRequest = post("/login")
 				.with(csrf())
@@ -214,7 +214,7 @@ public class RememberMeConfigurerTests {
 
   @Test
   public void getWhenRememberMeCookieAndLoggedOutThenRedirectsToLogin() throws Exception {
-    this.spring.register(RememberMeConfig.class).autowire();
+    this.infra.register(RememberMeConfig.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder loginRequest = post("/login")
 				.with(csrf())
@@ -243,7 +243,7 @@ public class RememberMeConfigurerTests {
 
   @Test
   public void loginWhenRememberMeConfiguredInLambdaThenRespondsWithRememberMeCookie() throws Exception {
-    this.spring.register(RememberMeInLambdaConfig.class).autowire();
+    this.infra.register(RememberMeInLambdaConfig.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder request = post("/login")
 				.with(csrf())
@@ -256,7 +256,7 @@ public class RememberMeConfigurerTests {
 
   @Test
   public void loginWhenRememberMeTrueAndCookieDomainThenRememberMeCookieHasDomain() throws Exception {
-    this.spring.register(RememberMeCookieDomainConfig.class).autowire();
+    this.infra.register(RememberMeCookieDomainConfig.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder request = post("/login")
 				.with(csrf())
@@ -271,7 +271,7 @@ public class RememberMeConfigurerTests {
 
   @Test
   public void loginWhenRememberMeTrueAndCookieDomainInLambdaThenRememberMeCookieHasDomain() throws Exception {
-    this.spring.register(RememberMeCookieDomainInLambdaConfig.class).autowire();
+    this.infra.register(RememberMeCookieDomainInLambdaConfig.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder loginRequest = post("/login")
 				.with(csrf())
@@ -287,14 +287,14 @@ public class RememberMeConfigurerTests {
   @Test
   public void configureWhenRememberMeCookieNameAndRememberMeServicesThenException() {
     assertThatExceptionOfType(BeanCreationException.class)
-            .isThrownBy(() -> this.spring.register(RememberMeCookieNameAndRememberMeServicesConfig.class).autowire())
+            .isThrownBy(() -> this.infra.register(RememberMeCookieNameAndRememberMeServicesConfig.class).autowire())
             .withRootCauseInstanceOf(IllegalArgumentException.class)
             .withMessageContaining("Can not set rememberMeCookieName and custom rememberMeServices.");
   }
 
   @Test
   public void getWhenRememberMeCookieAndNoKeyConfiguredThenKeyFromRememberMeServicesIsUsed() throws Exception {
-    this.spring.register(FallbackRememberMeKeyConfig.class).autowire();
+    this.infra.register(FallbackRememberMeKeyConfig.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder loginRequest = post("/login")
 				.with(csrf())
@@ -315,8 +315,8 @@ public class RememberMeConfigurerTests {
   // gh-13104
   @Test
   public void getWhenCustomSecurityContextRepositoryThenUses() throws Exception {
-    this.spring.register(SecurityContextRepositoryConfig.class).autowire();
-    SecurityContextRepository repository = this.spring.getContext().getBean(SecurityContextRepository.class);
+    this.infra.register(SecurityContextRepositoryConfig.class).autowire();
+    SecurityContextRepository repository = this.infra.getContext().getBean(SecurityContextRepository.class);
     MvcResult mvcResult = this.mvc
             .perform(post("/login").with(csrf())
                     .param("username", "user")
@@ -336,7 +336,7 @@ public class RememberMeConfigurerTests {
 
   @Test
   public void rememberMeExpiresSessionWhenSessionManagementMaximumSessionsExceeds() throws Exception {
-    this.spring.register(RememberMeMaximumSessionsConfig.class).autowire();
+    this.infra.register(RememberMeMaximumSessionsConfig.class).autowire();
 
     MockHttpRequestBuilder loginRequest = post("/login").with(csrf())
             .param("username", "user")

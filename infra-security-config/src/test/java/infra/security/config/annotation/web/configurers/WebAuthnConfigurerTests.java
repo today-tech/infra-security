@@ -84,14 +84,14 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 @ExtendWith(InfraTestContextExtension.class)
 public class WebAuthnConfigurerTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   MockMvc mvc;
 
   @Test
   public void webauthnWhenConfiguredConfiguredThenServesJavascript() throws Exception {
-    this.spring.register(DefaultWebauthnConfiguration.class).autowire();
+    this.infra.register(DefaultWebauthnConfiguration.class).autowire();
     this.mvc.perform(get("/login/webauthn.js"))
             .andExpect(status().isOk())
             .andExpect(header().string("content-type", "text/javascript;charset=UTF-8"))
@@ -100,7 +100,7 @@ public class WebAuthnConfigurerTests {
 
   @Test
   public void webauthnWhenConfiguredConfiguredThenServesCss() throws Exception {
-    this.spring.register(DefaultWebauthnConfiguration.class).autowire();
+    this.infra.register(DefaultWebauthnConfiguration.class).autowire();
     this.mvc.perform(get("/default-ui.css"))
             .andExpect(status().isOk())
             .andExpect(header().string("content-type", "text/css;charset=UTF-8"))
@@ -110,14 +110,14 @@ public class WebAuthnConfigurerTests {
   // gh-18128
   @Test
   public void webAuthnAuthenticationFilterIsPostProcessed() throws Exception {
-    this.spring.register(DefaultWebauthnConfiguration.class, PostProcessorConfiguration.class).autowire();
-    PostProcessorConfiguration postProcess = this.spring.getContext().getBean(PostProcessorConfiguration.class);
+    this.infra.register(DefaultWebauthnConfiguration.class, PostProcessorConfiguration.class).autowire();
+    PostProcessorConfiguration postProcess = this.infra.getContext().getBean(PostProcessorConfiguration.class);
     assertThat(postProcess.webauthnFilter).isNotNull();
   }
 
   @Test
   public void webauthnWhenNoFormLoginAndDefaultRegistrationPageConfiguredThenServesJavascript() throws Exception {
-    this.spring.register(NoFormLoginAndDefaultRegistrationPageConfiguration.class).autowire();
+    this.infra.register(NoFormLoginAndDefaultRegistrationPageConfiguration.class).autowire();
     this.mvc.perform(get("/login/webauthn.js"))
             .andExpect(status().isOk())
             .andExpect(header().string("content-type", "text/javascript;charset=UTF-8"))
@@ -126,7 +126,7 @@ public class WebAuthnConfigurerTests {
 
   @Test
   public void webauthnWhenNoFormLoginAndDefaultRegistrationPageConfiguredThenServesCss() throws Exception {
-    this.spring.register(NoFormLoginAndDefaultRegistrationPageConfiguration.class).autowire();
+    this.infra.register(NoFormLoginAndDefaultRegistrationPageConfiguration.class).autowire();
     this.mvc.perform(get("/default-ui.css"))
             .andExpect(status().isOk())
             .andExpect(header().string("content-type", "text/css;charset=UTF-8"))
@@ -135,8 +135,8 @@ public class WebAuthnConfigurerTests {
 
   @Test
   public void webauthnWhenFormLoginAndDefaultRegistrationPageConfiguredThenNoDuplicateFilters() {
-    this.spring.register(DefaultWebauthnConfiguration.class).autowire();
-    FilterChainProxy filterChain = this.spring.getContext().getBean(FilterChainProxy.class);
+    this.infra.register(DefaultWebauthnConfiguration.class).autowire();
+    FilterChainProxy filterChain = this.infra.getContext().getBean(FilterChainProxy.class);
 
     List<DefaultResourcesFilter> defaultResourcesFilters = filterChain.getFilterChains()
             .get(0)
@@ -157,7 +157,7 @@ public class WebAuthnConfigurerTests {
   @Test
   void webauthnWhenConfiguredDefaultsRpNameToRpId() throws Exception {
     ObjectMapper mapper = new ObjectMapper();
-    this.spring.register(DefaultWebauthnConfiguration.class).autowire();
+    this.infra.register(DefaultWebauthnConfiguration.class).autowire();
     String response = this.mvc
             .perform(post("/webauthn/register/options").with(csrf())
                     .with(authentication(new TestingAuthenticationToken("test", "ignored", "ROLE_user"))))
@@ -175,7 +175,7 @@ public class WebAuthnConfigurerTests {
   @Test
   void webauthnWhenRpNameConfiguredUsesRpName() throws Exception {
     ObjectMapper mapper = new ObjectMapper();
-    this.spring.register(CustomRpNameWebauthnConfiguration.class).autowire();
+    this.infra.register(CustomRpNameWebauthnConfiguration.class).autowire();
     String response = this.mvc
             .perform(post("/webauthn/register/options").with(csrf())
                     .with(authentication(new TestingAuthenticationToken("test", "ignored", "ROLE_user"))))
@@ -192,7 +192,7 @@ public class WebAuthnConfigurerTests {
 
   @Test
   public void webauthnWhenConfiguredAndFormLoginThenDoesServesJavascript() throws Exception {
-    this.spring.register(FormLoginAndNoDefaultRegistrationPageConfiguration.class).autowire();
+    this.infra.register(FormLoginAndNoDefaultRegistrationPageConfiguration.class).autowire();
     this.mvc.perform(get("/login/webauthn.js"))
             .andExpect(status().isOk())
             .andExpect(header().string("content-type", "text/javascript;charset=UTF-8"))
@@ -201,7 +201,7 @@ public class WebAuthnConfigurerTests {
 
   @Test
   public void webauthnWhenConfiguredAndNoDefaultRegistrationPageThenDoesNotServeJavascript() throws Exception {
-    this.spring.register(NoDefaultRegistrationPageConfiguration.class).autowire();
+    this.infra.register(NoDefaultRegistrationPageConfiguration.class).autowire();
     this.mvc.perform(get("/login/webauthn.js")).andExpect(status().isNotFound());
   }
 
@@ -219,7 +219,7 @@ public class WebAuthnConfigurerTests {
     HttpSessionPublicKeyCredentialCreationOptionsRepository creationOptionsRepository = new HttpSessionPublicKeyCredentialCreationOptionsRepository();
     creationOptionsRepository.setAttrName(attrName);
     ConfigCredentialCreationOptionsRepository.creationOptionsRepository = creationOptionsRepository;
-    this.spring.register(ConfigCredentialCreationOptionsRepository.class).autowire();
+    this.infra.register(ConfigCredentialCreationOptionsRepository.class).autowire();
     this.mvc.perform(post("/webauthn/register/options"))
             .andExpect(status().isOk())
             .andExpect(request().sessionAttribute(attrName, options));
@@ -239,7 +239,7 @@ public class WebAuthnConfigurerTests {
     HttpSessionPublicKeyCredentialCreationOptionsRepository creationOptionsRepository = new HttpSessionPublicKeyCredentialCreationOptionsRepository();
     creationOptionsRepository.setAttrName(attrName);
     ConfigCredentialCreationOptionsRepositoryFromBean.creationOptionsRepository = creationOptionsRepository;
-    this.spring.register(ConfigCredentialCreationOptionsRepositoryFromBean.class).autowire();
+    this.infra.register(ConfigCredentialCreationOptionsRepositoryFromBean.class).autowire();
     this.mvc.perform(post("/webauthn/register/options"))
             .andExpect(status().isOk())
             .andExpect(request().sessionAttribute(attrName, options));
@@ -264,7 +264,7 @@ public class WebAuthnConfigurerTests {
       return null;
     }).given(converter).write(any(), any(), any());
     ConfigMessageConverter.converter = converter;
-    this.spring.register(ConfigMessageConverter.class).autowire();
+    this.infra.register(ConfigMessageConverter.class).autowire();
     this.mvc.perform(post("/webauthn/register/options"))
             .andExpect(status().isOk())
             .andExpect(content().string(expectedBody));
@@ -272,7 +272,7 @@ public class WebAuthnConfigurerTests {
 
   @Test
   void webauthnWhenDeleteAndCredentialBelongsToUserThenNoContent() throws Exception {
-    this.spring.register(DeleteCredentialConfiguration.class).autowire();
+    this.infra.register(DeleteCredentialConfiguration.class).autowire();
     this.mvc
             .perform(delete("/webauthn/register/" + DeleteCredentialConfiguration.CREDENTIAL_ID_BASE64URL)
                     .with(authentication(new TestingAuthenticationToken("user", "password", "ROLE_USER"))))
@@ -281,7 +281,7 @@ public class WebAuthnConfigurerTests {
 
   @Test
   void webauthnWhenDeleteAndCredentialBelongsToDifferentUserThenForbidden() throws Exception {
-    this.spring.register(DeleteCredentialConfiguration.class).autowire();
+    this.infra.register(DeleteCredentialConfiguration.class).autowire();
     this.mvc
             .perform(delete("/webauthn/register/" + DeleteCredentialConfiguration.CREDENTIAL_ID_BASE64URL)
                     .with(authentication(new TestingAuthenticationToken("other-user", "password", "ROLE_USER"))))
@@ -290,9 +290,9 @@ public class WebAuthnConfigurerTests {
 
   @Test
   public void webauthnWhenAuthenticationEventPublisherBeanThenUsed() {
-    this.spring.register(DefaultWebauthnConfiguration.class, CustomEventPublisherConfig.class).autowire();
+    this.infra.register(DefaultWebauthnConfiguration.class, CustomEventPublisherConfig.class).autowire();
 
-    FilterChainProxy filterChain = this.spring.getContext().getBean(FilterChainProxy.class);
+    FilterChainProxy filterChain = this.infra.getContext().getBean(FilterChainProxy.class);
     WebAuthnAuthenticationFilter webAuthnFilter = filterChain.getFilterChains()
             .get(0)
             .getFilters()
@@ -307,16 +307,16 @@ public class WebAuthnConfigurerTests {
     assertThat(authManager).isInstanceOf(ProviderManager.class);
 
     Object publisher = ReflectionTestUtils.getField(authManager, "eventPublisher");
-    AuthenticationEventPublisher expectedPublisher = this.spring.getContext()
+    AuthenticationEventPublisher expectedPublisher = this.infra.getContext()
             .getBean(AuthenticationEventPublisher.class);
     assertThat(publisher).isSameAs(expectedPublisher);
   }
 
   @Test
   public void webauthnWhenNoAuthenticationEventPublisherBeanThenDefaultNullPublisher() {
-    this.spring.register(DefaultWebauthnConfiguration.class).autowire();
+    this.infra.register(DefaultWebauthnConfiguration.class).autowire();
 
-    FilterChainProxy filterChain = this.spring.getContext().getBean(FilterChainProxy.class);
+    FilterChainProxy filterChain = this.infra.getContext().getBean(FilterChainProxy.class);
     WebAuthnAuthenticationFilter webAuthnFilter = filterChain.getFilterChains()
             .get(0)
             .getFilters()

@@ -30,7 +30,7 @@ public class InfraTestParentApplicationContextExecutionListener implements TestE
 	public void beforeTestMethod(TestContext testContext) throws Exception {
 		ApplicationContext parent = testContext.getApplicationContext();
 		Object testInstance = testContext.getTestInstance();
-		getContexts(testInstance).forEach((springTestContext) -> springTestContext
+		getContexts(testInstance).forEach((infra) -> infra
 			.postProcessor((applicationContext) -> applicationContext.setParent(parent)));
 	}
 

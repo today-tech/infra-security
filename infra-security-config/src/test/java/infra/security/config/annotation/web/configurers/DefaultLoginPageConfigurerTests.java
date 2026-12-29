@@ -70,20 +70,20 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 @ExtendWith(InfraTestContextExtension.class)
 public class DefaultLoginPageConfigurerTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	MockMvc mvc;
 
 	@Test
 	public void getWhenFormLoginEnabledThenRedirectsToLoginPage() throws Exception {
-		this.spring.register(DefaultLoginPageConfig.class).autowire();
+		this.infra.register(DefaultLoginPageConfig.class).autowire();
 		this.mvc.perform(get("/")).andExpect(redirectedUrl("/login"));
 	}
 
 	@Test
 	public void loginPageThenDefaultLoginPageIsRendered() throws Exception {
-		this.spring.register(DefaultLoginPageConfig.class).autowire();
+		this.infra.register(DefaultLoginPageConfig.class).autowire();
 		CsrfToken csrfToken = new DefaultCsrfToken("X-CSRF-TOKEN", "_csrf", "BaseSpringSpec_CSRFTOKEN");
 		String csrfAttributeName = HttpSessionCsrfTokenRepository.class.getName().concat(".CSRF_TOKEN");
 		// @formatter:off
@@ -130,13 +130,13 @@ public class DefaultLoginPageConfigurerTests {
 
 	@Test
 	public void loginWhenNoCredentialsThenRedirectedToLoginPageWithError() throws Exception {
-		this.spring.register(DefaultLoginPageConfig.class).autowire();
+		this.infra.register(DefaultLoginPageConfig.class).autowire();
 		this.mvc.perform(post("/login").with(csrf())).andExpect(redirectedUrl("/login?error"));
 	}
 
 	@Test
 	public void loginPageWhenErrorThenDefaultLoginPageWithError() throws Exception {
-		this.spring.register(DefaultLoginPageConfig.class).autowire();
+		this.infra.register(DefaultLoginPageConfig.class).autowire();
 		CsrfToken csrfToken = new DefaultCsrfToken("X-CSRF-TOKEN", "_csrf", "BaseSpringSpec_CSRFTOKEN");
 		String csrfAttributeName = HttpSessionCsrfTokenRepository.class.getName().concat(".CSRF_TOKEN");
 		MvcResult mvcResult = this.mvc.perform(post("/login").with(csrf())).andReturn();
@@ -186,7 +186,7 @@ public class DefaultLoginPageConfigurerTests {
 
 	@Test
 	public void loginWhenValidCredentialsThenRedirectsToDefaultSuccessPage() throws Exception {
-		this.spring.register(DefaultLoginPageConfig.class).autowire();
+		this.infra.register(DefaultLoginPageConfig.class).autowire();
 		// @formatter:off
 		MockHttpRequestBuilder loginRequest = post("/login")
 				.with(csrf())
@@ -198,7 +198,7 @@ public class DefaultLoginPageConfigurerTests {
 
 	@Test
 	public void loginPageWhenLoggedOutThenDefaultLoginPageWithLogoutMessage() throws Exception {
-		this.spring.register(DefaultLoginPageConfig.class).autowire();
+		this.infra.register(DefaultLoginPageConfig.class).autowire();
 		CsrfToken csrfToken = new DefaultCsrfToken("X-CSRF-TOKEN", "_csrf", "BaseSpringSpec_CSRFTOKEN");
 		String csrfAttributeName = HttpSessionCsrfTokenRepository.class.getName().concat(".CSRF_TOKEN");
 		// @formatter:off
@@ -244,7 +244,7 @@ public class DefaultLoginPageConfigurerTests {
 
 	@Test
 	public void cssWhenFormLoginConfiguredThenServesCss() throws Exception {
-		this.spring.register(DefaultLoginPageConfig.class).autowire();
+		this.infra.register(DefaultLoginPageConfig.class).autowire();
 		this.mvc.perform(get("/default-ui.css"))
 				.andExpect(status().isOk())
 				.andExpect(header().string("content-type", "text/css;charset=UTF-8"))
@@ -253,19 +253,19 @@ public class DefaultLoginPageConfigurerTests {
 
 	@Test
 	public void loginPageWhenLoggedOutAndCustomLogoutSuccessHandlerThenDoesNotRenderLoginPage() throws Exception {
-		this.spring.register(DefaultLoginPageCustomLogoutSuccessHandlerConfig.class).autowire();
+		this.infra.register(DefaultLoginPageCustomLogoutSuccessHandlerConfig.class).autowire();
 		this.mvc.perform(get("/login?logout")).andExpect(content().string(""));
 	}
 
 	@Test
 	public void loginPageWhenLoggedOutAndCustomLogoutSuccessUrlThenDoesNotRenderLoginPage() throws Exception {
-		this.spring.register(DefaultLoginPageCustomLogoutSuccessUrlConfig.class).autowire();
+		this.infra.register(DefaultLoginPageCustomLogoutSuccessUrlConfig.class).autowire();
 		this.mvc.perform(get("/login?logout")).andExpect(content().string(""));
 	}
 
 	@Test
 	public void loginPageWhenRememberConfigureThenDefaultLoginPageWithRememberMeCheckbox() throws Exception {
-		this.spring.register(DefaultLoginPageWithRememberMeConfig.class).autowire();
+		this.infra.register(DefaultLoginPageWithRememberMeConfig.class).autowire();
 		CsrfToken csrfToken = new DefaultCsrfToken("X-CSRF-TOKEN", "_csrf", "BaseSpringSpec_CSRFTOKEN");
 		String csrfAttributeName = HttpSessionCsrfTokenRepository.class.getName().concat(".CSRF_TOKEN");
 		// @formatter:off
@@ -313,14 +313,14 @@ public class DefaultLoginPageConfigurerTests {
 	@Test
 	public void configureWhenRegisteringObjectPostProcessorThenInvokedOnDefaultLoginPageGeneratingFilter() {
 		ObjectPostProcessorConfig.objectPostProcessor = spy(ReflectingObjectPostProcessor.class);
-		this.spring.register(ObjectPostProcessorConfig.class).autowire();
+		this.infra.register(ObjectPostProcessorConfig.class).autowire();
 		verify(ObjectPostProcessorConfig.objectPostProcessor).postProcess(any(DefaultLoginPageGeneratingFilter.class));
 	}
 
 	@Test
 	public void configureWhenRegisteringObjectPostProcessorThenInvokedOnUsernamePasswordAuthenticationFilter() {
 		ObjectPostProcessorConfig.objectPostProcessor = spy(ReflectingObjectPostProcessor.class);
-		this.spring.register(ObjectPostProcessorConfig.class).autowire();
+		this.infra.register(ObjectPostProcessorConfig.class).autowire();
 		verify(ObjectPostProcessorConfig.objectPostProcessor)
 			.postProcess(any(UsernamePasswordAuthenticationFilter.class));
 	}
@@ -328,21 +328,21 @@ public class DefaultLoginPageConfigurerTests {
 	@Test
 	public void configureWhenRegisteringObjectPostProcessorThenInvokedOnLoginUrlAuthenticationEntryPoint() {
 		ObjectPostProcessorConfig.objectPostProcessor = spy(ReflectingObjectPostProcessor.class);
-		this.spring.register(ObjectPostProcessorConfig.class).autowire();
+		this.infra.register(ObjectPostProcessorConfig.class).autowire();
 		verify(ObjectPostProcessorConfig.objectPostProcessor).postProcess(any(LoginUrlAuthenticationEntryPoint.class));
 	}
 
 	@Test
 	public void configureWhenRegisteringObjectPostProcessorThenInvokedOnExceptionTranslationFilter() {
 		ObjectPostProcessorConfig.objectPostProcessor = spy(ReflectingObjectPostProcessor.class);
-		this.spring.register(ObjectPostProcessorConfig.class).autowire();
+		this.infra.register(ObjectPostProcessorConfig.class).autowire();
 		verify(ObjectPostProcessorConfig.objectPostProcessor).postProcess(any(ExceptionTranslationFilter.class));
 	}
 
 	@Test
 	public void configureWhenAuthenticationEntryPointThenNoDefaultLoginPageGeneratingFilter() {
-		this.spring.register(DefaultLoginWithCustomAuthenticationEntryPointConfig.class).autowire();
-		FilterChainProxy filterChain = this.spring.getContext().getBean(FilterChainProxy.class);
+		this.infra.register(DefaultLoginWithCustomAuthenticationEntryPointConfig.class).autowire();
+		FilterChainProxy filterChain = this.infra.getContext().getBean(FilterChainProxy.class);
 		assertThat(filterChain.getFilterChains()
 			.get(0)
 			.getFilters()
@@ -353,8 +353,8 @@ public class DefaultLoginPageConfigurerTests {
 
 	@Test
 	public void configureWhenAuthenticationEntryPointThenDoesNotServeCss() throws Exception {
-		this.spring.register(DefaultLoginWithCustomAuthenticationEntryPointConfig.class).autowire();
-		FilterChainProxy filterChain = this.spring.getContext().getBean(FilterChainProxy.class);
+		this.infra.register(DefaultLoginWithCustomAuthenticationEntryPointConfig.class).autowire();
+		FilterChainProxy filterChain = this.infra.getContext().getBean(FilterChainProxy.class);
 		assertThat(filterChain.getFilterChains()
 			.get(0)
 			.getFilters()
@@ -369,13 +369,13 @@ public class DefaultLoginPageConfigurerTests {
 
 	@Test
 	public void formLoginWhenLogoutEnabledThenCreatesDefaultLogoutPage() throws Exception {
-		this.spring.register(DefaultLogoutPageConfig.class).autowire();
+		this.infra.register(DefaultLogoutPageConfig.class).autowire();
 		this.mvc.perform(get("/logout").with(user("user"))).andExpect(status().isOk());
 	}
 
 	@Test
 	public void formLoginWhenLogoutDisabledThenDefaultLogoutPageDoesNotExist() throws Exception {
-		this.spring.register(LogoutDisabledConfig.class).autowire();
+		this.infra.register(LogoutDisabledConfig.class).autowire();
 		this.mvc.perform(get("/logout").with(user("user"))).andExpect(status().isNotFound());
 	}
 

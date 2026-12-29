@@ -66,7 +66,7 @@ public class JwkSetTests {
 
 	private static JWKSource<SecurityContext> jwkSource;
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	private MockMvc mvc;
@@ -103,21 +103,21 @@ public class JwkSetTests {
 
 	@Test
 	public void requestWhenJwkSetThenReturnKeys() throws Exception {
-		this.spring.register(AuthorizationServerConfiguration.class).autowire();
+		this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
 		assertJwkSetRequestThenReturnKeys(DEFAULT_JWK_SET_ENDPOINT_URI);
 	}
 
 	@Test
 	public void requestWhenJwkSetCustomEndpointThenReturnKeys() throws Exception {
-		this.spring.register(AuthorizationServerConfigurationCustomEndpoints.class).autowire();
+		this.infra.register(AuthorizationServerConfigurationCustomEndpoints.class).autowire();
 
 		assertJwkSetRequestThenReturnKeys(this.authorizationServerSettings.getJwkSetEndpoint());
 	}
 
 	@Test
 	public void requestWhenJwkSetRequestIncludesIssuerPathThenReturnKeys() throws Exception {
-		this.spring.register(AuthorizationServerConfigurationCustomEndpoints.class).autowire();
+		this.infra.register(AuthorizationServerConfigurationCustomEndpoints.class).autowire();
 
 		String issuer = "https://example.com:8443/issuer1";
 		assertJwkSetRequestThenReturnKeys(issuer.concat(this.authorizationServerSettings.getJwkSetEndpoint()));

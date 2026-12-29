@@ -122,7 +122,7 @@ public class OidcUserRefreshedEventListenerConfigurationTests {
 
   private static final String ID_TOKEN_VALUE = "beach-break";
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   private SecurityContextRepository securityContextRepository;
@@ -164,7 +164,7 @@ public class OidcUserRefreshedEventListenerConfigurationTests {
 
   @Test
   public void authorizeWhenAccessTokenResponseMissingOpenidScopeThenOidcUserNotRefreshed() {
-    this.spring.register(OAuth2LoginWithOAuth2ClientConfig.class).autowire();
+    this.infra.register(OAuth2LoginWithOAuth2ClientConfig.class).autowire();
 
     OAuth2AuthorizedClient authorizedClient = createAuthorizedClient();
     OAuth2AccessTokenResponse accessTokenResponse = createAccessTokenResponse();
@@ -187,7 +187,7 @@ public class OidcUserRefreshedEventListenerConfigurationTests {
 
   @Test
   public void authorizeWhenAccessTokenResponseMissingIdTokenThenOidcUserNotRefreshed() {
-    this.spring.register(OAuth2LoginWithOAuth2ClientConfig.class).autowire();
+    this.infra.register(OAuth2LoginWithOAuth2ClientConfig.class).autowire();
 
     OAuth2AuthorizedClient authorizedClient = createAuthorizedClient();
     OAuth2AccessTokenResponse accessTokenResponse = TestOAuth2AccessTokenResponses.oidcAccessTokenResponse()
@@ -211,7 +211,7 @@ public class OidcUserRefreshedEventListenerConfigurationTests {
 
   @Test
   public void authorizeWhenAuthenticationIsNotOAuth2ThenOidcUserNotRefreshed() {
-    this.spring.register(OAuth2LoginWithOAuth2ClientConfig.class).autowire();
+    this.infra.register(OAuth2LoginWithOAuth2ClientConfig.class).autowire();
 
     OAuth2AuthorizedClient authorizedClient = createAuthorizedClient();
     OAuth2AccessTokenResponse accessTokenResponse = createAccessTokenResponse(OidcScopes.OPENID);
@@ -236,7 +236,7 @@ public class OidcUserRefreshedEventListenerConfigurationTests {
 
   @Test
   public void authorizeWhenAuthenticationIsCustomThenOidcUserNotRefreshed() {
-    this.spring.register(OAuth2LoginWithOAuth2ClientConfig.class).autowire();
+    this.infra.register(OAuth2LoginWithOAuth2ClientConfig.class).autowire();
 
     OAuth2AuthorizedClient authorizedClient = createAuthorizedClient();
     OAuth2AccessTokenResponse accessTokenResponse = createAccessTokenResponse(OidcScopes.OPENID);
@@ -263,7 +263,7 @@ public class OidcUserRefreshedEventListenerConfigurationTests {
 
   @Test
   public void authorizeWhenPrincipalIsOAuth2UserThenOidcUserNotRefreshed() {
-    this.spring.register(OAuth2LoginWithOAuth2ClientConfig.class).autowire();
+    this.infra.register(OAuth2LoginWithOAuth2ClientConfig.class).autowire();
 
     OAuth2AuthorizedClient authorizedClient = createAuthorizedClient();
     OAuth2AccessTokenResponse accessTokenResponse = createAccessTokenResponse(OidcScopes.OPENID);
@@ -292,7 +292,7 @@ public class OidcUserRefreshedEventListenerConfigurationTests {
 
   @Test
   public void authorizeWhenAuthenticationClientRegistrationIdDoesNotMatchThenOidcUserNotRefreshed() {
-    this.spring.register(OAuth2LoginWithOAuth2ClientConfig.class).autowire();
+    this.infra.register(OAuth2LoginWithOAuth2ClientConfig.class).autowire();
 
     OAuth2AuthorizedClient authorizedClient = createAuthorizedClient();
     OAuth2AccessTokenResponse accessTokenResponse = createAccessTokenResponse(OidcScopes.OPENID);
@@ -318,7 +318,7 @@ public class OidcUserRefreshedEventListenerConfigurationTests {
 
   @Test
   public void authorizeWhenAccessTokenResponseIncludesIdTokenThenOidcUserRefreshed() {
-    this.spring.register(OAuth2LoginWithOAuth2ClientConfig.class).autowire();
+    this.infra.register(OAuth2LoginWithOAuth2ClientConfig.class).autowire();
 
     OAuth2AuthorizedClient authorizedClient = createAuthorizedClient();
     OAuth2AccessTokenResponse accessTokenResponse = createAccessTokenResponse(OidcScopes.OPENID);

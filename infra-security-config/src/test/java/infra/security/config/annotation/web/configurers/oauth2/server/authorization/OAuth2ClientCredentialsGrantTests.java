@@ -160,7 +160,7 @@ public class OAuth2ClientCredentialsGrantTests {
 
 	private static PasswordEncoder passwordEncoder;
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	private MockMvc mvc;
@@ -222,7 +222,7 @@ public class OAuth2ClientCredentialsGrantTests {
 
 	@Test
 	public void requestWhenTokenRequestNotAuthenticatedThenUnauthorized() throws Exception {
-		this.spring.register(AuthorizationServerConfiguration.class).autowire();
+		this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
 		this.mvc
 			.perform(MockMvcRequestBuilders.post(DEFAULT_TOKEN_ENDPOINT_URI)
@@ -232,7 +232,7 @@ public class OAuth2ClientCredentialsGrantTests {
 
 	@Test
 	public void requestWhenTokenRequestValidThenTokenResponse() throws Exception {
-		this.spring.register(AuthorizationServerConfiguration.class).autowire();
+		this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
 		RegisteredClient registeredClient = TestRegisteredClients.registeredClient2().build();
 		this.registeredClientRepository.save(registeredClient);
@@ -252,7 +252,7 @@ public class OAuth2ClientCredentialsGrantTests {
 
 	@Test
 	public void requestWhenTokenRequestPostsClientCredentialsThenTokenResponse() throws Exception {
-		this.spring.register(AuthorizationServerConfiguration.class).autowire();
+		this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
 		RegisteredClient registeredClient = TestRegisteredClients.registeredClient2().build();
 		this.registeredClientRepository.save(registeredClient);
@@ -273,7 +273,7 @@ public class OAuth2ClientCredentialsGrantTests {
 	@Test
 	public void requestWhenTokenRequestPostsClientCredentialsAndRequiresUpgradingThenClientSecretUpgraded()
 			throws Exception {
-		this.spring.register(AuthorizationServerConfigurationCustomPasswordEncoder.class).autowire();
+		this.infra.register(AuthorizationServerConfigurationCustomPasswordEncoder.class).autowire();
 
 		String clientSecret = "secret-2";
 		RegisteredClient registeredClient = TestRegisteredClients.registeredClient2()
@@ -299,7 +299,7 @@ public class OAuth2ClientCredentialsGrantTests {
 
 	@Test
 	public void requestWhenTokenRequestWithPKIX509ClientCertificateThenTokenResponse() throws Exception {
-		this.spring.register(AuthorizationServerConfiguration.class).autowire();
+		this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
 		// @formatter:off
 		RegisteredClient registeredClient = TestRegisteredClients.registeredClient2()
@@ -330,7 +330,7 @@ public class OAuth2ClientCredentialsGrantTests {
 	@Test
 	public void requestWhenTokenRequestIncludesBasicClientCredentialsAndX509ClientCertificateThenTokenResponse()
 			throws Exception {
-		this.spring.register(AuthorizationServerConfiguration.class).autowire();
+		this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
 		RegisteredClient registeredClient = TestRegisteredClients.registeredClient2().build();
 		this.registeredClientRepository.save(registeredClient);
@@ -351,7 +351,7 @@ public class OAuth2ClientCredentialsGrantTests {
 
 	@Test
 	public void requestWhenTokenEndpointCustomizedThenUsed() throws Exception {
-		this.spring.register(AuthorizationServerConfigurationCustomTokenEndpoint.class).autowire();
+		this.infra.register(AuthorizationServerConfigurationCustomTokenEndpoint.class).autowire();
 
 		RegisteredClient registeredClient = TestRegisteredClients.registeredClient2().build();
 		this.registeredClientRepository.save(registeredClient);
@@ -409,7 +409,7 @@ public class OAuth2ClientCredentialsGrantTests {
 
 	@Test
 	public void requestWhenClientAuthenticationCustomizedThenUsed() throws Exception {
-		this.spring.register(AuthorizationServerConfigurationCustomClientAuthentication.class).autowire();
+		this.infra.register(AuthorizationServerConfigurationCustomClientAuthentication.class).autowire();
 
 		RegisteredClient registeredClient = TestRegisteredClients.registeredClient2().build();
 		this.registeredClientRepository.save(registeredClient);
@@ -457,7 +457,7 @@ public class OAuth2ClientCredentialsGrantTests {
 
 	@Test
 	public void requestWhenTokenRequestIncludesIssuerPathThenIssuerResolvedWithPath() throws Exception {
-		this.spring.register(AuthorizationServerConfigurationWithMultipleIssuersAllowed.class).autowire();
+		this.infra.register(AuthorizationServerConfigurationWithMultipleIssuersAllowed.class).autowire();
 
 		RegisteredClient registeredClient = TestRegisteredClients.registeredClient2().build();
 		this.registeredClientRepository.save(registeredClient);
@@ -482,7 +482,7 @@ public class OAuth2ClientCredentialsGrantTests {
 
 	@Test
 	public void requestWhenTokenRequestWithDPoPProofThenReturnDPoPBoundAccessToken() throws Exception {
-		this.spring.register(AuthorizationServerConfiguration.class).autowire();
+		this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
 		RegisteredClient registeredClient = TestRegisteredClients.registeredClient2().build();
 		this.registeredClientRepository.save(registeredClient);
@@ -503,7 +503,7 @@ public class OAuth2ClientCredentialsGrantTests {
 
 	@Test
 	public void requestWhenTokenRequestWithMultiplePasswordEncodersThenPrimaryPasswordEncoderUsed() throws Exception {
-		this.spring.register(AuthorizationServerConfigurationWithMultiplePasswordEncoders.class).autowire();
+		this.infra.register(AuthorizationServerConfigurationWithMultiplePasswordEncoders.class).autowire();
 
 		RegisteredClient registeredClient = TestRegisteredClients.registeredClient2().build();
 		this.registeredClientRepository.save(registeredClient);

@@ -59,7 +59,7 @@ import static org.mockito.Mockito.verify;
 @ExtendWith(InfraTestContextExtension.class)
 public class SecurityReactorContextConfigurationResourceServerTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   private MockMvc mockMvc;
@@ -68,7 +68,7 @@ public class SecurityReactorContextConfigurationResourceServerTests {
   @Test
   public void requestWhenUsingFilterThenBearerTokenPropagated() throws Exception {
     BearerTokenAuthentication authentication = TestBearerTokenAuthentications.bearer();
-    this.spring.register(BearerFilterConfig.class, WebServerConfig.class, Controller.class).autowire();
+    this.infra.register(BearerFilterConfig.class, WebServerConfig.class, Controller.class).autowire();
     MockHttpRequestBuilder authenticatedRequest = get("/token").with(authentication(authentication));
     // @formatter:off
 		this.mockMvc.perform(authenticatedRequest)
@@ -81,7 +81,7 @@ public class SecurityReactorContextConfigurationResourceServerTests {
   @Test
   public void requestWhenNotUsingFilterThenBearerTokenNotPropagated() throws Exception {
     BearerTokenAuthentication authentication = TestBearerTokenAuthentications.bearer();
-    this.spring.register(BearerFilterlessConfig.class, WebServerConfig.class, Controller.class).autowire();
+    this.infra.register(BearerFilterlessConfig.class, WebServerConfig.class, Controller.class).autowire();
     MockHttpRequestBuilder authenticatedRequest = get("/token").with(authentication(authentication));
     // @formatter:off
 		this.mockMvc.perform(authenticatedRequest)
@@ -93,7 +93,7 @@ public class SecurityReactorContextConfigurationResourceServerTests {
   @Test
   public void requestWhenCustomSecurityContextHolderStrategyThenUses() throws Exception {
     BearerTokenAuthentication authentication = TestBearerTokenAuthentications.bearer();
-    this.spring
+    this.infra
             .register(BearerFilterConfig.class, WebServerConfig.class, Controller.class,
                     SecurityContextChangedListenerConfig.class)
             .autowire();
@@ -103,7 +103,7 @@ public class SecurityReactorContextConfigurationResourceServerTests {
 				.andExpect(status().isOk())
 				.andExpect(content().string("Bearer token"));
 		// @formatter:on
-    SecurityContextHolderStrategy strategy = this.spring.getContext().getBean(SecurityContextHolderStrategy.class);
+    SecurityContextHolderStrategy strategy = this.infra.getContext().getBean(SecurityContextHolderStrategy.class);
     verify(strategy, atLeastOnce()).getContext();
   }
 

@@ -75,7 +75,7 @@ import static org.mockito.Mockito.verify;
 @SecurityTestExecutionListeners
 public class GlobalMethodSecurityConfigurationTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired(required = false)
   private MethodSecurityService service;
@@ -88,17 +88,17 @@ public class GlobalMethodSecurityConfigurationTests {
   @Test
   public void configureWhenGlobalMethodSecurityIsMissingMetadataSourceThenException() {
     assertThatExceptionOfType(UnsatisfiedDependencyException.class)
-            .isThrownBy(() -> this.spring.register(IllegalStateGlobalMethodSecurityConfig.class).autowire());
+            .isThrownBy(() -> this.infra.register(IllegalStateGlobalMethodSecurityConfig.class).autowire());
   }
 
   @Test
   public void configureWhenGlobalMethodSecurityHasCustomMetadataSourceThenNoEnablingAttributeIsNeeded() {
-    this.spring.register(CustomMetadataSourceConfig.class).autowire();
+    this.infra.register(CustomMetadataSourceConfig.class).autowire();
   }
 
   @Test
   public void methodSecurityAuthenticationManagerPublishesEvent() {
-    this.spring.register(InMemoryAuthWithGlobalMethodSecurityConfig.class).autowire();
+    this.infra.register(InMemoryAuthWithGlobalMethodSecurityConfig.class).autowire();
     assertThatExceptionOfType(AuthenticationException.class).isThrownBy(() -> this.authenticationManager
             .authenticate(UsernamePasswordAuthenticationToken.unauthenticated("foo", "bar")));
     assertThat(this.events.getEvents()).extracting(Object::getClass)
@@ -108,8 +108,8 @@ public class GlobalMethodSecurityConfigurationTests {
   @Test
   @WithMockUser
   public void methodSecurityWhenAuthenticationTrustResolverIsBeanThenAutowires() {
-    this.spring.register(CustomTrustResolverConfig.class).autowire();
-    AuthenticationTrustResolver trustResolver = this.spring.getContext().getBean(AuthenticationTrustResolver.class);
+    this.infra.register(CustomTrustResolverConfig.class).autowire();
+    AuthenticationTrustResolver trustResolver = this.infra.getContext().getBean(AuthenticationTrustResolver.class);
     given(trustResolver.isAnonymous(any())).willReturn(true, false);
     assertThatExceptionOfType(AccessDeniedException.class)
             .isThrownBy(() -> this.service.preAuthorizeNotAnonymous());
@@ -121,8 +121,8 @@ public class GlobalMethodSecurityConfigurationTests {
   @Test
   @WithMockUser
   public void defaultWebSecurityExpressionHandlerHasBeanResolverSet() {
-    this.spring.register(ExpressionHandlerHasBeanResolverSetConfig.class).autowire();
-    Authz authz = this.spring.getContext().getBean(Authz.class);
+    this.infra.register(ExpressionHandlerHasBeanResolverSetConfig.class).autowire();
+    Authz authz = this.infra.getContext().getBean(Authz.class);
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(() -> this.service.preAuthorizeBean(false));
     this.service.preAuthorizeBean(true);
   }
@@ -130,7 +130,7 @@ public class GlobalMethodSecurityConfigurationTests {
   @Test
   @WithMockUser
   public void methodSecuritySupportsAnnotaitonsOnInterfaceParamerNames() {
-    this.spring.register(MethodSecurityServiceConfig.class).autowire();
+    this.infra.register(MethodSecurityServiceConfig.class).autowire();
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(() -> this.service.postAnnotation("deny"));
     this.service.postAnnotation("grant");
     // no exception
@@ -139,8 +139,8 @@ public class GlobalMethodSecurityConfigurationTests {
   @Test
   @WithMockUser
   public void globalMethodSecurityConfigurationAutowiresPermissionEvaluator() {
-    this.spring.register(AutowirePermissionEvaluatorConfig.class).autowire();
-    PermissionEvaluator permission = this.spring.getContext().getBean(PermissionEvaluator.class);
+    this.infra.register(AutowirePermissionEvaluatorConfig.class).autowire();
+    PermissionEvaluator permission = this.infra.getContext().getBean(PermissionEvaluator.class);
     given(permission.hasPermission(any(), eq("something"), eq("read"))).willReturn(true, false);
     this.service.hasPermission("something");
     // no exception
@@ -150,7 +150,7 @@ public class GlobalMethodSecurityConfigurationTests {
 
   @Test
   public void multiPermissionEvaluatorConfig() {
-    this.spring.register(MultiPermissionEvaluatorConfig.class).autowire();
+    this.infra.register(MultiPermissionEvaluatorConfig.class).autowire();
     // no exception
   }
 
@@ -158,7 +158,7 @@ public class GlobalMethodSecurityConfigurationTests {
   @Test
   @WithMockUser
   public void EnableMethodSecurityWorksOnSuperclass() {
-    this.spring.register(ChildConfig.class).autowire();
+    this.infra.register(ChildConfig.class).autowire();
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(() -> this.service.preAuthorize());
   }
 
@@ -173,7 +173,7 @@ public class GlobalMethodSecurityConfigurationTests {
         child.setParent(parent);
         child.register(Sec2479ChildConfig.class);
         child.refresh();
-        this.spring.context(child).autowire();
+        this.infra.context(child).autowire();
         assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(() -> this.service.preAuthorize());
       }
     }
@@ -181,8 +181,8 @@ public class GlobalMethodSecurityConfigurationTests {
 
   @Test
   public void EnableMethodSecurityDoesNotTriggerEagerInitializationOfBeansInGlobalAuthenticationConfigurer() {
-    this.spring.register(Sec2815Config.class).autowire();
-    MockBeanPostProcessor pp = this.spring.getContext().getBean(MockBeanPostProcessor.class);
+    this.infra.register(Sec2815Config.class).autowire();
+    MockBeanPostProcessor pp = this.infra.getContext().getBean(MockBeanPostProcessor.class);
     assertThat(pp.beforeInit).containsKeys("dataSource");
     assertThat(pp.afterInit).containsKeys("dataSource");
   }
@@ -190,8 +190,8 @@ public class GlobalMethodSecurityConfigurationTests {
   // SEC-9845
   @Test
   public void EnableMethodSecurityWhenBeanPostProcessorThenInvokedForDefaultMethodSecurityExpressionHandler() {
-    this.spring.register(Sec9845Config.class).autowire();
-    MockBeanPostProcessor pp = this.spring.getContext().getBean(MockBeanPostProcessor.class);
+    this.infra.register(Sec9845Config.class).autowire();
+    MockBeanPostProcessor pp = this.infra.getContext().getBean(MockBeanPostProcessor.class);
     assertThat(pp.beforeInitClass).containsKeys(DefaultMethodSecurityExpressionHandler.class);
     assertThat(pp.afterInitClass).containsKeys(DefaultMethodSecurityExpressionHandler.class);
   }
@@ -199,7 +199,7 @@ public class GlobalMethodSecurityConfigurationTests {
   // SEC-3045
   @Test
   public void globalSecurityProxiesSecurity() {
-    this.spring.register(Sec3005Config.class).autowire();
+    this.infra.register(Sec3005Config.class).autowire();
     assertThat(this.service.getClass()).matches((c) -> !Proxy.isProxyClass(c), "is not proxy class");
   }
 
@@ -224,7 +224,7 @@ public class GlobalMethodSecurityConfigurationTests {
   @Test
   @WithMockUser
   public void preAuthorizeBeanSpel() {
-    this.spring.register(PreAuthorizeBeanSpelConfig.class).autowire();
+    this.infra.register(PreAuthorizeBeanSpelConfig.class).autowire();
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(() -> this.service.preAuthorizeBean(false));
     this.service.preAuthorizeBean(true);
   }
@@ -233,7 +233,7 @@ public class GlobalMethodSecurityConfigurationTests {
   @Test
   @WithMockUser
   public void roleHierarchy() {
-    this.spring.register(RoleHierarchyConfig.class).autowire();
+    this.infra.register(RoleHierarchyConfig.class).autowire();
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(() -> this.service.preAuthorize());
     this.service.preAuthorizeAdmin();
   }
@@ -241,8 +241,8 @@ public class GlobalMethodSecurityConfigurationTests {
   @Test
   @WithMockUser(authorities = "ROLE:USER")
   public void grantedAuthorityDefaultsAutowires() {
-    this.spring.register(CustomGrantedAuthorityConfig.class).autowire();
-    CustomGrantedAuthorityConfig.CustomAuthorityService customService = this.spring.getContext()
+    this.infra.register(CustomGrantedAuthorityConfig.class).autowire();
+    CustomGrantedAuthorityConfig.CustomAuthorityService customService = this.infra.getContext()
             .getBean(CustomGrantedAuthorityConfig.CustomAuthorityService.class);
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(() -> this.service.preAuthorize());
     customService.customPrefixRoleUser();
@@ -252,8 +252,8 @@ public class GlobalMethodSecurityConfigurationTests {
   @Test
   @WithMockUser(authorities = "USER")
   public void grantedAuthorityDefaultsWithEmptyRolePrefix() {
-    this.spring.register(EmptyRolePrefixGrantedAuthorityConfig.class).autowire();
-    EmptyRolePrefixGrantedAuthorityConfig.CustomAuthorityService customService = this.spring.getContext()
+    this.infra.register(EmptyRolePrefixGrantedAuthorityConfig.class).autowire();
+    EmptyRolePrefixGrantedAuthorityConfig.CustomAuthorityService customService = this.infra.getContext()
             .getBean(EmptyRolePrefixGrantedAuthorityConfig.CustomAuthorityService.class);
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(() -> this.service.securedUser());
     customService.emptyPrefixRoleUser();

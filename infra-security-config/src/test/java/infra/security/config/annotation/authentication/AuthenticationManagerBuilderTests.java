@@ -69,7 +69,7 @@ import static org.mockito.Mockito.verify;
 @ExtendWith(InfraTestContextExtension.class)
 public class AuthenticationManagerBuilderTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired(required = false)
   MockMvc mockMvc;
@@ -100,8 +100,8 @@ public class AuthenticationManagerBuilderTests {
 
   @Test
   public void getAuthenticationManagerWhenGlobalPasswordEncoderBeanThenUsed() throws Exception {
-    this.spring.register(PasswordEncoderGlobalConfig.class).autowire();
-    AuthenticationManager manager = this.spring.getContext()
+    this.infra.register(PasswordEncoderGlobalConfig.class).autowire();
+    AuthenticationManager manager = this.infra.getContext()
             .getBean(AuthenticationConfiguration.class)
             .getAuthenticationManager();
     Authentication auth = manager
@@ -111,8 +111,8 @@ public class AuthenticationManagerBuilderTests {
 
   @Test
   public void getAuthenticationManagerWhenProtectedPasswordEncoderBeanThenUsed() throws Exception {
-    this.spring.register(PasswordEncoderGlobalConfig.class).autowire();
-    AuthenticationManager manager = this.spring.getContext()
+    this.infra.register(PasswordEncoderGlobalConfig.class).autowire();
+    AuthenticationManager manager = this.infra.getContext()
             .getBean(AuthenticationConfiguration.class)
             .getAuthenticationManager();
     Authentication auth = manager
@@ -122,7 +122,7 @@ public class AuthenticationManagerBuilderTests {
 
   @Test
   public void authenticationManagerWhenMultipleProvidersThenWorks() throws Exception {
-    this.spring.register(MultiAuthenticationProvidersConfig.class).autowire();
+    this.infra.register(MultiAuthenticationProvidersConfig.class).autowire();
     SecurityMockMvcResultMatchers.AuthenticatedMatcher user = authenticated().withUsername("user")
             .withRoles("USER");
     this.mockMvc.perform(formLogin()).andExpect(user);
@@ -160,7 +160,7 @@ public class AuthenticationManagerBuilderTests {
   }
 
   public void buildWhenUserFromProperties() throws Exception {
-    this.spring.register(UserFromPropertiesConfig.class).autowire();
+    this.infra.register(UserFromPropertiesConfig.class).autowire();
     this.mockMvc.perform(formLogin().user("joe", "joespassword"))
             .andExpect(authenticated().withUsername("joe").withRoles("USER"));
   }

@@ -105,7 +105,7 @@ public class OAuth2ClientConfigurerTests {
 
   private static RequestCache requestCache;
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   private MockMvc mockMvc;
@@ -149,7 +149,7 @@ public class OAuth2ClientConfigurerTests {
 
   @Test
   public void configureWhenAuthorizationCodeRequestThenRedirectForAuthorization() throws Exception {
-    this.spring.register(OAuth2ClientConfig.class).autowire();
+    this.infra.register(OAuth2ClientConfig.class).autowire();
     // @formatter:off
 		MvcResult mvcResult = this.mockMvc.perform(get("/oauth2/authorization/registration-1"))
 				.andExpect(status().is3xxRedirection()).andReturn();
@@ -161,7 +161,7 @@ public class OAuth2ClientConfigurerTests {
 
   @Test
   public void configureWhenOauth2ClientInLambdaThenRedirectForAuthorization() throws Exception {
-    this.spring.register(OAuth2ClientInLambdaConfig.class).autowire();
+    this.infra.register(OAuth2ClientInLambdaConfig.class).autowire();
     MvcResult mvcResult = this.mockMvc.perform(get("/oauth2/authorization/registration-1"))
             .andExpect(status().is3xxRedirection())
             .andReturn();
@@ -172,7 +172,7 @@ public class OAuth2ClientConfigurerTests {
 
   @Test
   public void configureWhenAuthorizationCodeResponseSuccessThenAuthorizedClientSaved() throws Exception {
-    this.spring.register(OAuth2ClientConfig.class).autowire();
+    this.infra.register(OAuth2ClientConfig.class).autowire();
     // Setup the Authorization Request in the session
     Map<String, Object> attributes = new HashMap<>();
     attributes.put(OAuth2ParameterNames.REGISTRATION_ID, this.registration1.getRegistrationId());
@@ -210,7 +210,7 @@ public class OAuth2ClientConfigurerTests {
   @Test
   public void configureWhenRequestCacheProvidedAndClientAuthorizationRequiredExceptionThrownThenRequestCacheUsed()
           throws Exception {
-    this.spring.register(OAuth2ClientConfig.class).autowire();
+    this.infra.register(OAuth2ClientConfig.class).autowire();
     MvcResult mvcResult = this.mockMvc.perform(get("/resource1").with(user("user1")))
             .andExpect(status().is3xxRedirection())
             .andReturn();
@@ -222,7 +222,7 @@ public class OAuth2ClientConfigurerTests {
 
   @Test
   public void configureWhenRequestCacheProvidedAndClientAuthorizationSucceedsThenRequestCacheUsed() throws Exception {
-    this.spring.register(OAuth2ClientConfig.class).autowire();
+    this.infra.register(OAuth2ClientConfig.class).autowire();
     // Setup the Authorization Request in the session
     Map<String, Object> attributes = new HashMap<>();
     attributes.put(OAuth2ParameterNames.REGISTRATION_ID, this.registration1.getRegistrationId());
@@ -263,7 +263,7 @@ public class OAuth2ClientConfigurerTests {
     authorizationRequestResolver = mock(OAuth2AuthorizationRequestResolver.class);
     given(authorizationRequestResolver.resolve(any()))
             .willAnswer((invocation) -> defaultAuthorizationRequestResolver.resolve(invocation.getArgument(0)));
-    this.spring.register(OAuth2ClientConfig.class).autowire();
+    this.infra.register(OAuth2ClientConfig.class).autowire();
     // @formatter:off
 		this.mockMvc.perform(get("/oauth2/authorization/registration-1"))
 				.andExpect(status().is3xxRedirection())
@@ -276,7 +276,7 @@ public class OAuth2ClientConfigurerTests {
   public void configureWhenCustomAuthorizationRedirectStrategySetThenAuthorizationRedirectStrategyUsed()
           throws Exception {
     authorizationRedirectStrategy = mock(RedirectStrategy.class);
-    this.spring.register(OAuth2ClientConfig.class).autowire();
+    this.infra.register(OAuth2ClientConfig.class).autowire();
     // @formatter:off
 		this.mockMvc.perform(get("/oauth2/authorization/registration-1"))
 				.andExpect(status().isOk())
@@ -292,7 +292,7 @@ public class OAuth2ClientConfigurerTests {
     authorizationRequestResolver = mock(OAuth2AuthorizationRequestResolver.class);
     given(authorizationRequestResolver.resolve(any()))
             .willAnswer((invocation) -> defaultAuthorizationRequestResolver.resolve(invocation.getArgument(0)));
-    this.spring.register(OAuth2ClientInLambdaConfig.class, AuthorizationRequestResolverConfig.class).autowire();
+    this.infra.register(OAuth2ClientInLambdaConfig.class, AuthorizationRequestResolverConfig.class).autowire();
     // @formatter:off
 		this.mockMvc.perform(get("/oauth2/authorization/registration-1"))
 				.andExpect(status().is3xxRedirection())
@@ -303,7 +303,7 @@ public class OAuth2ClientConfigurerTests {
 
   @Test
   public void configureWhenOAuth2LoginBeansConfiguredThenNotShared() throws Exception {
-    this.spring.register(OAuth2ClientConfigWithOAuth2Login.class).autowire();
+    this.infra.register(OAuth2ClientConfigWithOAuth2Login.class).autowire();
     // Setup the Authorization Request in the session
     Map<String, Object> attributes = new HashMap<>();
     attributes.put(OAuth2ParameterNames.REGISTRATION_ID, this.registration1.getRegistrationId());
@@ -337,9 +337,9 @@ public class OAuth2ClientConfigurerTests {
             .loadAuthorizedClient(this.registration1.getRegistrationId(), authentication, new MockServerHttpExchange(request, response));
     assertThat(authorizedClient).isNotNull();
     // Ensure shared objects set for OAuth2 Client are not used
-    ClientRegistrationRepository clientRegistrationRepository = this.spring.getContext()
+    ClientRegistrationRepository clientRegistrationRepository = this.infra.getContext()
             .getBean(ClientRegistrationRepository.class);
-    OAuth2AuthorizedClientRepository authorizedClientRepository = this.spring.getContext()
+    OAuth2AuthorizedClientRepository authorizedClientRepository = this.infra.getContext()
             .getBean(OAuth2AuthorizedClientRepository.class);
     verifyNoInteractions(clientRegistrationRepository, authorizedClientRepository);
   }

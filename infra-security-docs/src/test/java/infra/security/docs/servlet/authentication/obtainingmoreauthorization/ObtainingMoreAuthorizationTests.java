@@ -46,7 +46,7 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 @TestExecutionListeners(WithSecurityContextTestExecutionListener.class)
 public class ObtainingMoreAuthorizationTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	MockMvc mockMvc;
@@ -54,7 +54,7 @@ public class ObtainingMoreAuthorizationTests {
 	@Test
 	@WithMockUser
 	void profileWhenScopeConfigurationThenDenies() throws Exception {
-		this.spring.register(ScopeConfiguration.class, Http200Controller.class).autowire();
+		this.infra.register(ScopeConfiguration.class, Http200Controller.class).autowire();
 		// @formatter:off
 		this.mockMvc.perform(get("/profile"))
 			.andExpect(status().isForbidden());
@@ -64,7 +64,7 @@ public class ObtainingMoreAuthorizationTests {
 	@Test
 	@WithMockUser(authorities = { FactorGrantedAuthority.X509_AUTHORITY, FactorGrantedAuthority.AUTHORIZATION_CODE_AUTHORITY })
 	void profileWhenMissingAuthorityConfigurationThenRedirectsToAuthorizationServer() throws Exception {
-		this.spring.register(MissingAuthorityConfiguration.class, Http200Controller.class).autowire();
+		this.infra.register(MissingAuthorityConfiguration.class, Http200Controller.class).autowire();
 		// @formatter:off
 		this.mockMvc.perform(get("/profile"))
 			.andExpect(status().is3xxRedirection())
@@ -75,7 +75,7 @@ public class ObtainingMoreAuthorizationTests {
 	@Test
 	@WithMockUser(authorities = { "SCOPE_profile:read" })
 	void profileWhenMissingX509WithOttThenForbidden() throws Exception {
-		this.spring.register(MissingAuthorityConfiguration.class, Http200Controller.class).autowire();
+		this.infra.register(MissingAuthorityConfiguration.class, Http200Controller.class).autowire();
 		// @formatter:off
 		this.mockMvc.perform(get("/profile"))
 			.andExpect(status().isForbidden());
@@ -85,7 +85,7 @@ public class ObtainingMoreAuthorizationTests {
 	@Test
 	@WithMockUser(authorities = { FactorGrantedAuthority.X509_AUTHORITY, FactorGrantedAuthority.AUTHORIZATION_CODE_AUTHORITY, "SCOPE_profile:read" })
 	void profileWhenAuthenticatedAndHasScopeThenPermits() throws Exception {
-		this.spring.register(MissingAuthorityConfiguration.class, Http200Controller.class).autowire();
+		this.infra.register(MissingAuthorityConfiguration.class, Http200Controller.class).autowire();
 		// @formatter:off
 		this.mockMvc.perform(get("/profile"))
 			.andExpect(status().isOk())

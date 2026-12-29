@@ -107,14 +107,14 @@ import static org.mockito.Mockito.verifyNoMoreInteractions;
 @ExtendWith(InfraTestContextExtension.class)
 public class CsrfConfigurerTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   MockMvc mvc;
 
   @Test
   public void postWhenWebSecurityEnabledThenRespondsWithForbidden() throws Exception {
-    this.spring
+    this.infra
             .register(CsrfAppliedDefaultConfig.class, AllowHttpMethodsFirewallConfig.class, BasicController.class)
             .autowire();
     this.mvc.perform(post("/")).andExpect(status().isForbidden());
@@ -122,7 +122,7 @@ public class CsrfConfigurerTests {
 
   @Test
   public void putWhenWebSecurityEnabledThenRespondsWithForbidden() throws Exception {
-    this.spring
+    this.infra
             .register(CsrfAppliedDefaultConfig.class, AllowHttpMethodsFirewallConfig.class, BasicController.class)
             .autowire();
     this.mvc.perform(put("/")).andExpect(status().isForbidden());
@@ -130,7 +130,7 @@ public class CsrfConfigurerTests {
 
   @Test
   public void patchWhenWebSecurityEnabledThenRespondsWithForbidden() throws Exception {
-    this.spring
+    this.infra
             .register(CsrfAppliedDefaultConfig.class, AllowHttpMethodsFirewallConfig.class, BasicController.class)
             .autowire();
     this.mvc.perform(patch("/")).andExpect(status().isForbidden());
@@ -138,7 +138,7 @@ public class CsrfConfigurerTests {
 
   @Test
   public void deleteWhenWebSecurityEnabledThenRespondsWithForbidden() throws Exception {
-    this.spring
+    this.infra
             .register(CsrfAppliedDefaultConfig.class, AllowHttpMethodsFirewallConfig.class, BasicController.class)
             .autowire();
     this.mvc.perform(delete("/")).andExpect(status().isForbidden());
@@ -146,7 +146,7 @@ public class CsrfConfigurerTests {
 
   @Test
   public void invalidWhenWebSecurityEnabledThenRespondsWithForbidden() throws Exception {
-    this.spring
+    this.infra
             .register(CsrfAppliedDefaultConfig.class, AllowHttpMethodsFirewallConfig.class, BasicController.class)
             .autowire();
     this.mvc.perform(request("INVALID", URI.create("/"))).andExpect(status().isForbidden());
@@ -154,7 +154,7 @@ public class CsrfConfigurerTests {
 
   @Test
   public void getWhenWebSecurityEnabledThenRespondsWithOk() throws Exception {
-    this.spring
+    this.infra
             .register(CsrfAppliedDefaultConfig.class, AllowHttpMethodsFirewallConfig.class, BasicController.class)
             .autowire();
     this.mvc.perform(get("/")).andExpect(status().isOk());
@@ -162,7 +162,7 @@ public class CsrfConfigurerTests {
 
   @Test
   public void headWhenWebSecurityEnabledThenRespondsWithOk() throws Exception {
-    this.spring
+    this.infra
             .register(CsrfAppliedDefaultConfig.class, AllowHttpMethodsFirewallConfig.class, BasicController.class)
             .autowire();
     this.mvc.perform(head("/")).andExpect(status().isOk());
@@ -170,7 +170,7 @@ public class CsrfConfigurerTests {
 
   @Test
   public void traceWhenWebSecurityEnabledThenRespondsWithOk() throws Exception {
-    this.spring
+    this.infra
             .register(CsrfAppliedDefaultConfig.class, AllowHttpMethodsFirewallConfig.class, BasicController.class)
             .autowire();
     this.mvc.perform(request(HttpMethod.TRACE, "/")).andExpect(status().isOk());
@@ -178,7 +178,7 @@ public class CsrfConfigurerTests {
 
   @Test
   public void optionsWhenWebSecurityEnabledThenRespondsWithOk() throws Exception {
-    this.spring
+    this.infra
             .register(CsrfAppliedDefaultConfig.class, AllowHttpMethodsFirewallConfig.class, BasicController.class)
             .autowire();
     this.mvc.perform(options("/")).andExpect(status().isOk());
@@ -186,20 +186,20 @@ public class CsrfConfigurerTests {
 
   @Test
   public void postWhenCsrfDisabledThenRespondsWithOk() throws Exception {
-    this.spring.register(DisableCsrfConfig.class, BasicController.class).autowire();
+    this.infra.register(DisableCsrfConfig.class, BasicController.class).autowire();
     this.mvc.perform(post("/")).andExpect(status().isOk());
   }
 
   @Test
   public void postWhenCsrfDisabledInLambdaThenRespondsWithOk() throws Exception {
-    this.spring.register(DisableCsrfInLambdaConfig.class, BasicController.class).autowire();
+    this.infra.register(DisableCsrfInLambdaConfig.class, BasicController.class).autowire();
     this.mvc.perform(post("/")).andExpect(status().isOk());
   }
 
   // SEC-2498
   @Test
   public void loginWhenCsrfDisabledThenRedirectsToPreviousPostRequest() throws Exception {
-    this.spring.register(DisableCsrfEnablesRequestCacheConfig.class).autowire();
+    this.infra.register(DisableCsrfEnablesRequestCacheConfig.class).autowire();
     MvcResult mvcResult = this.mvc.perform(post("/to-save")).andReturn();
     RequestCache requestCache = new HttpSessionRequestCache();
     String redirectUrl = requestCache.getRequest(mvcResult.getContext()).getRedirectUrl();
@@ -217,7 +217,7 @@ public class CsrfConfigurerTests {
     DefaultCsrfToken csrfToken = new DefaultCsrfToken("X-CSRF-TOKEN", "_csrf", "token");
     given(CsrfDisablesPostRequestFromRequestCacheConfig.REPO.loadDeferredToken(any(ServerHttpExchange.class)))
             .willReturn(new TestDeferredCsrfToken(csrfToken));
-    this.spring.register(CsrfDisablesPostRequestFromRequestCacheConfig.class).autowire();
+    this.infra.register(CsrfDisablesPostRequestFromRequestCacheConfig.class).autowire();
     MvcResult mvcResult = this.mvc.perform(post("/some-url")).andReturn();
     this.mvc
             .perform(post("/login").param("username", "user")
@@ -236,7 +236,7 @@ public class CsrfConfigurerTests {
     DefaultCsrfToken csrfToken = new DefaultCsrfToken("X-CSRF-TOKEN", "_csrf", "token");
     given(CsrfDisablesPostRequestFromRequestCacheConfig.REPO.loadDeferredToken(any(ServerHttpExchange.class)))
             .willReturn(new TestDeferredCsrfToken(csrfToken));
-    this.spring.register(CsrfDisablesPostRequestFromRequestCacheConfig.class).autowire();
+    this.infra.register(CsrfDisablesPostRequestFromRequestCacheConfig.class).autowire();
     MvcResult mvcResult = this.mvc.perform(get("/some-url")).andReturn();
     RequestCache requestCache = new HttpSessionRequestCache();
     String redirectUrl = requestCache.getRequest(mvcResult.getContext()).getRedirectUrl();
@@ -254,7 +254,7 @@ public class CsrfConfigurerTests {
   // SEC-2422
   @Test
   public void postWhenCsrfEnabledAndSessionIsExpiredThenRespondsWithForbidden() throws Exception {
-    this.spring.register(InvalidSessionUrlConfig.class).autowire();
+    this.infra.register(InvalidSessionUrlConfig.class).autowire();
     MvcResult mvcResult = this.mvc.perform(post("/").param("_csrf", "abc"))
             .andExpect(status().isFound())
             .andExpect(redirectedUrl("/error/sessionError"))
@@ -265,7 +265,7 @@ public class CsrfConfigurerTests {
 
   @Test
   public void requireCsrfProtectionMatcherWhenRequestDoesNotMatchThenRespondsWithOk() throws Exception {
-    this.spring.register(RequireCsrfProtectionMatcherConfig.class, BasicController.class).autowire();
+    this.infra.register(RequireCsrfProtectionMatcherConfig.class, BasicController.class).autowire();
     given(RequireCsrfProtectionMatcherConfig.MATCHER.matches(any())).willReturn(false);
     this.mvc.perform(get("/")).andExpect(status().isOk());
   }
@@ -274,14 +274,14 @@ public class CsrfConfigurerTests {
   public void requireCsrfProtectionMatcherWhenRequestMatchesThenRespondsWithForbidden() throws Exception {
     RequireCsrfProtectionMatcherConfig.MATCHER = mock(RequestMatcher.class);
     given(RequireCsrfProtectionMatcherConfig.MATCHER.matches(any())).willReturn(true);
-    this.spring.register(RequireCsrfProtectionMatcherConfig.class, BasicController.class).autowire();
+    this.infra.register(RequireCsrfProtectionMatcherConfig.class, BasicController.class).autowire();
     this.mvc.perform(get("/")).andExpect(status().isForbidden());
   }
 
   @Test
   public void requireCsrfProtectionMatcherInLambdaWhenRequestDoesNotMatchThenRespondsWithOk() throws Exception {
     RequireCsrfProtectionMatcherInLambdaConfig.MATCHER = mock(RequestMatcher.class);
-    this.spring.register(RequireCsrfProtectionMatcherInLambdaConfig.class, BasicController.class).autowire();
+    this.infra.register(RequireCsrfProtectionMatcherInLambdaConfig.class, BasicController.class).autowire();
     given(RequireCsrfProtectionMatcherInLambdaConfig.MATCHER.matches(any())).willReturn(false);
     this.mvc.perform(get("/")).andExpect(status().isOk());
   }
@@ -290,7 +290,7 @@ public class CsrfConfigurerTests {
   public void requireCsrfProtectionMatcherInLambdaWhenRequestMatchesThenRespondsWithForbidden() throws Exception {
     RequireCsrfProtectionMatcherInLambdaConfig.MATCHER = mock(RequestMatcher.class);
     given(RequireCsrfProtectionMatcherInLambdaConfig.MATCHER.matches(any())).willReturn(true);
-    this.spring.register(RequireCsrfProtectionMatcherInLambdaConfig.class, BasicController.class).autowire();
+    this.infra.register(RequireCsrfProtectionMatcherInLambdaConfig.class, BasicController.class).autowire();
     this.mvc.perform(get("/")).andExpect(status().isForbidden());
   }
 
@@ -299,7 +299,7 @@ public class CsrfConfigurerTests {
     CsrfTokenRepositoryConfig.REPO = mock(CsrfTokenRepository.class);
     given(CsrfTokenRepositoryConfig.REPO.loadDeferredToken(any(ServerHttpExchange.class)))
             .willReturn(new TestDeferredCsrfToken(new DefaultCsrfToken("X-CSRF-TOKEN", "_csrf", "token")));
-    this.spring.register(CsrfTokenRepositoryConfig.class, BasicController.class).autowire();
+    this.infra.register(CsrfTokenRepositoryConfig.class, BasicController.class).autowire();
     this.mvc.perform(post("/"));
     verify(CsrfTokenRepositoryConfig.REPO).loadDeferredToken(any(ServerHttpExchange.class));
   }
@@ -307,7 +307,7 @@ public class CsrfConfigurerTests {
   @Test
   public void logoutWhenCustomCsrfTokenRepositoryThenCsrfTokenIsCleared() throws Exception {
     CsrfTokenRepositoryConfig.REPO = mock(CsrfTokenRepository.class);
-    this.spring.register(CsrfTokenRepositoryConfig.class, BasicController.class).autowire();
+    this.infra.register(CsrfTokenRepositoryConfig.class, BasicController.class).autowire();
     this.mvc.perform(post("/logout").with(csrf()).with(user("user")));
     verify(CsrfTokenRepositoryConfig.REPO).saveToken(isNull(), any(ServerHttpExchange.class));
   }
@@ -319,7 +319,7 @@ public class CsrfConfigurerTests {
     given(CsrfTokenRepositoryConfig.REPO.loadToken(any())).willReturn(csrfToken);
     given(CsrfTokenRepositoryConfig.REPO.loadDeferredToken(any(ServerHttpExchange.class)))
             .willReturn(new TestDeferredCsrfToken(csrfToken));
-    this.spring.register(CsrfTokenRepositoryConfig.class, BasicController.class).autowire();
+    this.infra.register(CsrfTokenRepositoryConfig.class, BasicController.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder loginRequest = post("/login")
 				.with(csrf())
@@ -336,7 +336,7 @@ public class CsrfConfigurerTests {
     CsrfTokenRepositoryInLambdaConfig.REPO = mock(CsrfTokenRepository.class);
     given(CsrfTokenRepositoryInLambdaConfig.REPO.loadDeferredToken(any(ServerHttpExchange.class)))
             .willReturn(new TestDeferredCsrfToken(new DefaultCsrfToken("X-CSRF-TOKEN", "_csrf", "token")));
-    this.spring.register(CsrfTokenRepositoryInLambdaConfig.class, BasicController.class).autowire();
+    this.infra.register(CsrfTokenRepositoryInLambdaConfig.class, BasicController.class).autowire();
     this.mvc.perform(post("/"));
     verify(CsrfTokenRepositoryInLambdaConfig.REPO).loadDeferredToken(any(ServerHttpExchange.class));
   }
@@ -344,7 +344,7 @@ public class CsrfConfigurerTests {
   @Test
   public void getWhenCustomAccessDeniedHandlerThenHandlerIsUsed() throws Exception {
     AccessDeniedHandlerConfig.DENIED_HANDLER = mock(AccessDeniedHandler.class);
-    this.spring.register(AccessDeniedHandlerConfig.class, BasicController.class).autowire();
+    this.infra.register(AccessDeniedHandlerConfig.class, BasicController.class).autowire();
     this.mvc.perform(post("/")).andExpect(status().isOk());
     verify(AccessDeniedHandlerConfig.DENIED_HANDLER).handle(any(ServerHttpExchange.class), any());
   }
@@ -354,14 +354,14 @@ public class CsrfConfigurerTests {
     DefaultAccessDeniedHandlerForConfig.DENIED_HANDLER = mock(AccessDeniedHandler.class);
     DefaultAccessDeniedHandlerForConfig.MATCHER = mock(RequestMatcher.class);
     given(DefaultAccessDeniedHandlerForConfig.MATCHER.matches(any())).willReturn(true);
-    this.spring.register(DefaultAccessDeniedHandlerForConfig.class, BasicController.class).autowire();
+    this.infra.register(DefaultAccessDeniedHandlerForConfig.class, BasicController.class).autowire();
     this.mvc.perform(post("/")).andExpect(status().isOk());
     verify(DefaultAccessDeniedHandlerForConfig.DENIED_HANDLER).handle(any(ServerHttpExchange.class), any());
   }
 
   @Test
   public void loginWhenNoCsrfTokenThenRespondsWithForbidden() throws Exception {
-    this.spring.register(FormLoginConfig.class).autowire();
+    this.infra.register(FormLoginConfig.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder loginRequest = post("/login")
 				.param("username", "user")
@@ -374,7 +374,7 @@ public class CsrfConfigurerTests {
 
   @Test
   public void logoutWhenNoCsrfTokenThenRespondsWithForbidden() throws Exception {
-    this.spring.register(FormLoginConfig.class).autowire();
+    this.infra.register(FormLoginConfig.class).autowire();
     MockHttpRequestBuilder logoutRequest = post("/logout").with(user("username"));
     // @formatter:off
 		this.mvc.perform(logoutRequest)
@@ -386,14 +386,14 @@ public class CsrfConfigurerTests {
   // SEC-2543
   @Test
   public void logoutWhenCsrfEnabledAndGetRequestThenDoesNotLogout() throws Exception {
-    this.spring.register(FormLoginConfig.class).autowire();
+    this.infra.register(FormLoginConfig.class).autowire();
     MockHttpRequestBuilder logoutRequest = get("/logout").with(user("username"));
     this.mvc.perform(logoutRequest).andExpect(authenticated());
   }
 
   @Test
   public void logoutWhenGetRequestAndGetEnabledForLogoutThenLogsOut() throws Exception {
-    this.spring.register(LogoutAllowsGetConfig.class).autowire();
+    this.infra.register(LogoutAllowsGetConfig.class).autowire();
     MockHttpRequestBuilder logoutRequest = get("/logout").with(user("username"));
     this.mvc.perform(logoutRequest).andExpect(unauthenticated());
   }
@@ -402,13 +402,13 @@ public class CsrfConfigurerTests {
   @Test
   public void configureWhenRequireCsrfProtectionMatcherNullThenException() {
     assertThatExceptionOfType(BeanCreationException.class)
-            .isThrownBy(() -> this.spring.register(NullRequireCsrfProtectionMatcherConfig.class).autowire())
+            .isThrownBy(() -> this.infra.register(NullRequireCsrfProtectionMatcherConfig.class).autowire())
             .withRootCauseInstanceOf(IllegalArgumentException.class);
   }
 
   @Test
   public void getWhenDefaultCsrfTokenRepositoryThenDoesNotCreateSession() throws Exception {
-    this.spring.register(DefaultDoesNotCreateSession.class).autowire();
+    this.infra.register(DefaultDoesNotCreateSession.class).autowire();
     MvcResult mvcResult = this.mvc.perform(get("/")).andReturn();
     assertThat(mvcResult.getRequest().getSession(false)).isNull();
   }
@@ -416,14 +416,14 @@ public class CsrfConfigurerTests {
   @Test
   public void getWhenNullAuthenticationStrategyThenException() {
     assertThatExceptionOfType(BeanCreationException.class)
-            .isThrownBy(() -> this.spring.register(NullAuthenticationStrategy.class).autowire())
+            .isThrownBy(() -> this.infra.register(NullAuthenticationStrategy.class).autowire())
             .withRootCauseInstanceOf(IllegalArgumentException.class);
   }
 
   @Test
   public void csrfAuthenticationStrategyConfiguredThenStrategyUsed() throws Exception {
     CsrfAuthenticationStrategyConfig.STRATEGY = mock(SessionAuthenticationStrategy.class);
-    this.spring.register(CsrfAuthenticationStrategyConfig.class).autowire();
+    this.infra.register(CsrfAuthenticationStrategyConfig.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder loginRequest = post("/login")
 				.with(csrf())
@@ -443,7 +443,7 @@ public class CsrfConfigurerTests {
             .willReturn(new TestDeferredCsrfToken(csrfToken));
     CsrfTokenRequestHandlerConfig.REPO = csrfTokenRepository;
     CsrfTokenRequestHandlerConfig.HANDLER = new CsrfTokenRequestAttributeHandler();
-    this.spring.register(CsrfTokenRequestHandlerConfig.class, BasicController.class).autowire();
+    this.infra.register(CsrfTokenRequestHandlerConfig.class, BasicController.class).autowire();
     this.mvc.perform(get("/login"))
             .andExpect(status().isOk())
             .andExpect(content().string(containsString(csrfToken.getToken())));
@@ -460,7 +460,7 @@ public class CsrfConfigurerTests {
             .willReturn(new TestDeferredCsrfToken(csrfToken));
     CsrfTokenRequestHandlerConfig.REPO = csrfTokenRepository;
     CsrfTokenRequestHandlerConfig.HANDLER = new CsrfTokenRequestAttributeHandler();
-    this.spring.register(CsrfTokenRequestHandlerConfig.class, BasicController.class).autowire();
+    this.infra.register(CsrfTokenRequestHandlerConfig.class, BasicController.class).autowire();
 
     // @formatter:off
 		MockHttpRequestBuilder loginRequest = post("/login")
@@ -483,7 +483,7 @@ public class CsrfConfigurerTests {
             .willReturn(new TestDeferredCsrfToken(csrfToken));
     CsrfTokenRequestHandlerConfig.REPO = csrfTokenRepository;
     CsrfTokenRequestHandlerConfig.HANDLER = new XorCsrfTokenRequestAttributeHandler();
-    this.spring.register(CsrfTokenRequestHandlerConfig.class, BasicController.class).autowire();
+    this.infra.register(CsrfTokenRequestHandlerConfig.class, BasicController.class).autowire();
     this.mvc.perform(get("/login"))
             .andExpect(status().isOk())
             .andExpect(content().string(not(containsString(csrfToken.getToken()))));
@@ -500,7 +500,7 @@ public class CsrfConfigurerTests {
             .willReturn(new TestDeferredCsrfToken(csrfToken));
     CsrfTokenRequestHandlerConfig.REPO = csrfTokenRepository;
     CsrfTokenRequestHandlerConfig.HANDLER = new XorCsrfTokenRequestAttributeHandler();
-    this.spring.register(CsrfTokenRequestHandlerConfig.class, BasicController.class).autowire();
+    this.infra.register(CsrfTokenRequestHandlerConfig.class, BasicController.class).autowire();
 
     MvcResult mvcResult = this.mvc.perform(get("/login")).andReturn();
     CsrfToken csrfTokenAttribute = (CsrfToken) mvcResult.getRequest().getAttribute(CsrfToken.class.getName());
@@ -526,7 +526,7 @@ public class CsrfConfigurerTests {
     csrfTokenRepository.setCookieName(existingCookie.getName());
     CsrfTokenRequestHandlerConfig.REPO = csrfTokenRepository;
     CsrfTokenRequestHandlerConfig.HANDLER = new CsrfTokenRequestAttributeHandler();
-    this.spring.register(CsrfTokenRequestHandlerConfig.class, BasicController.class).autowire();
+    this.infra.register(CsrfTokenRequestHandlerConfig.class, BasicController.class).autowire();
 
     // @formatter:off
 		MockHttpRequestBuilder loginRequest = post("/login")
@@ -551,7 +551,7 @@ public class CsrfConfigurerTests {
     csrfTokenRepository.setCookieName(existingCookie.getName());
     HttpBasicCsrfTokenRequestHandlerConfig.REPO = csrfTokenRepository;
     HttpBasicCsrfTokenRequestHandlerConfig.HANDLER = new CsrfTokenRequestAttributeHandler();
-    this.spring.register(HttpBasicCsrfTokenRequestHandlerConfig.class, BasicController.class).autowire();
+    this.infra.register(HttpBasicCsrfTokenRequestHandlerConfig.class, BasicController.class).autowire();
 
     HttpHeaders headers = HttpHeaders.forWritable();
     headers.set(csrfToken.getHeaderName(), csrfToken.getToken());
@@ -577,7 +577,7 @@ public class CsrfConfigurerTests {
     csrfTokenRepository.setCookieName(expectedCookie.getName());
     HttpBasicCsrfTokenRequestHandlerConfig.REPO = csrfTokenRepository;
     HttpBasicCsrfTokenRequestHandlerConfig.HANDLER = new CsrfTokenRequestAttributeHandler();
-    this.spring.register(HttpBasicCsrfTokenRequestHandlerConfig.class, BasicController.class).autowire();
+    this.infra.register(HttpBasicCsrfTokenRequestHandlerConfig.class, BasicController.class).autowire();
 
     HttpHeaders headers = HttpHeaders.forWritable();
     headers.set(csrfToken.getHeaderName(), csrfToken.getToken());
@@ -595,21 +595,21 @@ public class CsrfConfigurerTests {
 
   @Test
   public void spaConfigForbidden() throws Exception {
-    this.spring.register(CsrfSpaConfig.class, AllowHttpMethodsFirewallConfig.class, BasicController.class)
+    this.infra.register(CsrfSpaConfig.class, AllowHttpMethodsFirewallConfig.class, BasicController.class)
             .autowire();
     this.mvc.perform(post("/")).andExpect(status().isForbidden());
   }
 
   @Test
   public void spaConfigOk() throws Exception {
-    this.spring.register(CsrfSpaConfig.class, AllowHttpMethodsFirewallConfig.class, BasicController.class)
+    this.infra.register(CsrfSpaConfig.class, AllowHttpMethodsFirewallConfig.class, BasicController.class)
             .autowire();
     this.mvc.perform(post("/").with(csrf())).andExpect(status().isOk());
   }
 
   @Test
   public void spaConfigDoubleSubmit() throws Exception {
-    this.spring.register(CsrfSpaConfig.class, AllowHttpMethodsFirewallConfig.class, BasicController.class)
+    this.infra.register(CsrfSpaConfig.class, AllowHttpMethodsFirewallConfig.class, BasicController.class)
             .autowire();
     var token = this.mvc.perform(post("/"))
             .andExpect(status().isForbidden())

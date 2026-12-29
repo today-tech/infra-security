@@ -62,7 +62,7 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.content;
 @SecurityTestExecutionListeners
 public class NamespaceHttpExpressionHandlerTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	MockMvc mvc;
@@ -70,13 +70,13 @@ public class NamespaceHttpExpressionHandlerTests {
 	@Test
 	@WithMockUser
 	public void getWhenHasCustomExpressionHandlerThenMatchesNamespace() throws Exception {
-		this.spring.register(ExpressionHandlerController.class, ExpressionHandlerConfig.class).autowire();
+		this.infra.register(ExpressionHandlerController.class, ExpressionHandlerConfig.class).autowire();
 		this.mvc.perform(get("/whoami")).andExpect(content().string("user"));
 		verifyBean("expressionParser", ExpressionParser.class).parseExpression("hasRole('USER')");
 	}
 
 	private <T> T verifyBean(String beanName, Class<T> beanClass) {
-		return verify(this.spring.getContext().getBean(beanName, beanClass));
+		return verify(this.infra.getContext().getBean(beanName, beanClass));
 	}
 
 	@Configuration

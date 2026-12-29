@@ -122,7 +122,7 @@ import static org.mockito.Mockito.withSettings;
 @ExtendWith({ MockitoExtension.class, InfraTestContextExtension.class })
 public class HttpSecurityConfigurationTests {
 
-  public final InfraTestContext spring = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
   @Autowired
   private MockMvc mockMvc;
@@ -132,14 +132,14 @@ public class HttpSecurityConfigurationTests {
 
   @Test
   public void postWhenDefaultFilterChainBeanThenRespondsWithForbidden() throws Exception {
-    this.spring.register(DefaultWithFilterChainConfig.class).autowire();
+    this.infra.register(DefaultWithFilterChainConfig.class).autowire();
 
     this.mockMvc.perform(post("/")).andExpect(status().isForbidden());
   }
 
   @Test
   public void getWhenDefaultFilterChainBeanThenDefaultHeadersInResponse() throws Exception {
-    this.spring.register(DefaultWithFilterChainConfig.class).autowire();
+    this.infra.register(DefaultWithFilterChainConfig.class).autowire();
     // @formatter:off
 		MvcResult mvcResult = this.mockMvc.perform(get("/").secure(true))
 				.andExpect(header().string(HttpHeaders.X_CONTENT_TYPE_OPTIONS, "nosniff"))
@@ -160,7 +160,7 @@ public class HttpSecurityConfigurationTests {
 
   @Test
   public void logoutWhenDefaultFilterChainBeanThenCreatesDefaultLogoutEndpoint() throws Exception {
-    this.spring.register(DefaultWithFilterChainConfig.class).autowire();
+    this.infra.register(DefaultWithFilterChainConfig.class).autowire();
     // @formatter:off
 		this.mockMvc.perform(post("/logout").with(csrf()))
 				.andExpect(redirectedUrl("/login?logout"));
@@ -169,7 +169,7 @@ public class HttpSecurityConfigurationTests {
 
   @Test
   public void loadConfigWhenDefaultConfigThenWebAsyncManagerIntegrationFilterAdded() throws Exception {
-    this.spring.register(DefaultWithFilterChainConfig.class, NameController.class).autowire();
+    this.infra.register(DefaultWithFilterChainConfig.class, NameController.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder requestWithBob = get("/name").with(user("Bob"));
 		MvcResult mvcResult = this.mockMvc.perform(requestWithBob)
@@ -183,7 +183,7 @@ public class HttpSecurityConfigurationTests {
 
   @Test
   public void asyncDispatchWhenCustomSecurityContextHolderStrategyThenUses() throws Exception {
-    this.spring
+    this.infra
             .register(DefaultWithFilterChainConfig.class, SecurityContextChangedListenerConfig.class,
                     NameController.class)
             .autowire();
@@ -196,12 +196,12 @@ public class HttpSecurityConfigurationTests {
 				.andExpect(status().isOk())
 				.andExpect(content().string("Bob"));
 		// @formatter:on
-    verify(this.spring.getContext().getBean(SecurityContextHolderStrategy.class), atLeastOnce()).getContext();
+    verify(this.infra.getContext().getBean(SecurityContextHolderStrategy.class), atLeastOnce()).getContext();
   }
 
   @Test
   public void getWhenDefaultFilterChainBeanThenAnonymousPermitted() throws Exception {
-    this.spring.register(AuthorizeRequestsConfig.class, UserDetailsConfig.class, BaseController.class).autowire();
+    this.infra.register(AuthorizeRequestsConfig.class, UserDetailsConfig.class, BaseController.class).autowire();
     // @formatter:off
 		this.mockMvc.perform(get("/"))
 				.andExpect(status().isOk());
@@ -210,7 +210,7 @@ public class HttpSecurityConfigurationTests {
 
   @Test
   public void authenticateWhenDefaultFilterChainBeanThenSessionIdChanges() throws Exception {
-    this.spring.register(SecurityEnabledConfig.class, UserDetailsConfig.class).autowire();
+    this.infra.register(SecurityEnabledConfig.class, UserDetailsConfig.class).autowire();
     MockSession session = new MockSession();
     String sessionId = session.getId();
     // @formatter:off
@@ -226,7 +226,7 @@ public class HttpSecurityConfigurationTests {
 
   @Test
   public void authenticateWhenDefaultFilterChainBeanThenRedirectsToSavedRequest() throws Exception {
-    this.spring.register(SecurityEnabledConfig.class, UserDetailsConfig.class).autowire();
+    this.infra.register(SecurityEnabledConfig.class, UserDetailsConfig.class).autowire();
 		MvcResult mvcResult = this.mockMvc.perform(get("/messages"))
 				.andReturn();
 		ServerHttpExchange request = mvcResult.getContext();
@@ -245,7 +245,7 @@ public class HttpSecurityConfigurationTests {
 
   @Test
   public void authenticateWhenDefaultFilterChainBeanThenRolePrefixIsSet() throws Exception {
-    this.spring.register(SecurityEnabledConfig.class, UserDetailsConfig.class, UserController.class).autowire();
+    this.infra.register(SecurityEnabledConfig.class, UserDetailsConfig.class, UserController.class).autowire();
     TestingAuthenticationToken user = new TestingAuthenticationToken("user", "password", "ROLE_USER");
     // @formatter:off
 		this.mockMvc
@@ -256,25 +256,25 @@ public class HttpSecurityConfigurationTests {
 
   @Test
   public void loginWhenUsingDefaultsThenDefaultLoginPageGenerated() throws Exception {
-    this.spring.register(SecurityEnabledConfig.class).autowire();
+    this.infra.register(SecurityEnabledConfig.class).autowire();
     this.mockMvc.perform(get("/login")).andExpect(status().isOk());
   }
 
   @Test
   public void loginWhenUsingDefaultsThenDefaultLoginFailurePageGenerated() throws Exception {
-    this.spring.register(SecurityEnabledConfig.class).autowire();
+    this.infra.register(SecurityEnabledConfig.class).autowire();
     this.mockMvc.perform(get("/login?error")).andExpect(status().isOk());
   }
 
   @Test
   public void loginWhenUsingDefaultsThenDefaultLogoutSuccessPageGenerated() throws Exception {
-    this.spring.register(SecurityEnabledConfig.class).autowire();
+    this.infra.register(SecurityEnabledConfig.class).autowire();
     this.mockMvc.perform(get("/login?logout")).andExpect(status().isOk());
   }
 
   @Test
   public void loginWhenUsingDefaultThenAuthenticationEventPublished() throws Exception {
-    this.spring
+    this.infra
             .register(SecurityEnabledConfig.class, UserDetailsConfig.class, AuthenticationEventListenerConfig.class)
             .autowire();
     AuthenticationEventListenerConfig.clearEvents();
@@ -285,7 +285,7 @@ public class HttpSecurityConfigurationTests {
 
   @Test
   public void loginWhenUsingDefaultAndNoUserDetailsServiceThenAuthenticationEventPublished() throws Exception {
-    this.spring
+    this.infra
             .register(SecurityEnabledConfig.class, UserDetailsConfig.class, AuthenticationEventListenerConfig.class)
             .autowire();
     AuthenticationEventListenerConfig.clearEvents();
@@ -296,7 +296,7 @@ public class HttpSecurityConfigurationTests {
 
   @Test
   public void loginWhenUsingCustomAuthenticationEventPublisherThenAuthenticationEventPublished() throws Exception {
-    this.spring
+    this.infra
             .register(SecurityEnabledConfig.class, UserDetailsConfig.class,
                     CustomAuthenticationEventPublisherConfig.class)
             .autowire();
@@ -309,7 +309,7 @@ public class HttpSecurityConfigurationTests {
   @Test
   public void loginWhenUsingCustomAuthenticationEventPublisherAndNoUserDetailsServiceThenAuthenticationEventPublished()
           throws Exception {
-    this.spring.register(SecurityEnabledConfig.class, CustomAuthenticationEventPublisherConfig.class).autowire();
+    this.infra.register(SecurityEnabledConfig.class, CustomAuthenticationEventPublisherConfig.class).autowire();
     CustomAuthenticationEventPublisherConfig.clearEvents();
     this.mockMvc.perform(formLogin()).andExpect(status().is3xxRedirection());
     assertThat(CustomAuthenticationEventPublisherConfig.EVENTS).isNotEmpty();
@@ -322,14 +322,14 @@ public class HttpSecurityConfigurationTests {
     this.mockedStatic
             .when(() -> InfraStrategies.find(AbstractHttpConfigurer.class, getClass().getClassLoader()))
             .thenReturn(Arrays.asList(configurer));
-    this.spring.register(DefaultWithFilterChainConfig.class).autowire();
+    this.infra.register(DefaultWithFilterChainConfig.class).autowire();
     assertThat(configurer.init).isTrue();
     assertThat(configurer.configure).isTrue();
   }
 
   @Test
   public void getWhenCustomContentNegotiationStrategyThenUses() throws Exception {
-    this.spring.register(CustomContentNegotiationStrategyConfig.class).autowire();
+    this.infra.register(CustomContentNegotiationStrategyConfig.class).autowire();
     this.mockMvc.perform(get("/"));
     verify(CustomContentNegotiationStrategyConfig.CNS, atLeastOnce())
             .resolveMediaTypes(any(ServerHttpExchange.class));
@@ -338,15 +338,15 @@ public class HttpSecurityConfigurationTests {
   // gh-13084
   @Test
   public void configureWhenNoAuthenticationManagerAndObservationRegistryNotNoOpThenConfigure() throws Exception {
-    this.spring.register(ObservationConfig.class, NoAuthenticationManagerConfig.class).autowire();
+    this.infra.register(ObservationConfig.class, NoAuthenticationManagerConfig.class).autowire();
     this.mockMvc.perform(get("/"));
   }
 
   // gh-13203
   @Test
   public void disableConfigurerWhenAppliedByAnotherConfigurerThenNotApplied() {
-    this.spring.register(ApplyCustomDslConfig.class).autowire();
-    SecurityFilterChain filterChain = this.spring.getContext().getBean(SecurityFilterChain.class);
+    this.infra.register(ApplyCustomDslConfig.class).autowire();
+    SecurityFilterChain filterChain = this.infra.getContext().getBean(SecurityFilterChain.class);
     List<Filter> filters = filterChain.getFilters();
     assertThat(filters).doesNotHaveAnyElementsOfTypes(DefaultLoginPageGeneratingFilter.class,
             DefaultLogoutPageGeneratingFilter.class);
@@ -354,8 +354,8 @@ public class HttpSecurityConfigurationTests {
 
   @Test
   public void configureWhenCorsConfigurationSourceThenApplyCors() throws Exception {
-    this.spring.register(CorsConfigurationSourceConfig.class, DefaultWithFilterChainConfig.class).autowire();
-    SecurityFilterChain filterChain = this.spring.getContext().getBean(SecurityFilterChain.class);
+    this.infra.register(CorsConfigurationSourceConfig.class, DefaultWithFilterChainConfig.class).autowire();
+    SecurityFilterChain filterChain = this.infra.getContext().getBean(SecurityFilterChain.class);
     CorsFilter corsFilter = (CorsFilter) filterChain.getFilters()
             .stream()
             .filter((f) -> f instanceof CorsFilter)
@@ -368,8 +368,8 @@ public class HttpSecurityConfigurationTests {
   // gh-15378
   @Test
   public void configureWhenNoUrlBasedCorsConfigThenNoCorsAppliedAndVaryHeaderNotPresent() throws Exception {
-    this.spring.register(NonUrlBasedCorsConfig.class, DefaultWithFilterChainConfig.class).autowire();
-    SecurityFilterChain filterChain = this.spring.getContext().getBean(SecurityFilterChain.class);
+    this.infra.register(NonUrlBasedCorsConfig.class, DefaultWithFilterChainConfig.class).autowire();
+    SecurityFilterChain filterChain = this.infra.getContext().getBean(SecurityFilterChain.class);
     assertThat(filterChain.getFilters()).noneMatch((filter) -> filter instanceof CorsFilter);
 
     this.mockMvc.perform(get("/")).andExpect(header().doesNotExist("Vary"));
@@ -377,8 +377,8 @@ public class HttpSecurityConfigurationTests {
 
   @Test
   public void configureWhenAddingCustomDslUsingWithThenApplied() throws Exception {
-    this.spring.register(WithCustomDslConfig.class, UserDetailsConfig.class).autowire();
-    SecurityFilterChain filterChain = this.spring.getContext().getBean(SecurityFilterChain.class);
+    this.infra.register(WithCustomDslConfig.class, UserDetailsConfig.class).autowire();
+    SecurityFilterChain filterChain = this.infra.getContext().getBean(SecurityFilterChain.class);
     List<Filter> filters = filterChain.getFilters();
     assertThat(filters).hasAtLeastOneElementOfType(UsernamePasswordAuthenticationFilter.class);
     this.mockMvc.perform(formLogin()).andExpectAll(redirectedUrl("/"), authenticated());
@@ -389,8 +389,8 @@ public class HttpSecurityConfigurationTests {
     this.mockedStatic
             .when(() -> InfraStrategies.find(AbstractHttpConfigurer.class, getClass().getClassLoader()))
             .thenReturn(List.of(new WithCustomDsl()));
-    this.spring.register(WithCustomDslDisabledConfig.class, UserDetailsConfig.class).autowire();
-    SecurityFilterChain filterChain = this.spring.getContext().getBean(SecurityFilterChain.class);
+    this.infra.register(WithCustomDslDisabledConfig.class, UserDetailsConfig.class).autowire();
+    SecurityFilterChain filterChain = this.infra.getContext().getBean(SecurityFilterChain.class);
     List<Filter> filters = filterChain.getFilters();
     assertThat(filters).doesNotHaveAnyElementsOfTypes(UsernamePasswordAuthenticationFilter.class);
     this.mockMvc.perform(formLogin()).andExpectAll(status().isNotFound(), unauthenticated());
@@ -398,7 +398,7 @@ public class HttpSecurityConfigurationTests {
 
   @Test
   void loginWhenCompromisePasswordCheckerConfiguredAndPasswordCompromisedThenUnauthorized() throws Exception {
-    this.spring
+    this.infra
             .register(SecurityEnabledConfig.class, UserDetailsConfig.class, CompromisedPasswordCheckerConfig.class)
             .autowire();
     this.mockMvc.perform(formLogin().password("password"))
@@ -407,7 +407,7 @@ public class HttpSecurityConfigurationTests {
 
   @Test
   void loginWhenCompromisedPasswordAndRedirectIfPasswordExceptionThenRedirectedToResetPassword() throws Exception {
-    this.spring
+    this.infra
             .register(SecurityEnabledRedirectIfPasswordExceptionConfig.class, UserDetailsConfig.class,
                     CompromisedPasswordCheckerConfig.class)
             .autowire();
@@ -417,10 +417,10 @@ public class HttpSecurityConfigurationTests {
 
   @Test
   void loginWhenCompromisePasswordCheckerConfiguredAndPasswordNotCompromisedThenSuccess() throws Exception {
-    this.spring
+    this.infra
             .register(SecurityEnabledConfig.class, UserDetailsConfig.class, CompromisedPasswordCheckerConfig.class)
             .autowire();
-    UserDetailsManager userDetailsManager = this.spring.getContext().getBean(UserDetailsManager.class);
+    UserDetailsManager userDetailsManager = this.infra.getContext().getBean(UserDetailsManager.class);
     UserDetails notCompromisedPwUser = User.withDefaultPasswordEncoder()
             .username("user2")
             .password("password2")
@@ -433,9 +433,9 @@ public class HttpSecurityConfigurationTests {
 
   @Test
   void authorizeHttpRequestsCustomizerBean() throws Exception {
-    this.spring.register(AuthorizeRequestsBeanConfiguration.class, UserDetailsConfig.class).autowire();
+    this.infra.register(AuthorizeRequestsBeanConfiguration.class, UserDetailsConfig.class).autowire();
 
-    Customizer<AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry> authorizeRequests = this.spring
+    Customizer<AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry> authorizeRequests = this.infra
             .getContext()
             .getBean("authorizeRequests", Customizer.class);
 
@@ -445,12 +445,12 @@ public class HttpSecurityConfigurationTests {
 
   @Test
   void multiAuthorizeHttpRequestsCustomizerBean() throws Exception {
-    this.spring.register(MultiAuthorizeRequestsBeanConfiguration.class, UserDetailsConfig.class).autowire();
+    this.infra.register(MultiAuthorizeRequestsBeanConfiguration.class, UserDetailsConfig.class).autowire();
 
-    Customizer<AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry> authorizeRequests0 = this.spring
+    Customizer<AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry> authorizeRequests0 = this.infra
             .getContext()
             .getBean("authorizeRequests0", Customizer.class);
-    Customizer<AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry> authorizeRequests = this.spring
+    Customizer<AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry> authorizeRequests = this.infra
             .getContext()
             .getBean("authorizeRequests", Customizer.class);
     InOrder inOrder = Mockito.inOrder(authorizeRequests0, authorizeRequests);
@@ -465,9 +465,9 @@ public class HttpSecurityConfigurationTests {
 
   @Test
   void disableAuthorizeHttpRequestsCustomizerBean() throws Exception {
-    this.spring.register(AuthorizeRequestsBeanConfiguration.class, UserDetailsConfig.class).autowire();
+    this.infra.register(AuthorizeRequestsBeanConfiguration.class, UserDetailsConfig.class).autowire();
 
-    Customizer<AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry> authorizeRequests = this.spring
+    Customizer<AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry> authorizeRequests = this.infra
             .getContext()
             .getBean("authorizeRequests", Customizer.class);
 
@@ -477,9 +477,9 @@ public class HttpSecurityConfigurationTests {
 
   @Test
   void httpSecurityCustomizerBean() throws Exception {
-    this.spring.register(HttpSecurityCustomizerBeanConfiguration.class, UserDetailsConfig.class).autowire();
+    this.infra.register(HttpSecurityCustomizerBeanConfiguration.class, UserDetailsConfig.class).autowire();
 
-    Customizer<HttpSecurity> httpSecurityCustomizer = this.spring.getContext()
+    Customizer<HttpSecurity> httpSecurityCustomizer = this.infra.getContext()
             .getBean("httpSecurityCustomizer", Customizer.class);
 
     ArgumentCaptor<HttpSecurity> arg0 = ArgumentCaptor.forClass(HttpSecurity.class);
@@ -488,11 +488,11 @@ public class HttpSecurityConfigurationTests {
 
   @Test
   void multiHttpSecurityCustomizerBean() throws Exception {
-    this.spring.register(MultiHttpSecurityCustomizerBeanConfiguration.class, UserDetailsConfig.class).autowire();
+    this.infra.register(MultiHttpSecurityCustomizerBeanConfiguration.class, UserDetailsConfig.class).autowire();
 
-    Customizer<HttpSecurity> httpSecurityCustomizer = this.spring.getContext()
+    Customizer<HttpSecurity> httpSecurityCustomizer = this.infra.getContext()
             .getBean("httpSecurityCustomizer", Customizer.class);
-    Customizer<HttpSecurity> httpSecurityCustomizer0 = this.spring.getContext()
+    Customizer<HttpSecurity> httpSecurityCustomizer0 = this.infra.getContext()
             .getBean("httpSecurityCustomizer0", Customizer.class);
     InOrder inOrder = Mockito.inOrder(httpSecurityCustomizer0, httpSecurityCustomizer);
 

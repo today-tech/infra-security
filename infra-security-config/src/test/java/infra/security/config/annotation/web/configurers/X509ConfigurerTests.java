@@ -70,21 +70,21 @@ import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 @ExtendWith(InfraTestContextExtension.class)
 public class X509ConfigurerTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	MockMvc mvc;
 
 	@Test
 	public void configureWhenRegisteringObjectPostProcessorThenInvokedOnX509AuthenticationFilter() {
-		this.spring.register(ObjectPostProcessorConfig.class).autowire();
-		ObjectPostProcessor<Object> objectPostProcessor = this.spring.getContext().getBean(ObjectPostProcessor.class);
+		this.infra.register(ObjectPostProcessorConfig.class).autowire();
+		ObjectPostProcessor<Object> objectPostProcessor = this.infra.getContext().getBean(ObjectPostProcessor.class);
 		verify(objectPostProcessor).postProcess(any(X509AuthenticationFilter.class));
 	}
 
 	@Test
 	public void x509WhenInvokedTwiceThenUsesOriginalSubjectPrincipalRegex() throws Exception {
-		this.spring.register(DuplicateDoesNotOverrideConfig.class).autowire();
+		this.infra.register(DuplicateDoesNotOverrideConfig.class).autowire();
 		X509Certificate certificate = loadCert("rodatexampledotcom.cer");
 		// @formatter:off
 		this.mvc.perform(get("/").with(x509(certificate)))
@@ -94,7 +94,7 @@ public class X509ConfigurerTests {
 
 	@Test
 	public void x509WhenConfiguredInLambdaThenUsesDefaults() throws Exception {
-		this.spring.register(DefaultsInLambdaConfig.class).autowire();
+		this.infra.register(DefaultsInLambdaConfig.class).autowire();
 		X509Certificate certificate = loadCert("rod.cer");
 		// @formatter:off
 		this.mvc.perform(get("/").with(x509(certificate)))
@@ -104,22 +104,22 @@ public class X509ConfigurerTests {
 
 	@Test
 	public void x509WhenCustomSecurityContextHolderStrategyThenUses() throws Exception {
-		this.spring.register(DefaultsInLambdaConfig.class, SecurityContextChangedListenerConfig.class).autowire();
+		this.infra.register(DefaultsInLambdaConfig.class, SecurityContextChangedListenerConfig.class).autowire();
 		X509Certificate certificate = loadCert("rod.cer");
 		// @formatter:off
 		this.mvc.perform(get("/").with(x509(certificate)))
 				.andExpect(authenticated().withUsername("rod"));
 		// @formatter:on
-		SecurityContextHolderStrategy strategy = this.spring.getContext().getBean(SecurityContextHolderStrategy.class);
+		SecurityContextHolderStrategy strategy = this.infra.getContext().getBean(SecurityContextHolderStrategy.class);
 		verify(strategy, atLeastOnce()).getContext();
-		SecurityContextChangedListener listener = this.spring.getContext()
+		SecurityContextChangedListener listener = this.infra.getContext()
 			.getBean(SecurityContextChangedListener.class);
 		verify(listener).securityContextChanged(setAuthentication(PreAuthenticatedAuthenticationToken.class));
 	}
 
 	@Test
 	public void x509WhenSubjectPrincipalRegexInLambdaThenUsesRegexToExtractPrincipal() throws Exception {
-		this.spring.register(SubjectPrincipalRegexInLambdaConfig.class).autowire();
+		this.infra.register(SubjectPrincipalRegexInLambdaConfig.class).autowire();
 		X509Certificate certificate = loadCert("rodatexampledotcom.cer");
 		// @formatter:off
 		this.mvc.perform(get("/").with(x509(certificate)))
@@ -129,7 +129,7 @@ public class X509ConfigurerTests {
 
 	@Test
 	public void x509WhenUserDetailsServiceNotConfiguredThenUsesBean() throws Exception {
-		this.spring.register(UserDetailsServiceBeanConfig.class).autowire();
+		this.infra.register(UserDetailsServiceBeanConfig.class).autowire();
 		X509Certificate certificate = loadCert("rod.cer");
 		// @formatter:off
 		this.mvc.perform(get("/").with(x509(certificate)))
@@ -139,7 +139,7 @@ public class X509ConfigurerTests {
 
 	@Test
 	public void x509WhenUserDetailsServiceAndBeanConfiguredThenDoesNotUseBean() throws Exception {
-		this.spring.register(UserDetailsServiceAndBeanConfig.class).autowire();
+		this.infra.register(UserDetailsServiceAndBeanConfig.class).autowire();
 		X509Certificate certificate = loadCert("rod.cer");
 		// @formatter:off
 		this.mvc.perform(get("/").with(x509(certificate)))
@@ -150,7 +150,7 @@ public class X509ConfigurerTests {
 	// gh-13008
 	@Test
 	public void x509WhenStatelessSessionManagementThenDoesNotCreateSession() throws Exception {
-		this.spring.register(StatelessSessionManagementConfig.class).autowire();
+		this.infra.register(StatelessSessionManagementConfig.class).autowire();
 		X509Certificate certificate = loadCert("rodatexampledotcom.cer");
 		// @formatter:off
 		this.mvc.perform(get("/").with(x509(certificate)))
@@ -161,7 +161,7 @@ public class X509ConfigurerTests {
 
 	@Test
 	public void x509WhenSubjectX500PrincipalExtractor() throws Exception {
-		this.spring.register(SubjectX500PrincipalExtractorConfig.class).autowire();
+		this.infra.register(SubjectX500PrincipalExtractorConfig.class).autowire();
 		X509Certificate certificate = loadCert("rod.cer");
 		// @formatter:off
 		this.mvc.perform(get("/").with(x509(certificate)))
@@ -172,7 +172,7 @@ public class X509ConfigurerTests {
 
 	@Test
 	public void x509WhenSubjectX500PrincipalExtractorBean() throws Exception {
-		this.spring.register(SubjectX500PrincipalExtractorEmailConfig.class).autowire();
+		this.infra.register(SubjectX500PrincipalExtractorEmailConfig.class).autowire();
 		X509Certificate certificate = X509TestUtils.buildTestCertificate();
 		// @formatter:off
 		this.mvc.perform(get("/").with(x509(certificate)))

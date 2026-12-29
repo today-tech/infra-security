@@ -42,7 +42,7 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 @ExtendWith(InfraTestContextExtension.class)
 public class RequestMatcherConfigurerTests {
 
-	public final InfraTestContext spring = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this);
 
 	@Autowired
 	MockMvc mvc;
@@ -50,7 +50,7 @@ public class RequestMatcherConfigurerTests {
 	// SEC-2908
 	@Test
 	public void authorizeRequestsWhenInvokedMultipleTimesThenChainsPaths() throws Exception {
-		this.spring.register(Sec2908Config.class).autowire();
+		this.infra.register(Sec2908Config.class).autowire();
 		// @formatter:off
 		this.mvc.perform(get("/oauth/abc"))
 				.andExpect(status().isForbidden());
@@ -61,7 +61,7 @@ public class RequestMatcherConfigurerTests {
 
 	@Test
 	public void authorizeRequestsWhenInvokedMultipleTimesInLambdaThenChainsPaths() throws Exception {
-		this.spring.register(AuthorizeRequestInLambdaConfig.class).autowire();
+		this.infra.register(AuthorizeRequestInLambdaConfig.class).autowire();
 		// @formatter:off
 		this.mvc.perform(get("/oauth/abc"))
 				.andExpect(status().isForbidden());
