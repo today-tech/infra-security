@@ -33,6 +33,7 @@ import java.util.TreeMap;
 import infra.http.HttpCookie;
 import infra.http.HttpHeaders;
 import infra.http.HttpMethod;
+import infra.http.uri.UriComponentsBuilder;
 import infra.logging.Logger;
 import infra.logging.LoggerFactory;
 import infra.security.web.access.ExceptionTranslationFilter;
@@ -43,7 +44,6 @@ import infra.util.MultiValueMap;
 import infra.util.ObjectUtils;
 import infra.util.StringUtils;
 import infra.web.ServerHttpExchange;
-import infra.web.util.UriComponentsBuilder;
 
 /**
  * Represents central information from a {@code ServerHttpExchange}.

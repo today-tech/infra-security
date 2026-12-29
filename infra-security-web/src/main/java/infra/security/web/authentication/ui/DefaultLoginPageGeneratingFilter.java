@@ -27,6 +27,7 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import infra.http.HttpMethod;
+import infra.http.uri.UriComponentsBuilder;
 import infra.security.core.Authentication;
 import infra.security.core.context.SecurityContextHolder;
 import infra.security.core.context.SecurityContextHolderStrategy;
@@ -37,7 +38,6 @@ import infra.util.StringUtils;
 import infra.web.FilterChain;
 import infra.web.ServerHttpExchange;
 import infra.web.filter.GenericFilterBean;
-import infra.web.util.UriComponentsBuilder;
 
 /**
  * For internal use with namespace configuration in the case where a user doesn't

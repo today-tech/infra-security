@@ -20,16 +20,16 @@ import org.jspecify.annotations.Nullable;
 
 import infra.beans.Mergeable;
 import infra.http.MediaType;
+import infra.http.uri.UriComponentsBuilder;
 import infra.security.web.csrf.CsrfToken;
 import infra.test.web.mock.MockMvc;
 import infra.test.web.mock.RequestBuilder;
 import infra.test.web.mock.request.MockHttpRequestBuilder;
 import infra.test.web.mock.request.MockRequestCustomizer;
-import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
 import infra.web.mock.MockResponse;
+import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.api.MockContext;
-import infra.web.util.UriComponentsBuilder;
 
 import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.csrf;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.post;

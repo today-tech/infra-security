@@ -27,7 +27,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
 
-import infra.util.Assert;
+import infra.http.uri.UriComponents;
+import infra.http.uri.UriComponentsBuilder;
 import infra.security.crypto.keygen.Base64StringKeyGenerator;
 import infra.security.crypto.keygen.StringKeyGenerator;
 import infra.security.oauth2.client.registration.ClientRegistration;
@@ -41,11 +42,10 @@ import infra.security.oauth2.core.oidc.endpoint.OidcParameterNames;
 import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.UrlUtils;
 import infra.security.web.util.matcher.RequestMatcher;
+import infra.util.Assert;
 import infra.util.CollectionUtils;
 import infra.util.StringUtils;
 import infra.web.ServerHttpExchange;
-import infra.web.util.UriComponents;
-import infra.web.util.UriComponentsBuilder;
 
 /**
  * An implementation of an {@link OAuth2AuthorizationRequestResolver} that attempts to

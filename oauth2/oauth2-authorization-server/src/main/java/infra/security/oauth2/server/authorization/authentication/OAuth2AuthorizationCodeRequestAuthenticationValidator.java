@@ -23,6 +23,8 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Consumer;
 
+import infra.http.uri.UriComponents;
+import infra.http.uri.UriComponentsBuilder;
 import infra.logging.LogMessage;
 import infra.logging.Logger;
 import infra.logging.LoggerFactory;
@@ -35,8 +37,6 @@ import infra.security.oauth2.core.endpoint.PkceParameterNames;
 import infra.security.oauth2.core.oidc.OidcScopes;
 import infra.security.oauth2.server.authorization.client.RegisteredClient;
 import infra.util.StringUtils;
-import infra.web.util.UriComponents;
-import infra.web.util.UriComponentsBuilder;
 
 /**
  * A {@code Consumer} providing access to the

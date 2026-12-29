@@ -23,7 +23,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-import infra.util.Assert;
+import infra.http.uri.UriComponents;
+import infra.http.uri.UriComponentsBuilder;
 import infra.security.authentication.AnonymousAuthenticationToken;
 import infra.security.authentication.AuthenticationDetailsSource;
 import infra.security.authentication.AuthenticationManager;
@@ -49,13 +50,12 @@ import infra.security.web.savedrequest.HttpSessionRequestCache;
 import infra.security.web.savedrequest.RequestCache;
 import infra.security.web.savedrequest.SavedRequest;
 import infra.security.web.util.UrlUtils;
+import infra.util.Assert;
 import infra.util.MultiValueMap;
 import infra.util.StringUtils;
 import infra.web.Filter;
 import infra.web.FilterChain;
 import infra.web.ServerHttpExchange;
-import infra.web.util.UriComponents;
-import infra.web.util.UriComponentsBuilder;
 
 /**
  * A {@code Filter} for the OAuth 2.0 Authorization Code Grant, which handles the

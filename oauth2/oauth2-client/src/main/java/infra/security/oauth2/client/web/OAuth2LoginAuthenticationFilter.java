@@ -17,7 +17,7 @@
 package infra.security.oauth2.client.web;
 
 import infra.core.conversion.Converter;
-import infra.util.Assert;
+import infra.http.uri.UriComponentsBuilder;
 import infra.security.authentication.AuthenticationManager;
 import infra.security.core.Authentication;
 import infra.security.core.AuthenticationException;
@@ -39,9 +39,9 @@ import infra.security.web.authentication.AbstractAuthenticationProcessingFilter;
 import infra.security.web.context.SecurityContextRepository;
 import infra.security.web.util.UrlUtils;
 import infra.security.web.util.matcher.RequestMatcher;
+import infra.util.Assert;
 import infra.util.MultiValueMap;
 import infra.web.ServerHttpExchange;
-import infra.web.util.UriComponentsBuilder;
 
 import static infra.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
 

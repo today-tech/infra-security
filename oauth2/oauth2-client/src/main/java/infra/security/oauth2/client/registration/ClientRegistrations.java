@@ -34,14 +34,14 @@ import java.util.function.Supplier;
 import infra.core.ParameterizedTypeReference;
 import infra.http.RequestEntity;
 import infra.http.client.JdkClientHttpRequestFactory;
+import infra.http.uri.UriComponents;
+import infra.http.uri.UriComponentsBuilder;
 import infra.restclient.HttpClientErrorException;
 import infra.restclient.RestTemplate;
 import infra.security.oauth2.core.AuthorizationGrantType;
 import infra.security.oauth2.core.ClientAuthenticationMethod;
 import infra.security.oauth2.core.oidc.IdTokenClaimNames;
 import infra.util.Assert;
-import infra.web.util.UriComponents;
-import infra.web.util.UriComponentsBuilder;
 
 /**
  * Allows creating a {@link ClientRegistration.Builder} from an <a href=

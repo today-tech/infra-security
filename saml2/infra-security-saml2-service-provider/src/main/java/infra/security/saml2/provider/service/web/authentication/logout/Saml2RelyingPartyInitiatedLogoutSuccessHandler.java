@@ -22,7 +22,7 @@ import java.io.IOException;
 
 import infra.http.HttpStatus;
 import infra.http.MediaType;
-import infra.util.Assert;
+import infra.http.uri.UriComponentsBuilder;
 import infra.logging.Logger;
 import infra.logging.LoggerFactory;
 import infra.security.core.Authentication;
@@ -31,10 +31,10 @@ import infra.security.saml2.provider.service.registration.Saml2MessageBinding;
 import infra.security.web.DefaultRedirectStrategy;
 import infra.security.web.RedirectStrategy;
 import infra.security.web.authentication.logout.LogoutSuccessHandler;
+import infra.util.Assert;
 import infra.util.StringUtils;
 import infra.web.ServerHttpExchange;
 import infra.web.util.HtmlUtils;
-import infra.web.util.UriComponentsBuilder;
 
 /**
  * A success handler for issuing a SAML 2.0 Logout Request to the SAML 2.0 Asserting Party
@@ -124,7 +124,7 @@ public final class Saml2RelyingPartyInitiatedLogoutSuccessHandler implements Log
     html.append("<!DOCTYPE html>\n");
     html.append("<html>\n").append("    <head>\n");
     html.append("        <meta http-equiv=\"Content-Security-Policy\" ")
-        .append("content=\"script-src 'sha256-oZhLbc2kO8b8oaYLrUc7uye1MgVKMyLtPqWR4WtKF+c='\">\n");
+            .append("content=\"script-src 'sha256-oZhLbc2kO8b8oaYLrUc7uye1MgVKMyLtPqWR4WtKF+c='\">\n");
     html.append("        <meta charset=\"utf-8\" />\n");
     html.append("    </head>\n");
     html.append("    <body>\n");

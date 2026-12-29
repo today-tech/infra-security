@@ -21,7 +21,7 @@ import java.util.function.Consumer;
 
 import infra.http.HttpMethod;
 import infra.http.MediaType;
-import infra.util.Assert;
+import infra.http.uri.UriComponentsBuilder;
 import infra.security.oauth2.core.AuthorizationGrantType;
 import infra.security.oauth2.core.ClientAuthenticationMethod;
 import infra.security.oauth2.core.endpoint.OAuth2AuthorizationResponseType;
@@ -35,10 +35,10 @@ import infra.security.oauth2.server.authorization.oidc.http.converter.OidcProvid
 import infra.security.oauth2.server.authorization.settings.AuthorizationServerSettings;
 import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.matcher.RequestMatcher;
+import infra.util.Assert;
 import infra.web.FilterChain;
 import infra.web.ServerHttpExchange;
 import infra.web.filter.GenericFilterBean;
-import infra.web.util.UriComponentsBuilder;
 
 /**
  * A {@code Filter} that processes OpenID Provider Configuration Requests.

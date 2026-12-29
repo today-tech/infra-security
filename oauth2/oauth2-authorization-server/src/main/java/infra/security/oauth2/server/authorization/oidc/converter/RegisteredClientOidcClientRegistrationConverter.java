@@ -19,6 +19,7 @@ package infra.security.oauth2.server.authorization.oidc.converter;
 import java.time.Instant;
 
 import infra.core.conversion.Converter;
+import infra.http.uri.UriComponentsBuilder;
 import infra.security.oauth2.core.AuthorizationGrantType;
 import infra.security.oauth2.core.endpoint.OAuth2AuthorizationResponseType;
 import infra.security.oauth2.core.endpoint.OAuth2ParameterNames;
@@ -28,7 +29,6 @@ import infra.security.oauth2.server.authorization.context.AuthorizationServerCon
 import infra.security.oauth2.server.authorization.oidc.OidcClientRegistration;
 import infra.security.oauth2.server.authorization.settings.ClientSettings;
 import infra.util.CollectionUtils;
-import infra.web.util.UriComponentsBuilder;
 
 /**
  * A {@link Converter} that converts the provided {@link RegisteredClient} to an

@@ -29,17 +29,17 @@ import infra.http.converter.HttpMessageNotWritableException;
 import infra.http.converter.json.GsonHttpMessageConverter;
 import infra.http.converter.json.JacksonJsonHttpMessageConverter;
 import infra.http.converter.json.JsonbHttpMessageConverter;
-import infra.util.Assert;
+import infra.http.uri.UriComponentsBuilder;
 import infra.security.oauth2.server.resource.OAuth2ProtectedResourceMetadata;
 import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.UrlUtils;
 import infra.security.web.util.matcher.RequestMatcher;
+import infra.util.Assert;
 import infra.util.ClassUtils;
 import infra.util.StringUtils;
 import infra.web.Filter;
 import infra.web.FilterChain;
 import infra.web.ServerHttpExchange;
-import infra.web.util.UriComponentsBuilder;
 
 /**
  * A {@code Filter} that processes OAuth 2.0 Protected Resource Metadata Requests.

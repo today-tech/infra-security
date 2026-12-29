@@ -20,8 +20,6 @@ import net.shibboleth.shared.resolver.CriteriaSet;
 import net.shibboleth.shared.xml.ParserPool;
 import net.shibboleth.shared.xml.SerializeSupport;
 
-import infra.logging.Logger;
-import infra.logging.LoggerFactory;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.opensaml.core.criterion.EntityIdCriterion;
@@ -89,9 +87,6 @@ import org.opensaml.xmlsec.signature.support.SignatureConstants;
 import org.opensaml.xmlsec.signature.support.SignatureSupport;
 import org.opensaml.xmlsec.signature.support.SignatureTrustEngine;
 import org.opensaml.xmlsec.signature.support.impl.ExplicitKeySignatureTrustEngine;
-import infra.util.Assert;
-import infra.web.util.UriComponentsBuilder;
-import infra.web.util.UriUtils;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
@@ -112,11 +107,16 @@ import java.util.Set;
 
 import javax.xml.namespace.QName;
 
+import infra.http.uri.UriComponentsBuilder;
+import infra.http.uri.UriUtils;
+import infra.logging.Logger;
+import infra.logging.LoggerFactory;
 import infra.security.saml2.Saml2Exception;
 import infra.security.saml2.core.Saml2Error;
 import infra.security.saml2.core.Saml2ErrorCodes;
 import infra.security.saml2.core.Saml2ParameterNames;
 import infra.security.saml2.core.Saml2X509Credential;
+import infra.util.Assert;
 
 /**
  * For internal use only. Subject to breaking changes at any time.

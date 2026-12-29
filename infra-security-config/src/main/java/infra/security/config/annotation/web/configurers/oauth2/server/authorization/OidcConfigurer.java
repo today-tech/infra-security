@@ -16,13 +16,12 @@
 
 package infra.security.config.annotation.web.configurers.oauth2.server.authorization;
 
-import infra.web.util.UriComponentsBuilder;
-
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import infra.http.uri.UriComponentsBuilder;
 import infra.security.config.Customizer;
 import infra.security.config.ObjectPostProcessor;
 import infra.security.config.annotation.web.builders.HttpSecurity;

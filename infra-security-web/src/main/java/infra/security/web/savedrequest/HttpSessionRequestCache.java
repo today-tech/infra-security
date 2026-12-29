@@ -18,6 +18,7 @@ package infra.security.web.savedrequest;
 
 import org.jspecify.annotations.Nullable;
 
+import infra.http.uri.UriComponentsBuilder;
 import infra.logging.Logger;
 import infra.logging.LoggerFactory;
 import infra.security.web.util.UrlUtils;
@@ -26,7 +27,6 @@ import infra.security.web.util.matcher.RequestMatcher;
 import infra.session.Session;
 import infra.util.StringUtils;
 import infra.web.ServerHttpExchange;
-import infra.web.util.UriComponentsBuilder;
 
 /**
  * {@code RequestCache} which stores the {@code SavedRequest} in the Session.

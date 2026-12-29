@@ -21,7 +21,8 @@ import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
-import infra.util.Assert;
+import infra.http.uri.UriComponentsBuilder;
+import infra.http.uri.UriUtils;
 import infra.logging.Logger;
 import infra.logging.LoggerFactory;
 import infra.security.core.Authentication;
@@ -36,10 +37,9 @@ import infra.security.web.RedirectStrategy;
 import infra.security.web.authentication.AuthenticationSuccessHandler;
 import infra.security.web.authentication.logout.LogoutHandler;
 import infra.security.web.authentication.logout.SecurityContextLogoutHandler;
+import infra.util.Assert;
 import infra.util.StringUtils;
 import infra.web.ServerHttpExchange;
-import infra.web.util.UriComponentsBuilder;
-import infra.web.util.UriUtils;
 
 /**
  * An implementation of an {@link AuthenticationSuccessHandler} used for handling an

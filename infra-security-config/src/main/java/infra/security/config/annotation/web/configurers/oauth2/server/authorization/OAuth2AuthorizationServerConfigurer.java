@@ -18,14 +18,6 @@ package infra.security.config.annotation.web.configurers.oauth2.server.authoriza
 
 import com.nimbusds.jose.jwk.source.JWKSource;
 
-import infra.context.ApplicationListener;
-import infra.context.event.GenericApplicationListenerAdapter;
-import infra.context.event.SmartApplicationListener;
-import infra.http.HttpMethod;
-import infra.http.HttpStatus;
-import infra.util.Assert;
-import infra.web.util.UriComponentsBuilder;
-
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -33,6 +25,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
+import infra.context.ApplicationListener;
+import infra.context.event.GenericApplicationListenerAdapter;
+import infra.context.event.SmartApplicationListener;
+import infra.http.HttpMethod;
+import infra.http.HttpStatus;
+import infra.http.uri.UriComponentsBuilder;
 import infra.security.config.Customizer;
 import infra.security.config.annotation.web.builders.HttpSecurity;
 import infra.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -63,6 +61,7 @@ import infra.security.web.context.SecurityContextHolderFilter;
 import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.matcher.OrRequestMatcher;
 import infra.security.web.util.matcher.RequestMatcher;
+import infra.util.Assert;
 
 /**
  * An {@link AbstractHttpConfigurer} for OAuth 2.1 Authorization Server support.

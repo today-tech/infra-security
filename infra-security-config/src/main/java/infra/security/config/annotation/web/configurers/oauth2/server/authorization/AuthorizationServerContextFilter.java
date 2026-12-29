@@ -21,6 +21,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+import infra.http.uri.UriComponentsBuilder;
 import infra.security.oauth2.server.authorization.context.AuthorizationServerContext;
 import infra.security.oauth2.server.authorization.context.AuthorizationServerContextHolder;
 import infra.security.oauth2.server.authorization.settings.AuthorizationServerSettings;
@@ -30,7 +31,6 @@ import infra.util.StringUtils;
 import infra.web.FilterChain;
 import infra.web.ServerHttpExchange;
 import infra.web.filter.GenericFilterBean;
-import infra.web.util.UriComponentsBuilder;
 
 /**
  * A {@code Filter} that associates the {@link AuthorizationServerContext} to the

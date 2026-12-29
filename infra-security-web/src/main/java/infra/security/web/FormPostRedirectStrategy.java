@@ -24,12 +24,12 @@ import java.util.Map.Entry;
 
 import infra.http.HttpStatus;
 import infra.http.MediaType;
+import infra.http.uri.UriComponentsBuilder;
+import infra.http.uri.UriUtils;
 import infra.security.crypto.keygen.Base64StringKeyGenerator;
 import infra.security.crypto.keygen.StringKeyGenerator;
 import infra.web.ServerHttpExchange;
 import infra.web.util.HtmlUtils;
-import infra.web.util.UriComponentsBuilder;
-import infra.web.util.UriUtils;
 
 /**
  * Redirect using an auto-submitting HTML form using the POST method. All query params

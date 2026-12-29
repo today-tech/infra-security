@@ -23,7 +23,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
-import infra.util.Assert;
+import infra.http.uri.UriComponents;
+import infra.http.uri.UriComponentsBuilder;
 import infra.security.core.Authentication;
 import infra.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import infra.security.oauth2.client.registration.ClientRegistration;
@@ -33,9 +34,8 @@ import infra.security.oauth2.core.oidc.user.OidcUser;
 import infra.security.web.authentication.logout.LogoutSuccessHandler;
 import infra.security.web.authentication.logout.SimpleUrlLogoutSuccessHandler;
 import infra.security.web.util.UrlUtils;
+import infra.util.Assert;
 import infra.web.ServerHttpExchange;
-import infra.web.util.UriComponents;
-import infra.web.util.UriComponentsBuilder;
 
 /**
  * A logout success handler for initiating OIDC logout through the user agent.

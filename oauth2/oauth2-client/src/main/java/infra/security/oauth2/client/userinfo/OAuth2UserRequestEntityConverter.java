@@ -24,13 +24,13 @@ import infra.http.HttpHeaders;
 import infra.http.HttpMethod;
 import infra.http.MediaType;
 import infra.http.RequestEntity;
-import infra.util.Assert;
+import infra.http.uri.UriComponentsBuilder;
 import infra.security.oauth2.client.registration.ClientRegistration;
 import infra.security.oauth2.core.AuthenticationMethod;
 import infra.security.oauth2.core.endpoint.OAuth2ParameterNames;
+import infra.util.Assert;
 import infra.util.LinkedMultiValueMap;
 import infra.util.MultiValueMap;
-import infra.web.util.UriComponentsBuilder;
 
 /**
  * A {@link Converter} that converts the provided {@link OAuth2UserRequest} to a

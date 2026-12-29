@@ -22,8 +22,6 @@ import org.opensaml.saml.saml2.core.Issuer;
 import org.opensaml.saml.saml2.core.RequestAbstractType;
 import org.opensaml.saml.saml2.core.StatusResponseType;
 import org.opensaml.xmlsec.signature.SignableXMLObject;
-import infra.util.Assert;
-import infra.web.util.UriComponentsBuilder;
 import org.w3c.dom.Element;
 
 import java.io.InputStream;
@@ -35,9 +33,11 @@ import java.util.Objects;
 
 import javax.xml.namespace.QName;
 
+import infra.http.uri.UriComponentsBuilder;
 import infra.security.saml2.core.Saml2Error;
 import infra.security.saml2.core.Saml2ParameterNames;
 import infra.security.saml2.core.Saml2X509Credential;
+import infra.util.Assert;
 
 interface OpenSamlOperations {
 

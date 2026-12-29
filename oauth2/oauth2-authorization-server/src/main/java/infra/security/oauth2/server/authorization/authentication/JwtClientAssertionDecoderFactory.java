@@ -30,6 +30,7 @@ import java.util.function.Predicate;
 import javax.crypto.spec.SecretKeySpec;
 
 import infra.http.client.JdkClientHttpRequestFactory;
+import infra.http.uri.UriComponentsBuilder;
 import infra.restclient.RestTemplate;
 import infra.security.oauth2.core.ClientAuthenticationMethod;
 import infra.security.oauth2.core.DelegatingOAuth2TokenValidator;
@@ -54,7 +55,6 @@ import infra.security.oauth2.server.authorization.settings.AuthorizationServerSe
 import infra.util.Assert;
 import infra.util.CollectionUtils;
 import infra.util.StringUtils;
-import infra.web.util.UriComponentsBuilder;
 
 /**
  * A {@link JwtDecoderFactory factory} that provides a {@link JwtDecoder} for the

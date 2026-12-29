@@ -17,15 +17,15 @@
 package infra.security.saml2.provider.service.web;
 
 import org.jspecify.annotations.Nullable;
-import infra.util.StringUtils;
-import infra.web.util.UriComponents;
-import infra.web.util.UriComponentsBuilder;
 
 import java.util.HashMap;
 import java.util.Map;
 
+import infra.http.uri.UriComponents;
+import infra.http.uri.UriComponentsBuilder;
 import infra.security.saml2.provider.service.registration.RelyingPartyRegistration;
 import infra.security.web.util.UrlUtils;
+import infra.util.StringUtils;
 import infra.web.ServerHttpExchange;
 
 /**

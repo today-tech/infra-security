@@ -23,6 +23,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import infra.http.ResponseCookie;
+import infra.http.uri.UriComponents;
+import infra.http.uri.UriComponentsBuilder;
 import infra.logging.Logger;
 import infra.logging.LoggerFactory;
 import infra.security.web.util.UrlUtils;
@@ -30,8 +32,6 @@ import infra.security.web.util.matcher.AnyRequestMatcher;
 import infra.security.web.util.matcher.RequestMatcher;
 import infra.util.Assert;
 import infra.web.ServerHttpExchange;
-import infra.web.util.UriComponents;
-import infra.web.util.UriComponentsBuilder;
 
 /**
  * An Implementation of {@code RequestCache} which saves the original request URI in a

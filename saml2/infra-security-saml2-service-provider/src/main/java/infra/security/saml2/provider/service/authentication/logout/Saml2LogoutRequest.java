@@ -17,9 +17,6 @@
 package infra.security.saml2.provider.service.authentication.logout;
 
 import org.jspecify.annotations.Nullable;
-import infra.util.Assert;
-import infra.web.util.UriComponentsBuilder;
-import infra.web.util.UriUtils;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -30,10 +27,13 @@ import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
+import infra.http.uri.UriComponentsBuilder;
+import infra.http.uri.UriUtils;
 import infra.security.saml2.core.Saml2ParameterNames;
 import infra.security.saml2.provider.service.registration.RelyingPartyRegistration;
 import infra.security.saml2.provider.service.registration.Saml2MessageBinding;
 import infra.security.saml2.provider.service.web.authentication.logout.Saml2LogoutRequestResolver;
+import infra.util.Assert;
 
 /**
  * A class that represents a signed and serialized SAML 2.0 Logout Request

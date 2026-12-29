@@ -24,7 +24,7 @@ import java.util.function.Function;
 
 import infra.http.HttpHeaders;
 import infra.http.HttpStatus;
-import infra.util.Assert;
+import infra.http.uri.UriComponentsBuilder;
 import infra.security.core.AuthenticationException;
 import infra.security.oauth2.core.OAuth2AuthenticationException;
 import infra.security.oauth2.core.OAuth2Error;
@@ -32,9 +32,9 @@ import infra.security.oauth2.server.resource.BearerTokenError;
 import infra.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import infra.security.web.AuthenticationEntryPoint;
 import infra.security.web.util.UrlUtils;
+import infra.util.Assert;
 import infra.util.StringUtils;
 import infra.web.ServerHttpExchange;
-import infra.web.util.UriComponentsBuilder;
 
 /**
  * An {@link AuthenticationEntryPoint} implementation used to commence authentication of

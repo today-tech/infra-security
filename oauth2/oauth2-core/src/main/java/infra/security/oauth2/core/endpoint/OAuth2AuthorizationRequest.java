@@ -32,6 +32,9 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
+import infra.http.uri.DefaultUriBuilderFactory;
+import infra.http.uri.UriBuilder;
+import infra.http.uri.UriUtils;
 import infra.security.oauth2.core.AuthorizationGrantType;
 import infra.util.Assert;
 import infra.util.CollectionUtils;
@@ -39,9 +42,6 @@ import infra.util.LinkedMultiValueMap;
 import infra.util.MultiValueMap;
 import infra.util.ObjectUtils;
 import infra.util.StringUtils;
-import infra.web.util.DefaultUriBuilderFactory;
-import infra.web.util.UriBuilder;
-import infra.web.util.UriUtils;
 
 /**
  * A representation of an OAuth 2.0 Authorization Request for the authorization code grant

@@ -20,6 +20,7 @@ import java.io.IOException;
 
 import infra.http.HttpMethod;
 import infra.http.converter.HttpMessageConverter;
+import infra.http.uri.UriComponentsBuilder;
 import infra.security.authentication.AbstractAuthenticationToken;
 import infra.security.authentication.AuthenticationDetailsSource;
 import infra.security.authentication.AuthenticationManager;
@@ -48,7 +49,6 @@ import infra.util.Assert;
 import infra.web.FilterChain;
 import infra.web.ServerHttpExchange;
 import infra.web.filter.GenericFilterBean;
-import infra.web.util.UriComponentsBuilder;
 
 /**
  * A {@code Filter} for the OAuth 2.0 Device Authorization endpoint, which handles the

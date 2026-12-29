@@ -34,9 +34,9 @@ import java.util.Map;
 import java.util.Set;
 
 import infra.core.ParameterizedTypeReference;
+import infra.http.uri.UriComponents;
+import infra.http.uri.UriComponentsBuilder;
 import infra.util.Assert;
-import infra.web.util.UriComponents;
-import infra.web.util.UriComponentsBuilder;
 import infra.webclient.WebClient;
 import infra.webclient.WebClientResponseException;
 import reactor.core.publisher.Flux;

@@ -37,13 +37,13 @@ import java.util.Set;
 import infra.core.ParameterizedTypeReference;
 import infra.http.RequestEntity;
 import infra.http.ResponseEntity;
+import infra.http.uri.UriComponents;
+import infra.http.uri.UriComponentsBuilder;
 import infra.restclient.HttpClientErrorException;
 import infra.restclient.RestOperations;
 import infra.restclient.RestTemplate;
 import infra.security.oauth2.jose.jws.SignatureAlgorithm;
 import infra.util.Assert;
-import infra.web.util.UriComponents;
-import infra.web.util.UriComponentsBuilder;
 
 /**
  * Allows resolving configuration from an <a href=
