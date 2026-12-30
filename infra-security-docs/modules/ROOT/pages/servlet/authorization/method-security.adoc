@@ -16,13 +16,6 @@ Java::
 @EnableMethodSecurity
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@EnableMethodSecurity
-----
-
 Xml::
 +
 [source,xml,role="secondary"]
@@ -39,7 +32,7 @@ Then, you are immediately able to annotate any Spring-managed class or method wi
 Method Security supports many other use cases as well including <<use-aspectj, AspectJ support>>, <<use-programmatic-authorization,custom annotations>>, and several configuration points.
 Consider learning about the following use cases:
 
-* <<migration-enableglobalmethodsecurity, Migrating from `@EnableGlobalMethodSecurity`>>
+* <<servlet-replace-globalmethodsecurity-with-methodsecurity,Migrating from `@EnableGlobalMethodSecurity`>>
 * Understanding <<method-security-architecture,how method security works>> and reasons to use it
 * Comparing <<request-vs-method,request-level and method-level authorization>>
 * Authorizing methods with <<use-preauthorize,`@PreAuthorize`>> and <<use-postauthorize,`@PostAuthorize`>>
@@ -68,11 +61,7 @@ As already mentioned, you begin by adding `@EnableMethodSecurity` to a `@Configu
 Method authorization is a combination of before- and after-method authorization.
 Consider a service bean that is annotated in the following way:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Service
 public class MyCustomerService {
@@ -82,31 +71,18 @@ public class MyCustomerService {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Service
-open class MyCustomerService {
-    @PreAuthorize("hasAuthority('permission:read')")
-    @PostAuthorize("returnObject.owner == authentication.name")
-    fun readCustomer(id: String): Customer { ... }
-}
-----
-======
-
 A given invocation to `MyCustomerService#readCustomer` may look something like this when Method Security <<activate-method-security,is activated>>:
 
 [.invert-dark]
 image::{figures}/methodsecurity.png[]
 
-1. Infra AOP invokes its proxy method for `readCustomer`. Among the proxy's other advisors, it invokes an javadoc:infra.security.method.authorization.AuthorizationManagerBeforeMethodInterceptor[] that matches <<annotation-method-pointcuts,the `@PreAuthorize` pointcut>>
-2. The interceptor invokes javadoc:infra.security.method.authorization.PreAuthorizeAuthorizationManager[`PreAuthorizeAuthorizationManager#authorize`]
+1. Infra AOP invokes its proxy method for `readCustomer`. Among the proxy's other advisors, it invokes an javadoc:infra.security.authorization.method.AuthorizationManagerBeforeMethodInterceptor[] that matches <<annotation-method-pointcuts,the `@PreAuthorize` pointcut>>
+2. The interceptor invokes javadoc:infra.security.authorization.method.PreAuthorizeAuthorizationManager[`PreAuthorizeAuthorizationManager#authorize`]
 3. The authorization manager uses a `MethodSecurityExpressionHandler` to parse the annotation's <<authorization-expressions,SpEL expression>> and constructs a corresponding `EvaluationContext` from a `MethodSecurityExpressionRoot` containing xref:servlet/authentication/architecture.adoc#servlet-authentication-authentication[a `Supplier<Authentication>`] and `MethodInvocation`.
 4. The interceptor uses this context to evaluate the expression; specifically, it reads xref:servlet/authentication/architecture.adoc#servlet-authentication-authentication[the `Authentication`] from the `Supplier` and checks whether it has `permission:read` in its collection of xref:servlet/authorization/architecture.adoc#authz-authorities[authorities]
 5. If the evaluation passes, then Infra AOP proceeds to invoke the method.
 6. If not, the interceptor publishes an `AuthorizationDeniedEvent` and throws an javadoc:infra.security.access.AccessDeniedException[] which xref:servlet/architecture.adoc#servlet-exceptiontranslationfilter[the `ExceptionTranslationFilter`] catches and returns a 403 status code to the response
-7. After the method returns, Infra AOP invokes an javadoc:infra.security.method.authorization.AuthorizationManagerAfterMethodInterceptor[] that matches <<annotation-method-pointcuts,the `@PostAuthorize` pointcut>>, operating the same as above, but with javadoc:infra.security.method.authorization.PostAuthorizeAuthorizationManager[]
+7. After the method returns, Infra AOP invokes an javadoc:infra.security.authorization.method.AuthorizationManagerAfterMethodInterceptor[] that matches <<annotation-method-pointcuts,the `@PostAuthorize` pointcut>>, operating the same as above, but with javadoc:infra.security.authorization.method.PostAuthorizeAuthorizationManager[]
 8. If the evaluation passes (in this case, the return value belongs to the logged-in user), processing continues normally
 9. If not, the interceptor publishes an `AuthorizationDeniedEvent` and throws an javadoc:infra.security.access.AccessDeniedException[], which xref:servlet/architecture.adoc#servlet-exceptiontranslationfilter[the `ExceptionTranslationFilter`] catches and returns a 403 status code to the response
 
@@ -140,24 +116,20 @@ Each annotation has its own pointcut instance that looks for that annotation or 
 
 Each annotation has its own dedicated method interceptor.
 The reason for this is to make things more composable.
-For example, if needed, you can disable the INFRA Security defaults and <<_enabling_certain_annotations,publish only the `@PostAuthorize` method interceptor>>.
+For example, if needed, you can disable the INFRA Security defaults and <<enable-annotation,publish only the `@PostAuthorize` method interceptor>>.
 
 The method interceptors are as follows:
 
-* For <<use-preauthorize,`@PreAuthorize`>>, INFRA Security uses javadoc:infra.security.method.authorization.AuthorizationManagerBeforeMethodInterceptor[`AuthorizationManagerBeforeMethodInterceptor#preAuthorize`], which in turn uses javadoc:infra.security.method.authorization.PreAuthorizeAuthorizationManager[]
-* For <<use-postauthorize,`@PostAuthorize`>>, INFRA Security uses javadoc:infra.security.method.authorization.AuthorizationManagerAfterMethodInterceptor[`AuthorizationManagerAfterMethodInterceptor#postAuthorize`], which in turn uses javadoc:infra.security.method.authorization.PostAuthorizeAuthorizationManager[]
-* For <<use-prefilter,`@PreFilter`>>, INFRA Security uses javadoc:infra.security.method.authorization.PreFilterAuthorizationMethodInterceptor[]
-* For <<use-postfilter,`@PostFilter`>>, INFRA Security uses javadoc:infra.security.method.authorization.PostFilterAuthorizationMethodInterceptor[]
-* For <<use-secured,`@Secured`>>, INFRA Security uses javadoc:infra.security.method.authorization.AuthorizationManagerBeforeMethodInterceptor[`AuthorizationManagerBeforeMethodInterceptor#secured`], which in turn uses javadoc:infra.security.method.authorization.SecuredAuthorizationManager[]
-* For JSR-250 annotations, INFRA Security uses javadoc:infra.security.method.authorization.AuthorizationManagerBeforeMethodInterceptor[`AuthorizationManagerBeforeMethodInterceptor#jsr250`], which in turn uses javadoc:infra.security.method.authorization.Jsr250AuthorizationManager[]
+* For <<use-preauthorize,`@PreAuthorize`>>, INFRA Security uses javadoc:infra.security.authorization.method.AuthorizationManagerBeforeMethodInterceptor[`AuthorizationManagerBeforeMethodInterceptor#preAuthorize`], which in turn uses javadoc:infra.security.authorization.method.PreAuthorizeAuthorizationManager[]
+* For <<use-postauthorize,`@PostAuthorize`>>, INFRA Security uses javadoc:infra.security.authorization.method.AuthorizationManagerAfterMethodInterceptor[`AuthorizationManagerAfterMethodInterceptor#postAuthorize`], which in turn uses javadoc:infra.security.authorization.method.PostAuthorizeAuthorizationManager[]
+* For <<use-prefilter,`@PreFilter`>>, INFRA Security uses javadoc:infra.security.authorization.method.PreFilterAuthorizationMethodInterceptor[]
+* For <<use-postfilter,`@PostFilter`>>, INFRA Security uses javadoc:infra.security.authorization.method.PostFilterAuthorizationMethodInterceptor[]
+* For <<use-secured,`@Secured`>>, INFRA Security uses javadoc:infra.security.authorization.method.AuthorizationManagerBeforeMethodInterceptor[`AuthorizationManagerBeforeMethodInterceptor#secured`], which in turn uses javadoc:infra.security.authorization.method.SecuredAuthorizationManager[]
+* For JSR-250 annotations, INFRA Security uses javadoc:infra.security.authorization.method.AuthorizationManagerBeforeMethodInterceptor[`AuthorizationManagerBeforeMethodInterceptor#jsr250`], which in turn uses javadoc:infra.security.authorization.method.Jsr250AuthorizationManager[]
 
 Generally speaking, you can consider the following listing as representative of what interceptors INFRA Security publishes when you add `@EnableMethodSecurity`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
@@ -183,29 +155,16 @@ static Advisor postFilterMethodInterceptor() {
     return AuthorizationManagerAfterMethodInterceptor.postFilter();
 }
 ----
-======
 
 [[favor-granting-authorities]]
 === Favor Granting Authorities Over Complicated SpEL Expressions
 
 Quite often it can be tempting to introduce a complicated SpEL expression like the following:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @PreAuthorize("hasAuthority('permission:read') || hasRole('ADMIN')")
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@PreAuthorize("hasAuthority('permission:read') || hasRole('ADMIN')")
-----
-======
 
 
 However, you could instead grant `permission:read` to those with `ROLE_ADMIN`.
@@ -223,18 +182,6 @@ static RoleHierarchy roleHierarchy() {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-companion object {
-    @Bean
-    fun roleHierarchy(): RoleHierarchy {
-        return RoleHierarchyImpl.fromHierarchy("ROLE_ADMIN > permission:read")
-    }
-}
-----
-
 Xml::
 +
 [source,xml,role="secondary"]
@@ -249,22 +196,10 @@ Xml::
 and then <<customizing-expression-handling,set that in a `MethodSecurityExpressionHandler` instance>>.
 This then allows you to have a simpler <<use-preauthorize,`@PreAuthorize`>> expression like this one:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @PreAuthorize("hasAuthority('permission:read')")
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@PreAuthorize("hasAuthority('permission:read')")
-----
-======
 
 Or, where possible, adapt application-specific authorization logic into granted authorities at login time.
 
@@ -296,13 +231,9 @@ The primary way INFRA Security enables method-level authorization support is thr
 [[use-preauthorize]]
 === Authorizing Method Invocation with `@PreAuthorize`
 
-When <<activate-method-security,Method Security is active>>, you can annotate a method with the javadoc:infra.security.prepost.access.PreAuthorize[format=annotation] annotation like so:
+When <<activate-method-security,Method Security is active>>, you can annotate a method with the javadoc:infra.security.access.prepost.PreAuthorize[format=annotation] annotation like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Component
 public class BankService {
@@ -313,29 +244,11 @@ public class BankService {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Component
-open class BankService {
-	@PreAuthorize("hasRole('ADMIN')")
-	fun readAccount(id: Long): Account {
-        // ... is only invoked if the `Authentication` has the `ROLE_ADMIN` authority
-	}
-}
-----
-======
-
 This is meant to indicate that the method can only be invoked if the provided expression `hasRole('ADMIN')` passes.
 
 You can then xref:servlet/test/method.adoc[test the class] to confirm it is enforcing the authorization rule like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Autowired
 BankService bankService;
@@ -355,27 +268,6 @@ void readAccountWithWrongRoleThenAccessDenied() {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@WithMockUser(roles="ADMIN")
-@Test
-fun readAccountWithAdminRoleThenInvokes() {
-    val account: Account = this.bankService.readAccount("12345678")
-    // ... assertions
-}
-
-@WithMockUser(roles="WRONG")
-@Test
-fun readAccountWithWrongRoleThenAccessDenied() {
-    assertThatExceptionOfType(AccessDeniedException::class.java).isThrownBy {
-        this.bankService.readAccount("12345678")
-    }
-}
-----
-======
-
 [TIP]
 `@PreAuthorize` also can be a <<meta-annotations, meta-annotation>>, be defined <<class-or-interface-annotations,at the class or interface level>>, and use <<authorization-expressions, SpEL Authorization Expressions>>.
 
@@ -384,13 +276,9 @@ While `@PreAuthorize` is quite helpful for declaring needed authorities, it can 
 [[use-postauthorize]]
 === Authorization Method Results with `@PostAuthorize`
 
-When Method Security is active, you can annotate a method with the javadoc:infra.security.prepost.access.PostAuthorize[format=annotation] annotation like so:
+When Method Security is active, you can annotate a method with the javadoc:infra.security.access.prepost.PostAuthorize[format=annotation] annotation like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Component
 public class BankService {
@@ -401,30 +289,12 @@ public class BankService {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Component
-open class BankService {
-	@PostAuthorize("returnObject.owner == authentication.name")
-	fun readAccount(id: Long): Account {
-        // ... is only returned if the `Account` belongs to the logged in user
-	}
-}
-----
-======
-
 This is meant to indicate that the method can only return the value if the provided expression `returnObject.owner == authentication.name` passes.
 `returnObject` represents the `Account` object to be returned.
 
 You can then xref:servlet/test/method.adoc[test the class] to confirm it is enforcing the authorization rule:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Autowired
 BankService bankService;
@@ -444,38 +314,13 @@ void readAccountWhenNotOwnedThenAccessDenied() {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@WithMockUser(username="owner")
-@Test
-fun readAccountWhenOwnedThenReturns() {
-    val account: Account = this.bankService.readAccount("12345678")
-    // ... assertions
-}
-
-@WithMockUser(username="wrong")
-@Test
-fun readAccountWhenNotOwnedThenAccessDenied() {
-    assertThatExceptionOfType(AccessDeniedException::class.java).isThrownBy {
-        this.bankService.readAccount("12345678")
-    }
-}
-----
-======
-
 [TIP]
 `@PostAuthorize` also can be a <<meta-annotations,meta-annotation>>, be defined <<class-or-interface-annotations,at the class or interface level>>, and use <<authorization-expressions, SpEL Authorization Expressions>>.
 
 `@PostAuthorize` is particularly helpful when defending against https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html[Insecure Direct Object Reference].
 In fact, it can be defined as a <<meta-annotations,meta-annotation>> like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Target({ ElementType.METHOD, ElementType.TYPE })
 @Retention(RetentionPolicy.RUNTIME)
@@ -483,24 +328,9 @@ Java::
 public @interface RequireOwnership {}
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Target(ElementType.METHOD, ElementType.TYPE)
-@Retention(RetentionPolicy.RUNTIME)
-@PostAuthorize("returnObject.owner == authentication.name")
-annotation class RequireOwnership
-----
-======
-
 Allowing you to instead annotate the service in the following way:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Component
 public class BankService {
@@ -510,20 +340,6 @@ public class BankService {
 	}
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Component
-open class BankService {
-	@RequireOwnership
-	fun readAccount(id: Long): Account {
-        // ... is only returned if the `Account` belongs to the logged in user
-	}
-}
-----
-======
 
 The result is that the above method will only return the `Account` if its `owner` attribute matches the logged-in user's `name`.
 If not, INFRA Security will throw an `AccessDeniedException` and return a 403 status code.
@@ -539,13 +355,9 @@ If you must do something like this, you can <<changing-the-order, ensure that `@
 [[use-prefilter]]
 === Filtering Method Parameters with `@PreFilter`
 
-When Method Security is active, you can annotate a method with the javadoc:infra.security.prepost.access.PreFilter[format=annotation] annotation like so:
+When Method Security is active, you can annotate a method with the javadoc:infra.security.access.prepost.PreFilter[format=annotation] annotation like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Component
 public class BankService {
@@ -557,31 +369,12 @@ public class BankService {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Component
-open class BankService {
-	@PreFilter("filterObject.owner == authentication.name")
-	fun updateAccounts(vararg accounts: Account): Collection<Account> {
-        // ... `accounts` will only contain the accounts owned by the logged-in user
-        return updated
-	}
-}
-----
-======
-
 This is meant to filter out any values from `accounts` where the expression `filterObject.owner == authentication.name` fails.
 `filterObject` represents each `account` in `accounts` and is used to test each `account`.
 
 You can then test the class in the following way to confirm it is enforcing the authorization rule:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Autowired
 BankService bankService;
@@ -596,24 +389,6 @@ void updateAccountsWhenOwnedThenReturns() {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Autowired
-lateinit var bankService: BankService
-
-@WithMockUser(username="owner")
-@Test
-fun updateAccountsWhenOwnedThenReturns() {
-    val ownedBy: Account = ...
-    val notOwnedBy: Account = ...
-    val updated: Collection<Account> = bankService.updateAccounts(ownedBy, notOwnedBy)
-    assertThat(updated).containsOnly(ownedBy)
-}
-----
-======
-
 [TIP]
 `@PreFilter` also can be a <<meta-annotations,meta-annotation>>, be defined <<class-or-interface-annotations,at the class or interface level>>, and use <<authorization-expressions, SpEL Authorization Expressions>>.
 
@@ -621,11 +396,7 @@ fun updateAccountsWhenOwnedThenReturns() {
 
 For example, the above `updateAccounts` declaration will function the same way as the following other four:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @PreFilter("filterObject.owner == authentication.name")
 public Collection<Account> updateAccounts(Account[] accounts)
@@ -640,36 +411,14 @@ public Collection<Account> updateAccounts(Map<String, Account> accounts)
 public Collection<Account> updateAccounts(Stream<Account> accounts)
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@PreFilter("filterObject.owner == authentication.name")
-fun updateAccounts(accounts: Array<Account>): Collection<Account>
-
-@PreFilter("filterObject.owner == authentication.name")
-fun updateAccounts(accounts: Collection<Account>): Collection<Account>
-
-@PreFilter("filterObject.value.owner == authentication.name")
-fun updateAccounts(accounts: Map<String, Account>): Collection<Account>
-
-@PreFilter("filterObject.owner == authentication.name")
-fun updateAccounts(accounts: Stream<Account>): Collection<Account>
-----
-======
-
 The result is that the above method will only have the `Account` instances where their `owner` attribute matches the logged-in user's `name`.
 
 [[use-postfilter]]
 === Filtering Method Results with `@PostFilter`
 
-When Method Security is active, you can annotate a method with the javadoc:infra.security.prepost.access.PostFilter[format=annotation] annotation like so:
+When Method Security is active, you can annotate a method with the javadoc:infra.security.access.prepost.PostFilter[format=annotation] annotation like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Component
 public class BankService {
@@ -681,31 +430,12 @@ public class BankService {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Component
-open class BankService {
-	@PostFilter("filterObject.owner == authentication.name")
-	fun readAccounts(vararg ids: String): Collection<Account> {
-        // ... the return value will be filtered to only contain the accounts owned by the logged-in user
-        return accounts
-	}
-}
-----
-======
-
 This is meant to filter out any values from the return value where the expression `filterObject.owner == authentication.name` fails.
 `filterObject` represents each `account` in `accounts` and is used to test each `account`.
 
 You can then test the class like so to confirm it is enforcing the authorization rule:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Autowired
 BankService bankService;
@@ -719,23 +449,6 @@ void readAccountsWhenOwnedThenReturns() {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Autowired
-lateinit var bankService: BankService
-
-@WithMockUser(username="owner")
-@Test
-fun readAccountsWhenOwnedThenReturns() {
-    val accounts: Collection<Account> = bankService.updateAccounts("owner", "not-owner")
-    assertThat(accounts).hasSize(1)
-    assertThat(accounts[0].owner).isEqualTo("owner")
-}
-----
-======
-
 [TIP]
 `@PostFilter` also can be a <<meta-annotations,meta-annotation>>, be defined <<class-or-interface-annotations,at the class or interface level>>, and use <<authorization-expressions, SpEL Authorization Expressions>>.
 
@@ -743,11 +456,7 @@ fun readAccountsWhenOwnedThenReturns() {
 
 For example, the above `readAccounts` declaration will function the same way as the following other four:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @PostFilter("filterObject.owner == authentication.name")
 public Collection<Account> readAccounts(String... ids)
@@ -762,33 +471,15 @@ public Map<String, Account> readAccounts(String... ids)
 public Stream<Account> readAccounts(String... ids)
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@PostFilter("filterObject.owner == authentication.name")
-fun readAccounts(vararg ids: String): Collection<Account>
-
-@PostFilter("filterObject.owner == authentication.name")
-fun readAccounts(vararg ids: String): Array<Account>
-
-@PostFilter("filterObject.owner == authentication.name")
-fun readAccounts(vararg ids: String): Map<String, Account>
-
-@PostFilter("filterObject.owner == authentication.name")
-fun readAccounts(vararg ids: String): Stream<Account>
-----
-======
-
 The result is that the above method will return the `Account` instances where their `owner` attribute matches the logged-in user's `name`.
 
 [NOTE]
-In-memory filtering can obviously be expensive, and so be considerate of whether it is better to xref:servlet/integrations/data.adoc[filter the data in the data layer] instead.
+In-memory filtering can be expensive. For large result sets, consider applying the filter in the database query.
 
 [[use-secured]]
 === Authorizing Method Invocation with `@Secured`
 
-javadoc:infra.security.annotation.access.Secured[format=annotation] is a legacy option for authorizing invocations.
+javadoc:infra.security.access.annotation.Secured[format=annotation] is a legacy option for authorizing invocations.
 <<use-preauthorize,`@PreAuthorize`>> supersedes it and is recommended instead.
 
 To use the `@Secured` annotation, you should first change your Method Security declaration to enable it like so:
@@ -798,13 +489,6 @@ To use the `@Secured` annotation, you should first change your Method Security d
 Java::
 +
 [source,java,role="primary"]
-----
-@EnableMethodSecurity(securedEnabled = true)
-----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
 ----
 @EnableMethodSecurity(securedEnabled = true)
 ----
@@ -836,13 +520,6 @@ Java::
 @EnableMethodSecurity(jsr250Enabled = true)
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@EnableMethodSecurity(jsr250Enabled = true)
-----
-
 Xml::
 +
 [source,xml,role="secondary"]
@@ -861,11 +538,7 @@ It's also supported to have Method Security annotations at the class and interfa
 
 If it is at the class level like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Controller
 @PreAuthorize("hasAuthority('ROLE_USER')")
@@ -874,29 +547,12 @@ public class MyController {
     public String endpoint() { ... }
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Controller
-@PreAuthorize("hasAuthority('ROLE_USER')")
-open class MyController {
-    @GetMapping("/endpoint")
-    fun endpoint(): String { ... }
-}
-----
-======
 
 then all methods inherit the class-level behavior.
 
 Or, if it's declared like the following at both the class and method level:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Controller
 @PreAuthorize("hasAuthority('ROLE_USER')")
@@ -906,20 +562,6 @@ public class MyController {
     public String endpoint() { ... }
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Controller
-@PreAuthorize("hasAuthority('ROLE_USER')")
-open class MyController {
-    @GetMapping("/endpoint")
-    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
-    fun endpoint(): String { ... }
-}
-----
-======
 
 then methods declaring the annotation override the class-level annotation.
 
@@ -936,11 +578,7 @@ This means that you can take any annotation and improve readability based on you
 
 For example, you can simplify `@PreAuthorize("hasRole('ADMIN')")` to `@IsAdmin` like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Target({ ElementType.METHOD, ElementType.TYPE })
 @Retention(RetentionPolicy.RUNTIME)
@@ -948,24 +586,9 @@ Java::
 public @interface IsAdmin {}
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Target(ElementType.METHOD, ElementType.TYPE)
-@Retention(RetentionPolicy.RUNTIME)
-@PreAuthorize("hasRole('ADMIN')")
-annotation class IsAdmin
-----
-======
-
 And the result is that on your secured methods you can now do the following instead:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Component
 public class BankService {
@@ -975,20 +598,6 @@ public class BankService {
 	}
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Component
-open class BankService {
-	@IsAdmin
-	fun readAccount(id: Long): Account {
-        // ... is only returned if the `Account` belongs to the logged in user
-	}
-}
-----
-======
 
 This results in more readable method definitions.
 
@@ -998,11 +607,7 @@ You can also opt into using meta-annotation templates, which allow for much more
 
 First, publish the following bean:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 static AnnotationTemplateExpressionDefaults templateExpressionDefaults() {
@@ -1010,26 +615,9 @@ static AnnotationTemplateExpressionDefaults templateExpressionDefaults() {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-companion object {
-    @Bean
-    fun templateExpressionDefaults(): AnnotationTemplateExpressionDefaults {
-        return AnnotationTemplateExpressionDefaults()
-    }
-}
-----
-======
-
 Now instead of `@IsAdmin`, you can create something more powerful like `@HasRole` like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Target({ ElementType.METHOD, ElementType.TYPE })
 @Retention(RetentionPolicy.RUNTIME)
@@ -1039,24 +627,9 @@ public @interface HasRole {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Target(ElementType.METHOD, ElementType.TYPE)
-@Retention(RetentionPolicy.RUNTIME)
-@PreAuthorize("hasRole('{value}')")
-annotation class HasRole(val value: String)
-----
-======
-
 And the result is that on your secured methods you can now do the following instead:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Component
 public class BankService {
@@ -1067,29 +640,11 @@ public class BankService {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Component
-open class BankService {
-	@HasRole("ADMIN")
-	fun readAccount(id: Long): Account {
-        // ... is only returned if the `Account` belongs to the logged in user
-	}
-}
-----
-======
-
 Note that this works with method variables and all annotation types, too, though you will want to be careful to correctly take care of quotation marks so the resulting SpEL expression is correct.
 
 For example, consider the following `@HasAnyRole` annotation:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Target({ ElementType.METHOD, ElementType.TYPE })
 @Retention(RetentionPolicy.RUNTIME)
@@ -1099,24 +654,9 @@ public @interface HasAnyRole {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Target(ElementType.METHOD, ElementType.TYPE)
-@Retention(RetentionPolicy.RUNTIME)
-@PreAuthorize("hasAnyRole({roles})")
-annotation class HasAnyRole(val roles: Array<String>)
-----
-======
-
 In that case, you'll notice that you should not use the quotation marks in the expression, but instead in the parameter value like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Component
 public class BankService {
@@ -1126,20 +666,6 @@ public class BankService {
 	}
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Component
-open class BankService {
-	@HasAnyRole(roles = arrayOf("'USER'", "'ADMIN'"))
-	fun readAccount(id: Long): Account {
-        // ... is only returned if the `Account` belongs to the logged in user
-	}
-}
-----
-======
 
 so that, once replaced, the expression becomes `@PreAuthorize("hasAnyRole('USER', 'ADMIN')")`.
 
@@ -1170,21 +696,6 @@ class MethodSecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-@EnableMethodSecurity(prePostEnabled = false)
-class MethodSecurityConfig {
-	@Bean
-	@Role(BeanDefinition.ROLE_INFRASTRUCTURE)
-	fun postAuthorize() : Advisor {
-		return AuthorizationManagerAfterMethodInterceptor.postAuthorize()
-	}
-}
-----
-
 Xml::
 +
 [source,xml,role="secondary"]
@@ -1208,11 +719,7 @@ While using INFRA Security's <<authorizing-with-annotations,annotation-based sup
 
 If you need to declare it in your XML configuration instead, you can use xref:servlet/appendix/namespace/method-security.adoc#nsa-intercept-methods[`<intercept-methods>`] like so:
 
-[tabs]
-======
-Xml::
-+
-[source,xml,role="primary"]
+[source,xml]
 ----
 <bean class="org.mycompany.MyController">
     <intercept-methods>
@@ -1221,7 +728,6 @@ Xml::
     </intercept-methods>
 </bean>
 ----
-======
 
 [NOTE]
 This only supports matching method by prefix or by name.
@@ -1241,11 +747,7 @@ The first way to authorize a method programmatically is a two-step process.
 
 First, declare a bean that has a method that takes a `MethodSecurityExpressionOperations` instance like the following:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Component("authz")
 public class AuthorizationLogic {
@@ -1255,26 +757,9 @@ public class AuthorizationLogic {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Component("authz")
-open class AuthorizationLogic {
-    fun decide(operations: MethodSecurityExpressionOperations): boolean {
-        // ... authorization logic
-    }
-}
-----
-======
-
 Then, reference that bean in your annotations in the following way:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Controller
 public class MyController {
@@ -1286,21 +771,6 @@ public class MyController {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Controller
-open class MyController {
-    @PreAuthorize("@authz.decide(#root)")
-    @GetMapping("/endpoint")
-    fun String endpoint() {
-        // ...
-    }
-}
-----
-======
-
 INFRA Security will invoke the given method on that bean for each method invocation.
 
 What's nice about this is all your authorization logic is in a separate class that can be independently unit tested and verified for correctness.
@@ -1311,11 +781,7 @@ In addition to returning a `Boolean`, you can also return `null` to indicate tha
 
 If you want to include more information about the nature of the decision, you can instead return a custom `AuthorizationDecision` like this:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Component("authz")
 public class AuthorizationLogic {
@@ -1325,20 +791,6 @@ public class AuthorizationLogic {
     }
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Component("authz")
-open class AuthorizationLogic {
-    fun decide(operations: MethodSecurityExpressionOperations): AuthorizationDecision {
-        // ... authorization logic
-        return MyAuthorizationDecision(false, details)
-    }
-}
-----
-======
 
 Or throw a custom `AuthorizationDeniedException` instance.
 Note, though, that returning an object is preferred as this doesn't incur the expense of generating a stacktrace.
@@ -1354,15 +806,11 @@ This is helpful when unifying custom web authorization rules with method securit
 [[custom-authorization-managers]]
 === Using a Custom Authorization Manager
 
-The second way to authorize a method programmatically is to create a custom xref:servlet/authorization/architecture.adoc#_the_authorizationmanager[`AuthorizationManager`].
+The second way to authorize a method programmatically is to create a custom xref:servlet/authorization/architecture.adoc#authz-authorization-manager[`AuthorizationManager`].
 
 First, declare an authorization manager instance, perhaps like this one:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Component
 public class MyPreAuthorizeAuthorizationManager implements AuthorizationManager<MethodInvocation> {
@@ -1380,26 +828,6 @@ public class MyPostAuthorizeAuthorizationManager implements AuthorizationManager
     }
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Component
-class MyPreAuthorizeAuthorizationManager : AuthorizationManager<MethodInvocation> {
-    override fun authorize(authentication: Supplier<Authentication>, invocation: MethodInvocation): AuthorizationResult {
-        // ... authorization logic
-    }
-}
-
-@Component
-class MyPostAuthorizeAuthorizationManager : AuthorizationManager<MethodInvocationResult> {
-    override fun authorize(authentication: Supplier<Authentication>, invocation: MethodInvocationResult): AuthorizationResult {
-        // ... authorization logic
-    }
-}
-----
-======
 
 Then, publish the method interceptor with a pointcut that corresponds to when you want that `AuthorizationManager` to run.
 For example, you could replace how `@PreAuthorize` and `@PostAuthorize` work like so:
@@ -1424,27 +852,6 @@ class MethodSecurityConfig {
 	@Role(BeanDefinition.ROLE_INFRASTRUCTURE)
 	Advisor postAuthorize(MyPostAuthorizeAuthorizationManager manager) {
 		return AuthorizationManagerAfterMethodInterceptor.postAuthorize(manager);
-	}
-}
-----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-@EnableMethodSecurity(prePostEnabled = false)
-class MethodSecurityConfig {
-	@Bean
-	@Role(BeanDefinition.ROLE_INFRASTRUCTURE)
-	fun preAuthorize(manager: MyPreAuthorizeAuthorizationManager): Advisor {
-		return AuthorizationManagerBeforeMethodInterceptor.preAuthorize(manager)
-	}
-
-	@Bean
-	@Role(BeanDefinition.ROLE_INFRASTRUCTURE)
-	fun postAuthorize(manager: MyPostAuthorizeAuthorizationManager): Advisor {
-		return AuthorizationManagerAfterMethodInterceptor.postAuthorize(manager)
 	}
 }
 ----
@@ -1482,7 +889,7 @@ You can also implement `MethodAuthorizationDeniedHandler` in the same manager cl
 === Customizing Expression Handling
 
 Or, third, you can customize how each SpEL expression is handled.
-To do that, you can expose a custom javadoc:infra.security.method.expression.access.MethodSecurityExpressionHandler[], like so:
+To do that, you can expose a custom javadoc:infra.security.access.expression.method.MethodSecurityExpressionHandler[], like so:
 
 .Custom MethodSecurityExpressionHandler
 [tabs]
@@ -1496,20 +903,6 @@ static MethodSecurityExpressionHandler methodSecurityExpressionHandler(RoleHiera
 	DefaultMethodSecurityExpressionHandler handler = new DefaultMethodSecurityExpressionHandler();
 	handler.setRoleHierarchy(roleHierarchy);
 	return handler;
-}
-----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-companion object {
-	@Bean
-	fun methodSecurityExpressionHandler(roleHierarchy: RoleHierarchy) : MethodSecurityExpressionHandler {
-		val handler = DefaultMethodSecurityExpressionHandler()
-		handler.setRoleHierarchy(roleHierarchy)
-		return handler
-	}
 }
 ----
 
@@ -1544,11 +937,7 @@ If it finds a method that uses `@AuthorizeReturnObject`, it will recursively sea
 
 For example, consider the following Spring Boot application:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Service
 public class AccountService { <1>
@@ -1593,46 +982,6 @@ public class User {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Service
-class AccountService { <1>
-
-    @PreAuthorize("@authz.decide()") <2>
-    @AuthorizeReturnObject <3>
-    fun getAccountById(accountId: String): Account {
-        // ...
-    }
-
-}
-
-class Account(private val accountNumber: String) {
-
-    @PreAuthorize("@accountAuthz.canViewAccountNumber()") <4>
-    fun getAccountNumber(): String {
-        return this.accountNumber
-    }
-
-    @AuthorizeReturnObject <5>
-    fun getUser(): User {
-        return User("John Doe")
-    }
-
-}
-
-class User(private val fullName: String) {
-
-    @PostAuthorize("@myOtherAuthz.decide()") <6>
-    fun getFullName(): String {
-        return this.fullName
-    }
-
-}
-----
-======
-
 <1> INFRA Security finds the `AccountService` bean
 <2> Finding a method that uses `@PreAuthorize`, it will resolve any bean names used inside the expression, `authz` in that case, and register runtime hints for the bean class
 <3> Finding a method that uses `@AuthorizeReturnObject`, it will look into the method's return type for any `@PreAuthorize` or `@PostAuthorize`
@@ -1644,11 +993,7 @@ There will be many times when INFRA Security cannot determine the actual return 
 
 Consider the following service:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Service
 public class AccountService {
@@ -1661,31 +1006,11 @@ public class AccountService {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Service
-class AccountService {
-
-    @AuthorizeReturnObject
-    fun getAllAccounts(): List<Account> {
-        // ...
-    }
-
-}
-----
-======
-
 In this case, the generic type is erased and so it isn’t apparent to INFRA Security ahead-of-time that `Account` needs to be visited in order to check for `@PreAuthorize` and `@PostAuthorize`.
 
-To address this, you can publish a javadoc:infra.security.hint.PrePostAuthorizeExpressionBeanHintsRegistrar[`PrePostAuthorizeExpressionBeanHintsRegistrar`] like so:
+To address this, you can publish a javadoc:infra.security.aot.hint.PrePostAuthorizeExpressionBeanHintsRegistrar[] like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
@@ -1693,18 +1018,6 @@ static SecurityHintsRegistrar registerTheseToo() {
     return new PrePostAuthorizeExpressionBeanHintsRegistrar(Account.class);
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-@Role(BeanDefinition.ROLE_INFRASTRUCTURE)
-fun registerTheseToo(): SecurityHintsRegistrar {
-    return PrePostAuthorizeExpressionBeanHintsRegistrar(Account::class.java)
-}
-----
-======
 
 [[use-aspectj]]
 == Authorizing with AspectJ
@@ -1734,23 +1047,6 @@ static Advisor protectServicePointcut() {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import static infra.security.authorization.AuthorityAuthorizationManager.hasRole
-
-companion object {
-    @Bean
-    @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
-    fun protectServicePointcut(): Advisor {
-        val pattern = AspectJExpressionPointcut()
-        pattern.setExpression("execution(* com.mycompany.*Service.*(..))")
-        return new AuthorizationManagerBeforeMethodInterceptor(pattern, hasRole("USER"))
-    }
-}
-----
-
 Xml::
 +
 [source,xml,role="secondary"]
@@ -1773,13 +1069,6 @@ After setting up AspectJ, you can quite simply state in the `@EnableMethodSecuri
 Java::
 +
 [source,java,role="primary"]
-----
-@EnableMethodSecurity(mode=AdviceMode.ASPECTJ)
-----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
 ----
 @EnableMethodSecurity(mode=AdviceMode.ASPECTJ)
 ----
@@ -1861,29 +1150,6 @@ public class MyService {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Component
-open class MyService {
-    @PreAuthorize("denyAll") <1>
-    fun myDeprecatedMethod(...): MyResource
-
-    @PreAuthorize("hasRole('ADMIN')") <2>
-    fun writeResource(...): MyResource
-
-    @PreAuthorize("hasAuthority('db') and hasRole('ADMIN')") <3>
-    fun deleteResource(...): MyResource
-
-    @PreAuthorize("principal.claims['aud'] == 'my-audience'") <4>
-    fun readResource(...): MyResource
-
-    @PreAuthorize("@authz.check(#root)")
-    fun shareResource(...): MyResource
-}
-----
-
 Xml::
 +
 [source,xml,role="secondary"]
@@ -1921,11 +1187,7 @@ The following example uses the `@P` annotation:
 
 +
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 import infra.security.access.method.P;
 
@@ -1934,32 +1196,15 @@ import infra.security.access.method.P;
 @PreAuthorize("hasPermission(#c, 'write')")
 public void updateContact(@P("c") Contact contact);
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.security.access.method.P
-
-...
-
-@PreAuthorize("hasPermission(#c, 'write')")
-fun doSomething(@P("c") contact: Contact?)
-----
-======
 +
 The intention of this expression is to require that the current `Authentication` have `write` permission specifically for this `Contact` instance.
 +
 Behind the scenes, this is implemented by using `AnnotationParameterNameDiscoverer`, which you can customize to support the value attribute of any specified annotation.
 
-2. If xref:servlet/integrations/data.adoc[Spring Data's] `@Param` annotation is present on at least one parameter for the method, the value is used.
+2. If Infra Data is on the classpath, javadoc:infra.security.core.parameters.DefaultSecurityParameterNameDiscoverer[] also recognizes its `@Param` annotation and uses its value as the parameter name.
 The following example uses the `@Param` annotation:
 +
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 import infra.data.repository.query.Param;
 
@@ -1968,19 +1213,6 @@ import infra.data.repository.query.Param;
 @PreAuthorize("#n == authentication.name")
 Contact findContactByName(@Param("n") String name);
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.data.repository.query.Param
-
-...
-
-@PreAuthorize("#n == authentication.name")
-fun findContactByName(@Param("n") name: String?): Contact?
-----
-======
 +
 The intention of this expression is to require that `name` be equal to `Authentication#getName` for the invocation to be authorized.
 +
@@ -2020,11 +1252,7 @@ The simplest way to achieve this is to mark any method that returns the object y
 
 For example, consider the following `User` class:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 public class User {
 	private String name;
@@ -2046,21 +1274,9 @@ public class User {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-class User (val name:String, @get:PreAuthorize("hasAuthority('user:read')") val email:String)
-----
-======
-
 Given an interface like this one:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 public class UserRepository {
 	@AuthorizeReturnObject
@@ -2070,26 +1286,9 @@ public class UserRepository {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-class UserRepository {
-    @AuthorizeReturnObject
-    fun findByName(name:String?): Optional<User?>? {
-        // ...
-    }
-}
-----
-======
-
 Then any `User` that is returned from `findById` will be secured like other INFRA Security-protected components:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Autowired
 UserRepository users;
@@ -2101,26 +1300,6 @@ void getEmailWhenProxiedThenAuthorizes() {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-
-import jdk.incubator.vector.VectorOperators.Test
-import java.nio.file.AccessDeniedException
-import java.util.*
-
-@Autowired
-var users:UserRepository? = null
-
-@Test
-fun getEmailWhenProxiedThenAuthorizes() {
-    val securedUser: Optional<User> = users.findByName("name")
-    assertThatExceptionOfType(AccessDeniedException::class.java).isThrownBy{securedUser.get().getEmail()}
-}
-----
-======
-
 === Using `@AuthorizeReturnObject` at the class level
 
 `@AuthorizeReturnObject` can be placed at the class level. Note, though, that this means INFRA Security will attempt to proxy any return object, including ``String``, ``Integer`` and other types.
@@ -2129,11 +1308,7 @@ This is often not what you want to do.
 If you want to use `@AuthorizeReturnObject` on a class or interface whose methods return value types, like `int`, `String`, `Double` or collections of those types, then you should also publish the appropriate `AuthorizationAdvisorProxyFactory.TargetVisitor` as follows:
 
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 import infra.security.method.authorization.AuthorizationAdvisorProxyFactory.TargetVisitor;
 
@@ -2144,19 +1319,6 @@ static TargetVisitor skipValueTypes() {
     return TargetVisitor.defaultsSkipValueTypes();
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.security.method.authorization.AuthorizationAdvisorProxyFactory.TargetVisitor
-
-// ...
-
-@Bean
-open fun skipValueTypes() = TargetVisitor.defaultsSkipValueTypes()
-----
-======
 
 [TIP]
 ====
@@ -2173,11 +1335,7 @@ If you are using `@EnableMethodSecurity`, then this means that it will by defaul
 
 You can proxy an instance of user in the following way:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Autowired
 AuthorizationProxyFactory proxyFactory;
@@ -2191,34 +1349,13 @@ void getEmailWhenProxiedThenAuthorizes() {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Autowired
-var proxyFactory:AuthorizationProxyFactory? = null
-
-@Test
-fun getEmailWhenProxiedThenAuthorizes() {
-    val user: User = User("name", "email")
-    assertThat(user.getEmail()).isNotNull()
-    val securedUser: User = proxyFactory.proxy(user)
-    assertThatExceptionOfType(AccessDeniedException::class.java).isThrownBy(securedUser::getEmail)
-}
-----
-======
-
 === Manual Construction
 
 You can also define your own instance if you need something different from the INFRA Security default.
 
 For example, if you define an `AuthorizationProxyFactory` instance like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 import infra.security.method.authorization.AuthorizationAdvisorProxyFactory.TargetVisitor;
 import static infra.security.method.authorization.AuthorizationManagerBeforeMethodInterceptor.preAuthorize;
@@ -2229,28 +1366,9 @@ AuthorizationProxyFactory proxyFactory = AuthorizationAdvisorProxyFactory.withDe
 proxyFactory.setTargetVisitor(TargetVisitor.defaultsSkipValueTypes());
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.security.method.authorization.AuthorizationAdvisorProxyFactory.TargetVisitor;
-import infra.security.method.authorization.AuthorizationManagerBeforeMethodInterceptor.preAuthorize
-
-// ...
-
-val proxyFactory: AuthorizationProxyFactory = AuthorizationProxyFactory(preAuthorize())
-// and if needing to skip value types
-proxyFactory.setTargetVisitor(TargetVisitor.defaultsSkipValueTypes())
-----
-======
-
 Then you can wrap any instance of `User` as follows:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Test
 void getEmailWhenProxiedThenAuthorizes() {
@@ -2262,32 +1380,13 @@ void getEmailWhenProxiedThenAuthorizes() {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Test
-fun getEmailWhenProxiedThenAuthorizes() {
-    val proxyFactory: AuthorizationProxyFactory = AuthorizationAdvisorProxyFactory.withDefaults()
-    val user: User = User("name", "email")
-    assertThat(user.getEmail()).isNotNull()
-    val securedUser: User = proxyFactory.proxy(user)
-    assertThatExceptionOfType(AccessDeniedException::class.java).isThrownBy(securedUser::getEmail)
-}
-----
-======
-
 === Proxying Collections
 
 `AuthorizationProxyFactory` supports Java collections, streams, arrays, optionals, and iterators by proxying the element type and maps by proxying the value type.
 
 This means that when proxying a `List` of objects, the following also works:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Test
 void getEmailWhenProxiedThenAuthorizes() {
@@ -2298,7 +1397,6 @@ void getEmailWhenProxiedThenAuthorizes() {
         assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(securedUser::getEmail));
 }
 ----
-======
 
 === Proxying Classes
 
@@ -2324,11 +1422,7 @@ SpEL expressions that use `returnObject` or `filterObject` sit behind the proxy 
 
 If you have security advice that you also want applied, you can publish your own `AuthorizationAdvisor` like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @EnableMethodSecurity
 class SecurityConfig {
@@ -2339,31 +1433,13 @@ class SecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@EnableMethodSecurity
-internal class SecurityConfig {
-    @Bean
-    fun myAuthorizationAdvisor(): AuthorizationAdvisor {
-        return AuthorizationAdvisor()
-    }
-]
-----
-======
-
 And INFRA Security will add that advisor into the set of advice that `AuthorizationProxyFactory` adds when proxying an object.
 
 === Working with Jackson
 
 One powerful use of this feature is to return a secured value from a controller like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @RestController
 public class UserController {
@@ -2377,30 +1453,9 @@ public class UserController {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@RestController
-class UserController  {
-    @Autowired
-    var proxyFactory: AuthorizationProxyFactory? = null
-
-    @GetMapping
-    fun currentUser(@AuthenticationPrincipal user:User?): User {
-        return proxyFactory.proxy(user)
-    }
-}
-----
-======
-
 You will need to <<fallback-values-authorization-denied,add a `MethodAuthorizationDeniedHandler`>> like this one:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Component
 public class Null implements MethodAuthorizationDeniedHandler {
@@ -2417,26 +1472,6 @@ public class User {
 	...
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Component
-class Null : MethodAuthorizationDeniedHandler {
-    override fun handleDeniedInvocation(methodInvocation: MethodInvocation?, authorizationResult: AuthorizationResult?): Any? {
-        return null
-    }
-}
-
-// ...
-
-@HandleAuthorizationDenied(handlerClass = Null.class)
-open class User {
-	...
-}
-----
-======
 
 Then, you'll see a different JSON serialization based on the authorization level of the user.
 If they don't have the `user:read` authority, then they'll see:
@@ -2473,11 +1508,7 @@ It will also recursively search for other nested objects that also use `@Authori
 
 For example, consider the following Spring Boot application:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @SpringBootApplication
 public class MyApplication {
@@ -2513,46 +1544,6 @@ public class MyApplication {
 	}
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@SpringBootApplication
-open class MyApplication {
-	@RestController
-    open class MyController { <1>
-		@GetMapping
-        @AuthorizeReturnObject
-        fun getMessage():Message { <2>
-			return Message(someUser, "hello!")
-        }
-    }
-
-	open class Message { <3>
-		val to: User
-		val test: String
-
-		// ...
-
-        @AuthorizeReturnObject
-        fun getTo(): User { <4>
-			return this.to
-        }
-
-		// ...
-	}
-
-	open class User { <5>
-		// ...
-	}
-
-	fun main(args: Array<String>) {
-		SpringApplication.run(MyApplication.class)
-	}
-}
-----
-======
 <1> - First, INFRA Security finds the `MyController` bean
 <2> - Finding a method that uses `@AuthorizeReturnObject`, it proxies `Message`, the return value, and registers that proxy class to `RuntimeHints`
 <3> - Then, it traverses `Message` to see if it uses `@AuthorizeReturnObject`
@@ -2563,11 +1554,7 @@ There will be many times when INFRA Security cannot determine the proxy class ah
 
 Consider the following change to `MyController`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @RestController
 public static class MyController {
@@ -2579,28 +1566,11 @@ public static class MyController {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@RestController
-static class MyController {
-    @AuthorizeReturnObject
-    @GetMapping
-    fun getMessages(): Array<Message> = arrayOf(Message(someUser, "hello!"))
-}
-----
-======
-
 In this case, the generic type is erased and so it isn't apparent to INFRA Security ahead-of-time that `Message` will need to be proxied at runtime.
 
 To address this, you can publish `AuthorizeProxyFactoryHintsRegistrar` like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
@@ -2608,18 +1578,6 @@ static SecurityHintsRegsitrar registerTheseToo(AuthorizationProxyFactory proxyFa
 	return new AuthorizeReturnObjectHintsRegistrar(proxyFactory, Message.class);
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-@Role(BeanDefinition.ROLE_INFRASTRUCTURE)
-fun registerTheseToo(proxyFactory: AuthorizationProxyFactory?): SecurityHintsRegistrar {
-    return AuthorizeReturnObjectHintsRegistrar(proxyFactory, Message::class.java)
-}
-----
-======
 
 INFRA Security will register that class and then traverse its type as before.
 
@@ -2629,16 +1587,12 @@ INFRA Security will register that class and then traverse its type as before.
 There are some scenarios where you may not wish to throw an `AuthorizationDeniedException` when a method is invoked without the required permissions.
 Instead, you might wish to return a post-processed result, like a masked result, or a default value in cases where authorization denied happened before invoking the method.
 
-INFRA Security provides support for handling authorization denied on method invocation by using the javadoc:infra.security.method.authorization.HandleAuthorizationDenied[format=annotation].
+INFRA Security provides support for handling authorization denied on method invocation by using the javadoc:infra.security.authorization.method.HandleAuthorizationDenied[format=annotation] annotation.
 The handler works for denied authorizations that happened in the <<authorizing-with-annotations,`@PreAuthorize` and `@PostAuthorize` annotations>> as well as javadoc:infra.security.authorization.AuthorizationDeniedException[] thrown from the method invocation itself.
 
 Let's consider the example from the <<authorize-object,previous section>>, but instead of creating the `AccessDeniedExceptionInterceptor` to transform an `AccessDeniedException` to a `null` return value, we will use the `handlerClass` attribute from `@HandleAuthorizationDenied`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 public class NullMethodAuthorizationDeniedHandler implements MethodAuthorizationDeniedHandler { <1>
 
@@ -2664,39 +1618,12 @@ public class User {
     // ...
 
     @PreAuthorize(value = "hasAuthority('user:read')")
-    @HandleAuthorizationDenied(handlerClass = NullMethodAuthorizationDeniedHandler.class)
+    @HandleAuthorizationDenied(handlerClass = NullMethodAuthorizationDeniedHandler.class) <3>
     public String getEmail() {
         return this.email;
     }
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-class NullMethodAuthorizationDeniedHandler : MethodAuthorizationDeniedHandler { <1>
-
-    override fun handleDeniedInvocation(methodInvocation: MethodInvocation, authorizationResult: AuthorizationResult): Any {
-        return null
-    }
-
-}
-
-@Configuration
-@EnableMethodSecurity
-class SecurityConfig {
-
-    @Bean <2>
-    fun nullMethodAuthorizationDeniedHandler(): NullMethodAuthorizationDeniedHandler {
-        return MaskMethodAuthorizationDeniedHandler()
-    }
-
-}
-
-class User (val name:String, @PreAuthorize(value = "hasAuthority('user:read')") @HandleAuthorizationDenied(handlerClass = NullMethodAuthorizationDeniedHandler::class) val email:String) <3>
-----
-======
 
 <1> Create an implementation of `MethodAuthorizationDeniedHandler` that returns a `null` value
 <2> Register the `NullMethodAuthorizationDeniedHandler` as a bean
@@ -2709,11 +1636,7 @@ And then you can verify that a `null` value is returned instead of the `AccessDe
 You can also annotate your class with `@Component` instead of creating a `@Bean` method
 ====
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Autowired
 UserRepository users;
@@ -2725,34 +1648,15 @@ void getEmailWhenProxiedThenNullEmail() {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Autowired
-var users:UserRepository? = null
-
-@Test
-fun getEmailWhenProxiedThenNullEmail() {
-    val securedUser: Optional<User> = users.findByName("name")
-    assertThat(securedUser.get().getEmail()).isNull()
-}
-----
-======
-
 === Using the Denied Result From the Method Invocation
 
 There are some scenarios where you might want to return a secure result derived from the denied result.
 For example, if a user is not authorized to see email addresses, you might want to apply some masking on the original email address, i.e. _useremail@example.com_ would become _use\\******@example.com_.
 
-For those scenarios, you can override the `handleDeniedInvocationResult` from the `MethodAuthorizationDeniedHandler`, which has the javadoc:infra.security.method.authorization.MethodInvocationResult[] as an argument.
+For those scenarios, you can override the `handleDeniedInvocationResult` from the `MethodAuthorizationDeniedHandler`, which has the javadoc:infra.security.authorization.method.MethodInvocationResult[] as an argument.
 Let's continue with the previous example, but instead of returning `null`, we will return a masked value of the email:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 public class EmailMaskingMethodAuthorizationDeniedHandler implements MethodAuthorizationDeniedHandler { <1>
 
@@ -2784,44 +1688,12 @@ public class User {
     // ...
 
     @PostAuthorize(value = "hasAuthority('user:read')")
-    @HandleAuthorizationDenied(handlerClass = EmailMaskingMethodAuthorizationDeniedHandler.class)
+    @HandleAuthorizationDenied(handlerClass = EmailMaskingMethodAuthorizationDeniedHandler.class) <3>
     public String getEmail() {
         return this.email;
     }
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-class EmailMaskingMethodAuthorizationDeniedHandler : MethodAuthorizationDeniedHandler {
-
-    override fun handleDeniedInvocation(methodInvocation: MethodInvocation, authorizationResult: AuthorizationResult): Any {
-        return "***"
-    }
-
-    override fun handleDeniedInvocationResult(methodInvocationResult: MethodInvocationResult, authorizationResult: AuthorizationResult): Any {
-        val email = methodInvocationResult.result as String
-        return email.replace("(^[^@]{3}|(?!^)\\G)[^@]".toRegex(), "$1*")
-    }
-
-}
-
-@Configuration
-@EnableMethodSecurity
-class SecurityConfig {
-
-    @Bean
-    fun emailMaskingMethodAuthorizationDeniedHandler(): EmailMaskingMethodAuthorizationDeniedHandler {
-        return EmailMaskingMethodAuthorizationDeniedHandler()
-    }
-
-}
-
-class User (val name:String, @PostAuthorize(value = "hasAuthority('user:read')") @HandleAuthorizationDenied(handlerClass = EmailMaskingMethodAuthorizationDeniedHandler::class) val email:String) <3>
-----
-======
 
 <1> Create an implementation of `MethodAuthorizationDeniedHandler` that returns a masked value of the unauthorized result value
 <2> Register the `EmailMaskingMethodAuthorizationDeniedHandler` as a bean
@@ -2834,11 +1706,7 @@ And then you can verify that a masked email is returned instead of an `AccessDen
 Since you have access to the original denied value, make sure that you correctly handle it and do not return it to the caller.
 ====
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Autowired
 UserRepository users;
@@ -2850,22 +1718,6 @@ void getEmailWhenProxiedThenMaskedEmail() {
     assertThat(securedUser.get().getEmail()).isEqualTo("use******@example.com");
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Autowired
-var users:UserRepository? = null
-
-@Test
-fun getEmailWhenProxiedThenMaskedEmail() {
-    val securedUser: Optional<User> = users.findByName("name")
-    // email is useremail@example.com
-    assertThat(securedUser.get().getEmail()).isEqualTo("use******@example.com")
-}
-----
-======
 
 When implementing the `MethodAuthorizationDeniedHandler` you have a few options on what type you can return:
 
@@ -2884,11 +1736,7 @@ Consider a scenario where there might be multiple mask values for different meth
 In such cases, we can use the information passed via parameters to decide what to do.
 For example, we can create a custom `@Mask` annotation and a handler that detects that annotation to decide what mask value to return:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 import infra.core.annotation.AnnotationUtils;
 
@@ -2941,64 +1789,9 @@ public class MyService {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.core.annotation.AnnotationUtils
-
-@Target(AnnotationTarget.FUNCTION, AnnotationTarget.CLASS)
-@Retention(AnnotationRetention.RUNTIME)
-annotation class Mask(val value: String)
-
-class MaskAnnotationDeniedHandler : MethodAuthorizationDeniedHandler {
-
-    override fun handleDeniedInvocation(methodInvocation: MethodInvocation, authorizationResult: AuthorizationResult): Any {
-        val mask = AnnotationUtils.getAnnotation(methodInvocation.method, Mask::class.java)
-        return mask.value
-    }
-
-}
-
-@Configuration
-@EnableMethodSecurity
-class SecurityConfig {
-
-    @Bean
-    fun maskAnnotationDeniedHandler(): MaskAnnotationDeniedHandler {
-        return MaskAnnotationDeniedHandler()
-    }
-
-}
-
-@Component
-class MyService {
-
-    @PreAuthorize(value = "hasAuthority('user:read')")
-    @HandleAuthorizationDenied(handlerClass = MaskAnnotationDeniedHandler::class)
-    @Mask("***")
-    fun foo(): String {
-        return "foo"
-    }
-
-    @PreAuthorize(value = "hasAuthority('user:read')")
-    @HandleAuthorizationDenied(handlerClass = MaskAnnotationDeniedHandler::class)
-    @Mask("???")
-    fun bar(): String {
-        return "bar"
-    }
-
-}
-----
-======
-
 Now the return values when access is denied will be decided based on the `@Mask` annotation:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Autowired
 MyService myService;
@@ -3016,37 +1809,12 @@ void barWhenDeniedThenReturnQuestionMarks() {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Autowired
-var myService: MyService
-
-@Test
-fun fooWhenDeniedThenReturnStars() {
-    val value: String = myService.foo()
-    assertThat(value).isEqualTo("***")
-}
-
-@Test
-fun barWhenDeniedThenReturnQuestionMarks() {
-    val value: String = myService.bar()
-    assertThat(value).isEqualTo("???")
-}
-----
-======
-
 === Combining with Meta Annotation Support
 
 You can also combine the `@HandleAuthorizationDenied` with other annotations in order to reduce and simplify the annotations in a method.
 Let's consider the <<deciding-return-based-parameters,example from the previous section>> and merge `@HandleAuthorizationDenied` with `@Mask`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Target({ ElementType.METHOD, ElementType.TYPE })
 @Retention(RetentionPolicy.RUNTIME)
@@ -3063,31 +1831,16 @@ public String myMethod() {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Target(AnnotationTarget.FUNCTION, AnnotationTarget.CLASS)
-@Retention(AnnotationRetention.RUNTIME)
-@HandleAuthorizationDenied(handlerClass = MaskAnnotationDeniedHandler::class)
-annotation class Mask(val value: String)
-
-@Mask("***")
-fun myMethod(): String {
-    // ...
-}
-----
-======
-
 Now you do not have to remember to add both annotations when you need a mask behavior in your method.
 Make sure to read the <<meta-annotations,Meta Annotations Support>> section for more details on the usage.
 
 
 [[servlet-replace-globalmethodsecurity-with-methodsecurity]]
-=== Replace xref:servlet/authorization/method-security.adoc#jc-enable-global-method-security[global method security] with xref:servlet/authorization/method-security.adoc#jc-enable-method-security[method security]
+== Migrating from `@EnableGlobalMethodSecurity`
 
-javadoc:configuration.method.annotation.infra.security.config.EnableGlobalMethodSecurity[format=annotation] and xref:servlet/appendix/namespace/method-security.adoc#nsa-global-method-security[`<global-method-security>`] are deprecated in favor of javadoc:configuration.method.annotation.infra.security.config.EnableMethodSecurity[`@EnableMethodSecurity`] and xref:servlet/appendix/namespace/method-security.adoc#nsa-method-security[`<method-security>`], respectively.
-The new annotation and XML element activate Infra xref:servlet/authorization/method-security.adoc#jc-enable-method-security[pre-post annotations] by default and use `AuthorizationManager` internally.
+Replace `@EnableGlobalMethodSecurity` with javadoc:infra.security.config.annotation.method.configuration.EnableMethodSecurity[format=annotation].
+For XML configuration, replace xref:servlet/appendix/namespace/method-security.adoc#nsa-global-method-security[`<global-method-security>`] with xref:servlet/appendix/namespace/method-security.adoc#nsa-method-security[`<method-security>`].
+Both forms of configuration <<activate-method-security,enable pre- and post-invocation annotations>> by default and use `AuthorizationManager` internally.
 
 This means that the following two listings are functionally equivalent:
 
@@ -3096,13 +1849,6 @@ This means that the following two listings are functionally equivalent:
 Java::
 +
 [source,java,role="primary"]
-----
-@EnableGlobalMethodSecurity(prePostEnabled = true)
-----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
 ----
 @EnableGlobalMethodSecurity(prePostEnabled = true)
 ----
@@ -3122,13 +1868,6 @@ and:
 Java::
 +
 [source,java,role="primary"]
-----
-@EnableMethodSecurity
-----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
 ----
 @EnableMethodSecurity
 ----
@@ -3154,13 +1893,6 @@ Java::
 @EnableGlobalMethodSecurity(securedEnabled = true)
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@EnableGlobalMethodSecurity(securedEnabled = true)
-----
-
 Xml::
 +
 [source,xml,role="secondary"]
@@ -3176,13 +1908,6 @@ should change to:
 Java::
 +
 [source,java,role="primary"]
-----
-@EnableMethodSecurity(securedEnabled = true, prePostEnabled = false)
-----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
 ----
 @EnableMethodSecurity(securedEnabled = true, prePostEnabled = false)
 ----
@@ -3210,11 +1935,7 @@ Instead, you can create a custom bean with the authorization methods that you ne
 For example, let's say you are wanting a custom evaluation of `@PostAuthorize("hasAuthority('ADMIN')")`.
 You can create a custom `@Bean` like this one:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 class MyAuthorizer {
 	boolean isAdmin(MethodSecurityExpressionOperations root) {
@@ -3225,38 +1946,12 @@ class MyAuthorizer {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-class MyAuthorizer {
-	fun isAdmin(root: MethodSecurityExpressionOperations): boolean {
-		val decision = root.hasAuthority("ADMIN");
-		// custom work ...
-        return decision;
-	}
-}
-----
-======
-
 and then refer to it in the annotation like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @PreAuthorize("@authz.isAdmin(#root)")
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@PreAuthorize("@authz.isAdmin(#root)")
-----
-======
 
 [[subclass-defaultmethodsecurityexpressionhandler]]
 ==== I'd still prefer to subclass `DefaultMethodSecurityExpressionHandler`
@@ -3264,11 +1959,7 @@ Kotlin::
 If you must continue subclassing `DefaultMethodSecurityExpressionHandler`, you can still do so.
 Instead, override the `createEvaluationContext(Supplier<Authentication>, MethodInvocation)` method like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Component
 class MyExpressionHandler extends DefaultMethodSecurityExpressionHandler {
@@ -3283,25 +1974,7 @@ class MyExpressionHandler extends DefaultMethodSecurityExpressionHandler {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Component
-class MyExpressionHandler: DefaultMethodSecurityExpressionHandler {
-    override fun createEvaluationContext(authentication: Supplier<Authentication>,
-        val mi: MethodInvocation): EvaluationContext {
-		val context = super.createEvaluationContext(authentication, mi) as StandardEvaluationContext
-        val delegate = context.getRootObject().getValue() as MethodSecurityExpressionOperations
-        val root = MySecurityExpressionRoot(delegate)
-        context.setRootObject(root)
-        return context
-    }
-}
-----
-======
-
 == Further Reading
 
 Now that you have secured your application's methods, please xref:servlet/authorization/authorize-http-requests.adoc[secure its requests] if you haven't already.
-You can also read further on xref:servlet/test/index.adoc[testing your application] or on integrating INFRA Security with other aspects of you application like xref:servlet/integrations/data.adoc[the data layer] or xref:servlet/integrations/observability.adoc[tracing and metrics].
+You can also learn about xref:servlet/test/index.adoc[testing your application] and xref:servlet/integrations/observability.adoc[tracing and metrics].

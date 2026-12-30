@@ -60,17 +60,6 @@ http
     .logout((logout) -> logout.logoutUrl("/my/logout/uri"))
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-http {
-    logout {
-        logoutUrl = "/my/logout/uri"
-    }
-}
-----
-
 Xml::
 +
 [source,xml,role="secondary"]
@@ -108,20 +97,6 @@ http
     .logout((logout) -> logout.logoutSuccessUrl("/my/success/endpoint"))
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-http {
-    authorizeHttpRequests {
-        authorize("/my/success/endpoint", permitAll)
-    }
-    logout {
-        logoutSuccessUrl = "/my/success/endpoint"
-    }
-}
-----
-
 Xml::
 +
 [source,xml,role="secondary"]
@@ -140,11 +115,7 @@ Specifying it twice can be cumbersome, though.
 If you are using Java configuration, you can instead set the `permitAll` property in the logout DSL like so:
 
 .Permitting Custom Logout Endpoints
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 http
     .authorizeHttpRequests((authorize) -> authorize
@@ -156,21 +127,6 @@ http
     )
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-http
-    authorizeHttpRequests {
-        // ...
-    }
-    logout {
-        logoutSuccessUrl = "/my/success/endpoint"
-        permitAll = true
-    }
-----
-======
-
 which will add all logout URIs to the permit list for you.
 
 [[add-logout-handler]]
@@ -179,28 +135,12 @@ which will add all logout URIs to the permit list for you.
 If you are using Java configuration, you can add clean up actions of your own by calling the `addLogoutHandler` method in the `logout` DSL, like so:
 
 .Custom Logout Handler
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 CookieClearingLogoutHandler cookies = new CookieClearingLogoutHandler("our-custom-cookie");
 http
     .logout((logout) -> logout.addLogoutHandler(cookies))
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-http {
-    logout {
-        addLogoutHandler(CookieClearingLogoutHandler("our-custom-cookie"))
-    }
-}
-----
-======
 
 [NOTE]
 Because javadoc:infra.security.web.authentication.logout.LogoutHandler[] instances are for the purposes of cleanup, they should not throw exceptions.
@@ -226,20 +166,9 @@ http
     .logout((logout) -> logout.deleteCookies("our-custom-cookie"))
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-http {
-    logout {
-        deleteCookies("our-custom-cookie")
-    }
-}
-----
-
 Xml::
 +
-[source,kotlin,role="secondary"]
+[source,xml,role="secondary"]
 ----
 <http>
     <logout delete-cookies="our-custom-cookie"/>
@@ -259,58 +188,24 @@ This is a handy and secure way to ensure that everything, including the session 
 You can add configure INFRA Security to write the `Clear-Site-Data` header on logout like so:
 
 .Using Clear-Site-Data
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 HeaderWriterLogoutHandler clearSiteData = new HeaderWriterLogoutHandler(new ClearSiteDataHeaderWriter(Directive.ALL));
 http
     .logout((logout) -> logout.addLogoutHandler(clearSiteData))
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-val clearSiteData = HeaderWriterLogoutHandler(ClearSiteDataHeaderWriter(Directive.ALL))
-http {
-    logout {
-        addLogoutHandler(clearSiteData)
-    }
-}
-----
-======
-
 You give the `ClearSiteDataHeaderWriter` constructor the list of things that you want to be cleared out.
 
 The above configuration clears out all site data, but you can also configure it to remove just cookies like so:
 
 .Using Clear-Site-Data to Clear Cookies
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 HeaderWriterLogoutHandler clearSiteData = new HeaderWriterLogoutHandler(new ClearSiteDataHeaderWriter(Directive.COOKIES));
 http
     .logout((logout) -> logout.addLogoutHandler(clearSiteData))
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-val clearSiteData = HeaderWriterLogoutHandler(ClearSiteDataHeaderWriter(Directive.COOKIES))
-http {
-    logout {
-        addLogoutHandler(clearSiteData)
-    }
-}
-----
-======
 
 [[customizing-logout-success]]
 == Customizing Logout Success
@@ -330,17 +225,6 @@ Java::
 ----
 http
     .logout((logout) -> logout.logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler()))
-----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-http {
-    logout {
-        logoutSuccessHandler = HttpStatusReturningLogoutSuccessHandler()
-    }
-}
 ----
 
 Xml::
@@ -368,11 +252,7 @@ In fact, it is often simpler to <<add-logout-handler, register a custom `LogoutH
 That said, if you find yourself in a circumstance where a custom logout endpoint is needed, like the following one:
 
 .Custom Logout Endpoint
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @PostMapping("/my/logout")
 public String performLogout() {
@@ -381,27 +261,11 @@ public String performLogout() {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@PostMapping("/my/logout")
-fun performLogout(): String {
-    // .. perform logout
-    return "redirect:/home"
-}
-----
-======
-
 then you will need to have that endpoint invoke INFRA Security's javadoc:infra.security.web.authentication.logout.SecurityContextLogoutHandler[] to ensure a secure and complete logout.
 Something like the following is needed at a minimum:
 
 .Custom Logout Endpoint
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 SecurityContextLogoutHandler logoutHandler = new SecurityContextLogoutHandler();
 
@@ -413,22 +277,7 @@ public String performLogout(Authentication authentication, RequestContext reques
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-val logoutHandler = SecurityContextLogoutHandler()
-
-@PostMapping("/my/logout")
-fun performLogout(val authentication: Authentication, val request: RequestContext, val response: MockResponse): String {
-    // .. perform logout
-    this.logoutHandler.logout(request, response, authentication)
-    return "redirect:/home"
-}
-----
-======
-
-Such will clear out the javadoc:infra.security.context.core.SecurityContextHolderStrategy[] and javadoc:infra.security.web.context.SecurityContextRepository[] as needed.
+This clears the security context from the javadoc:infra.security.core.context.SecurityContextHolderStrategy[] and javadoc:infra.security.web.context.SecurityContextRepository[] as needed.
 
 Also, you'll need to <<permit-logout-endpoints, explicitly permit the endpoint>>.
 
@@ -442,7 +291,7 @@ Once you have logout configured you can test it using xref:servlet/test/mockmvc/
 [[jc-logout-references]]
 == Further Logout-Related References
 
-- xref:servlet/test/mockmvc/logout.adoc#test-logout[Testing Logout]
+- xref:servlet/test/mockmvc/logout.adoc[Testing Logout]
 - xref:servlet/integrations/servlet-api.adoc#servletapi-logout[RequestContext.logout()]
 - xref:servlet/authentication/rememberme.adoc#remember-me-impls[Remember-Me Interfaces and Implementations]
 - xref:servlet/exploits/csrf.adoc#csrf-considerations-logout[Logging Out] in section CSRF Caveats

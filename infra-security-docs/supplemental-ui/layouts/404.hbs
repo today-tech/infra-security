@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    {{> head-prelude}}
+    {{> head-title defaultPageTitle='页面未找到'}}
+    {{> head-icons}}
+    {{!-- The 404 page has no component and does not use code tabs. --}}
+    <link rel="stylesheet" href="{{{uiRootPath}}}/css/site.css">
+  </head>
+  <body class="status-404">
+    {{> header}}
+    <main class="article">
+      <div class="content">
+        <article class="page-404">
+          <h1 class="page">404</h1>
+          <p>找不到该页面。<a href="{{{relativize '/index.html'}}}">返回文档首页</a></p>
+        </article>
+      </div>
+    </main>
+    {{> footer-content}}
+    <script src="{{{uiRootPath}}}/js/vendor/import.js"></script>
+    <script src="{{{uiRootPath}}}/js/site.js"></script>
+  </body>
+</html>

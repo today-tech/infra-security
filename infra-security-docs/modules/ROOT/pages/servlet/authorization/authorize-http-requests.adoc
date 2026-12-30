@@ -24,17 +24,6 @@ http
     )
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-http {
-    authorizeHttpRequests {
-        authorize(anyRequest, authenticated)
-    }
-}
-----
-
 Xml::
 +
 [source,xml,role="secondary"]
@@ -52,7 +41,7 @@ In many cases, your authorization rules will be more sophisticated than that, so
 * I have an app that uses `authorizeRequests` and I want to <<migrate-authorize-requests,migrate it to `authorizeHttpRequests`>>
 * I want to <<request-authorization-architecture,understand how the `AuthorizationFilter` components work>>
 * I want to <<match-requests, match requests>> based on a pattern; specifically <<match-by-regex,regex>>
-* I want to match request, and I map Web MVC to <<mvc-not-default-servlet, something other than the default servlet>>
+* I want to <<match-by-mvc,match requests by servlet path>>
 * I want to <<authorize-requests, authorize requests>>
 * I want to <<match-by-custom, match a request programmatically>>
 * I want to <<authorize-requests, authorize a request programmatically>>
@@ -63,14 +52,14 @@ In many cases, your authorization rules will be more sophisticated than that, so
 == Understanding How Request Authorization Components Work
 
 [NOTE]
-This section builds on xref:servlet/architecture.adoc#servlet-architecture[Servlet Architecture and Implementation] by digging deeper into how xref:servlet/authorization/index.adoc#servlet-authorization[authorization] works at the request level in Servlet-based applications.
+This section builds on xref:servlet/architecture.adoc[Servlet Architecture and Implementation] by digging deeper into how xref:servlet/authorization/index.adoc[authorization] works at the request level in Servlet-based applications.
 
 .Authorize RequestContext
 [.invert-dark]
 image::{figures}/authorizationfilter.png[]
 
 * image:{icondir}/number_1.png[] First, the `AuthorizationFilter` constructs a `Supplier` that retrieves an  xref:servlet/authentication/architecture.adoc#servlet-authentication-authentication[Authentication] from the xref:servlet/authentication/architecture.adoc#servlet-authentication-securitycontextholder[SecurityContextHolder].
-* image:{icondir}/number_2.png[] Second, it passes the `Supplier<Authentication>` and the `RequestContext` to the xref:servlet/architecture.adoc#authz-authorization-manager[`AuthorizationManager`].
+* image:{icondir}/number_2.png[] Second, it passes the `Supplier<Authentication>` and the `ServerHttpExchange` to the xref:servlet/authorization/architecture.adoc#authz-authorization-manager[`AuthorizationManager`].
 The `AuthorizationManager` matches the request to the patterns in `authorizeHttpRequests`, and runs the corresponding rule.
 ** image:{icondir}/number_3.png[] If authorization is denied, xref:servlet/authorization/events.adoc[an `AuthorizationDeniedEvent` is published], and an `AccessDeniedException` is thrown.
 In this case the xref:servlet/architecture.adoc#servlet-exceptiontranslationfilter[`ExceptionTranslationFilter`] handles the `AccessDeniedException`.
@@ -93,11 +82,7 @@ This means that the `REQUEST` dispatch needs authorization, but also ``FORWARD``
 For example, {spring-framework-reference-url}web.html#spring-web[Web MVC] can `FORWARD` the request to a view resolver that renders a Thymeleaf template, like so:
 
 .Sample Forwarding Web MVC Controller
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Controller
 public class MyController {
@@ -108,20 +93,6 @@ public class MyController {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Controller
-class MyController {
-    @GetMapping("/endpoint")
-    fun endpoint(): String {
-        return "endpoint"
-    }
-}
-----
-======
-
 In this case, authorization happens twice; once for authorizing `/endpoint` and once for forwarding to Thymeleaf to render the "endpoint" template.
 
 For that reason, you may want to <<match-by-dispatcher-type, permit all `FORWARD` dispatches>>.
@@ -130,11 +101,7 @@ Another example of this principle is {spring-boot-reference-url}reference/web/se
 If the container catches an exception, say like the following:
 
 .Sample Erroring Web MVC Controller
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Controller
 public class MyController {
@@ -145,20 +112,6 @@ public class MyController {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Controller
-class MyController {
-    @GetMapping("/endpoint")
-    fun endpoint(): String {
-        throw UnsupportedOperationException("unsupported")
-    }
-}
-----
-======
-
 then Boot will dispatch it to the `ERROR` dispatch.
 
 In that case, authorization also happens twice; once for authorizing `/endpoint` and once for dispatching the error.
@@ -167,7 +120,7 @@ For that reason, you may want to <<match-by-dispatcher-type, permit all `ERROR` 
 
 === `Authentication` Lookup is Deferred
 
-Remember that xref:servlet/authorization/architecture.adoc#_the_authorizationmanager[the `AuthorizationManager` API uses a `Supplier<Authentication>`].
+Remember that xref:servlet/authorization/architecture.adoc#authz-authorization-manager[the `AuthorizationManager` API uses a `Supplier<Authentication>`].
 
 This matters with `authorizeHttpRequests` when requests are <<authorize-requests,always permitted or always denied>>.
 In those cases, xref:servlet/authentication/architecture.adoc#servlet-authentication-authentication[the `Authentication`] is not queried, making for a faster request.
@@ -199,23 +152,6 @@ public SecurityFilterChain web(HttpSecurity http) throws Exception {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun web(http: HttpSecurity): SecurityFilterChain {
-    http {
-        authorizeHttpRequests {
-            authorize("/endpoint", hasAuthority("USER"))
-            authorize(anyRequest, authenticated)
-        }
-    }
-
-    return http.build()
-}
-----
-
 Xml::
 +
 [source,xml,role="secondary"]
@@ -238,11 +174,7 @@ INFRA Security supports several patterns and several rules; you can also program
 Once authorized, you can test it using xref:servlet/test/method.adoc#test-method-withmockuser[Security's test support] in the following way:
 
 .Test Endpoint Authorization
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @WithMockUser(authorities="USER")
 @Test
@@ -264,7 +196,6 @@ void anyWhenUnauthenticatedThenUnauthorized() {
         .andExpect(status().isUnauthorized());
 }
 ----
-======
 
 [[match-requests]]
 == Matching Requests
@@ -300,18 +231,6 @@ http
     )
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-http {
-    authorizeHttpRequests {
-        authorize("/resource/**", hasAuthority("USER"))
-        authorize(anyRequest, authenticated)
-    }
-}
-----
-
 Xml::
 +
 [source,xml,role="secondary"]
@@ -341,18 +260,6 @@ http
     )
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-http {
-    authorizeHttpRequests {
-        authorize("/resource/{name}", WebExpressionAuthorizationManager("#name == authentication.name"))
-        authorize(anyRequest, authenticated)
-    }
-}
-----
-
 Xml::
 +
 [source,xml,role="secondary"]
@@ -367,11 +274,7 @@ Xml::
 Once authorized, you can test it using xref:servlet/test/method.adoc#test-method-withmockuser[Security's test support] in the following way:
 
 .Test Directory Authorization
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @WithMockUser(authorities="USER")
 @Test
@@ -393,7 +296,6 @@ void anyWhenUnauthenticatedThenUnauthorized() {
         .andExpect(status().isUnauthorized());
 }
 ----
-======
 
 [NOTE]
 INFRA Security only matches paths.
@@ -419,18 +321,6 @@ http
         .requestMatchers(RegexRequestMatcher.regexMatcher("/resource/[A-Za-z0-9]+")).hasAuthority("USER")
         .anyRequest().denyAll()
     )
-----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-http {
-    authorizeHttpRequests {
-        authorize(RegexRequestMatcher.regexMatcher("/resource/[A-Za-z0-9]+"), hasAuthority("USER"))
-        authorize(anyRequest, denyAll)
-    }
-}
 ----
 
 Xml::
@@ -467,19 +357,6 @@ http
     )
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-http {
-    authorizeHttpRequests {
-        authorize(HttpMethod.GET, hasAuthority("read"))
-        authorize(HttpMethod.POST, hasAuthority("write"))
-        authorize(anyRequest, denyAll)
-    }
-}
-----
-
 Xml::
 +
 [source,xml,role="secondary"]
@@ -500,11 +377,7 @@ Denying the request by default is a healthy security practice since it turns the
 Once authorized, you can test it using xref:servlet/test/method.adoc#test-method-withmockuser[Security's test support] in the following way:
 
 .Test Http Method Authorization
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @WithMockUser(authorities="read")
 @Test
@@ -534,7 +407,6 @@ void postWhenNoWriteAuthorityThenForbidden() {
         .andExpect(status().isForbidden());
 }
 ----
-======
 
 [[match-by-dispatcher-type]]
 === Matching By Dispatcher Type
@@ -548,11 +420,7 @@ And even though xref:servlet/authentication/architecture.adoc#servlet-authentica
 To address that, you can configure INFRA Security Java configuration to allow dispatcher types like `FORWARD` and `ERROR`, like so:
 
 .Match by Dispatcher Type
-[tabs]
-======
-Java::
-+
-[source,java,role="secondary"]
+[source,java]
 ----
 http
     .authorizeHttpRequests((authorize) -> authorize
@@ -561,21 +429,6 @@ http
         .anyRequest().denyAll()
     )
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-http {
-    authorizeHttpRequests {
-        authorize(DispatcherTypeRequestMatcher(DispatcherType.FORWARD), permitAll)
-        authorize(DispatcherTypeRequestMatcher(DispatcherType.ERROR), permitAll)
-        authorize("/endpoint", permitAll)
-        authorize(anyRequest, denyAll)
-    }
-}
-----
-======
 
 [[match-by-mvc]]
 === Matching by Servlet Path
@@ -591,7 +444,7 @@ Java::
 +
 [source,java,role="primary"]
 ----
-import static infra.security.web.servlet.matcher.util.PathPatternRequestMatcher.withDefaults;
+import static infra.security.web.servlet.util.matcher.PathPatternRequestMatcher.withDefaults;
 
 @Bean
 SecurityFilterChain appEndpoints(HttpSecurity http) {
@@ -604,22 +457,6 @@ SecurityFilterChain appEndpoints(HttpSecurity http) {
         );
 
 	return http.build();
-}
-----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun appEndpoints(http: HttpSecurity): SecurityFilterChain {
-    http {
-        authorizeHttpRequests {
-            authorize("/spring-mvc", "/admin/**", hasAuthority("admin"))
-            authorize("/spring-mvc", "/my/controller/**", hasAuthority("controller"))
-            authorize(anyRequest, authenticated)
-        }
-    }
 }
 ----
 
@@ -653,11 +490,7 @@ This feature is not currently supported in XML
 In Java configuration, you can create your own javadoc:infra.security.web.util.matcher.RequestMatcher[] and supply it to the DSL like so:
 
 .Authorize by Dispatcher Type
-[tabs]
-======
-Java::
-+
-[source,java,role="secondary"]
+[source,java]
 ----
 RequestMatcher printview = (request) -> request.getParameter("print") != null;
 http
@@ -667,20 +500,6 @@ http
     )
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-val printview: RequestMatcher = { (request) -> request.getParameter("print") != null }
-http {
-    authorizeHttpRequests {
-        authorize(printview, hasAuthority("print"))
-        authorize(anyRequest, authenticated)
-    }
-}
-----
-======
-
 [TIP]
 Because javadoc:infra.security.web.util.matcher.RequestMatcher[] is a functional interface, you can supply it as a lambda in the DSL.
 However, if you want to extract values from the request, you will need to have a concrete class since that requires overriding a `default` method.
@@ -688,11 +507,7 @@ However, if you want to extract values from the request, you will need to have a
 Once authorized, you can test it using xref:servlet/test/method.adoc#test-method-withmockuser[Security's test support] in the following way:
 
 .Test Custom Authorization
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @WithMockUser(authorities="print")
 @Test
@@ -708,7 +523,6 @@ void printWhenNoPrintAuthorityThenForbidden() {
         .andExpect(status().isForbidden());
 }
 ----
-======
 
 [[authorize-requests]]
 == Authorizing Requests
@@ -730,11 +544,7 @@ As a quick summary, here are the authorization rules built into the DSL:
 Having now learned the patterns, rules, and how they can be paired together, you should be able to understand what is going on in this more complex example:
 
 .Authorize Requests
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 import static jakarta.servlet.DispatcherType.*;
 
@@ -757,7 +567,6 @@ SecurityFilterChain web(HttpSecurity http) throws Exception {
 	return http.build();
 }
 ----
-======
 <1> There are multiple authorization rules specified.
 Each rule is considered in the order they were declared.
 <2> Dispatches `FORWARD` and `ERROR` are permitted to allow {spring-framework-reference-url}web.html#spring-web[Web MVC] to render views and Spring Boot to render errors
@@ -822,11 +631,7 @@ And here is a brief look at the most common fields:
 Having now learned the patterns, rules, and how they can be paired together, you should be able to understand what is going on in this more complex example:
 
 .Authorize Requests Using SpEL
-[tabs]
-======
-Xml::
-+
-[source,java,role="primary"]
+[source,xml]
 ----
 <http>
     <intercept-url pattern="/static/**" access="permitAll"/> <1>
@@ -835,7 +640,6 @@ Xml::
     <intercept-url pattern="/**" access="denyAll"/> <4>
 </http>
 ----
-======
 <1> We specified a URL pattern that any user can access.
 Specifically, any user can access a request if the URL starts with "/static/".
 <2> Any URL that starts with "/admin/" will be restricted to users who have the role "ROLE_ADMIN".
@@ -853,18 +657,13 @@ Additionally, INFRA Security provides a mechanism for discovering path parameter
 For example, you can access a path parameter in your SpEL expression in the following way:
 
 .Authorize Request using SpEL path variable
-[tabs]
-======
-Xml::
-+
-[source,xml,role="primary"]
+[source,xml]
 ----
 <http>
     <intercept-url pattern="/resource/{name}" access="#name == authentication.name"/>
     <intercept-url pattern="/**" access="authenticated"/>
 </http>
 ----
-======
 
 This expression refers to the path variable after `/resource/` and requires that it is equal to `Authentication#getName`.
 
@@ -875,11 +674,7 @@ If you want to configure INFRA Security to use a separate service for authorizat
 First, your `AuthorizationManager` may look something like this:
 
 .Open Policy Agent Authorization Manager
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Component
 public final class OpenPolicyAgentAuthorizationManager implements AuthorizationManager<RequestAuthorizationContext> {
@@ -889,16 +684,11 @@ public final class OpenPolicyAgentAuthorizationManager implements AuthorizationM
     }
 }
 ----
-======
 
 Then, you can wire it into INFRA Security in the following way:
 
 .Any Request Goes to Remote Service
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 SecurityFilterChain web(HttpSecurity http, AuthorizationManager<RequestAuthorizationContext> authz) throws Exception {
@@ -911,7 +701,6 @@ SecurityFilterChain web(HttpSecurity http, AuthorizationManager<RequestAuthoriza
 	return http.build();
 }
 ----
-======
 
 [[favor-permitall]]
 === Favor `permitAll` over `ignoring`
@@ -919,11 +708,7 @@ When you have static resources it can be tempting to configure the filter chain 
 A more secure approach is to permit them using `permitAll` like so:
 
 .Permit Static Resources
-[tabs]
-======
-Java::
-+
-[source,java,role="secondary"]
+[source,java]
 ----
 http
     .authorizeHttpRequests((authorize) -> authorize
@@ -931,19 +716,6 @@ http
         .anyRequest().authenticated()
     )
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-http {
-    authorizeHttpRequests {
-        authorize("/css/**", permitAll)
-        authorize(anyRequest, authenticated)
-    }
-}
-----
-======
 
 It's more secure because even with static resources it's important to write secure headers, which INFRA Security cannot do if the request is ignored.
 
@@ -954,36 +726,22 @@ Because the performance impact is now addressed, INFRA Security recommends using
 [[migrate-authorize-requests]]
 == Migrating from `authorizeRequests`
 
-[NOTE]
-`AuthorizationFilter` supersedes javadoc:infra.security.web.access.intercept.FilterSecurityInterceptor[].
-To remain backward compatible, `FilterSecurityInterceptor` remains the default.
-This section discusses how `AuthorizationFilter` works and how to override the default configuration.
-
-The javadoc:infra.security.web.access.intercept.AuthorizationFilter[] provides xref:servlet/authorization/index.adoc#servlet-authorization[authorization] for ``RequestContext``s.
-It is inserted into the xref:servlet/architecture.adoc#servlet-filterchainproxy[FilterChainProxy] as one of the xref:servlet/architecture.adoc#servlet-security-filters[Security Filters].
-
-You can override the default when you declare a `SecurityFilterChain`.
-Instead of using javadoc:infra.security.config.annotation.web.builders.HttpSecurity#authorizeRequests()[authorizeRequests], use `authorizeHttpRequests`, like so:
+The javadoc:infra.security.web.access.intercept.AuthorizationFilter[] supersedes the legacy `FilterSecurityInterceptor`.
+To migrate, replace `authorizeRequests` with javadoc:infra.security.config.annotation.web.builders.HttpSecurity#authorizeHttpRequests(infra.security.config.Customizer)[`authorizeHttpRequests`] when declaring your `SecurityFilterChain`.
+This adds `AuthorizationFilter` to the xref:servlet/architecture.adoc#servlet-security-filters[security filter chain].
 
 .Use authorizeHttpRequests
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
-SecurityFilterChain web(HttpSecurity http) throws AuthenticationException {
-    http
-        .authorizeHttpRequests((authorize) -> authorize
-            .anyRequest().authenticated();
-        )
-        // ...
+SecurityFilterChain web(HttpSecurity http) throws Exception {
+    http.authorizeHttpRequests((authorize) -> authorize
+        .anyRequest().authenticated()
+    );
 
     return http.build();
 }
 ----
-======
 
 This improves on `authorizeRequests` in a number of ways:
 
@@ -993,8 +751,6 @@ This simplifies reuse and customization.
 Instead of the authentication needing to be looked up for every request, it will only look it up in requests where an authorization decision requires authentication.
 3. Bean-based configuration support.
 
-When `authorizeHttpRequests` is used instead of `authorizeRequests`, then javadoc:infra.security.web.access.intercept.AuthorizationFilter[] is used instead of javadoc:infra.security.web.access.intercept.FilterSecurityInterceptor[].
-
 === Migrating Expressions
 
 Where possible, it is recommended that you use type-safe authorization managers instead of SpEL.
@@ -1002,93 +758,39 @@ For Java configuration, javadoc:infra.security.web.access.expression.WebExpressi
 
 To use `WebExpressionAuthorizationManager`, you can construct one with the expression you are trying to migrate, like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 .requestMatchers("/test/**").access(new WebExpressionAuthorizationManager("hasRole('ADMIN') && hasRole('USER')"))
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-.requestMatchers("/test/**").access(WebExpressionAuthorizationManager("hasRole('ADMIN') && hasRole('USER')"))
-----
-======
-
 To migrate several, you can use `WebExpressionAuthorizationManager#withDefaults`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 WebExpressionAuthorizationManager.Builder authz = WebExpressionAuthorizationManager.withDefaults();
 .requestMatchers("/test/**").access(authz.expression("hasRole('ADMIN') && hasRole('USER')"))
 .requestMatchers("/test/**").access(authz.expression("permitAll"))
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-var authz = WebExpressionAuthorizationManager.withDefaults()
-.requestMatchers("/test/**").access(authz.expression("hasRole('ADMIN') && hasRole('USER')"))
-.requestMatchers("/test/**").access(authz.expression("permitAll"))
-----
-======
-
 If you are referring to a bean in your expression like so: `@webSecurity.check(authentication, request)`, it's recommended that you instead call the bean directly, which will look something like the following:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 .requestMatchers("/test/**").access((authentication, context) ->
     new AuthorizationDecision(webSecurity.check(authentication.get(), context.getRequest())))
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-.requestMatchers("/test/**").access((authentication, context): AuthorizationManager<RequestAuthorizationContext> ->
-    AuthorizationDecision(webSecurity.check(authentication.get(), context.getRequest())))
-----
-======
-
 For complex instructions that include bean references as well as other expressions, it is recommended that you change those to implement `AuthorizationManager` and refer to them by calling `.access(AuthorizationManager)`.
 
 If you are not able to do that, you can publish javadoc:infra.security.web.access.expression.WebExpressionAuthorizationManager$Builder[] as a bean:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 WebExpressionAuthorizationManager.Builder authz() {
 	return WebExpressionAuthorizationManager.withDefaults();
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun authz(): WebExpressionAuthorizationManager.Builder {
-	return WebExpressionAuthorizationManager.withDefaults()
-}
-----
-======
 
 Then, expressions passed to that builder will be able to refer to beans.
 
@@ -1100,11 +802,7 @@ We use `securityMatchers` to determine if xref:servlet/configuration/java.adoc#j
 The same way, we can use `requestMatchers` to determine the authorization rules that we should apply to a given request.
 Look at the following example:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -1125,48 +823,19 @@ public class SecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-@EnableWebSecurity
-open class SecurityConfig {
-
-    @Bean
-    open fun web(http: HttpSecurity): SecurityFilterChain {
-        http {
-            securityMatcher("/api/**")                                           <1>
-            authorizeHttpRequests {
-                authorize("/api/user/**", hasRole("USER"))                       <2>
-                authorize("/api/admin/**", hasRole("ADMIN"))                     <3>
-                authorize(anyRequest, authenticated)                             <4>
-            }
-        }
-        return http.build()
-    }
-
-}
-----
-======
-
 <1> Configure `HttpSecurity` to only be applied to URLs that start with `/api/`
 <2> Allow access to URLs that start with `/api/user/` to users with the `USER` role
 <3> Allow access to URLs that start with `/api/admin/` to users with the `ADMIN` role
 <4> Any other request that doesn't match the rules above, will require authentication
 
-The `securityMatcher(s)` and `requestMatcher(s)` methods will construct ``RequestMatcher``s using a javadoc:infra.security.web.servlet.matcher.util.PathPatternRequestMatcher$Builder[] bean, if available.
+The `securityMatcher(s)` and `requestMatcher(s)` methods will construct ``RequestMatcher``s using a javadoc:infra.security.web.servlet.util.matcher.PathPatternRequestMatcher$Builder[] bean, if available.
 You can read more about the Web MVC integration xref:servlet/integrations/mvc.adoc[here].
 
 If you want to use a specific `RequestMatcher`, just pass an implementation to the `securityMatcher` and/or `requestMatcher` methods:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
-import static infra.security.web.servlet.matcher.util.PathPatternRequestMatcher.withDefaults; <1>
+import static infra.security.web.servlet.util.matcher.PathPatternRequestMatcher.withDefaults; <1>
 import static infra.security.web.util.matcher.RegexRequestMatcher.regexMatcher;
 
 @Configuration
@@ -1197,35 +866,6 @@ public class MyCustomRequestMatcher implements RequestMatcher {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.security.web.servlet.matcher.util.PathPatternRequestMatcher.withDefaults <1>
-import infra.security.web.util.matcher.RegexRequestMatcher.regexMatcher
-
-@Configuration
-@EnableWebSecurity
-open class SecurityConfig {
-
-    @Bean
-    open fun web(http: HttpSecurity): SecurityFilterChain {
-        http {
-            securityMatcher(antMatcher("/api/**"))                               <2>
-            authorizeHttpRequests {
-                authorize(withDefaults().matcher("/api/user/**"), hasRole("USER"))           <3>
-                authorize(regexMatcher("/api/admin/**"), hasRole("ADMIN"))       <4>
-                authorize(MyCustomRequestMatcher(), hasRole("SUPERVISOR"))       <5>
-                authorize(anyRequest, authenticated)
-            }
-        }
-        return http.build()
-    }
-
-}
-----
-======
-
 <1> Import the static factory methods from `PathPatternRequestMatcher` and `RegexRequestMatcher` to create `RequestMatcher` instances.
 <2> Configure `HttpSecurity` to only be applied to URLs that start with `/api/`, using `PathPatternRequestMatcher`
 <3> Allow access to URLs that start with `/api/user/` to users with the `USER` role, using `PathPatternRequestMatcher`
@@ -1235,4 +875,4 @@ open class SecurityConfig {
 == Further Reading
 
 Now that you have secured your application's requests, consider xref:servlet/authorization/method-security.adoc[securing its methods].
-You can also read further on xref:servlet/test/index.adoc[testing your application] or on integrating INFRA Security with other aspects of your application like xref:servlet/integrations/data.adoc[the data layer] or xref:servlet/integrations/observability.adoc[tracing and metrics].
+You can also learn about xref:servlet/test/index.adoc[testing your application] and xref:servlet/integrations/observability.adoc[tracing and metrics].

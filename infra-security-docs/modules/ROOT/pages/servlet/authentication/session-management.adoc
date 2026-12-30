@@ -41,12 +41,12 @@ It will then invoke the configured `SessionAuthenticationStrategy`.
 
 If the user is not currently authenticated, the filter will check whether an invalid session ID has been requested (because of a timeout, for example) and will invoke the configured `InvalidSessionStrategy`, if one is set.
 The most common behaviour is just to redirect to a fixed URL and this is encapsulated in the standard implementation `SimpleRedirectInvalidSessionStrategy`.
-The latter is also used when configuring an invalid session URL through the namespace, <<session-mgmt,as described earlier>>.
+The XML namespace uses the same strategy when you configure xref:servlet/appendix/namespace/http.adoc#nsa-session-management-invalid-session-url[`invalid-session-url`].
 
 [[moving-away-from-sessionmanagementfilter]]
 ==== Moving Away From `SessionManagementFilter`
 
-In INFRA Security 5, the default configuration relies on `SessionManagementFilter` to detect if a user just authenticated and invoke the javadoc:infra.security.web.session.authentication.SessionAuthenticationStrategy[SessionAuthenticationStrategy].
+In INFRA Security 5, the default configuration relies on `SessionManagementFilter` to detect if a user just authenticated and invoke the javadoc:infra.security.web.authentication.session.SessionAuthenticationStrategy[SessionAuthenticationStrategy].
 The problem with this is that it means that in a typical setup, the `Session` must be read for every request.
 
 In INFRA Security 6, the default is that authentication mechanisms themselves must invoke the `SessionAuthenticationStrategy`.
@@ -102,23 +102,6 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-    val repo = MyCustomSecurityContextRepository()
-    http {
-        // ...
-        securityContext {
-            securityContextRepository = repo
-        }
-    }
-    return http.build()
-}
-----
-
 XML::
 +
 [source,xml,role="secondary"]
@@ -145,11 +128,7 @@ In some cases, for example, you might be authenticating a user manually instead 
 You can use a custom filters or a {spring-framework-reference-url}/web.html#mvc-controller[Web MVC controller] endpoint to do that.
 If you want to save the authentication between requests, in the `Session`, for example, you have to do so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 private SecurityContextRepository securityContextRepository =
         new HttpSessionSecurityContextRepository(); <1>
@@ -173,7 +152,6 @@ class LoginRequest {
     // getters and setters
 }
 ----
-======
 
 <1> Add the `SecurityContextRepository` to the controller
 <2> Inject the `RequestContext` and `MockResponse` to be able to save the `SecurityContext`
@@ -216,22 +194,6 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-    http {
-        // ...
-        sessionManagement {
-            sessionCreationPolicy = SessionCreationPolicy.STATELESS
-        }
-    }
-    return http.build()
-}
-----
-
 XML::
 +
 [source,xml,role="secondary"]
@@ -259,11 +221,7 @@ If, for some reason, you are using a stateless authentication mechanism, but you
 For the xref:servlet/authentication/passwords/basic.adoc[HTTP Basic], you can add xref:servlet/configuration/java.adoc#post-processing-configured-objects[a `ObjectPostProcessor`] that changes the `SecurityContextRepository` used by the `BasicAuthenticationFilter`:
 
 .Store HTTP Basic authentication in the `Session`
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 SecurityFilterChain web(HttpSecurity http) throws Exception {
@@ -282,7 +240,6 @@ SecurityFilterChain web(HttpSecurity http) throws Exception {
     return http.build();
 }
 ----
-======
 
 The above also applies to others authentication mechanisms, like xref:servlet/oauth2/resource-server/index.adoc[Bearer Token Authentication].
 
@@ -323,16 +280,6 @@ public HttpSessionEventPublisher httpSessionEventPublisher() {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-open fun httpSessionEventPublisher(): HttpSessionEventPublisher {
-    return HttpSessionEventPublisher()
-}
-----
-
 web.xml::
 +
 [source,xml,role="secondary"]
@@ -360,23 +307,6 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
             .maximumSessions(1)
         );
     return http.build();
-}
-----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-    http {
-        sessionManagement {
-            sessionConcurrency {
-                maximumSessions = 1
-            }
-        }
-    }
-    return http.build()
 }
 ----
 
@@ -416,26 +346,6 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-    val isAdmin: AuthorizationManager<*> = AuthorityAuthorizationManager.hasRole("ADMIN")
-    http {
-        sessionManagement {
-            sessionConcurrency {
-                maximumSessions {
-                    authentication -> if (isAdmin.authorize({ authentication }, null)!!.isGranted) -1 else 1
-                }
-            }
-        }
-    }
-    return http.build()
-}
-----
-
 XML::
 +
 [source,xml,role="secondary"]
@@ -453,11 +363,7 @@ XML::
 
 Using Spring Boot, you can test the above configurations in the following way:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
@@ -486,7 +392,6 @@ public class MaximumSessionsTests {
 
 }
 ----
-======
 
 You can try it using the {gh-samples-url}/servlet/spring-boot/java/session-management/maximum-sessions[Maximum Sessions sample].
 
@@ -506,24 +411,6 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
             .maxSessionsPreventsLogin(true)
         );
     return http.build();
-}
-----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-    http {
-        sessionManagement {
-            sessionConcurrency {
-                maximumSessions = 1
-                maxSessionsPreventsLogin = true
-            }
-        }
-    }
-    return http.build()
 }
 ----
 
@@ -547,11 +434,7 @@ If instead you want to use an error page, you can add the attribute `session-aut
 
 Using Spring Boot, you can test the above configuration the following way:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
@@ -581,7 +464,6 @@ public class MaximumSessionsPreventLoginTests {
 
 }
 ----
-======
 
 If you are using a customized authentication filter for form-based login, then you have to configure concurrent session control support explicitly.
 You can try it using the {gh-samples-url}/servlet/spring-boot/java/session-management/maximum-sessions-prevent-login[Maximum Sessions Prevent Login sample].
@@ -613,21 +495,6 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
             .invalidSessionUrl("/invalidSession")
         );
     return http.build();
-}
-----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-    http {
-        sessionManagement {
-            invalidSessionUrl = "/invalidSession"
-        }
-    }
-    return http.build()
 }
 ----
 
@@ -667,21 +534,6 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-    http {
-        sessionManagement {
-            invalidSessionStrategy = MyCustomInvalidSessionStrategy()
-        }
-    }
-    return http.build()
-}
-----
-
 XML::
 +
 [source,xml,role="secondary"]
@@ -712,21 +564,6 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
             .addLogoutHandler(new HeaderWriterLogoutHandler(new ClearSiteDataHeaderWriter(COOKIES)))
         );
     return http.build();
-}
-----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-    http {
-        logout {
-            addLogoutHandler(HeaderWriterLogoutHandler(ClearSiteDataHeaderWriter(COOKIES)))
-        }
-    }
-    return http.build()
 }
 ----
 
@@ -768,21 +605,6 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
             .deleteCookies("JSESSIONID")
         );
     return http.build();
-}
-----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-    http {
-        logout {
-            deleteCookies("JSESSIONID")
-        }
-    }
-    return http.build()
 }
 ----
 
@@ -856,23 +678,6 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-    http {
-        sessionManagement {
-            sessionFixation {
-                newSession()
-            }
-        }
-    }
-    return http.build()
-}
-----
-
 XML::
 +
 [source,xml,role="secondary"]
@@ -895,11 +700,7 @@ You can also set the session fixation protection to `none` to disable it, but th
 
 Consider the following block of code:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(
         loginRequest.getUsername(), loginRequest.getPassword());
@@ -909,7 +710,6 @@ SecurityContext context = SecurityContextHolder.createEmptyContext(); <1>
 context.setAuthentication(authentication); <2>
 SecurityContextHolder.setContext(context); <3>
 ----
-======
 
 1. Creates an empty `SecurityContext` instance by accessing the `SecurityContextHolder` statically.
 2. Sets the `Authentication` object in the `SecurityContext` instance.
@@ -924,11 +724,7 @@ By default, they will still look up the strategy from `SecurityContextHolder`.
 These changes are largely internal, but they present the opportunity for applications to autowire the `SecurityContextHolderStrategy` instead of accessing the `SecurityContext` statically.
 To do so, you should change the code to the following:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 public class SomeClass {
 
@@ -946,7 +742,6 @@ public class SomeClass {
 
 }
 ----
-======
 
 1. Creates an empty `SecurityContext` instance using the configured `SecurityContextHolderStrategy`.
 2. Sets the `Authentication` object in the `SecurityContext` instance.
@@ -972,21 +767,6 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
             .sessionCreationPolicy(SessionCreationPolicy.ALWAYS)
         );
     return http.build();
-}
-----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-    http {
-        sessionManagement {
-            sessionCreationPolicy = SessionCreationPolicy.ALWAYS
-        }
-    }
-    return http.build()
 }
 ----
 

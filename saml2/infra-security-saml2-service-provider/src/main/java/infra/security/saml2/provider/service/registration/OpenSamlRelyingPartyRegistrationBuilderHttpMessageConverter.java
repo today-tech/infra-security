@@ -36,7 +36,7 @@ import infra.security.saml2.core.OpenSamlInitializationService;
  *
  * The primary use case for this is constructing a {@link RelyingPartyRegistration} for
  * inclusion in a {@link RelyingPartyRegistrationRepository}. To do so, you can include an
- * instance of this converter in a {@link infra.web.client.RestOperations}
+ * instance of this converter in a {@link infra.restclient.RestOperations}
  * like so:
  *
  * <pre>

@@ -17,11 +17,7 @@ When an `ObservationRegistry` bean is present, INFRA Security creates traces for
 
 For example, consider a simple Boot application:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @SpringBootApplication
 public class MyApplication {
@@ -46,36 +42,6 @@ public class MyApplication {
 	}
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@SpringBootApplication
-class MyApplication {
-	@Bean
-	fun userDetailsService(): UserDetailsService {
-		InMemoryUserDetailsManager(
-				User.withDefaultPasswordEncoder()
-						.username("user")
-						.password("password")
-						.authorities("app")
-						.build()
-		);
-	}
-
-	@Bean
-	fun addTextHandler(): ObservationRegistryCustomizer<ObservationRegistry> {
-		return registry: ObservationRegistry -> registry.observationConfig()
-				.observationHandler(ObservationTextPublisher());
-	}
-
-	fun main(args: Array<String>) {
-		runApplication<MyApplication>(*args)
-	}
-}
-----
-======
 
 And a corresponding request:
 
@@ -144,39 +110,9 @@ public class MyApplication {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@SpringBootApplication
-class MyApplication {
-	@Bean
-	fun userDetailsService(): UserDetailsService {
-		InMemoryUserDetailsManager(
-				User.withDefaultPasswordEncoder()
-						.username("user")
-						.password("password")
-						.authorities("app")
-						.build()
-		);
-	}
-
-	@Bean
-	fun observationRegistry(): ObservationRegistry {
-		ObservationRegistry registry = ObservationRegistry.create()
-		registry.observationConfig().observationHandler(ObservationTextPublisher())
-		return registry
-	}
-
-	fun main(args: Array<String>) {
-		runApplication<MyApplication>(*args)
-	}
-}
-----
-
 Xml::
 +
-[source,kotlin,role="secondary"]
+[source,xml,role="secondary"]
 ----
 <sec:http auto-config="true" observation-registry-ref="ref">
 	<sec:intercept-url pattern="/**" access="authenticated"/>
@@ -194,28 +130,13 @@ However, this may turn off observations for more than just INFRA Security.
 
 Instead, you can publish a `SecurityObservationSettings` like the following:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 SecurityObservationSettings noInfraSecurityObservations() {
 	return SecurityObservationSettings.noObservations();
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun noInfraSecurityObservations(): SecurityObservationSettings {
-	return SecurityObservationSettings.noObservations()
-}
-----
-======
 
 and then INFRA Security will not wrap any filter chains, authentications, or authorizations in their `ObservationXXX` counterparts.
 
@@ -227,11 +148,7 @@ You can also disable security for only a subset of Security's observations.
 For example, the `SecurityObservationSettings` bean excludes the filter chain observations by default.
 So, you can also do:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 SecurityObservationSettings defaultInfraSecurityObservations() {
@@ -239,24 +156,9 @@ SecurityObservationSettings defaultInfraSecurityObservations() {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun defaultInfraSecurityObservations(): SecurityObservationSettings {
-	return SecurityObservationSettings.withDefaults().build()
-}
-----
-======
-
 Or you can turn on and off observations individually, based on the defaults:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 SecurityObservationSettings allInfraSecurityObservations() {
@@ -264,18 +166,6 @@ SecurityObservationSettings allInfraSecurityObservations() {
             .shouldObserveFilterChains(true).build();
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun allInfraSecurityObservations(): SecurityObservationSettings {
-    return SecurityObservationSettings.builder()
-            .shouldObserveFilterChains(true).build()
-}
-----
-======
 
 [NOTE]
 =====

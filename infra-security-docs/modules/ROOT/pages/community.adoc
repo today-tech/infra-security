@@ -11,7 +11,7 @@ If you need help with INFRA Security, we are here to help.
 The following are some of the best ways to get help:
 
 * Read through this documentation.
-* Try one of our many xref:samples.adoc#samples[sample applications].
+* Try one of our many xref:samples.adoc[sample applications].
 * Report bugs and enhancement requests at https://github.com/today-tech/infra-security/issues.
 
 [[community-becoming-involved]]

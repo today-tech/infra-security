@@ -72,7 +72,7 @@ To get started, you need the minimum required components defined as a `@Bean`. W
 
 [[oauth2AuthorizationServer-application-yml]]
 .application.yml
-[source,yaml]
+[configprops,yaml]
 ----
 server:
   port: 9000
@@ -276,7 +276,7 @@ public class SecurityConfig {
 This is a minimal configuration for getting started quickly. To understand what each component is used for, see the following descriptions:
 
 <1> A INFRA Security filter chain for the xref:servlet/oauth2/authorization-server/protocol-endpoints.adoc[Protocol Endpoints].
-<2> A INFRA Security filter chain for xref:servlet/authentication/index.adoc#servlet-authentication[authentication].
+<2> A INFRA Security filter chain for xref:servlet/authentication/index.adoc[authentication].
 <3> An instance of javadoc:infra.security.core.userdetails.UserDetailsService[] for retrieving users to authenticate.
 <4> An instance of xref:servlet/oauth2/authorization-server/core-model-components.adoc#oauth2AuthorizationServer-registered-client-repository[`RegisteredClientRepository`] for managing clients.
 <5> An instance of `com.nimbusds.jose.jwk.source.JWKSource` for signing access tokens.

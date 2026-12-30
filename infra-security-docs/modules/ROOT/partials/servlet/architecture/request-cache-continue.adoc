@@ -18,23 +18,6 @@ DefaultSecurityFilterChain infraSecurity(HttpSecurity http) throws Exception {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-open fun infraSecurity(http: HttpSecurity): SecurityFilterChain {
-    val httpRequestCache = HttpSessionRequestCache()
-    httpRequestCache.setMatchingRequestParameterName("continue")
-    http {
-        requestCache {
-            requestCache = httpRequestCache
-        }
-    }
-    return http.build()
-}
-----
-
 XML::
 +
 [source,xml,role="secondary"]

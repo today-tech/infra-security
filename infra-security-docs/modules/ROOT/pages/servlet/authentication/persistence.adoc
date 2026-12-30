@@ -143,25 +143,6 @@ public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
-	http {
-		// ...
-		securityContext {
-			securityContextRepository = DelegatingSecurityContextRepository(
-				RequestAttributeSecurityContextRepository(),
-				HttpSessionSecurityContextRepository()
-			)
-		}
-	}
-	return http.build()
-}
-----
-
 XML::
 +
 [source,xml,role="secondary"]
@@ -186,43 +167,37 @@ XML::
 In INFRA Security 6, the example shown above is the default configuration.
 ====
 
-[[SecurityContextHolderFilter]]
-== SecurityContextHolderFilter
+[[securitycontextpersistencefilter]]
+== SecurityContextPersistenceFilter (Legacy)
 
-The javadoc:infra.security.web.context.SecurityContextHolderFilter[] is responsible for persisting the `SecurityContext` between requests using the xref::servlet/authentication/persistence.adoc#securitycontextrepository[`SecurityContextRepository`].
+In earlier versions, `SecurityContextPersistenceFilter` automatically saved changes to the `SecurityContext` between requests using the <<securitycontextrepository,`SecurityContextRepository`>>.
 
 [.invert-dark]
-image::{figures}/SecurityContextHolderFilter.png[]
+image::{figures}/securitycontextpersistencefilter.png[SecurityContextPersistenceFilter loads the context before the request and saves changes before the response is committed]
 
-image:{icondir}/number_1.png[] Before running the rest of the application, `SecurityContextHolderFilter` loads the `SecurityContext` from the `SecurityContextRepository` and sets it on the `SecurityContextHolder`.
+image:{icondir}/number_1.png[] `SecurityContextPersistenceFilter` loaded the `SecurityContext` from the repository and set it on the `SecurityContextHolder`.
 
-image:{icondir}/number_2.png[] Next, the application is run.
+image:{icondir}/number_2.png[] The application processed the request.
 
-image:{icondir}/number_3.png[] Finally, if the `SecurityContext` has changed, we save the `SecurityContext` using the `SecurityContextRepository`.
-This means that when using SecurityContextPersistenceFilter, just setting the `SecurityContextHolder` will ensure that the `SecurityContext` is persisted using `SecurityContextRepository`.
+image:{icondir}/number_3.png[] If the `SecurityContext` had changed, the filter saved it to the repository.
 
-In some cases a response is committed and written to the client before the SecurityContextPersistenceFilter method completes.
-For example, if a redirect is sent to the client the response is immediately written back to the client.
-This means that establishing an `Session` would not be possible in step 3 because the session id could not be included in the already written response.
-Another situation that can happen is that if a client authenticates successfully, the response is committed before SecurityContextPersistenceFilter completes, and the client makes a second request before the SecurityContextPersistenceFilter completes. the wrong authentication could be present in the second request.
-
-
-To avoid these problems, the SecurityContextPersistenceFilter wraps both the `RequestContext` and the `MockResponse` to detect if the `SecurityContext` has changed and if so save the `SecurityContext` just before the response is committed.
+A redirect can commit the response before the filter chain returns.
+At that point, it is too late to send a new session ID to the client, and a second request may arrive before the context has been saved.
+To handle this case, `SecurityContextPersistenceFilter` wrapped the request and response to save changes just before the response was committed.
 
 [[securitycontextholderfilter]]
 == SecurityContextHolderFilter
 
-The javadoc:infra.security.web.context.SecurityContextHolderFilter[] is responsible for loading the `SecurityContext` between requests using the xref::servlet/authentication/persistence.adoc#securitycontextrepository[`SecurityContextRepository`].
+The javadoc:infra.security.web.context.SecurityContextHolderFilter[] loads the `SecurityContext` from the <<securitycontextrepository,`SecurityContextRepository`>> on demand.
 
 [.invert-dark]
-image::{figures}/securitycontextholderfilter.png[]
+image::{figures}/securitycontextholderfilter.png[SecurityContextHolderFilter makes the context available during request processing]
 
-image:{icondir}/number_1.png[] Before running the rest of the application, `SecurityContextHolderFilter` loads the `SecurityContext` from the `SecurityContextRepository` and sets it on the `SecurityContextHolder`.
+image:{icondir}/number_1.png[] `SecurityContextHolderFilter` sets a deferred context from the repository on the `SecurityContextHolder`.
 
-image:{icondir}/number_2.png[] Next, the application is run.
+image:{icondir}/number_2.png[] The application processes the request. The filter clears the holder when the filter chain returns.
 
-Unlike, xref:servlet/authentication/persistence.adoc#securitycontextholderfilter[SecurityContextPersistenceFilter], `SecurityContextHolderFilter` only loads the `SecurityContext` it does not save the `SecurityContext`.
-This means that when using `SecurityContextHolderFilter`, it is required that the `SecurityContext` is explicitly saved.
+To persist authentication across requests, explicitly save the `SecurityContext` to the repository before committing the response.
 
 
 include::partial$servlet/architecture/security-context-explicit.adoc[]

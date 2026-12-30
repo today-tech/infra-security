@@ -15,21 +15,6 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-open fun infraSecurity(http: HttpSecurity): SecurityFilterChain {
-    http {
-        securityContext {
-            requireExplicitSave = true
-        }
-    }
-    return http.build()
-}
-----
-
 XML::
 +
 [source,xml,role="secondary"]
@@ -46,41 +31,16 @@ Upon using the configuration, it is important that any code that sets the `Secur
 For example, the following code:
 
 .Setting `SecurityContextHolder` with `SecurityContextHolderFilter`
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 SecurityContextHolder.setContext(securityContext);
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-SecurityContextHolder.setContext(securityContext)
-----
-======
 
 should be replaced with
 
 .Setting `SecurityContextHolder` with `SecurityContextHolderFilter`
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 SecurityContextHolder.setContext(securityContext);
 securityContextRepository.saveContext(securityContext, httpServletRequest, MockResponse);
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-SecurityContextHolder.setContext(securityContext)
-securityContextRepository.saveContext(securityContext, httpServletRequest, MockResponse)
-----
-======

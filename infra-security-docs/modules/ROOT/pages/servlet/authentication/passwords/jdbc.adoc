@@ -1,9 +1,9 @@
 [[servlet-authentication-jdbc]]
 = JDBC Authentication
 
-INFRA Security's `JdbcDaoImpl` implements xref:servlet/authentication/passwords/user-details-service.adoc#servlet-authentication-userdetailsservice[`UserDetailsService`] to provide support for username-and-password-based authentication that is retrieved by using JDBC.
+INFRA Security's `JdbcDaoImpl` implements xref:servlet/authentication/passwords/user-details-service.adoc[`UserDetailsService`] to provide support for username-and-password-based authentication that is retrieved by using JDBC.
 `JdbcUserDetailsManager` extends `JdbcDaoImpl` to provide management of `UserDetails` through the `UserDetailsManager` interface.
-`UserDetails`-based authentication is used by INFRA Security when it is configured to xref:servlet/authentication/passwords/index.adoc#servlet-authentication-unpwd-input[accept a username/password] for authentication.
+`UserDetails`-based authentication is used by INFRA Security when it is configured to xref:servlet/authentication/passwords/input.adoc[accept a username/password] for authentication.
 
 In the following sections, we discuss:
 
@@ -122,19 +122,6 @@ XML::
 	<jdbc:script location="classpath:infra/security/core/userdetails/jdbc/users.ddl"/>
 </jdbc:embedded-database>
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun dataSource(): DataSource {
-    return EmbeddedDatabaseBuilder()
-        .setType(H2)
-        .addScript(JdbcDaoImpl.DEFAULT_USER_SCHEMA_DDL_LOCATION)
-        .build()
-}
-----
 ======
 
 In a production environment, you want to ensure that you set up a connection to an external database.
@@ -143,7 +130,7 @@ In a production environment, you want to ensure that you set up a connection to 
 == JdbcUserDetailsManager Bean
 
 In this sample, we use xref:features/authentication/password-storage.adoc#authentication-password-storage-boot-cli[Spring Boot CLI] to encode a password value of `password` and get the encoded password of `+{bcrypt}$2a$10$GRLdNijSQMUvl/au9ofL.eDwmoohzzS7.rmNSJZ.0FxO/BTk76klW+`.
-See the xref:features/authentication/password-storage.adoc#authentication-password-storage[PasswordEncoder] section for more details about how to store passwords.
+See the xref:features/authentication/password-storage.adoc[PasswordEncoder] section for more details about how to store passwords.
 
 .JdbcUserDetailsManager
 
@@ -184,28 +171,5 @@ XML::
 		password="{bcrypt}$2a$10$GRLdNijSQMUvl/au9ofL.eDwmoohzzS7.rmNSJZ.0FxO/BTk76klW"
 		authorities="ROLE_USER,ROLE_ADMIN" />
 </jdbc-user-service>
-----
-
-Kotlin::
-+
-[source,kotlin,role="secondary",attrs="-attributes"]
-----
-@Bean
-fun users(dataSource: DataSource): UserDetailsManager {
-    val user = User.builder()
-            .username("user")
-            .password("{bcrypt}$2a$10\$GRLdNijSQMUvl/au9ofL.eDwmoohzzS7.rmNSJZ.0FxO/BTk76klW")
-            .roles("USER")
-            .build();
-    val admin = User.builder()
-            .username("admin")
-            .password("{bcrypt}$2a$10\$GRLdNijSQMUvl/au9ofL.eDwmoohzzS7.rmNSJZ.0FxO/BTk76klW")
-            .roles("USER", "ADMIN")
-            .build();
-    val users = JdbcUserDetailsManager(dataSource)
-    users.createUser(user)
-    users.createUser(admin)
-    return users
-}
 ----
 ======

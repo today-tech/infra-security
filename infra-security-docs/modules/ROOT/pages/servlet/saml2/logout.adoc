@@ -58,7 +58,7 @@ Consider the following use cases:
 * Get a picture of <<architecture, the overall architecture>>
 * Allow users to <<separating-local-saml2-logout, logout out of the app only>>
 * Customize <<_configuring_logout_endpoints, logout endpoints>>
-* Storing `<saml2:LogoutRequests>` somewhere <<_customizing_storage, other than the session>>
+* Storing `<saml2:LogoutRequest>` messages <<saml2-logout-request-storage, outside the session>>
 
 === Startup Expectations
 
@@ -95,11 +95,7 @@ When this happens, your application will do the following:
 
 Instead of Boot properties, you can also achieve the same outcome by publishing the beans directly like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 public class SecurityConfig {
@@ -131,46 +127,6 @@ public class SecurityConfig {
     }
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-class SecurityConfig(@Value("${private.key}") val key: RSAPrivateKey,
-        @Value("${public.certificate}") val certificate: X509Certificate) {
-
-    @Bean
-    fun registrations(): RelyingPartyRegistrationRepository {
-        val credential = Saml2X509Credential.signing(key, certificate)
-        val registration = RelyingPartyRegistrations
-                .fromMetadataLocation("https://ap.example.org/metadata") <1>
-                .registrationId("metadata")
-                .singleLogoutServiceLocation("{baseUrl}/logout/saml2/slo") <2>
-                .signingX509Credentials({ signing: List<Saml2X509Credential> -> signing.add(credential) }) <3>
-                .build()
-        return InMemoryRelyingPartyRegistrationRepository(registration)
-    }
-
-    @Bean
-    fun web(http: HttpSecurity): SecurityFilterChain {
-        http {
-            authorizeHttpRequests {
-                anyRequest = authenticated
-            }
-            saml2Login {
-
-            }
-            saml2Logout { <4>
-
-            }
-        }
-
-        return http.build()
-    }
-}
-----
-======
 <1> - The metadata URI of the IDP, which will indicate to your application its support of SLO
 <2> - The SLO endpoint in your application
 <3> - The signing credentials to sign ``<saml2:LogoutRequest>``s and ``<saml2:LogoutResponse>``s, which you can also add to xref:servlet/saml2/login/overview.adoc#servlet-saml2login-rpr-duplicated[multiple relying parties]
@@ -188,29 +144,29 @@ Next, let's see the architectural components that INFRA Security uses to support
 
 For RP-initiated logout:
 
-image:{icondir}/number_1.png[] INFRA Security executes its xref:servlet/authentication/logout.adoc#logout-architecture[logout flow], calling its ``LogoutHandler``s to invalidate the session and perform other cleanup.
-It then invokes the javadoc:logout.authentication.web.service.provider.infra.security.saml2.Saml2RelyingPartyInitiatedLogoutSuccessHandler[].
+image:{icondir}/number_1.png[] INFRA Security executes its xref:servlet/authentication/logout.adoc#logout-java-configuration[logout flow], calling its ``LogoutHandler``s to invalidate the session and perform other cleanup.
+It then invokes the javadoc:infra.security.saml2.provider.service.web.authentication.logout.Saml2RelyingPartyInitiatedLogoutSuccessHandler[].
 
 image:{icondir}/number_2.png[] The logout success handler uses an instance of
-javadoc:logout.authentication.web.service.provider.infra.security.saml2.Saml2LogoutRequestResolver[] to create, sign, and serialize a `<saml2:LogoutRequest>`.
+javadoc:infra.security.saml2.provider.service.web.authentication.logout.Saml2LogoutRequestResolver[] to create, sign, and serialize a `<saml2:LogoutRequest>`.
 It uses the keys and configuration from the xref:servlet/saml2/login/overview.adoc#servlet-saml2login-relyingpartyregistration[`RelyingPartyRegistration`] that is associated with the current `Saml2AuthenticatedPrincipal`.
 Then, it redirect-POSTs the `<saml2:LogoutRequest>` to the asserting party SLO endpoint
 
 The browser hands control over to the asserting party.
 If the asserting party redirects back (which it may not), then the application proceeds to step image:{icondir}/number_3.png[].
 
-image:{icondir}/number_3.png[] The javadoc:logout.authentication.web.service.provider.infra.security.saml2.Saml2LogoutResponseFilter[] deserializes, verifies, and processes the `<saml2:LogoutResponse>` with its javadoc:logout.infra.security.saml2.provider.service.authentication.Saml2LogoutResponseValidator[].
+image:{icondir}/number_3.png[] The javadoc:infra.security.saml2.provider.service.web.authentication.logout.Saml2LogoutResponseFilter[] deserializes, verifies, and processes the `<saml2:LogoutResponse>` with its javadoc:infra.security.saml2.provider.service.authentication.logout.Saml2LogoutResponseValidator[].
 
 image:{icondir}/number_4.png[] If valid, then it completes the local logout flow by redirecting to `/login?logout`, or whatever has been configured.
 If invalid, then it responds with a 400.
 
 For AP-initiated logout:
 
-image:{icondir}/number_1.png[] The javadoc:logout.authentication.web.service.provider.infra.security.saml2.Saml2LogoutRequestFilter[] deserializes, verifies, and processes the `<saml2:LogoutRequest>` with its javadoc:logout.infra.security.saml2.provider.service.authentication.Saml2LogoutRequestValidator[].
+image:{icondir}/number_1.png[] The javadoc:infra.security.saml2.provider.service.web.authentication.logout.Saml2LogoutRequestFilter[] deserializes, verifies, and processes the `<saml2:LogoutRequest>` with its javadoc:infra.security.saml2.provider.service.authentication.logout.Saml2LogoutRequestValidator[].
 
 image:{icondir}/number_2.png[] If valid, then the filter calls the configured ``LogoutHandler``s, invalidating the session and performing other cleanup.
 
-image:{icondir}/number_3.png[] It uses a javadoc:logout.authentication.web.service.provider.infra.security.saml2.Saml2LogoutResponseResolver[] to create, sign and serialize a `<saml2:LogoutResponse>`.
+image:{icondir}/number_3.png[] It uses a javadoc:infra.security.saml2.provider.service.web.authentication.logout.Saml2LogoutResponseResolver[] to create, sign and serialize a `<saml2:LogoutResponse>`.
 It uses the keys and configuration from the xref:servlet/saml2/login/overview.adoc#servlet-saml2login-relyingpartyregistration[`RelyingPartyRegistration`] derived from the endpoint or from the contents of the `<saml2:LogoutRequest>`.
 Then, it redirect-POSTs the `<saml2:LogoutResponse>` to the asserting party SLO endpoint.
 
@@ -240,11 +196,7 @@ This URL is customizable in the DSL.
 For example, if you are migrating your existing relying party over to INFRA Security, your asserting party may already be pointing to `GET /SLOService.saml2`.
 To reduce changes in configuration for the asserting party, you can configure the filter in the DSL like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 http
     .saml2Logout((saml2) -> saml2
@@ -253,48 +205,15 @@ http
     );
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-http {
-    saml2Logout {
-        logoutRequest {
-            logoutUrl = "/SLOService.saml2"
-        }
-        logoutResponse {
-            logoutUrl = "/SLOService.saml2"
-        }
-    }
-}
-----
-======
-
 You should also configure these endpoints in your `RelyingPartyRegistration`.
 
 Also, you can customize the endpoint for triggering logout locally like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 http
     .saml2Logout((saml2) -> saml2.logoutUrl("/saml2/logout"));
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-http {
-    saml2Logout {
-        logoutUrl = "/saml2/logout"
-    }
-}
-----
-======
 
 [[separating-local-saml2-logout]]
 === Separating Local Logout from SAML 2.0 Logout
@@ -304,31 +223,12 @@ Like is the case with other logout mechanisms, you can register more than one, s
 
 So, for example, you can wire the DSL like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 http
     .logout((logout) -> logout.logoutUrl("/logout"))
     .saml2Logout((saml2) -> saml2.logoutUrl("/saml2/logout"));
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-http {
-    logout {
-        logoutUrl = "/logout"
-    }
-    saml2Logout {
-        logoutUrl = "/saml2/logout"
-    }
-}
-----
-======
 
 and now if a client sends a `POST /logout`, the session will be cleared, but there won't be a `<saml2:LogoutRequest>` sent to the asserting party.
 But, if the client sends a `POST /saml2/logout`, then the application will initiate SAML 2.0 SLO as normal.
@@ -346,11 +246,7 @@ By default, INFRA Security will issue a `<saml2:LogoutRequest>` and supply:
 
 To add other values, you can use delegation, like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 Saml2LogoutRequestResolver logoutRequestResolver(RelyingPartyRegistrationRepository registrations) {
@@ -368,33 +264,9 @@ Saml2LogoutRequestResolver logoutRequestResolver(RelyingPartyRegistrationReposit
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-open fun logoutRequestResolver(registrations:RelyingPartyRegistrationRepository?): Saml2LogoutRequestResolver {
-    val logoutRequestResolver = OpenSaml5LogoutRequestResolver(registrations)
-    logoutRequestResolver.setParametersConsumer { parameters: LogoutRequestParameters ->
-        val name: String = (parameters.getAuthentication().getPrincipal() as Saml2AuthenticatedPrincipal).getFirstAttribute("CustomAttribute")
-        val format = "urn:oasis:names:tc:SAML:2.0:nameid-format:transient"
-        val logoutRequest: LogoutRequest = parameters.getLogoutRequest()
-        val nameId: NameID = logoutRequest.getNameID()
-        nameId.setValue(name)
-        nameId.setFormat(format)
-    }
-    return logoutRequestResolver
-}
-----
-======
-
 Then, you can supply your custom `Saml2LogoutRequestResolver` in the DSL as follows:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 http
     .saml2Logout((saml2) -> saml2
@@ -403,20 +275,6 @@ http
         )
     );
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-http {
-    saml2Logout {
-        logoutRequest {
-            logoutRequestResolver = this.logoutRequestResolver
-        }
-    }
-}
-----
-======
 
 == Customizing `<saml2:LogoutResponse>` Resolution
 
@@ -431,11 +289,7 @@ By default, INFRA Security will issue a `<saml2:LogoutResponse>` and supply:
 
 To add other values, you can use delegation, like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public Saml2LogoutResponseResolver logoutResponseResolver(RelyingPartyRegistrationRepository registrations) {
@@ -450,30 +304,9 @@ public Saml2LogoutResponseResolver logoutResponseResolver(RelyingPartyRegistrati
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-open fun logoutResponseResolver(registrations: RelyingPartyRegistrationRepository?): Saml2LogoutResponseResolver {
-    val resolver = OpenSaml5LogoutResponseResolver(registrations)
-    resolver.setParametersConsumer { parameters ->
-        if (checkOtherPrevailingConditions(parameters.request)) {
-            parameters.logoutResponse.status.statusCode.code = StatusCode.PARTIAL_LOGOUT
-        }
-    }
-    return resolver
-}
-----
-======
-
 Then, you can supply your custom `Saml2LogoutResponseResolver` in the DSL as follows:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 http
     .saml2Logout((saml2) -> saml2
@@ -483,30 +316,12 @@ http
     );
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-http {
-    saml2Logout {
-        logoutResponse  {
-            logoutResponseResolver = logoutResponseResolver
-        }
-    }
-}
-----
-======
-
 == Customizing `<saml2:LogoutRequest>` Authentication
 
 To customize validation, you can implement your own `Saml2LogoutRequestValidator`.
 At this point, the validation is minimal, so you may be able to first delegate to the default `Saml2LogoutRequestValidator` like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Component
 public class MyOpenSamlLogoutRequestValidator implements Saml2LogoutRequestValidator {
@@ -528,38 +343,9 @@ public class MyOpenSamlLogoutRequestValidator implements Saml2LogoutRequestValid
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Component
-open class MyOpenSamlLogoutRequestValidator : Saml2LogoutRequestValidator {
-	private val delegate = OpenSaml5LogoutRequestValidator()
-
-	@Override
-    fun validate(parameters: Saml2LogoutRequestValidatorParameters): Saml2LogoutValidatorResult {
-		 // verify signature, issuer, destination, and principal name
-		val result = delegate.validate(authentication)
-
-		if (result.hasErrors()) {
-            return result
-        }
-
-        // perform custom validation
-
-        return result
-    }
-}
-----
-======
-
 Then, you can supply your custom `Saml2LogoutRequestValidator` in the DSL as follows:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 http
     .saml2Logout((saml2) -> saml2
@@ -569,30 +355,12 @@ http
     );
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-http {
-    saml2Logout {
-        logoutRequest {
-            logoutRequestValidator = myOpenSamlLogoutRequestValidator
-        }
-    }
-}
-----
-======
-
 == Customizing `<saml2:LogoutResponse>` Authentication
 
 To customize validation, you can implement your own `Saml2LogoutResponseValidator`.
 At this point, the validation is minimal, so you may be able to first delegate to the default `Saml2LogoutResponseValidator` like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Component
 public class MyOpenSamlLogoutResponseValidator implements Saml2LogoutResponseValidator {
@@ -614,37 +382,9 @@ public class MyOpenSamlLogoutResponseValidator implements Saml2LogoutResponseVal
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Component
-open class MyOpenSamlLogoutResponseValidator : Saml2LogoutResponseValidator {
-	private val delegate = OpenSaml5LogoutResponseValidator()
-
-    override fun validate(parameters: Saml2LogoutResponseValidatorParameters): Saml2LogoutValidatorResult {
-		// verify signature, issuer, destination, and status
-		val result = delegate.validate(authentication)
-
-        if (result.hasErrors()) {
-            return result
-        }
-		
-        // perform custom validation
-
-        return result
-    }
-}
-----
-======
-
 Then, you can supply your custom `Saml2LogoutResponseValidator` in the DSL as follows:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 http
     .saml2Logout((saml2) -> saml2
@@ -654,31 +394,14 @@ http
     );
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-http {
-    saml2Logout {
-        logoutResponse {
-            logoutResponseValidator = myOpenSamlLogoutResponseValidator
-        }
-    }
-}
-----
-======
-
+[[saml2-logout-request-storage]]
 == Customizing `<saml2:LogoutRequest>` storage
 
 When your application sends a `<saml2:LogoutRequest>`, the value is stored in the session so that the `RelayState` parameter and the `InResponseTo` attribute in the `<saml2:LogoutResponse>` can be verified.
 
 If you want to store logout requests in some place other than the session, you can supply your custom implementation in the DSL, like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 http
     .saml2Logout((saml2) -> saml2
@@ -688,23 +411,9 @@ http
     );
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-http {
-    saml2Logout {
-        logoutRequest {
-            logoutRequestRepository = myCustomLogoutRequestRepository
-        }
-    }
-}
-----
-======
-
 [[jc-logout-references]]
 == Further Logout-Related References
 
-- xref:servlet/test/mockmvc/logout.adoc#test-logout[Testing Logout]
+- xref:servlet/test/mockmvc/logout.adoc[Testing Logout]
 - xref:servlet/integrations/servlet-api.adoc#servletapi-logout[RequestContext.logout()]
 - xref:servlet/exploits/csrf.adoc#csrf-considerations-logout[Logging Out] in section CSRF Caveats

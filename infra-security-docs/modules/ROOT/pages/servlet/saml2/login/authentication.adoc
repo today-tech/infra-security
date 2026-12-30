@@ -19,11 +19,7 @@ To configure these, you'll use the `saml2Login#authenticationManager` method in 
 The default endpoint is `+/login/saml2/sso/{registrationId}+`.
 You can change this in the DSL and in the associated metadata like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 SecurityFilterChain securityFilters(HttpSecurity http) throws Exception {
@@ -36,43 +32,12 @@ SecurityFilterChain securityFilters(HttpSecurity http) throws Exception {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun securityFilters(val http: HttpSecurity): SecurityFilterChain {
-	http {
-        // ...
-        .saml2Login {
-            loginProcessingUrl = "/saml2/login/sso"
-        }
-        // ...
-    }
-
-    return http.build()
-}
-----
-======
-
 and:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 relyingPartyRegistrationBuilder.assertionConsumerServiceLocation("/saml/SSO")
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-relyingPartyRegistrationBuilder.assertionConsumerServiceLocation("/saml/SSO")
-----
-======
 
 [[relyingpartyregistrationresolver-apply]]
 == Changing `RelyingPartyRegistration` lookup
@@ -83,11 +48,7 @@ Or, if it cannot find one in either of those cases, then it attempts to look it 
 There are a number of circumstances where you might need something more sophisticated, like if you are supporting `ARTIFACT` binding.
 In those cases, you can customize lookup through a custom `AuthenticationConverter`, which you can customize like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 SecurityFilterChain securityFilters(HttpSecurity http, AuthenticationConverter authenticationConverter) throws Exception {
@@ -100,36 +61,13 @@ SecurityFilterChain securityFilters(HttpSecurity http, AuthenticationConverter a
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun securityFilters(val http: HttpSecurity, val converter: AuthenticationConverter): SecurityFilterChain {
-	http {
-        // ...
-        .saml2Login {
-            authenticationConverter = converter
-        }
-        // ...
-    }
-
-    return http.build()
-}
-----
-======
-
 [[servlet-saml2login-opensamlauthenticationprovider-clockskew]]
 == Setting a Clock Skew
 
 It's not uncommon for the asserting and relying parties to have system clocks that aren't perfectly synchronized.
 For that reason, you can configure `OpenSaml5AuthenticationProvider.AssertionValidator` as follows:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -153,45 +91,13 @@ public class SecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-
-
-@Configuration @EnableWebSecurity
-class SecurityConfig {
-    @Bean
-    @Throws(Exception::class)
-    fun filterChain(http: HttpSecurity): SecurityFilterChain {
-        val authenticationProvider = OpenSaml5AuthenticationProvider()
-        val assertionValidator = AssertionValidator.builder().clockSkew(Duration.ofMinutes(10)).build()
-        authenticationProvider.setAssertionValidator(assertionValidator)
-        http {
-            authorizeHttpRequests {
-                authorize(anyRequest, authenticated)
-            }
-            saml2Login {
-                authenticationManager = ProviderManager(authenticationProvider)
-            }
-        }
-        return http.build()
-    }
-}
-----
-======
-
 == Converting an `Assertion` into an `Authentication`
 
 `OpenSamlXAuthenticationProvider#setResponseAuthenticationConverter` provides a way for you to change how it converts your assertion into an `Authentication` instance.
 
 You can set a custom converter in the following way:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -216,34 +122,6 @@ public class SecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-@EnableWebSecurity
-open class SecurityConfig {
-    @Autowired
-    var authenticationConverter: Converter<ResponseToken, Saml2Authentication>? = null
-
-    @Bean
-    open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-        val authenticationProvider = OpenSaml5AuthenticationProvider()
-        authenticationProvider.setResponseAuthenticationConverter(this.authenticationConverter)
-        http {
-            authorizeHttpRequests {
-                authorize(anyRequest, authenticated)
-            }
-            saml2Login {
-                authenticationManager = ProviderManager(authenticationProvider)
-            }
-        }
-        return http.build()
-    }
-}
-----
-======
-
 The ensuing examples all build off of this common construct to show you different ways this converter comes in handy.
 
 [[servlet-saml2login-opensamlauthenticationprovider-userdetailsservice]]
@@ -252,11 +130,7 @@ The ensuing examples all build off of this common construct to show you differen
 Or, perhaps you would like to include user details from a legacy `UserDetailsService`.
 In that case, the response authentication converter can come in handy, as can be seen below:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Component
 class MyUserDetailsResponseAuthenticationConverter implements Converter<ResponseToken, Saml2Authentication> {
@@ -281,32 +155,8 @@ class MyUserDetailsResponseAuthenticationConverter implements Converter<Response
 
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Component
-open class MyUserDetailsResponseAuthenticationConverter(private val userDetailsService: UserDetailsService) : Converter<ResponseToken, Saml2Authentication> {
-
-    private val delegate = ResponseAuthenticationConverter()
-
-    override fun convert(responseToken: ResponseToken): Saml2Authentication {
-	    val authentication = this.delegate.convert(responseToken) <1>
-        val username = authentication.name
-		val userDetails = this.userDetailsService.loadUserByUsername(username) <2>
-		val saml2Response = authentication.saml2Response
-		val assertion = OpenSamlResponseAssertionAccessor(
-				saml2Response, responseToken.response.assertions.firstOrNull())
-		val authorities = principal.getAuthorities()
-		return Saml2AssertionAuthentication(userDetails, assertion, userDetails.authorities) <3>
-    }
-
-}
-----
-======
 <1> First, call the default converter, which extracts attributes and authorities from the response
-<2> Second, call the xref:servlet/authentication/passwords/user-details-service.adoc#servlet-authentication-userdetailsservice[`UserDetailsService`] using the relevant information
+<2> Second, call the xref:servlet/authentication/passwords/user-details-service.adoc[`UserDetailsService`] using the relevant information
 <3> Third, return an authentication that includes the user details
 
 [TIP]
@@ -323,11 +173,7 @@ It returns a `Saml2AuthenticatedPrincipal` containing the attributes it extracte
 Sometimes, the principal name is not in the `<saml2:NameID>` element.
 In that case, you can configure the `ResponseAuthenticationConverter` with a custom strategy like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 ResponseAuthenticationConverter authenticationConverter() {
@@ -338,32 +184,13 @@ ResponseAuthenticationConverter authenticationConverter() {
 	return authenticationConverter;
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun authenticationConverter(): ResponseAuthenticationConverter {
-    val authenticationConverter: ResponseAuthenticationConverter = ResponseAuthenticationConverter()
-    authenticationConverter.setPrincipalNameConverter { assertion ->
-		// ... work with OpenSAML's Assertion object to extract the principal
-    }
-    return authenticationConverter
-}
-----
-======
 
 === Configuring a Principal's Granted Authorities
 
 INFRA Security automatically grants `ROLE_USER` when using `OpenSamlXAuhenticationProvider`.
 With `OpenSaml5AuthenticationProvider`, you can configure a different set of granted authorities like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 ResponseAuthenticationConverter authenticationConverter() {
@@ -374,21 +201,6 @@ ResponseAuthenticationConverter authenticationConverter() {
 	return authenticationConverter;
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun authenticationConverter(): ResponseAuthenticationConverter {
-    val authenticationConverter = ResponseAuthenticationConverter()
-    authenticationConverter.setPrincipalNameConverter{ assertion ->
-		// ... grant the needed authorities based on attributes in the assertion
-    }
-    return authenticationConverter
-}
-----
-======
 
 [[servlet-saml2login-opensamlauthenticationprovider-additionalvalidation]]
 == Performing Additional Response Validation
@@ -431,11 +243,7 @@ To perform additional validation, you can configure your own assertion validator
 [[servlet-saml2login-opensamlauthenticationprovider-onetimeuse]]
 For example, you can use OpenSAML's `OneTimeUseConditionValidator` to also validate a `<OneTimeUse>` condition, like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 OpenSaml5AuthenticationProvider provider = new OpenSaml5AuthenticationProvider();
 OneTimeUseConditionValidator validator = ...;
@@ -444,44 +252,15 @@ AssertionValidator assertionValidator = AssertionValidator.builder()
 provider.setAssertionValidator(assertionValidator);
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-val provider = OpenSaml5AuthenticationProvider()
-val validator: OneTimeUseConditionValidator = ...;
-val assertionValidator = AssertionValidator.builder()
-        .conditionValidators { add(validator) }.build()
-provider.setAssertionValidator(assertionValidator)
-----
-======
-
 You can use this same builder to remove validators that you don't want to use like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 OpenSaml5AuthenticationProvider provider = new OpenSaml5AuthenticationProvider();
 AssertionValidator assertionValidator = AssertionValidator.builder()
         .conditionValidators((c) -> c.removeIf(AudienceRestrictionValidator.class::isInstance)).build();
 provider.setAssertionValidator(assertionValidator);
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-val provider = new OpenSaml5AuthenticationProvider()
-val assertionValidator = AssertionValidator.builder()
-        .conditionValidators {
-			c: List<ConditionValidator> -> c.removeIf { it is AudienceRestrictionValidator }
-        }.build()
-provider.setAssertionValidator(assertionValidator)
-----
-======
 
 [[servlet-saml2login-opensamlauthenticationprovider-decryption]]
 == Customizing Decryption
@@ -495,45 +274,19 @@ The assertion decrypter is for decrypting encrypted elements of the `<saml2:Asse
 You can replace ``OpenSaml5AuthenticationProvider``'s default decryption strategy with your own.
 For example, if you have a separate service that decrypts the assertions in a `<saml2:Response>`, you can use it instead like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 MyDecryptionService decryptionService = ...;
 OpenSaml5AuthenticationProvider provider = new OpenSaml5AuthenticationProvider();
 provider.setResponseElementsDecrypter((responseToken) -> decryptionService.decrypt(responseToken.getResponse()));
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-val decryptionService: MyDecryptionService = ...
-val provider = OpenSaml5AuthenticationProvider()
-provider.setResponseElementsDecrypter { responseToken -> decryptionService.decrypt(responseToken.response) }
-----
-======
-
 If you are also decrypting individual elements in a `<saml2:Assertion>`, you can customize the assertion decrypter, too:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 provider.setAssertionElementsDecrypter((assertionToken) -> decryptionService.decrypt(assertionToken.getAssertion()));
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-provider.setAssertionElementsDecrypter { assertionToken -> decryptionService.decrypt(assertionToken.assertion) }
-----
-======
 
 NOTE: There are two separate decrypters since assertions can be signed separately from responses.
 Trying to decrypt a signed assertion's elements before signature verification may invalidate the signature.
@@ -546,11 +299,7 @@ If your asserting party signs the response only, then it's safe to decrypt all e
 Of course, the `authenticationManager` DSL method can be also used to perform a completely custom SAML 2.0 authentication.
 This authentication manager should expect a `Saml2AuthenticationToken` object containing the SAML 2.0 Response XML data.
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -572,30 +321,6 @@ public class SecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-@EnableWebSecurity
-open class SecurityConfig {
-    @Bean
-    open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-        val customAuthenticationManager: AuthenticationManager = MySaml2AuthenticationManager(...)
-        http {
-            authorizeHttpRequests {
-                authorize(anyRequest, authenticated)
-            }
-            saml2Login {
-                authenticationManager = customAuthenticationManager
-            }
-        }
-        return http.build()
-    }
-}
-----
-======
-
 [[servlet-saml2login-authenticatedprincipal]]
 == Using `Saml2AuthenticatedPrincipal`
 
@@ -604,11 +329,7 @@ Once the relying party validates an assertion, the result is a `Saml2Authenticat
 
 This means that you can access the principal in your controller like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Controller
 public class MainController {
@@ -620,22 +341,6 @@ public class MainController {
 	}
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Controller
-class MainController {
-    @GetMapping("/")
-    fun index(@AuthenticationPrincipal principal: Saml2AuthenticatedPrincipal, model: Model): String {
-        val email = principal.getFirstAttribute<String>("email")
-        model.setAttribute("email", email)
-        return "index"
-    }
-}
-----
-======
 
 [TIP]
 Because the SAML 2.0 specification allows for each attribute to have multiple values, you can either call `getAttribute` to get the list of attributes or `getFirstAttribute` to get the first in the list.

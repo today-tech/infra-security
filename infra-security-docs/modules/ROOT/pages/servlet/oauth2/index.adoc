@@ -88,7 +88,7 @@ There are two types of `Bearer` tokens supported by INFRA Security which each us
 
 The following example configures a `JwtDecoder` bean using Spring Boot configuration properties:
 
-[source,yaml]
+[configprops,yaml]
 ----
 spring:
   security:
@@ -102,11 +102,7 @@ When using Spring Boot, this is all that is required.
 The default arrangement provided by Spring Boot is equivalent to the following:
 
 .Configure Resource Server with JWTs
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -132,45 +128,12 @@ public class SecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.security.config.annotation.web.invoke
-
-@Configuration
-@EnableWebSecurity
-class SecurityConfig {
-
-	@Bean
-	fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
-		http {
-			authorizeHttpRequests {
-				authorize(anyRequest, authenticated)
-			}
-			oauth2ResourceServer {
-				jwt { }
-			}
-		}
-
-		return http.build()
-	}
-
-	@Bean
-	fun jwtDecoder(): JwtDecoder {
-		return JwtDecoders.fromIssuerLocation("https://my-auth-server.com")
-	}
-
-}
-----
-=====
-
 [[oauth2-resource-server-access-token-opaque]]
 ==== Opaque Token Support
 
 The following example configures an `OpaqueTokenIntrospector` bean using Spring Boot configuration properties:
 
-[source,yaml]
+[configprops,yaml]
 ----
 spring:
   security:
@@ -186,11 +149,7 @@ When using Spring Boot, this is all that is required.
 The default arrangement provided by Spring Boot is equivalent to the following:
 
 .Configure Resource Server with Opaque Tokens
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -217,41 +176,6 @@ public class SecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.security.config.annotation.web.invoke
-
-@Configuration
-@EnableWebSecurity
-class SecurityConfig {
-
-	@Bean
-	fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
-		http {
-			authorizeHttpRequests {
-				authorize(anyRequest, authenticated)
-			}
-			oauth2ResourceServer {
-				opaqueToken { }
-			}
-		}
-
-		return http.build()
-	}
-
-	@Bean
-	fun opaqueTokenIntrospector(): OpaqueTokenIntrospector {
-		return SpringOpaqueTokenIntrospector(
-			"https://my-auth-server.com/oauth2/introspect", "my-client-id", "my-client-secret"
-		)
-	}
-
-}
-----
-=====
-
 [[oauth2-resource-server-custom-jwt]]
 === Protect Access with a custom JWT
 
@@ -263,7 +187,7 @@ INFRA Security will automatically use the provided bean to configure protection 
 
 The following example configures a `JwtDecoder` bean using Spring Boot configuration properties:
 
-[source,yaml]
+[configprops,yaml]
 ----
 spring:
   security:
@@ -282,11 +206,7 @@ When using Spring Boot, this is all that is required.
 The default arrangement provided by Spring Boot is equivalent to the following:
 
 .Configure Resource Server with Custom JWTs
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -315,43 +235,6 @@ public class SecurityConfig {
 
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.security.config.annotation.web.invoke
-
-@Configuration
-@EnableWebSecurity
-class SecurityConfig {
-
-	@Bean
-	fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
-		http {
-			authorizeHttpRequests {
-				authorize(anyRequest, authenticated)
-			}
-			oauth2ResourceServer {
-				jwt { }
-			}
-		}
-
-		return http.build()
-	}
-
-	@Bean
-	fun jwtDecoder(): JwtDecoder {
-		return NimbusJwtDecoder.withPublicKey(publicKey()).build()
-	}
-
-	private fun publicKey(): RSAPublicKey {
-		// ...
-	}
-
-}
-----
-=====
 
 [NOTE]
 ====
@@ -419,11 +302,7 @@ In certain cases, OAuth2 can be used directly to log users in (as is the case wi
 The following example configures the application to act as an OAuth2 Client capable of logging users in with OAuth2 or OpenID Connect:
 
 .Configure OAuth2 Login
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -440,34 +319,10 @@ public class SecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.security.config.annotation.web.invoke
-
-@Configuration
-@EnableWebSecurity
-class SecurityConfig {
-
-	@Bean
-	fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
-		http {
-			// ...
-			oauth2Login { }
-		}
-
-		return http.build()
-	}
-
-}
-----
-=====
-
 In addition to the above configuration, the application requires at least one `ClientRegistration` to be configured through the use of a `ClientRegistrationRepository` bean.
 The following example configures an `InMemoryClientRegistrationRepository` bean using Spring Boot configuration properties:
 
-[source,yaml]
+[configprops,yaml]
 ----
 spring:
   security:
@@ -506,11 +361,7 @@ This is accomplished by authorizing a client (represented by the `OAuth2Authoriz
 The following example configures the application to act as an OAuth2 Client capable of requesting protected resources from a third party API:
 
 .Configure OAuth2 Client
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -527,30 +378,6 @@ public class SecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.security.config.annotation.web.invoke
-
-@Configuration
-@EnableWebSecurity
-class SecurityConfig {
-
-	@Bean
-	fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
-		http {
-			// ...
-			oauth2Client { }
-		}
-
-		return http.build()
-	}
-
-}
-----
-=====
-
 [NOTE]
 ====
 The above example does not provide a way to log users in.
@@ -561,7 +388,7 @@ See the <<oauth2-client-access-protected-resources-current-user,next section>> f
 In addition to the above configuration, the application requires at least one `ClientRegistration` to be configured through the use of a `ClientRegistrationRepository` bean.
 The following example configures an `InMemoryClientRegistrationRepository` bean using Spring Boot configuration properties:
 
-[source,yaml]
+[configprops,yaml]
 ----
 spring:
   security:
@@ -592,11 +419,7 @@ The easiest way to use an `OAuth2AuthorizedClientManager` is via a `ClientHttpRe
 The following example uses the default `OAuth2AuthorizedClientManager` to configure a `RestClient` capable of accessing protected resources by placing `Bearer` tokens in the `Authorization` header of each request:
 
 .Configure `RestClient` with `ClientHttpRequestInterceptor`
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 public class RestClientConfig {
@@ -613,34 +436,11 @@ public class RestClientConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-class RestClientConfig {
-
-	@Bean
-	fun restClient(authorizedClientManager: OAuth2AuthorizedClientManager): RestClient {
-		val requestInterceptor = OAuth2ClientHttpRequestInterceptor(authorizedClientManager)
-		return RestClient.builder()
-			.requestInterceptor(requestInterceptor)
-			.build()
-	}
-
-}
-----
-=====
-
 This configured `RestClient` can be used as in the following example:
 
 [[oauth2-client-accessing-protected-resources-example]]
 .Use `RestClient` to Access Protected Resources
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 import static infra.security.oauth2.client.web.client.RequestAttributeClientRegistrationIdResolver.clientRegistrationId;
 
@@ -669,33 +469,6 @@ public class MessagesController {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.security.oauth2.client.web.client.RequestAttributeClientRegistrationIdResolver.clientRegistrationId
-import infra.web.client.body
-
-@RestController
-class MessagesController(private val restClient: RestClient) {
-
-	@GetMapping("/messages")
-	fun messages(): ResponseEntity<List<Message>> {
-		val messages = restClient.get()
-			.uri("http://localhost:8090/messages")
-			.attributes(clientRegistrationId("my-oauth2-client"))
-			.retrieve()
-			.body<Array<Message>>()!!
-			.toList()
-		return ResponseEntity.ok(messages)
-	}
-
-	data class Message(val message: String)
-
-}
-----
-=====
-
 [[oauth2-client-access-protected-resources-webclient]]
 === Access Protected Resources with `WebClient`
 
@@ -705,11 +478,7 @@ This is accomplished by authorizing a client (represented by the `OAuth2Authoriz
 The following example configures the application to act as an OAuth2 Client capable of requesting protected resources from a third party API:
 
 .Configure OAuth2 Client
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -726,30 +495,6 @@ public class SecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.security.config.annotation.web.invoke
-
-@Configuration
-@EnableWebSecurity
-class SecurityConfig {
-
-	@Bean
-	fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
-		http {
-			// ...
-			oauth2Client { }
-		}
-
-		return http.build()
-	}
-
-}
-----
-=====
-
 [NOTE]
 ====
 The above example does not provide a way to log users in.
@@ -760,7 +505,7 @@ See the <<oauth2-client-access-protected-resources-current-user,previous section
 In addition to the above configuration, the application requires at least one `ClientRegistration` to be configured through the use of a `ClientRegistrationRepository` bean.
 The following example configures an `InMemoryClientRegistrationRepository` bean using Spring Boot configuration properties:
 
-[source,yaml]
+[configprops,yaml]
 ----
 spring:
   security:
@@ -814,11 +559,7 @@ Maven::
 The following example uses the default `OAuth2AuthorizedClientManager` to configure a `WebClient` capable of accessing protected resources by placing `Bearer` tokens in the `Authorization` header of each request:
 
 .Configure `WebClient` with `ExchangeFilterFunction`
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 public class WebClientConfig {
@@ -835,33 +576,10 @@ public class WebClientConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-class WebClientConfig {
-
-	@Bean
-	fun webClient(authorizedClientManager: OAuth2AuthorizedClientManager): WebClient {
-		val filter = ServletOAuth2AuthorizedClientExchangeFilterFunction(authorizedClientManager)
-		return WebClient.builder()
-			.apply(filter.oauth2Configuration())
-			.build()
-	}
-
-}
-----
-=====
-
 This configured `WebClient` can be used as in the following example:
 
 .Use `WebClient` to Access Protected Resources
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 import static infra.security.oauth2.client.web.reactive.function.client.ServletOAuth2AuthorizedClientExchangeFilterFunction.clientRegistrationId;
 
@@ -890,31 +608,6 @@ public class MessagesController {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.security.oauth2.client.web.reactive.function.client.ServletOAuth2AuthorizedClientExchangeFilterFunction.clientRegistrationId
-
-@RestController
-class MessagesController(private val webClient: WebClient) {
-
-	@GetMapping("/messages")
-	fun messages(): ResponseEntity<List<Message>> {
-		return webClient.get()
-			.uri("http://localhost:8090/messages")
-			.attributes(clientRegistrationId("my-oauth2-client"))
-			.retrieve()
-			.toEntityList<Message>()
-			.block()!!
-	}
-
-	data class Message(val message: String)
-
-}
-----
-=====
-
 [[oauth2-client-access-protected-resources-current-user]]
 === Access Protected Resources for the Current User
 
@@ -931,11 +624,7 @@ All such scenarios would use the same basic configuration.
 The following example configures the application to act as an OAuth2 Client capable of logging the user in _and_ requesting protected resources from a third party API:
 
 .Configure OAuth2 Login and OAuth2 Client
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -953,35 +642,10 @@ public class SecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.security.config.annotation.web.invoke
-
-@Configuration
-@EnableWebSecurity
-class SecurityConfig {
-
-	@Bean
-	fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
-		http {
-			// ...
-			oauth2Login { }
-			oauth2Client { }
-		}
-
-		return http.build()
-	}
-
-}
-----
-=====
-
 In addition to the above configuration, the application requires at least one `ClientRegistration` to be configured through the use of a `ClientRegistrationRepository` bean.
 The following example configures an `InMemoryClientRegistrationRepository` bean using Spring Boot configuration properties:
 
-[source,yaml]
+[configprops,yaml]
 ----
 spring:
   security:
@@ -1017,11 +681,7 @@ The easiest way to use an `OAuth2AuthorizedClientManager` is via a `ClientHttpRe
 The following example uses the default `OAuth2AuthorizedClientManager` to configure a `RestClient` capable of accessing protected resources by placing `Bearer` tokens in the `Authorization` header of each request:
 
 .Configure `RestClient` with `ClientHttpRequestInterceptor`
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 public class RestClientConfig {
@@ -1049,47 +709,11 @@ public class RestClientConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-class RestClientConfig {
-
-	@Bean
-	fun restClient(authorizedClientManager: OAuth2AuthorizedClientManager): RestClient {
-		val requestInterceptor = OAuth2ClientHttpRequestInterceptor(authorizedClientManager)
-		requestInterceptor.setClientRegistrationIdResolver(clientRegistrationIdResolver())
-
-		return RestClient.builder()
-			.requestInterceptor(requestInterceptor)
-			.build()
-	}
-
-	private fun clientRegistrationIdResolver(): OAuth2ClientHttpRequestInterceptor.ClientRegistrationIdResolver {
-		return OAuth2ClientHttpRequestInterceptor.ClientRegistrationIdResolver { request ->
-			val authentication = SecurityContextHolder.getContext().authentication
-			if (authentication is OAuth2AuthenticationToken) {
-				authentication.authorizedClientRegistrationId
-			} else {
-				null
-			}
-		}
-	}
-
-}
-----
-=====
-
 This configured `RestClient` can be used as in the following example:
 
 [[oauth2-client-accessing-protected-resources-current-user-example]]
 .Use `RestClient` to Access Protected Resources (Current User)
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @RestController
 public class MessagesController {
@@ -1114,31 +738,6 @@ public class MessagesController {
 
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.web.client.body
-
-@RestController
-class MessagesController(private val restClient: RestClient) {
-
-	@GetMapping("/messages")
-	fun messages(): ResponseEntity<List<Message>> {
-		val messages = restClient.get()
-			.uri("http://localhost:8090/messages")
-			.retrieve()
-			.body<Array<Message>>()!!
-			.toList()
-		return ResponseEntity.ok(messages)
-	}
-
-	data class Message(val message: String)
-
-}
-----
-=====
 
 [NOTE]
 ====
@@ -1176,11 +775,7 @@ In order to scope access tokens to the application, you will need to set a strat
 The following example does this by configuring a `RestClient` with the `RequestAttributePrincipalResolver`:
 
 .Configure `RestClient` for `client_credentials`
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 public class RestClientConfig {
@@ -1198,35 +793,11 @@ public class RestClientConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-class RestClientConfig {
-
-	@Bean
-	fun restClient(authorizedClientManager: OAuth2AuthorizedClientManager): RestClient {
-		val requestInterceptor = OAuth2ClientHttpRequestInterceptor(authorizedClientManager)
-		requestInterceptor.setPrincipalResolver(RequestAttributePrincipalResolver())
-		return RestClient.builder()
-			.requestInterceptor(requestInterceptor)
-			.build()
-	}
-
-}
-----
-=====
-
 With the above configuration in place, a principal name can be specified for each request.
 The following example demonstrates how to scope access tokens to the application by specifying a principal name:
 
 .Scope Access Tokens to the Application
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 import static infra.security.oauth2.client.web.client.RequestAttributeClientRegistrationIdResolver.clientRegistrationId;
 import static infra.security.oauth2.client.web.client.RequestAttributePrincipalResolver.principal;
@@ -1257,35 +828,6 @@ public class MessagesController {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.security.oauth2.client.web.client.RequestAttributeClientRegistrationIdResolver.clientRegistrationId
-import infra.security.oauth2.client.web.client.RequestAttributePrincipalResolver.principal
-import infra.web.client.body
-
-@RestController
-class MessagesController(private val restClient: RestClient) {
-
-	@GetMapping("/messages")
-	fun messages(): ResponseEntity<List<Message>> {
-		val messages = restClient.get()
-			.uri("http://localhost:8090/messages")
-			.attributes(clientRegistrationId("my-oauth2-client"))
-			.attributes(principal("my-application"))
-			.retrieve()
-			.body<Array<Message>>()!!
-			.toList()
-		return ResponseEntity.ok(messages)
-	}
-
-	data class Message(val message: String)
-
-}
-----
-=====
-
 [NOTE]
 ====
 When specifying a principal name via attributes as in the above example, there will only be a single access token and it will be used for all requests.
@@ -1301,11 +843,7 @@ With INFRA Security 6.2 and later, we can simply publish a bean for one or more 
 The following example simply enables the `jwt-bearer` grant type:
 
 .Enable `jwt-bearer` Grant Type
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 public class SecurityConfig {
@@ -1318,22 +856,6 @@ public class SecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-class SecurityConfig {
-
-	@Bean
-	fun jwtBearer(): OAuth2AuthorizedClientProvider {
-		return JwtBearerOAuth2AuthorizedClientProvider()
-	}
-
-}
-----
-=====
-
 A default `OAuth2AuthorizedClientManager` will be published automatically by INFRA Security when one is not already provided.
 
 [TIP]
@@ -1345,11 +867,7 @@ In order to achieve the above configuration prior to INFRA Security 6.2, we had 
 To understand what is being configured behind the scenes, here's what the configuration might have looked like:
 
 .Enable `jwt-bearer` Grant Type (prior to 6.2)
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 public class SecurityConfig {
@@ -1378,37 +896,6 @@ public class SecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-class SecurityConfig {
-
-	@Bean
-	fun authorizedClientManager(
-		clientRegistrationRepository: ClientRegistrationRepository,
-		authorizedClientRepository: OAuth2AuthorizedClientRepository
-	): OAuth2AuthorizedClientManager {
-		val authorizedClientProvider = OAuth2AuthorizedClientProviderBuilder.builder()
-			.authorizationCode()
-			.refreshToken()
-			.clientCredentials()
-			.provider(JwtBearerOAuth2AuthorizedClientProvider())
-			.build()
-
-		val authorizedClientManager = DefaultOAuth2AuthorizedClientManager(
-			clientRegistrationRepository, authorizedClientRepository
-		)
-		authorizedClientManager.setAuthorizedClientProvider(authorizedClientProvider)
-
-		return authorizedClientManager
-	}
-
-}
-----
-=====
-
 [[oauth2-client-customize-existing-grant-type]]
 === Customize an Existing Grant Type
 
@@ -1416,11 +903,7 @@ The ability to <<oauth2-client-enable-extension-grant-type,enable extension gran
 For example, if we want to customize the clock skew of the `OAuth2AuthorizedClientProvider` for the `client_credentials` grant, we can simply publish a bean like so:
 
 .Customize Client Credentials Grant Type
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 public class SecurityConfig {
@@ -1437,24 +920,6 @@ public class SecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-class SecurityConfig {
-
-	@Bean
-	fun clientCredentials(): OAuth2AuthorizedClientProvider {
-		val authorizedClientProvider = ClientCredentialsOAuth2AuthorizedClientProvider()
-		authorizedClientProvider.setClockSkew(Duration.ofMinutes(5))
-		return authorizedClientProvider
-	}
-
-}
-----
-=====
-
 [[oauth2-client-customize-request-parameters]]
 === Customize Token Request Parameters
 
@@ -1466,11 +931,7 @@ With INFRA Security 6.2 and later, we can simply publish a bean of type `OAuth2A
 The following example customizes token request parameters for the `authorization_code` grant without the DSL:
 
 .Customize Token Request Parameters for Authorization Code Grant
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 public class SecurityConfig {
@@ -1496,33 +957,6 @@ public class SecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-class SecurityConfig {
-
-	@Bean
-	fun authorizationCodeAccessTokenResponseClient(): OAuth2AccessTokenResponseClient<OAuth2AuthorizationCodeGrantRequest> {
-		val accessTokenResponseClient = RestClientAuthorizationCodeTokenResponseClient()
-		accessTokenResponseClient.addParametersConverter(parametersConverter())
-
-		return accessTokenResponseClient
-	}
-
-	private fun parametersConverter(): Converter<OAuth2AuthorizationCodeGrantRequest, MultiValueMap<String, String>> {
-		return Converter<OAuth2AuthorizationCodeGrantRequest, MultiValueMap<String, String>> { grantRequest ->
-			LinkedMultiValueMap<String, String>().also { parameters ->
-				parameters["audience"] = "xyz_value"
-			}
-		}
-	}
-
-}
-----
-=====
-
 [TIP]
 ====
 Notice that we don't need to customize the `SecurityFilterChain` bean in this case, and can stick with the defaults.
@@ -1533,11 +967,7 @@ Prior to INFRA Security 6.2, we had to ensure that this customization was applie
 To understand what is being configured behind the scenes, here's what the configuration might have looked like:
 
 .Customize Token Request Parameters for Authorization Code Grant (prior to 6.2)
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -1574,57 +1004,11 @@ public class SecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.security.config.annotation.web.invoke
-
-@Configuration
-@EnableWebSecurity
-class SecurityConfig {
-
-	@Bean
-	fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
-		val tokenResponseClient = RestClientAuthorizationCodeTokenResponseClient()
-		tokenResponseClient.addParametersConverter(parametersConverter())
-
-		http {
-			authorizeHttpRequests {
-				authorize(anyRequest, authenticated)
-			}
-			oauth2Login {
-				tokenEndpoint {
-					accessTokenResponseClient = tokenResponseClient
-				}
-			}
-			oauth2Client {
-				authorizationCodeGrant {
-					accessTokenResponseClient = tokenResponseClient
-				}
-			}
-		}
-
-		return http.build()
-	}
-
-	private fun parametersConverter(): Converter<OAuth2AuthorizationCodeGrantRequest, MultiValueMap<String, String>> {
-		// ...
-	}
-
-}
-----
-=====
-
 For other grant types we can publish additional `OAuth2AccessTokenResponseClient` beans to override the defaults.
 For example, to customize token requests for the `client_credentials` grant we can publish the following bean:
 
 .Customize Token Request Parameters for Client Credentials Grant
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 public class SecurityConfig {
@@ -1644,29 +1028,6 @@ public class SecurityConfig {
 
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-class SecurityConfig {
-
-	@Bean
-	fun clientCredentialsAccessTokenResponseClient(): OAuth2AccessTokenResponseClient<OAuth2ClientCredentialsGrantRequest> {
-		val accessTokenResponseClient = RestClientClientCredentialsTokenResponseClient()
-		accessTokenResponseClient.addParametersConverter(parametersConverter())
-
-		return accessTokenResponseClient
-	}
-
-	private fun parametersConverter(): Converter<OAuth2ClientCredentialsGrantRequest, MultiValueMap<String, String>> {
-		// ...
-	}
-
-}
-----
-=====
 
 INFRA Security automatically resolves the following generic types of `OAuth2AccessTokenResponseClient` beans:
 
@@ -1697,11 +1058,7 @@ With INFRA Security 6.2 and later, we can simply publish beans of type `OAuth2Ac
 The following example customizes the `RestClient` for all of the supported grant types:
 
 .Customize `RestClient` for OAuth2 Client
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 public class SecurityConfig {
@@ -1759,62 +1116,6 @@ public class SecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-class SecurityConfig {
-
-	@Bean
-	fun authorizationCodeAccessTokenResponseClient(): OAuth2AccessTokenResponseClient<OAuth2AuthorizationCodeGrantRequest> {
-		val accessTokenResponseClient = RestClientAuthorizationCodeTokenResponseClient()
-		accessTokenResponseClient.setRestClient(restClient())
-
-		return accessTokenResponseClient
-	}
-
-	@Bean
-	fun refreshTokenAccessTokenResponseClient(): OAuth2AccessTokenResponseClient<OAuth2RefreshTokenGrantRequest> {
-		val accessTokenResponseClient = RestClientRefreshTokenTokenResponseClient()
-		accessTokenResponseClient.setRestClient(restClient())
-
-		return accessTokenResponseClient
-	}
-
-	@Bean
-	fun clientCredentialsAccessTokenResponseClient(): OAuth2AccessTokenResponseClient<OAuth2ClientCredentialsGrantRequest> {
-		val accessTokenResponseClient = RestClientClientCredentialsTokenResponseClient()
-		accessTokenResponseClient.setRestClient(restClient())
-
-		return accessTokenResponseClient
-	}
-
-	@Bean
-	fun jwtBearerAccessTokenResponseClient(): OAuth2AccessTokenResponseClient<JwtBearerGrantRequest> {
-		val accessTokenResponseClient = RestClientJwtBearerTokenResponseClient()
-		accessTokenResponseClient.setRestClient(restClient())
-
-		return accessTokenResponseClient
-	}
-
-	@Bean
-	fun tokenExchangeAccessTokenResponseClient(): OAuth2AccessTokenResponseClient<TokenExchangeGrantRequest> {
-		val accessTokenResponseClient = RestClientTokenExchangeTokenResponseClient()
-		accessTokenResponseClient.setRestClient(restClient())
-
-		return accessTokenResponseClient
-	}
-
-	@Bean
-	fun restClient(): RestClient {
-		// ...
-	}
-
-}
-----
-=====
-
 A default `OAuth2AuthorizedClientManager` will be published automatically by INFRA Security when one is not already provided.
 
 [TIP]
@@ -1828,11 +1129,7 @@ We had to use both the INFRA Security DSL (for the `authorization_code` grant) a
 To understand what is being configured behind the scenes, here's what the configuration might have looked like:
 
 .Customize `RestClient` for OAuth2 Client (prior to 6.2)
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -1917,90 +1214,6 @@ public class SecurityConfig {
 
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.security.config.annotation.web.invoke
-
-@Configuration
-@EnableWebSecurity
-class SecurityConfig {
-
-	@Bean
-	fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
-		val tokenResponseClient = RestClientAuthorizationCodeTokenResponseClient()
-		tokenResponseClient.setRestClient(restClient())
-
-		http {
-			// ...
-			oauth2Login {
-				tokenEndpoint {
-					accessTokenResponseClient = tokenResponseClient
-				}
-			}
-			oauth2Client {
-				authorizationCodeGrant {
-					accessTokenResponseClient = tokenResponseClient
-				}
-			}
-		}
-
-		return http.build()
-	}
-
-	@Bean
-	fun authorizedClientManager(
-		clientRegistrationRepository: ClientRegistrationRepository?,
-		authorizedClientRepository: OAuth2AuthorizedClientRepository?
-	): OAuth2AuthorizedClientManager {
-		val refreshTokenAccessTokenResponseClient = RestClientRefreshTokenTokenResponseClient()
-		refreshTokenAccessTokenResponseClient.setRestClient(restClient())
-
-		val clientCredentialsAccessTokenResponseClient = RestClientClientCredentialsTokenResponseClient()
-		clientCredentialsAccessTokenResponseClient.setRestClient(restClient())
-
-		val jwtBearerAccessTokenResponseClient = RestClientJwtBearerTokenResponseClient()
-		jwtBearerAccessTokenResponseClient.setRestClient(restClient())
-
-		val jwtBearerAuthorizedClientProvider = JwtBearerOAuth2AuthorizedClientProvider()
-		jwtBearerAuthorizedClientProvider.setAccessTokenResponseClient(jwtBearerAccessTokenResponseClient)
-
-		val tokenExchangeAccessTokenResponseClient = RestClientTokenExchangeTokenResponseClient()
-		tokenExchangeAccessTokenResponseClient.setRestClient(restClient())
-
-		val tokenExchangeAuthorizedClientProvider = TokenExchangeOAuth2AuthorizedClientProvider()
-		tokenExchangeAuthorizedClientProvider.setAccessTokenResponseClient(tokenExchangeAccessTokenResponseClient)
-
-		val authorizedClientProvider = OAuth2AuthorizedClientProviderBuilder.builder()
-			.authorizationCode()
-			.refreshToken { refreshToken ->
-				refreshToken.accessTokenResponseClient(refreshTokenAccessTokenResponseClient)
-			}
-			.clientCredentials { clientCredentials ->
-				clientCredentials.accessTokenResponseClient(clientCredentialsAccessTokenResponseClient)
-			}
-			.provider(jwtBearerAuthorizedClientProvider)
-			.provider(tokenExchangeAuthorizedClientProvider)
-			.build()
-
-		val authorizedClientManager = DefaultOAuth2AuthorizedClientManager(
-			clientRegistrationRepository, authorizedClientRepository
-		)
-		authorizedClientManager.setAuthorizedClientProvider(authorizedClientProvider)
-
-		return authorizedClientManager
-	}
-
-	@Bean
-	fun restClient(): RestClient {
-		// ...
-	}
-
-}
-----
-=====
 
 
 [[further-reading]]

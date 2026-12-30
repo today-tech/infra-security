@@ -148,11 +148,7 @@ We do not intend to support non-long identifiers in INFRA Security's ACL module,
 
 The following fragment of code shows how to create an `Acl` or modify an existing `Acl`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 // Prepare the information we'd like in our access control entry (ACE)
 ObjectIdentity oi = new ObjectIdentityImpl(Foo.class, new Long(44));
@@ -171,28 +167,6 @@ acl = aclService.createAcl(oi);
 acl.insertAce(acl.getEntries().length, p, sid, true);
 aclService.updateAcl(acl);
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-val oi: ObjectIdentity = ObjectIdentityImpl(Foo::class.java, 44)
-val sid: Sid = PrincipalSid("Samantha")
-val p: Permission = BasePermission.ADMINISTRATION
-
-// Create or update the relevant ACL
-var acl: MutableAcl? = null
-acl = try {
-aclService.readAclById(oi) as MutableAcl
-} catch (nfe: NotFoundException) {
-aclService.createAcl(oi)
-}
-
-// Now grant some permissions via an access control entry (ACE)
-acl!!.insertAce(acl.entries.size, p, sid, true)
-aclService.updateAcl(acl)
-----
-======
 
 In the preceding example, we retrieve the ACL associated with the `Foo` domain object with identifier number 44.
 We then add an ACE so that a principal named "`Samantha`" can "`administer`" the object.
@@ -215,11 +189,7 @@ You have a number of choices here with the primary one being using `AclPermissio
 
 This is a sample listing of the components needed to wire an `AclPersmissionEvaluator` into your authorization logic:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @EnableMethodSecurity
 @Configuration
@@ -266,64 +236,10 @@ class SecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@EnableMethodSecurity
-@Configuration
-internal object SecurityConfig {
-    @Bean
-    fun expressionHandler(aclPermissionEvaluator: AclPermissionEvaluator?): MethodSecurityExpressionHandler {
-        val expressionHandler = DefaultMethodSecurityExpressionHandler()
-        expressionHandler.setPermissionEvaluator(aclPermissionEvaluator)
-        return expressionHandler
-    }
-
-    @Bean
-    fun aclPermissionEvaluator(aclService: AclService?): AclPermissionEvaluator {
-        return AclPermissionEvaluator(aclService)
-    }
-
-    @Bean
-    fun aclService(dataSource: DataSource?, lookupStrategy: LookupStrategy?, aclCache: AclCache?): JdbcMutableAclService {
-        return JdbcMutableAclService(dataSource, lookupStrategy, aclCache)
-    }
-
-    @Bean
-    fun lookupStrategy(dataSource: DataSource?, cache: AclCache?,
-    aclAuthorizationStrategy: AclAuthorizationStrategy?, permissionGrantingStrategy: PermissionGrantingStrategy?): LookupStrategy {
-        return BasicLookupStrategy(dataSource, cache, aclAuthorizationStrategy, permissionGrantingStrategy)
-    }
-
-    @Bean
-    fun aclCache(permissionGrantingStrategy: PermissionGrantingStrategy?,
-    aclAuthorizationStrategy: AclAuthorizationStrategy?): AclCache {
-        val cache: Cache = ConcurrentMapCache("aclCache")
-        return SpringCacheBasedAclCache(cache, permissionGrantingStrategy, aclAuthorizationStrategy)
-    }
-
-    @Bean
-    fun aclAuthorizationStrategy(): AclAuthorizationStrategy {
-        return AclAuthorizationStrategyImpl(SimpleGrantedAuthority("ADMIN"))
-    }
-
-    @Bean
-    fun permissionGrantingStrategy(): PermissionGrantingStrategy {
-        return DefaultPermissionGrantingStrategy(ConsoleAuditLogger())
-    }
-}
-----
-======
-
 
 Then using xref:servlet/authorization/method-security.adoc#authorizing-with-annotations[method-based security] you can use `hasPermission` in your annotation expressions like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @GetMapping
 @PostFilter("hasPermission(filterObject, read)")
@@ -331,15 +247,3 @@ Iterable<Message> getAll() {
 	return this.messagesRepository.findAll();
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@GetMapping
-@PostFilter("hasPermission(filterObject, read)")
-fun getAll(): Iterable<Message> {
-    return this.messagesRepository.findAll()
-}
-----
-======

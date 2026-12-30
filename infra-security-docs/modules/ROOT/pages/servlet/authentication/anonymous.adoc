@@ -103,11 +103,7 @@ If you do not need this functionality, though, you can stick with `ROLE_ANONYMOU
 
 This means that a construct like this one:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @GetMapping("/")
 public String method(Authentication authentication) {
@@ -119,21 +115,6 @@ public String method(Authentication authentication) {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@GetMapping("/")
-fun method(authentication: Authentication?): String {
-    return if (authentication is AnonymousAuthenticationToken) {
-        "anonymous"
-    } else {
-        "not anonymous"
-    }
-}
-----
-======
-
 will always return "not anonymous", even for anonymous requests.
 The reason is that Web MVC resolves the parameter using `RequestContext#getPrincipal`, which is `null` when the request is anonymous.
 
@@ -141,11 +122,7 @@ If you'd like to obtain the `Authentication` in anonymous requests, use
 xref:servlet/integrations/mvc.adoc#mvc-current-security-context[`@CurrentSecurityContext`] instead:
 
 .Use CurrentSecurityContext for Anonymous requests
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @GetMapping("/")
 public String method(@CurrentSecurityContext SecurityContext context) {
@@ -156,18 +133,3 @@ public String method(@CurrentSecurityContext SecurityContext context) {
 	}
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@GetMapping("/")
-fun method(@CurrentSecurityContext context : SecurityContext) : String {
-   return if (context!!.authentication is AnonymousAuthenticationToken) {
-	"anonymous"
-   } else {
-	"not anonymous"
-   }
-}
-----
-======

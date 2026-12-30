@@ -26,18 +26,6 @@ BearerTokenResolver bearerTokenResolver() {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun bearerTokenResolver(): BearerTokenResolver {
-    val bearerTokenResolver = DefaultBearerTokenResolver()
-    bearerTokenResolver.setBearerTokenHeaderName(HttpHeaders.PROXY_AUTHORIZATION)
-    return bearerTokenResolver
-}
-----
-
 Xml::
 +
 [source,xml,role="secondary"]
@@ -74,19 +62,6 @@ http
     );
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-val resolver = DefaultBearerTokenResolver()
-resolver.setAllowFormEncodedBodyParameter(true)
-http {
-    oauth2ResourceServer {
-        bearerTokenResolver = resolver
-    }
-}
-----
-
 Xml::
 +
 [source,xml,role="secondary"]
@@ -107,11 +82,7 @@ Xml::
 Now that your resource server has validated the token, it might be handy to pass it to downstream services.
 This is quite simple with javadoc:infra.security.oauth2.server.resource.web.reactive.function.client.ServletBearerExchangeFilterFunction[], which you can see in the following example:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public WebClient rest() {
@@ -121,29 +92,12 @@ public WebClient rest() {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun rest(): WebClient {
-    return WebClient.builder()
-            .filter(ServletBearerExchangeFilterFunction())
-            .build()
-}
-----
-======
-
 When the above `WebClient` is used to perform requests, INFRA Security will look up the current `Authentication` and extract any javadoc:infra.security.oauth2.core.AbstractOAuth2Token[] credential.
 Then, it will propagate that token in the `Authorization` header.
 
 For example:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 this.rest.get()
         .uri("https://other-service.example.com/endpoint")
@@ -152,27 +106,11 @@ this.rest.get()
         .block()
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-this.rest.get()
-        .uri("https://other-service.example.com/endpoint")
-        .retrieve()
-        .bodyToMono<String>()
-        .block()
-----
-======
-
 Will invoke the `https://other-service.example.com/endpoint`, adding the bearer token `Authorization` header for you.
 
 In places where you need to override this behavior, it's a simple matter of supplying the header yourself, like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 this.rest.get()
         .uri("https://other-service.example.com/endpoint")
@@ -182,34 +120,17 @@ this.rest.get()
         .block()
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-this.rest.get()
-        .uri("https://other-service.example.com/endpoint")
-        .headers{  headers -> headers.setBearerAuth(overridingToken)}
-        .retrieve()
-        .bodyToMono<String>()
-        .block()
-----
-======
-
 In this case, the filter will fall back and simply forward the request onto the rest of the web filter chain.
 
 [NOTE]
-Unlike the javadoc:infra.security.oauth2.client.web.reactive.function.client.ServletOAuth2AuthorizedClientExchangeFilterFunction[OAuth 2.0 Client filter function], this filter function makes no attempt to renew the token, should it be expired.
-To obtain this level of support, please use the OAuth 2.0 Client filter.
+`ServletBearerExchangeFilterFunction` forwards the existing bearer token without renewing it.
+For automatic token renewal, see the xref:servlet/oauth2/client/authorized-clients.adoc#oauth2-client-rest-client[OAuth 2.0 Client integration with `RestClient`].
 
 === `RestTemplate` support
 
 There is no `RestTemplate` equivalent for `ServletBearerExchangeFilterFunction` at the moment, but you can propagate the request's bearer token quite simply with your own interceptor:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 RestTemplate rest() {
@@ -232,35 +153,10 @@ RestTemplate rest() {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun rest(): RestTemplate {
-    val rest = RestTemplate()
-    rest.interceptors.add(ClientHttpRequestInterceptor { request, body, execution ->
-        val authentication: Authentication? = SecurityContextHolder.getContext().authentication
-        if (authentication == null) {
-            return execution.execute(request, body)
-        }
-
-        if (authentication.credentials !is AbstractOAuth2Token) {
-            return execution.execute(request, body)
-        }
-
-        request.headers.setBearerAuth(authentication.credentials.tokenValue)
-        execution.execute(request, body)
-    })
-    return rest
-}
-----
-======
-
 
 [NOTE]
 Unlike the javadoc:infra.security.oauth2.client.OAuth2AuthorizedClientManager[OAuth 2.0 Authorized Client Manager], this filter interceptor makes no attempt to renew the token, should it be expired.
-To obtain this level of support, please create an interceptor using the xref:servlet/oauth2/client/index.adoc#oauth2client[OAuth 2.0 Authorized Client Manager].
+To obtain this level of support, please create an interceptor using the xref:servlet/oauth2/client/core.adoc#oauth2Client-authorized-manager-provider[OAuth 2.0 Authorized Client Manager].
 
 [[oauth2resourceserver-bearertoken-failure]]
 == Bearer Token Failure
@@ -276,13 +172,9 @@ HTTP/1.1 401 Unauthorized
 WWW-Authenticate: Bearer error_code="invalid_token", error_description="Unsupported algorithm of none", error_uri="https://tools.ietf.org/html/rfc6750#section-3.1"
 ----
 
-Additionally, it is published as an `AuthenticationFailureBadCredentialsEvent`, which you can xref:servlet/authentication/events.adoc#servlet-events[listen for in your application] like so:
+Additionally, it is published as an `AuthenticationFailureBadCredentialsEvent`, which you can xref:servlet/authentication/events.adoc[listen for in your application] like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Component
 public class FailureEvents {
@@ -294,19 +186,3 @@ public class FailureEvents {
     }
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Component
-class FailureEvents {
-    @EventListener
-    fun onFailure(badCredentials: AuthenticationFailureBadCredentialsEvent) {
-        if (badCredentials.authentication is BearerTokenAuthenticationToken) {
-            // ... handle
-        }
-    }
-}
-----
-======

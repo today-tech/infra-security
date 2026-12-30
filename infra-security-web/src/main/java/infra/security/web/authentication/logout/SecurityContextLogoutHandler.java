@@ -34,7 +34,7 @@ import infra.web.ServerHttpExchange;
  * Performs a logout by modifying the
  * {@link SecurityContextHolder}.
  * <p>
- * Will also invalidate the {@link Session} if {@link #isInvalidateHttpSession()} is
+ * Will also invalidate the {@link Session} if {@link #isInvalidateSession()} is
  * {@code true} and the session is not {@code null}.
  * <p>
  * Will also remove the {@link Authentication} from the current {@link SecurityContext} if

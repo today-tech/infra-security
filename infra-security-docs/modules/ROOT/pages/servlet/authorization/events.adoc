@@ -9,11 +9,7 @@ To listen for these events, you must first publish an `AuthorizationEventPublish
 INFRA Security's `InfraAuthorizationEventPublisher` will probably do fine.
 It comes publishes authorization events using Infra `ApplicationEventPublisher`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public AuthorizationEventPublisher authorizationEventPublisher
@@ -22,25 +18,9 @@ public AuthorizationEventPublisher authorizationEventPublisher
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun authorizationEventPublisher
-        (applicationEventPublisher: ApplicationEventPublisher?): AuthorizationEventPublisher {
-    return SpringAuthorizationEventPublisher(applicationEventPublisher)
-}
-----
-======
-
 Then, you can use Infra `@EventListener` support:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Component
 public class AuthenticationEvents {
@@ -52,21 +32,6 @@ public class AuthenticationEvents {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Component
-class AuthenticationEvents {
-
-    @EventListener
-    fun onFailure(failure: AuthorizationDeniedEvent?) {
-        // ...
-    }
-}
-----
-======
-
 [[authorization-granted-events]]
 == Authorization Granted Events
 
@@ -77,11 +42,7 @@ In fact, publishing these events will likely require some business logic on your
 You can provide your own predicate that filters success events.
 For example, the following publisher only publishes authorization grants where `ROLE_ADMIN` was required:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 AuthorizationEventPublisher authorizationEventPublisher() {
@@ -99,25 +60,3 @@ AuthorizationEventPublisher authorizationEventPublisher() {
     return eventPublisher;
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun authorizationEventPublisher(): AuthorizationEventPublisher {
-    val eventPublisher = SpringAuthorizationEventPublisher()
-    eventPublisher.setShouldPublishEvent { (result) ->
-        if (!result.isGranted()) {
-            return true
-        }
-        if (decision is AuthorityAuthorizationDecision) {
-            val authorities = decision.getAuthorities()
-            return AuthorityUtils.authorityListToSet(authorities).contains("ROLE_ADMIN")
-        }
-        return false
-    }
-    return eventPublisher
-}
-----
-======

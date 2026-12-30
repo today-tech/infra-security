@@ -29,11 +29,7 @@ spring:
 
 The following example shows how to configure `RestClientAuthorizationCodeTokenResponseClient` to disable URL encoding of the client credentials:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 DefaultOAuth2TokenRequestHeadersConverter<OAuth2AuthorizationCodeGrantRequest> headersConverter =
 		new DefaultOAuth2TokenRequestHeadersConverter<>();
@@ -43,18 +39,6 @@ RestClientAuthorizationCodeTokenResponseClient tokenResponseClient =
 		new RestClientAuthorizationCodeTokenResponseClient();
 tokenResponseClient.setHeadersConverter(headersConverter);
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-val headersConverter = DefaultOAuth2TokenRequestHeadersConverter<OAuth2AuthorizationCodeGrantRequest>()
-headersConverter.setEncodeClientCredentials(false)
-
-val tokenResponseClient = RestClientAuthorizationCodeTokenResponseClient()
-tokenResponseClient.setHeadersConverter(headersConverter)
-----
-======
 
 [[oauth2-client-authentication-client-credentials-client-secret-post]]
 === Authenticate using `client_secret_post`
@@ -114,11 +98,7 @@ spring:
 
 The following example shows how to configure `RestClientAuthorizationCodeTokenResponseClient`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 Function<ClientRegistration, JWK> jwkResolver = (clientRegistration) -> {
 	if (clientRegistration.getClientAuthenticationMethod().equals(ClientAuthenticationMethod.PRIVATE_KEY_JWT)) {
@@ -138,31 +118,6 @@ RestClientAuthorizationCodeTokenResponseClient tokenResponseClient =
 tokenResponseClient.addParametersConverter(
 		new NimbusJwtClientAuthenticationParametersConverter<>(jwkResolver));
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-val jwkResolver: Function<ClientRegistration, JWK> =
-    Function<ClientRegistration, JWK> { clientRegistration ->
-        if (clientRegistration.clientAuthenticationMethod.equals(ClientAuthenticationMethod.PRIVATE_KEY_JWT)) {
-            // Assuming RSA key type
-            var publicKey: RSAPublicKey
-            var privateKey: RSAPrivateKey
-            RSAKey.Builder(publicKey) = //...
-                .privateKey(privateKey) = //...
-                .keyID(UUID.randomUUID().toString())
-                .build()
-        }
-        null
-    }
-
-val tokenResponseClient = RestClientAuthorizationCodeTokenResponseClient()
-tokenResponseClient.addParametersConverter(
-    NimbusJwtClientAuthenticationParametersConverter(jwkResolver)
-)
-----
-======
 
 [[oauth2-client-authentication-jwt-bearer-client-secret-jwt]]
 === Authenticate using `client_secret_jwt`
@@ -186,11 +141,7 @@ spring:
 
 The following example shows how to configure `RestClientClientCredentialsTokenResponseClient`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 Function<ClientRegistration, JWK> jwkResolver = (clientRegistration) -> {
 	if (clientRegistration.getClientAuthenticationMethod().equals(ClientAuthenticationMethod.CLIENT_SECRET_JWT)) {
@@ -210,40 +161,12 @@ tokenResponseClient.addParametersConverter(
 		new NimbusJwtClientAuthenticationParametersConverter<>(jwkResolver));
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-val jwkResolver = Function<ClientRegistration, JWK?> { clientRegistration: ClientRegistration ->
-    if (clientRegistration.clientAuthenticationMethod == ClientAuthenticationMethod.CLIENT_SECRET_JWT) {
-        val secretKey = SecretKeySpec(
-            clientRegistration.clientSecret.toByteArray(StandardCharsets.UTF_8),
-            "HmacSHA256"
-        )
-        OctetSequenceKey.Builder(secretKey)
-            .keyID(UUID.randomUUID().toString())
-            .build()
-    }
-    null
-}
-
-val tokenResponseClient = RestClientClientCredentialsTokenResponseClient()
-tokenResponseClient.addParametersConverter(
-    NimbusJwtClientAuthenticationParametersConverter(jwkResolver)
-)
-----
-======
-
 [[oauth2-client-authentication-jwt-bearer-assertion]]
 === Customizing the JWT assertion
 
 The JWT produced by `NimbusJwtClientAuthenticationParametersConverter` contains the `iss`, `sub`, `aud`, `jti`, `iat` and `exp` claims by default. You can customize the headers and/or claims by providing a `Consumer<NimbusJwtClientAuthenticationParametersConverter.JwtClientAuthenticationContext<T>>` to `setJwtClientAssertionCustomizer()`. The following example shows how to customize claims of the JWT:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 Function<ClientRegistration, JWK> jwkResolver = ...
 
@@ -254,21 +177,6 @@ converter.setJwtClientAssertionCustomizer((context) -> {
 	context.getClaims().claim("custom-claim", "claim-value");
 });
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-val jwkResolver = ...
-
-val converter: NimbusJwtClientAuthenticationParametersConverter<OAuth2ClientCredentialsGrantRequest> =
-    NimbusJwtClientAuthenticationParametersConverter(jwkResolver)
-converter.setJwtClientAssertionCustomizer { context ->
-    context.headers.header("custom-header", "header-value")
-    context.claims.claim("custom-claim", "claim-value")
-}
-----
-======
 
 [[oauth2-client-authentication-public]]
 == [[oauth2Client-public-auth]]Public Authentication

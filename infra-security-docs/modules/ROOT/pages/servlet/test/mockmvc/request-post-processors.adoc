@@ -3,21 +3,10 @@
 :page-section-summary-toc: 1
 Web MVC Test provides a convenient interface (`MockRequestCustomizer`) that you can use to modify a request.
 INFRA Security provides a number of `MockRequestCustomizer` implementations that make testing easier.
-To use INFRA Security's `MockRequestCustomizer` implementations, use the following static import:
+For example, use these static imports to add a CSRF token or a user to a request:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java,fold=none]
 ----
-
+import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.csrf;
+import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.user;
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.*
-----
-======

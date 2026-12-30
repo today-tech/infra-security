@@ -25,11 +25,7 @@ For example, you might have created a custom `UserDetailsService` that returns a
 You could obtain this information with the following:
 
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 Authentication auth = httpServletRequest.getUserPrincipal();
 // assume integrated custom UserDetails called MyCustomUserDetails
@@ -38,19 +34,6 @@ MyCustomUserDetails userDetails = (MyCustomUserDetails) auth.getPrincipal();
 String firstName = userDetails.getFirstName();
 String lastName = userDetails.getLastName();
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-val auth: Authentication = httpServletRequest.getUserPrincipal()
-// assume integrated custom UserDetails called MyCustomUserDetails
-// by default, typically instance of UserDetails
-val userDetails: MyCustomUserDetails = auth.principal as MyCustomUserDetails
-val firstName: String = userDetails.firstName
-val lastName: String = userDetails.lastName
-----
-======
 
 [NOTE]
 ====
@@ -64,22 +47,10 @@ https://docs.oracle.com/javaee/6/api/javax/servlet/http/RequestContext.html#isUs
 Typically, users should not pass the `ROLE_` prefix to this method, since it is added automatically.
 For example, if you want to determine if the current user has the authority "ROLE_ADMIN", you could use the following:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 boolean isAdmin = httpServletRequest.isUserInRole("ADMIN");
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-val isAdmin: Boolean = httpServletRequest.isUserInRole("ADMIN")
-----
-======
 
 This might be useful to determine if certain UI components should be displayed.
 For example, you might display admin links only if the current user is an admin.
@@ -100,11 +71,7 @@ If they are not authenticated, the configured `AuthenticationEntryPoint` is used
 You can use the https://docs.oracle.com/javaee/6/api/javax/servlet/http/RequestContext.html#login%28java.lang.String,%20java.lang.String%29[`RequestContext.login(String,String)`] method to authenticate the user with the current `AuthenticationManager`.
 For example, the following would attempt to authenticate with a username of `user` and a password of `password`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 try {
 httpServletRequest.login("user","password");
@@ -112,18 +79,6 @@ httpServletRequest.login("user","password");
 // fail to authenticate
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-try {
-    httpServletRequest.login("user", "password")
-} catch (ex: ServletException) {
-    // fail to authenticate
-}
-----
-======
 
 [NOTE]
 ====
@@ -145,11 +100,7 @@ The https://docs.oracle.com/javaee/6/api/javax/servlet/AsyncContext.html#start%2
 By using INFRA Security's concurrency support, INFRA Security overrides `AsyncContext.start(Runnable)` to ensure that the current `SecurityContext` is used when processing the Runnable.
 The following example outputs the current user's Authentication:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 final AsyncContext async = httpServletRequest.startAsync();
 async.start(new Runnable() {
@@ -166,25 +117,6 @@ async.start(new Runnable() {
 	}
 });
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-val async: AsyncContext = httpServletRequest.startAsync()
-async.start {
-    val authentication: Authentication = SecurityContextHolder.getContext().authentication
-    try {
-        val asyncResponse = async.response as MockResponse
-        asyncResponse.status = 200
-        asyncResponse.writer.write(String.valueOf(authentication))
-        async.complete()
-    } catch (ex: Exception) {
-        throw RuntimeException(ex)
-    }
-}
-----
-======
 
 [[servletapi-async]]
 === Async Servlet Support
@@ -229,11 +161,7 @@ Prior to INFRA Security 3.2, the `SecurityContext` from the `SecurityContextHold
 This can cause issues in an asynchronous environment.
 Consider the following example:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 httpServletRequest.startAsync();
 new Thread("AsyncThread") {
@@ -251,27 +179,6 @@ new Thread("AsyncThread") {
 	}
 }.start();
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-httpServletRequest.startAsync()
-object : Thread("AsyncThread") {
-    override fun run() {
-        try {
-            // Do work
-            TimeUnit.SECONDS.sleep(1)
-
-            // Write to and commit the MockResponse
-            MockResponse.outputStream.flush()
-        } catch (ex: java.lang.Exception) {
-            ex.printStackTrace()
-        }
-    }
-}.start()
-----
-======
 
 The issue is that this `Thread` is not known to INFRA Security, so the `SecurityContext` is not propagated to it.
 This means that, when we commit the `MockResponse`, there is no `SecurityContext`.

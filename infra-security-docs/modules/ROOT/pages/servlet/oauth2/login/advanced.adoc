@@ -9,11 +9,7 @@ For example, `oauth2Login().authorizationEndpoint()` allows configuring the _Aut
 The following code shows an example:
 
 .Advanced OAuth2 Login Configuration
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -41,38 +37,6 @@ public class OAuth2LoginSecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-@EnableWebSecurity
-class OAuth2LoginSecurityConfig {
-
-    @Bean
-    open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-        http {
-            oauth2Login {
-                authorizationEndpoint {
-                    ...
-                }
-                redirectionEndpoint {
-                    ...
-                }
-                tokenEndpoint {
-                    ...
-                }
-                userInfoEndpoint {
-                    ...
-                }
-            }
-        }
-        return http.build()
-    }
-}
-----
-======
-
 The main goal of the `oauth2Login()` DSL was to closely align with the naming, as defined in the specifications.
 
 The OAuth 2.0 Authorization Framework defines the https://tools.ietf.org/html/rfc6749#section-3[Protocol Endpoints] as follows:
@@ -95,11 +59,7 @@ These claims are normally represented by a JSON object that contains a collectio
 The following code shows the complete configuration options available for the `oauth2Login()` DSL:
 
 .OAuth2 Login Configuration Options
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -134,46 +94,6 @@ public class OAuth2LoginSecurityConfig {
 	}
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-@EnableWebSecurity
-class OAuth2LoginSecurityConfig {
-
-    @Bean
-    open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-        http {
-            oauth2Login {
-                clientRegistrationRepository = clientRegistrationRepository()
-                authorizedClientRepository = authorizedClientRepository()
-                authorizedClientService = authorizedClientService()
-                loginPage = "/login"
-                authorizationEndpoint {
-                    baseUri = authorizationRequestBaseUri()
-                    authorizationRequestRepository = authorizationRequestRepository()
-                    authorizationRequestResolver = authorizationRequestResolver()
-                }
-                redirectionEndpoint {
-                    baseUri = authorizationResponseBaseUri()
-                }
-                tokenEndpoint {
-                    accessTokenResponseClient = accessTokenResponseClient()
-                }
-                userInfoEndpoint {
-                    userAuthoritiesMapper = userAuthoritiesMapper()
-                    userService = oauth2UserService()
-                    oidcUserService = oidcUserService()
-                }
-            }
-        }
-        return http.build()
-    }
-}
-----
-======
 
 In addition to the `oauth2Login()` DSL, XML configuration is also supported.
 
@@ -263,29 +183,6 @@ public class OAuth2LoginSecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-@EnableWebSecurity
-class OAuth2LoginSecurityConfig {
-
-    @Bean
-    open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-        http {
-            oauth2Login {
-                loginPage = "/login/oauth2"
-                authorizationEndpoint {
-                    baseUri = "/login/oauth2/authorization"
-                }
-            }
-        }
-        return http.build()
-    }
-}
-----
-
 Xml::
 +
 [source,xml,role="secondary"]
@@ -356,28 +253,6 @@ public class OAuth2LoginSecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-@EnableWebSecurity
-class OAuth2LoginSecurityConfig {
-
-    @Bean
-    open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-        http {
-            oauth2Login {
-                redirectionEndpoint {
-                    baseUri = "/login/oauth2/callback/*"
-                }
-            }
-        }
-        return http.build()
-    }
-}
-----
-
 Xml::
 +
 [source,xml,role="secondary"]
@@ -396,11 +271,7 @@ You also need to ensure the `ClientRegistration.redirectUri` matches the custom 
 
 The following listing shows an example:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary",subs="-attributes"]
+[source,java,subs="-attributes"]
 ----
 return CommonOAuth2Provider.GOOGLE.getBuilder("google")
 	.clientId("google-client-id")
@@ -408,18 +279,6 @@ return CommonOAuth2Provider.GOOGLE.getBuilder("google")
 	.redirectUri("{baseUrl}/login/oauth2/callback/{registrationId}")
 	.build();
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary",subs="-attributes"]
-----
-return CommonOAuth2Provider.GOOGLE.getBuilder("google")
-    .clientId("google-client-id")
-    .clientSecret("google-client-secret")
-    .redirectUri("{baseUrl}/login/oauth2/callback/{registrationId}")
-    .build()
-----
-======
 =====
 
 
@@ -509,47 +368,6 @@ public class OAuth2LoginSecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-@EnableWebSecurity
-class OAuth2LoginSecurityConfig {
-
-    @Bean
-    open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-        http {
-            oauth2Login {
-                userInfoEndpoint {
-                    userAuthoritiesMapper = userAuthoritiesMapper()
-                }
-            }
-        }
-        return http.build()
-    }
-
-    private fun userAuthoritiesMapper(): GrantedAuthoritiesMapper = GrantedAuthoritiesMapper { authorities: Collection<GrantedAuthority> ->
-        val mappedAuthorities = emptySet<GrantedAuthority>()
-
-        authorities.forEach { authority ->
-            if (authority is OidcUserAuthority) {
-                val idToken = authority.idToken
-                val userInfo = authority.userInfo
-                // Map the claims found in idToken and/or userInfo
-                // to one or more GrantedAuthority's and add it to mappedAuthorities
-            } else if (authority is OAuth2UserAuthority) {
-                val userAttributes = authority.attributes
-                // Map the attributes found in userAttributes
-                // to one or more GrantedAuthority's and add it to mappedAuthorities
-            }
-        }
-
-        mappedAuthorities
-    }
-}
-----
-
 Xml::
 +
 [source,xml,role="secondary"]
@@ -565,11 +383,7 @@ Xml::
 Alternatively, you can register a `GrantedAuthoritiesMapper` `@Bean` to have it automatically applied to the configuration, as follows:
 
 .Granted Authorities Mapper Bean Configuration
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -588,30 +402,6 @@ public class OAuth2LoginSecurityConfig {
 	}
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-@EnableWebSecurity
-class OAuth2LoginSecurityConfig {
-
-    @Bean
-    open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-        http {
-            oauth2Login { }
-        }
-        return http.build()
-    }
-
-    @Bean
-    fun userAuthoritiesMapper(): GrantedAuthoritiesMapper {
-        ...
-    }
-}
-----
-======
 
 [TIP]
 ====
@@ -679,53 +469,6 @@ public class OAuth2LoginSecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-@EnableWebSecurity
-class OAuth2LoginSecurityConfig  {
-
-    @Bean
-    open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-        http {
-            oauth2Login {
-                userInfoEndpoint {
-                    oidcUserService = oidcUserService()
-                }
-            }
-        }
-        return http.build()
-    }
-
-    @Bean
-    fun oidcUserService(): OAuth2UserService<OidcUserRequest, OidcUser> {
-        val delegate = OidcUserService()
-
-        return OAuth2UserService { userRequest ->
-            // Delegate to the default implementation for loading a user
-            val oidcUser = delegate.loadUser(userRequest)
-
-            val accessToken = userRequest.accessToken
-            val mappedAuthorities = HashSet<GrantedAuthority>()
-
-            // TODO
-            // 1) Fetch the authority information from the protected resource using accessToken
-            // 2) Map the authority information to one or more GrantedAuthority's and add it to mappedAuthorities
-            // 3) Create a copy of oidcUser but use the mappedAuthorities instead
-            val providerDetails = userRequest.getClientRegistration().getProviderDetails()
-            val userNameAttributeName = providerDetails.getUserInfoEndpoint().getUserNameAttributeName()
-            if (StringUtils.hasText(userNameAttributeName)) {
-                DefaultOidcUser(mappedAuthorities, oidcUser.idToken, oidcUser.userInfo, userNameAttributeName)
-            } else {
-                DefaultOidcUser(mappedAuthorities, oidcUser.idToken, oidcUser.userInfo)
-            }
-        }
-    }
-}
-----
-
 Xml::
 +
 [source,xml,role="secondary"]
@@ -768,11 +511,7 @@ It uses an `OAuth2ErrorHttpMessageConverter` for converting the OAuth 2.0 Error 
 
 Whether you customize `DefaultOAuth2UserService` or provide your own implementation of `OAuth2UserService`, you need to configure it as follows:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -796,34 +535,6 @@ public class OAuth2LoginSecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-@EnableWebSecurity
-class OAuth2LoginSecurityConfig {
-
-    @Bean
-    open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-        http {
-            oauth2Login {
-                userInfoEndpoint {
-                    userService = oauth2UserService()
-                    // ...
-                }
-            }
-        }
-        return http.build()
-    }
-
-    private fun oauth2UserService(): OAuth2UserService<OAuth2UserRequest, OAuth2User> {
-        // ...
-    }
-}
-----
-======
-
 
 [[oauth2login-advanced-oidc-user-service]]
 === OpenID Connect 1.0 UserService
@@ -836,11 +547,7 @@ If you need to customize the pre-processing of the UserInfo Request or the post-
 
 Whether you customize `OidcUserService` or provide your own implementation of `OAuth2UserService` for OpenID Connect 1.0 Provider's, you need to configure it as follows:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -864,34 +571,6 @@ public class OAuth2LoginSecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-@EnableWebSecurity
-class OAuth2LoginSecurityConfig {
-
-    @Bean
-    open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-        http {
-            oauth2Login {
-                userInfoEndpoint {
-                    oidcUserService = oidcUserService()
-                    // ...
-                }
-            }
-        }
-        return http.build()
-    }
-
-    private fun oidcUserService(): OAuth2UserService<OidcUserRequest, OidcUser> {
-        // ...
-    }
-}
-----
-======
-
 
 [[oauth2login-advanced-idtoken-verify]]
 == ID Token Signature Verification
@@ -907,11 +586,7 @@ The JWS algorithm resolver is a `Function` that accepts a `ClientRegistration` a
 
 The following code shows how to configure the `OidcIdTokenDecoderFactory` `@Bean` to default to `MacAlgorithm.HS256` for all `ClientRegistration` instances:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public JwtDecoderFactory<ClientRegistration> idTokenDecoderFactory() {
@@ -920,19 +595,6 @@ public JwtDecoderFactory<ClientRegistration> idTokenDecoderFactory() {
 	return idTokenDecoderFactory;
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun idTokenDecoderFactory(): JwtDecoderFactory<ClientRegistration?> {
-    val idTokenDecoderFactory = OidcIdTokenDecoderFactory()
-    idTokenDecoderFactory.setJwsAlgorithmResolver { MacAlgorithm.HS256 }
-    return idTokenDecoderFactory
-}
-----
-======
 
 [NOTE]
 ====

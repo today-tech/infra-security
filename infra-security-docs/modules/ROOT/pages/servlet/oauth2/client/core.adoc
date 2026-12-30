@@ -75,23 +75,11 @@ You can initially configure a `ClientRegistration` by using discovery of an Open
 
 `ClientRegistrations` provides convenience methods for configuring a `ClientRegistration` in this way, as follows:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 ClientRegistration clientRegistration =
     ClientRegistrations.fromIssuerLocation("https://idp.example.com/issuer").build();
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-val clientRegistration = ClientRegistrations.fromIssuerLocation("https://idp.example.com/issuer").build()
-----
-======
 
 The preceding code queries, in series, `https://idp.example.com/issuer/.well-known/openid-configuration`, `https://idp.example.com/.well-known/openid-configuration/issuer`, and `https://idp.example.com/.well-known/oauth-authorization-server/issuer`, stopping at the first to return a 200 response.
 
@@ -119,11 +107,7 @@ The auto-configuration also registers the `ClientRegistrationRepository` as a `@
 
 The following listing shows an example:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Controller
 public class OAuth2ClientController {
@@ -143,29 +127,6 @@ public class OAuth2ClientController {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Controller
-class OAuth2ClientController {
-
-    @Autowired
-    private lateinit var clientRegistrationRepository: ClientRegistrationRepository
-
-    @GetMapping("/")
-    fun index(): String {
-        val oktaRegistration =
-                this.clientRegistrationRepository.findByRegistrationId("okta")
-
-        //...
-
-        return "index";
-    }
-}
-----
-======
-
 [[oauth2Client-authorized-client]]
 == OAuth2AuthorizedClient
 
@@ -184,11 +145,7 @@ From a developer perspective, the `OAuth2AuthorizedClientRepository` or `OAuth2A
 
 The following listing shows an example:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Controller
 public class OAuth2ClientController {
@@ -209,30 +166,6 @@ public class OAuth2ClientController {
     }
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Controller
-class OAuth2ClientController {
-
-    @Autowired
-    private lateinit var authorizedClientService: OAuth2AuthorizedClientService
-
-    @GetMapping("/")
-    fun index(authentication: Authentication): String {
-        val authorizedClient: OAuth2AuthorizedClient =
-            this.authorizedClientService.loadAuthorizedClient("okta", authentication.getName());
-        val accessToken = authorizedClient.accessToken
-
-        ...
-
-        return "index";
-    }
-}
-----
-======
 
 [NOTE]
 ====
@@ -270,11 +203,7 @@ You can use `OAuth2AuthorizedClientProviderBuilder` to configure and build the d
 
 The following code shows an example of how to configure and build an `OAuth2AuthorizedClientProvider` composite that provides support for the `authorization_code`, `refresh_token` and `client_credentials` authorization grant types:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public OAuth2AuthorizedClientManager authorizedClientManager(
@@ -297,27 +226,6 @@ public OAuth2AuthorizedClientManager authorizedClientManager(
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun authorizedClientManager(
-        clientRegistrationRepository: ClientRegistrationRepository,
-        authorizedClientRepository: OAuth2AuthorizedClientRepository): OAuth2AuthorizedClientManager {
-    val authorizedClientProvider = OAuth2AuthorizedClientProviderBuilder.builder()
-            .authorizationCode()
-            .refreshToken()
-            .clientCredentials()
-            .build()
-    val authorizedClientManager = DefaultOAuth2AuthorizedClientManager(
-            clientRegistrationRepository, authorizedClientRepository)
-    authorizedClientManager.setAuthorizedClientProvider(authorizedClientProvider)
-    return authorizedClientManager
-}
-----
-======
-
 When an authorization attempt succeeds, the `DefaultOAuth2AuthorizedClientManager` delegates to the `OAuth2AuthorizationSuccessHandler`, which (by default) saves the `OAuth2AuthorizedClient` through the `OAuth2AuthorizedClientRepository`.
 In the case of a re-authorization failure (for example, a refresh token is no longer valid), the previously saved `OAuth2AuthorizedClient` is removed from the `OAuth2AuthorizedClientRepository` through the `RemoveAuthorizedClientOAuth2AuthorizationFailureHandler`.
 You can customize the default behavior through `setAuthorizationSuccessHandler(OAuth2AuthorizationSuccessHandler)` and `setAuthorizationFailureHandler(OAuth2AuthorizationFailureHandler)`.
@@ -327,11 +235,7 @@ This can be useful when you need to supply an `OAuth2AuthorizedClientProvider` w
 
 The following code shows an example of the `contextAttributesMapper`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public OAuth2AuthorizedClientManager authorizedClientManager(
@@ -372,45 +276,6 @@ private Function<OAuth2AuthorizeRequest, Map<String, Object>> contextAttributesM
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun authorizedClientManager(
-        clientRegistrationRepository: ClientRegistrationRepository,
-        authorizedClientRepository: OAuth2AuthorizedClientRepository): OAuth2AuthorizedClientManager {
-    val authorizedClientProvider = OAuth2AuthorizedClientProviderBuilder.builder()
-            .authorizationCode()
-            .refreshToken()
-            .build()
-    val authorizedClientManager = DefaultOAuth2AuthorizedClientManager(
-            clientRegistrationRepository, authorizedClientRepository)
-    authorizedClientManager.setAuthorizedClientProvider(authorizedClientProvider)
-
-	// Assuming the attributes are supplied as `RequestContext` parameters,
-	// map the `RequestContext` parameters to `OAuth2AuthorizationContext.getAttributes()`
-    authorizedClientManager.setContextAttributesMapper(contextAttributesMapper())
-    return authorizedClientManager
-}
-
-private fun contextAttributesMapper(): Function<OAuth2AuthorizeRequest, MutableMap<String, Any>> {
-    return Function { authorizeRequest ->
-        var contextAttributes: MutableMap<String, Any> = mutableMapOf()
-        val servletRequest: RequestContext = authorizeRequest.getAttribute(RequestContext::class.java.name)
-        val param1: String = servletRequest.getParameter("param1")
-        val param2: String = servletRequest.getParameter("param2")
-        if (StringUtils.hasText(param1) && StringUtils.hasText(param2)) {
-            contextAttributes = hashMapOf()
-            contextAttributes["param1"] = param1
-            contextAttributes["param2"] = param2
-        }
-        contextAttributes
-    }
-}
-----
-======
-
 The `DefaultOAuth2AuthorizedClientManager` is designed to be used _within_ the context of a `RequestContext`.
 When operating _outside_ of a `RequestContext` context, use `AuthorizedClientServiceOAuth2AuthorizedClientManager` instead.
 
@@ -420,11 +285,7 @@ An OAuth 2.0 Client configured with the `client_credentials` grant type can be c
 
 The following code shows an example of how to configure an `AuthorizedClientServiceOAuth2AuthorizedClientManager` that provides support for the `client_credentials` grant type:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public OAuth2AuthorizedClientManager authorizedClientManager(
@@ -444,22 +305,3 @@ public OAuth2AuthorizedClientManager authorizedClientManager(
 	return authorizedClientManager;
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun authorizedClientManager(
-        clientRegistrationRepository: ClientRegistrationRepository,
-        authorizedClientService: OAuth2AuthorizedClientService): OAuth2AuthorizedClientManager {
-    val authorizedClientProvider = OAuth2AuthorizedClientProviderBuilder.builder()
-            .clientCredentials()
-            .build()
-    val authorizedClientManager = AuthorizedClientServiceOAuth2AuthorizedClientManager(
-            clientRegistrationRepository, authorizedClientService)
-    authorizedClientManager.setAuthorizedClientProvider(authorizedClientProvider)
-    return authorizedClientManager
-}
-----
-======

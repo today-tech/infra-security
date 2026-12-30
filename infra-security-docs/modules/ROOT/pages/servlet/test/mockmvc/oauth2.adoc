@@ -5,11 +5,7 @@ When it comes to OAuth 2.0, the same principles covered earlier still apply: Ult
 
 For example, for a controller that looks like this:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @GetMapping("/endpoint")
 public String foo(Principal user) {
@@ -17,43 +13,17 @@ public String foo(Principal user) {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@GetMapping("/endpoint")
-fun foo(user: Principal): String {
-    return user.name
-}
-----
-======
-
 There's nothing OAuth2-specific about it, so you will likely be able to simply xref:servlet/test/method.adoc#test-method-withmockuser[use `@WithMockUser`] and be fine.
 
 But, in cases where your controllers are bound to some aspect of INFRA Security's OAuth 2.0 support, like the following:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @GetMapping("/endpoint")
 public String foo(@AuthenticationPrincipal OidcUser user) {
     return user.getIdToken().getSubject();
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@GetMapping("/endpoint")
-fun foo(@AuthenticationPrincipal user: OidcUser): String {
-    return user.idToken.subject
-}
-----
-======
 
 then INFRA Security's test support can come in handy.
 
@@ -65,86 +35,35 @@ Certainly this would be a daunting task, which is why INFRA Security ships with 
 
 For example, we can tell INFRA Security to include a default `OidcUser` using the `oidcLogin` xref:servlet/test/mockmvc/request-post-processors.adoc[`MockRequestCustomizer`], like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 mvc
     .perform(get("/endpoint").with(oidcLogin()));
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-mvc.get("/endpoint") {
-    with(oidcLogin())
-}
-----
-======
-
 What this will do is configure the associated `MockRequest` with an `OidcUser` that includes a simple `OidcIdToken`, `OidcUserInfo`, and `Collection` of granted authorities.
 
 Specifically, it will include an `OidcIdToken` with a `sub` claim set to `user`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 assertThat(user.getIdToken().getClaim("sub")).isEqualTo("user");
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-assertThat(user.idToken.getClaim<String>("sub")).isEqualTo("user")
-----
-======
-
 an `OidcUserInfo` with no claims set:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 assertThat(user.getUserInfo().getClaims()).isEmpty();
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-assertThat(user.userInfo.claims).isEmpty()
-----
-======
-
 and a `Collection` of authorities with just one authority, `SCOPE_read`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 assertThat(user.getAuthorities()).hasSize(1);
 assertThat(user.getAuthorities()).containsExactly(new SimpleGrantedAuthority("SCOPE_read"));
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-assertThat(user.authorities).hasSize(1)
-assertThat(user.authorities).containsExactly(SimpleGrantedAuthority("SCOPE_read"))
-----
-======
 
 INFRA Security does the necessary work to make sure that the `OidcUser` instance is available for xref:servlet/integrations/mvc.adoc#mvc-authentication-principal[the `@AuthenticationPrincipal` annotation].
 
@@ -158,11 +77,7 @@ In many circumstances, your method is protected by filter or method security and
 
 In this case, you can supply what granted authorities you need using the `authorities()` method:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 mvc
     .perform(get("/endpoint")
@@ -172,18 +87,6 @@ mvc
     );
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-mvc.get("/endpoint") {
-    with(oidcLogin()
-        .authorities(SimpleGrantedAuthority("SCOPE_message:read"))
-    )
-}
-----
-======
-
 [[testing-oidc-login-claims]]
 == Configuring Claims
 
@@ -192,11 +95,7 @@ And while granted authorities are quite common across all of INFRA Security, we 
 Let's say, for example, that you've got a `user_id` claim that indicates the user's id in your system.
 You might access it like so in a controller:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @GetMapping("/endpoint")
 public String foo(@AuthenticationPrincipal OidcUser oidcUser) {
@@ -205,25 +104,9 @@ public String foo(@AuthenticationPrincipal OidcUser oidcUser) {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@GetMapping("/endpoint")
-fun foo(@AuthenticationPrincipal oidcUser: OidcUser): String {
-    val userId = oidcUser.idToken.getClaim<String>("user_id")
-    // ...
-}
-----
-======
-
 In that case, you'd want to specify that claim with the `idToken()` method:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 mvc
     .perform(get("/endpoint")
@@ -232,20 +115,6 @@ mvc
         )
     );
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-mvc.get("/endpoint") {
-    with(oidcLogin()
-        .idToken {
-            it.claim("user_id", "1234")
-        }
-    )
-}
-----
-======
 
 since `OidcUser` collects its claims from `OidcIdToken`.
 
@@ -265,38 +134,17 @@ That last one is handy if you:
 For example, let's say that your authorization server sends the principal name in the `user_name` claim instead of the `sub` claim.
 In that case, you can configure an `OidcUser` by hand:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 OidcUser oidcUser = new DefaultOidcUser(
         AuthorityUtils.createAuthorityList("SCOPE_message:read"),
         OidcIdToken.withTokenValue("id-token").claim("user_name", "foo_user").build(),
         "user_name");
 
-mvc
-    .perform(get("/endpoint")
+mvc.perform(get("/endpoint")
         .with(oidcLogin().oidcUser(oidcUser))
     );
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-val oidcUser: OidcUser = DefaultOidcUser(
-    AuthorityUtils.createAuthorityList("SCOPE_message:read"),
-    OidcIdToken.withTokenValue("id-token").claim("user_name", "foo_user").build(),
-    "user_name"
-)
-
-mvc.get("/endpoint") {
-    with(oidcLogin().oidcUser(oidcUser))
-}
-----
-======
 
 [[testing-oauth2-login]]
 == Testing OAuth 2.0 Login
@@ -306,11 +154,7 @@ And because of that, INFRA Security also has test support for non-OIDC use cases
 
 Let's say that we've got a controller that gets the logged-in user as an `OAuth2User`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @GetMapping("/endpoint")
 public String foo(@AuthenticationPrincipal OAuth2User oauth2User) {
@@ -318,80 +162,30 @@ public String foo(@AuthenticationPrincipal OAuth2User oauth2User) {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@GetMapping("/endpoint")
-fun foo(@AuthenticationPrincipal oauth2User: OAuth2User): String? {
-    return oauth2User.getAttribute("sub")
-}
-----
-======
-
 In that case, we can tell INFRA Security to include a default `OAuth2User` using the `oauth2Login` xref:servlet/test/mockmvc/request-post-processors.adoc[`MockRequestCustomizer`], like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 mvc
     .perform(get("/endpoint").with(oauth2Login()));
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-mvc.get("/endpoint") {
-    with(oauth2Login())
-}
-----
-======
-
 What this will do is configure the associated `MockRequest` with an `OAuth2User` that includes a simple `Map` of attributes and `Collection` of granted authorities.
 
 Specifically, it will include a `Map` with a key/value pair of `sub`/`user`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 assertThat((String) user.getAttribute("sub")).isEqualTo("user");
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-assertThat(user.getAttribute<String>("sub")).isEqualTo("user")
-----
-======
-
 and a `Collection` of authorities with just one authority, `SCOPE_read`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 assertThat(user.getAuthorities()).hasSize(1);
 assertThat(user.getAuthorities()).containsExactly(new SimpleGrantedAuthority("SCOPE_read"));
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-assertThat(user.authorities).hasSize(1)
-assertThat(user.authorities).containsExactly(SimpleGrantedAuthority("SCOPE_read"))
-----
-======
 
 INFRA Security does the necessary work to make sure that the `OAuth2User` instance is available for xref:servlet/integrations/mvc.adoc#mvc-authentication-principal[the `@AuthenticationPrincipal` annotation].
 
@@ -405,11 +199,7 @@ In many circumstances, your method is protected by filter or method security and
 
 In this case, you can supply what granted authorities you need using the `authorities()` method:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 mvc
     .perform(get("/endpoint")
@@ -419,18 +209,6 @@ mvc
     );
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-mvc.get("/endpoint") {
-    with(oauth2Login()
-        .authorities(SimpleGrantedAuthority("SCOPE_message:read"))
-    )
-}
-----
-======
-
 [[testing-oauth2-login-claims]]
 == Configuring Claims
 
@@ -439,11 +217,7 @@ And while granted authorities are quite common across all of INFRA Security, we 
 Let's say, for example, that you've got a `user_id` attribute that indicates the user's id in your system.
 You might access it like so in a controller:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @GetMapping("/endpoint")
 public String foo(@AuthenticationPrincipal OAuth2User oauth2User) {
@@ -452,25 +226,9 @@ public String foo(@AuthenticationPrincipal OAuth2User oauth2User) {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@GetMapping("/endpoint")
-fun foo(@AuthenticationPrincipal oauth2User: OAuth2User): String {
-    val userId = oauth2User.getAttribute<String>("user_id")
-    // ...
-}
-----
-======
-
 In that case, you'd want to specify that attribute with the `attributes()` method:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 mvc
     .perform(get("/endpoint")
@@ -479,18 +237,6 @@ mvc
         )
     );
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-mvc.get("/endpoint") {
-    with(oauth2Login()
-        .attributes { attrs -> attrs["user_id"] = "1234" }
-    )
-}
-----
-======
 
 [[testing-oauth2-login-user]]
 == Additional Configurations
@@ -507,11 +253,7 @@ That last one is handy if you:
 For example, let's say that your authorization server sends the principal name in the `user_name` claim instead of the `sub` claim.
 In that case, you can configure an `OAuth2User` by hand:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 OAuth2User oauth2User = new DefaultOAuth2User(
         AuthorityUtils.createAuthorityList("SCOPE_message:read"),
@@ -524,33 +266,13 @@ mvc
     );
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-val oauth2User: OAuth2User = DefaultOAuth2User(
-    AuthorityUtils.createAuthorityList("SCOPE_message:read"),
-    mapOf(Pair("user_name", "foo_user")),
-    "user_name"
-)
-
-mvc.get("/endpoint") {
-    with(oauth2Login().oauth2User(oauth2User))
-}
-----
-======
-
 [[testing-oauth2-client]]
 == Testing OAuth 2.0 Clients
 
 Independent of how your user authenticates, you may have other tokens and client registrations that are in play for the request you are testing.
 For example, your controller may be relying on the client credentials grant to get a token that isn't associated with the user at all:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @GetMapping("/endpoint")
 public String foo(@RegisteredOAuth2AuthorizedClient("my-app") OAuth2AuthorizedClient authorizedClient) {
@@ -562,108 +284,39 @@ public String foo(@RegisteredOAuth2AuthorizedClient("my-app") OAuth2AuthorizedCl
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@GetMapping("/endpoint")
-fun foo(@RegisteredOAuth2AuthorizedClient("my-app") authorizedClient: OAuth2AuthorizedClient?): String? {
-    return this.webClient.get()
-        .attributes(oauth2AuthorizedClient(authorizedClient))
-        .retrieve()
-        .bodyToMono(String::class.java)
-        .block()
-}
-----
-======
-
 Simulating this handshake with the authorization server could be cumbersome.
 Instead, you can use the `oauth2Client` xref:servlet/test/mockmvc/request-post-processors.adoc[`MockRequestCustomizer`] to add a `OAuth2AuthorizedClient` into a mock `OAuth2AuthorizedClientRepository`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 mvc
     .perform(get("/endpoint").with(oauth2Client("my-app")));
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-mvc.get("/endpoint") {
-    with(
-        oauth2Client("my-app")
-    )
-}
-----
-======
-
 What this will do is create an `OAuth2AuthorizedClient` that has a simple `ClientRegistration`, `OAuth2AccessToken`, and resource owner name.
 
 Specifically, it will include a `ClientRegistration` with a client id of "test-client" and client secret of "test-secret":
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 assertThat(authorizedClient.getClientRegistration().getClientId()).isEqualTo("test-client");
 assertThat(authorizedClient.getClientRegistration().getClientSecret()).isEqualTo("test-secret");
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-assertThat(authorizedClient.clientRegistration.clientId).isEqualTo("test-client")
-assertThat(authorizedClient.clientRegistration.clientSecret).isEqualTo("test-secret")
-----
-======
-
 a resource owner name of "user":
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 assertThat(authorizedClient.getPrincipalName()).isEqualTo("user");
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-assertThat(authorizedClient.principalName).isEqualTo("user")
-----
-======
-
 and an `OAuth2AccessToken` with just one scope, `read`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 assertThat(authorizedClient.getAccessToken().getScopes()).hasSize(1);
 assertThat(authorizedClient.getAccessToken().getScopes()).containsExactly("read");
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-assertThat(authorizedClient.accessToken.scopes).hasSize(1)
-assertThat(authorizedClient.accessToken.scopes).containsExactly("read")
-----
-======
 
 The client can then be retrieved as normal using `@RegisteredOAuth2AuthorizedClient` in a controller method.
 
@@ -673,11 +326,7 @@ The client can then be retrieved as normal using `@RegisteredOAuth2AuthorizedCli
 In many circumstances, the OAuth 2.0 access token comes with a set of scopes.
 If your controller inspects these, say like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @GetMapping("/endpoint")
 public String foo(@RegisteredOAuth2AuthorizedClient("my-app") OAuth2AuthorizedClient authorizedClient) {
@@ -693,32 +342,9 @@ public String foo(@RegisteredOAuth2AuthorizedClient("my-app") OAuth2AuthorizedCl
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@GetMapping("/endpoint")
-fun foo(@RegisteredOAuth2AuthorizedClient("my-app") authorizedClient: OAuth2AuthorizedClient): String? {
-    val scopes = authorizedClient.accessToken.scopes
-    if (scopes.contains("message:read")) {
-        return webClient.get()
-            .attributes(oauth2AuthorizedClient(authorizedClient))
-            .retrieve()
-            .bodyToMono(String::class.java)
-            .block()
-    }
-    // ...
-}
-----
-======
-
 then you can configure the scope using the `accessToken()` method:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 mvc
     .perform(get("/endpoint")
@@ -727,18 +353,6 @@ mvc
         )
     );
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-mvc.get("/endpoint") {
-    with(oauth2Client("my-app")
-            .accessToken(OAuth2AccessToken(BEARER, "token", null, null, Collections.singleton("message:read")))
-    )
-}
-----
-======
 
 [[testing-oauth2-client-registration]]
 == Additional Configurations
@@ -755,11 +369,7 @@ For example, let's say that you are wanting to use one of your app's `ClientRegi
 
 In that case, your test can autowire the `ClientRegistrationRepository` and look up the one your test needs:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Autowired
 ClientRegistrationRepository clientRegistrationRepository;
@@ -771,23 +381,6 @@ mvc
         .with(oauth2Client()
             .clientRegistration(this.clientRegistrationRepository.findByRegistrationId("facebook"))));
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Autowired
-lateinit var clientRegistrationRepository: ClientRegistrationRepository
-
-// ...
-
-mvc.get("/endpoint") {
-    with(oauth2Client("my-app")
-        .clientRegistration(clientRegistrationRepository.findByRegistrationId("facebook"))
-    )
-}
-----
-======
 
 [[testing-jwt]]
 == Testing JWT Authentication
@@ -805,25 +398,11 @@ We'll look at two of them now:
 The first way is via the `jwt` xref:servlet/test/mockmvc/request-post-processors.adoc[`MockRequestCustomizer`].
 The simplest of these would look something like this:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 mvc
     .perform(get("/endpoint").with(jwt()));
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-mvc.get("/endpoint") {
-    with(jwt())
-}
-----
-======
 
 What this will do is create a mock `Jwt`, passing it correctly through any authentication APIs so that it's available for your authorization mechanisms to verify.
 
@@ -842,135 +421,53 @@ By default, the `JWT` that it creates has the following characteristics:
 
 And the resulting `Jwt`, were it tested, would pass in the following way:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 assertThat(jwt.getTokenValue()).isEqualTo("token");
 assertThat(jwt.getHeaders().get("alg")).isEqualTo("none");
 assertThat(jwt.getSubject()).isEqualTo("sub");
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-assertThat(jwt.tokenValue).isEqualTo("token")
-assertThat(jwt.headers["alg"]).isEqualTo("none")
-assertThat(jwt.subject).isEqualTo("sub")
-----
-======
-
 These values can, of course be configured.
 
 Any headers or claims can be configured with their corresponding methods:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 mvc
     .perform(get("/endpoint")
         .with(jwt().jwt((jwt) -> jwt.header("kid", "one").claim("iss", "https://idp.example.org"))));
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-mvc.get("/endpoint") {
-    with(
-        jwt().jwt { jwt -> jwt.header("kid", "one").claim("iss", "https://idp.example.org") }
-    )
-}
-----
-======
-
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 mvc
     .perform(get("/endpoint")
         .with(jwt().jwt((jwt) -> jwt.claims((claims) -> claims.remove("scope")))));
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-mvc.get("/endpoint") {
-    with(
-        jwt().jwt { jwt -> jwt.claims { claims -> claims.remove("scope") } }
-    )
-}
-----
-======
-
 The `scope` and `scp` claims are processed the same way here as they are in a normal bearer token request.
 However, this can be overridden simply by providing the list of `GrantedAuthority` instances that you need for your test:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 mvc
     .perform(get("/endpoint")
         .with(jwt().authorities(new SimpleGrantedAuthority("SCOPE_messages"))));
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-mvc.get("/endpoint") {
-    with(
-        jwt().authorities(SimpleGrantedAuthority("SCOPE_messages"))
-    )
-}
-----
-======
-
 Or, if you have a custom `Jwt` to `Collection<GrantedAuthority>` converter, you can also use that to derive the authorities:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 mvc
     .perform(get("/endpoint")
         .with(jwt().authorities(new MyConverter())));
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-mvc.get("/endpoint") {
-    with(
-        jwt().authorities(MyConverter())
-    )
-}
-----
-======
-
 You can also specify a complete `Jwt`, for which javadoc:infra.security.oauth2.jwt.Jwt$Builder[] comes quite handy:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 Jwt jwt = Jwt.withTokenValue("token")
     .header("alg", "none")
@@ -983,34 +480,12 @@ mvc
         .with(jwt().jwt(jwt)));
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-val jwt: Jwt = Jwt.withTokenValue("token")
-    .header("alg", "none")
-    .claim("sub", "user")
-    .claim("scope", "read")
-    .build()
-
-mvc.get("/endpoint") {
-    with(
-        jwt().jwt(jwt)
-    )
-}
-----
-======
-
 == `authentication()` `MockRequestCustomizer`
 
 The second way is by using the `authentication()` xref:servlet/test/mockmvc/request-post-processors.adoc[`MockRequestCustomizer`].
 Essentially, you can instantiate your own `JwtAuthenticationToken` and provide it in your test, like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 Jwt jwt = Jwt.withTokenValue("token")
     .header("alg", "none")
@@ -1024,25 +499,6 @@ mvc
         .with(authentication(token)));
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-val jwt = Jwt.withTokenValue("token")
-    .header("alg", "none")
-    .claim("sub", "user")
-    .build()
-val authorities: Collection<GrantedAuthority> = AuthorityUtils.createAuthorityList("SCOPE_read")
-val token = JwtAuthenticationToken(jwt, authorities)
-
-mvc.get("/endpoint") {
-    with(
-        authentication(token)
-    )
-}
-----
-======
-
 Note that as an alternative to these, you can also mock the `JwtDecoder` bean itself with a `@MockBean` annotation.
 
 [[testing-opaque-token]]
@@ -1053,11 +509,7 @@ To help with that, INFRA Security has test support for opaque tokens.
 
 Let's say that we've got a controller that retrieves the authentication as a `BearerTokenAuthentication`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @GetMapping("/endpoint")
 public String foo(BearerTokenAuthentication authentication) {
@@ -1065,80 +517,30 @@ public String foo(BearerTokenAuthentication authentication) {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@GetMapping("/endpoint")
-fun foo(authentication: BearerTokenAuthentication): String {
-    return authentication.tokenAttributes["sub"] as String
-}
-----
-======
-
 In that case, we can tell INFRA Security to include a default `BearerTokenAuthentication` using the `opaqueToken` xref:servlet/test/mockmvc/request-post-processors.adoc[`MockRequestCustomizer`] method, like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 mvc
     .perform(get("/endpoint").with(opaqueToken()));
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-mvc.get("/endpoint") {
-    with(opaqueToken())
-}
-----
-======
-
 What this will do is configure the associated `MockRequest` with a `BearerTokenAuthentication` that includes a simple `OAuth2AuthenticatedPrincipal`, `Map` of attributes, and `Collection` of granted authorities.
 
 Specifically, it will include a `Map` with a key/value pair of `sub`/`user`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 assertThat((String) token.getTokenAttributes().get("sub")).isEqualTo("user");
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-assertThat(token.tokenAttributes["sub"] as String).isEqualTo("user")
-----
-======
-
 and a `Collection` of authorities with just one authority, `SCOPE_read`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 assertThat(token.getAuthorities()).hasSize(1);
 assertThat(token.getAuthorities()).containsExactly(new SimpleGrantedAuthority("SCOPE_read"));
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-assertThat(token.authorities).hasSize(1)
-assertThat(token.authorities).containsExactly(SimpleGrantedAuthority("SCOPE_read"))
-----
-======
 
 INFRA Security does the necessary work to make sure that the `BearerTokenAuthentication` instance is available for your controller methods.
 
@@ -1149,11 +551,7 @@ In many circumstances, your method is protected by filter or method security and
 
 In this case, you can supply what granted authorities you need using the `authorities()` method:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 mvc
     .perform(get("/endpoint")
@@ -1163,18 +561,6 @@ mvc
     );
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-mvc.get("/endpoint") {
-    with(opaqueToken()
-        .authorities(SimpleGrantedAuthority("SCOPE_message:read"))
-    )
-}
-----
-======
-
 [[testing-opaque-token-attributes]]
 == Configuring Claims
 
@@ -1183,11 +569,7 @@ And while granted authorities are quite common across all of INFRA Security, we 
 Let's say, for example, that you've got a `user_id` attribute that indicates the user's id in your system.
 You might access it like so in a controller:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @GetMapping("/endpoint")
 public String foo(BearerTokenAuthentication authentication) {
@@ -1196,25 +578,9 @@ public String foo(BearerTokenAuthentication authentication) {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@GetMapping("/endpoint")
-fun foo(authentication: BearerTokenAuthentication): String {
-    val userId = authentication.tokenAttributes["user_id"] as String
-    // ...
-}
-----
-======
-
 In that case, you'd want to specify that attribute with the `attributes()` method:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 mvc
     .perform(get("/endpoint")
@@ -1223,18 +589,6 @@ mvc
         )
     );
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-mvc.get("/endpoint") {
-    with(opaqueToken()
-        .attributes { attrs -> attrs["user_id"] = "1234" }
-    )
-}
-----
-======
 
 [[testing-opaque-token-principal]]
 == Additional Configurations
@@ -1250,11 +604,7 @@ It's handy if you:
 For example, let's say that your authorization server sends the principal name in the `user_name` attribute instead of the `sub` attribute.
 In that case, you can configure an `OAuth2AuthenticatedPrincipal` by hand:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 Map<String, Object> attributes = Collections.singletonMap("user_name", "foo_user");
 OAuth2AuthenticatedPrincipal principal = new DefaultOAuth2AuthenticatedPrincipal(
@@ -1267,22 +617,5 @@ mvc
         .with(opaqueToken().principal(principal))
     );
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-val attributes: Map<String, Any> = Collections.singletonMap("user_name", "foo_user")
-val principal: OAuth2AuthenticatedPrincipal = DefaultOAuth2AuthenticatedPrincipal(
-    attributes["user_name"] as String?,
-    attributes,
-    AuthorityUtils.createAuthorityList("SCOPE_message:read")
-)
-
-mvc.get("/endpoint") {
-    with(opaqueToken().principal(principal))
-}
-----
-======
 
 Note that as an alternative to using `opaqueToken()` test support, you can also mock the `OpaqueTokenIntrospector` bean itself with a `@MockBean` annotation.

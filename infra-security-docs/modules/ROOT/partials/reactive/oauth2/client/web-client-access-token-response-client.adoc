@@ -2,11 +2,7 @@ To customize `{class-name}`, simply provide a bean as in the following example a
 
 [#oauth2-client-{section-id}-access-token-response-client-bean]
 .Access Token Response Configuration
-[tabs]
-======
-Java::
-+
-[source,java,role="primary",subs="+attributes"]
+[source,java,subs="+attributes"]
 ----
 @Bean
 public ReactiveOAuth2AccessTokenResponseClient<{grant-request}> accessTokenResponseClient() {
@@ -16,19 +12,6 @@ public ReactiveOAuth2AccessTokenResponseClient<{grant-request}> accessTokenRespo
 	return accessTokenResponseClient;
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary",subs="+attributes"]
-----
-@Bean
-fun accessTokenResponseClient(): ReactiveOAuth2AccessTokenResponseClient<{grant-type}> {
-	val accessTokenResponseClient = {class-name}()
-	// ...
-	return accessTokenResponseClient
-}
-----
-======
 
 `{class-name}` is very flexible and provides several options for customizing the OAuth 2.0 Access Token request and response for the {grant-type} grant.
 Choose from the following use cases to learn more:
@@ -55,11 +38,7 @@ You can include additional headers without affecting the default headers added t
 The following example adds a `User-Agent` header to the request when the `registrationId` is `spring`:
 
 .Include Additional HTTP Headers
-[tabs]
-======
-Java::
-+
-[source,java,role="primary",subs="+attributes"]
+[source,java,subs="+attributes"]
 ----
 {class-name} accessTokenResponseClient =
 	new {class-name}();
@@ -73,31 +52,11 @@ accessTokenResponseClient.addHeadersConverter(grantRequest -> {
 });
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary",subs="+attributes"]
-----
-val accessTokenResponseClient = {class-name}()
-accessTokenResponseClient.addHeadersConverter { grantRequest ->
-	val clientRegistration = grantRequest.getClientRegistration()
-	val headers = HttpHeaders()
-	if (clientRegistration.getRegistrationId() == "spring") {
-        headers[HttpHeaders.USER_AGENT] = "my-user-agent"
-	}
-	headers
-}
-----
-======
-
 You can fully customize headers by re-using `DefaultOAuth2TokenRequestHeadersConverter` or providing a custom implementation using `setHeadersConverter()`.
 The following example re-uses `DefaultOAuth2TokenRequestHeadersConverter` and disables `encodeClientCredentials` so that HTTP Basic credentials are no longer encoded with `application/x-www-form-urlencoded`:
 
 .Customize HTTP Headers
-[tabs]
-======
-Java::
-+
-[source,java,role="primary",subs="+attributes"]
+[source,java,subs="+attributes"]
 ----
 DefaultOAuth2TokenRequestHeadersConverter headersConverter =
 	new DefaultOAuth2TokenRequestHeadersConverter();
@@ -107,18 +66,6 @@ headersConverter.setEncodeClientCredentials(false);
 	new {class-name}();
 accessTokenResponseClient.setHeadersConverter(headersConverter);
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary",subs="+attributes"]
-----
-val headersConverter = DefaultOAuth2TokenRequestHeadersConverter()
-headersConverter.setEncodeClientCredentials(false)
-
-val accessTokenResponseClient = {class-name}()
-accessTokenResponseClient.setHeadersConverter(headersConverter)
-----
-======
 
 [#oauth2-client-{section-id}-access-token-request-parameters]
 === Customizing Request Parameters
@@ -139,11 +86,7 @@ You can include additional parameters without affecting the default parameters a
 The following example adds an `audience` parameter to the request when the `registrationId` is `keycloak`:
 
 .Include Additional Request Parameters
-[tabs]
-======
-Java::
-+
-[source,java,role="primary",subs="+attributes"]
+[source,java,subs="+attributes"]
 ----
 {class-name} accessTokenResponseClient =
 	new {class-name}();
@@ -157,31 +100,11 @@ accessTokenResponseClient.addParametersConverter(grantRequest -> {
 });
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary",subs="+attributes"]
-----
-val accessTokenResponseClient = {class-name}()
-accessTokenResponseClient.addParametersConverter { grantRequest ->
-	val clientRegistration = grantRequest.getClientRegistration()
-	val parameters = LinkedMultiValueMap<String, String>()
-	if (clientRegistration.getRegistrationId() == "keycloak") {
-        parameters[OAuth2ParameterNames.AUDIENCE] = "my-audience"
-	}
-	parameters
-}
-----
-======
-
 You can override default parameters using `setParametersConverter()`.
 The following example overrides the `client_id` parameter when the `registrationId` is `okta`:
 
 .Override Request Parameters
-[tabs]
-======
-Java::
-+
-[source,java,role="primary",subs="+attributes"]
+[source,java,subs="+attributes"]
 ----
 {class-name} accessTokenResponseClient =
 	new {class-name}();
@@ -195,31 +118,11 @@ accessTokenResponseClient.setParametersConverter(grantRequest -> {
 });
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary",subs="+attributes"]
-----
-val accessTokenResponseClient = {class-name}()
-accessTokenResponseClient.setParametersConverter { grantRequest ->
-    val clientRegistration = grantRequest.getClientRegistration()
-	val parameters = LinkedMultiValueMap<String, String>()
-	if (clientRegistration.getRegistrationId() == "okta") {
-        parameters[OAuth2ParameterNames.CLIENT_ID] = "my-client"
-	}
-	parameters
-}
-----
-======
-
 You can fully customize parameters (including omitting default parameters) using `setParametersCustomizer()`.
 The following example omits the `client_id` parameter when the `client_assertion` parameter is present in the request:
 
 .Omit Request Parameters
-[tabs]
-======
-Java::
-+
-[source,java,role="primary",subs="+attributes"]
+[source,java,subs="+attributes"]
 ----
 {class-name} accessTokenResponseClient =
 	new {class-name}();
@@ -229,19 +132,6 @@ accessTokenResponseClient.setParametersCustomizer(parameters -> {
 	}
 });
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary",subs="+attributes"]
-----
-val accessTokenResponseClient = {class-name}()
-accessTokenResponseClient.setParametersCustomizer { parameters ->
-	if (parameters.containsKey(OAuth2ParameterNames.CLIENT_ASSERTION)) {
-		parameters.remove(OAuth2ParameterNames.CLIENT_ID)
-	}
-}
-----
-======
 
 [#oauth2-client-{section-id}-access-token-response]
 == Customizing the Access Token Response
@@ -257,11 +147,7 @@ The default implementation provided by `OAuth2BodyExtractors.oauth2AccessTokenRe
 The following example provides a starting point for customizing the conversion of Token Response parameters to an `OAuth2AccessTokenResponse`:
 
 .Customize Body Extractor
-[tabs]
-======
-Java::
-+
-[source,java,role="primary",subs="+attributes"]
+[source,java,subs="+attributes"]
 ----
 {class-name} accessTokenResponseClient =
 	new {class-name}();
@@ -277,23 +163,6 @@ accessTokenResponseClient.setBodyExtractor((inputMessage, context) ->
 );
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary",subs="+attributes"]
-----
-val accessTokenResponseClient = {class-name}()
-
-val bodyExtractor = BodyExtractors.toMono(object : ParameterizedTypeReference<Map<String, Any>>() {})
-accessTokenResponseClient.setBodyExtractor { inputMessage, context ->
-	bodyExtractor.extract(inputMessage, context).map { parameters ->
-		OAuth2AccessTokenResponse.withToken("custom-token")
-			// ...
-			.build()
-	}
-}
-----
-======
-
 [CAUTION]
 ====
 When providing a custom `BodyExtractor`, you are responsible for detecting and converting an OAuth 2.0 Error Response to a `Mono.error()` with `OAuth2Error` based on parameters of the response.
@@ -305,11 +174,7 @@ When providing a custom `BodyExtractor`, you are responsible for detecting and c
 Alternatively, if your requirements are more advanced, you can take full control of the request and/or response by providing a pre-configured `WebClient` to `setWebClient()` as the following example shows:
 
 .Customize `WebClient`
-[tabs]
-======
-Java::
-+
-[source,java,role="primary",subs="+attributes"]
+[source,java,subs="+attributes"]
 ----
 WebClient webClient = WebClient.builder()
 	// ...
@@ -319,16 +184,3 @@ WebClient webClient = WebClient.builder()
 	new {class-name}();
 accessTokenResponseClient.setWebClient(webClient);
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary",subs="+attributes"]
-----
-val webClient = WebClient.builder()
-	// ...
-	.build()
-
-val accessTokenResponseClient = {class-name}()
-accessTokenResponseClient.setWebClient(webClient)
-----
-======

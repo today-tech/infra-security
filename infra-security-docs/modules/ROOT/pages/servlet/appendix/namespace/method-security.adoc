@@ -269,7 +269,7 @@ Defines a reference to a Spring bean Id.
 == Securing Methods using
 `<protect-pointcut>`
 Rather than defining security attributes on an individual method or class basis using the `@Secured` annotation, you can define cross-cutting security constraints across whole sets of methods and interfaces in your service layer using the `<protect-pointcut>` element.
-You can find an example in the xref:servlet/authorization/method-security.adoc#ns-protect-pointcut[namespace introduction].
+For an example, see xref:servlet/authorization/method-security.adoc#match-by-pointcut[Matching Methods with Custom Pointcuts].
 
 [[nsa-protect-pointcut-parents]]
 === Parent Elements of <protect-pointcut>

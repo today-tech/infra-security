@@ -29,7 +29,7 @@ import infra.security.saml2.provider.service.registration.Saml2MessageBinding;
  * Data holder for {@code AuthNRequest} parameters to be sent using either the
  * {@link Saml2MessageBinding#POST} or {@link Saml2MessageBinding#REDIRECT} binding. Data
  * will be encoded and possibly deflated, but will not be escaped for transport, ie URL
- * encoded, {@link infra.web.util.UriUtils#encode(String, Charset)} or HTML
+ * encoded, {@link infra.http.uri.UriUtils#encode(String, Charset)} or HTML
  * encoded, {@link infra.web.util.HtmlUtils#htmlEscape(String)}.
  * https://www.oasis-open.org/committees/download.php/35711/sstc-saml-core-errata-2.0-wd-06-diff.pdf
  * (line 2031)

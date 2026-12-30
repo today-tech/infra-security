@@ -36,7 +36,7 @@ RegisteredClient registeredClient = RegisteredClient.withId(UUID.randomUUID().to
 
 The corresponding configuration in INFRA Security's xref:servlet/oauth2/client/index.adoc[OAuth2 Client support] is:
 
-[source,yaml]
+[configprops,yaml]
 ----
 spring:
   security:

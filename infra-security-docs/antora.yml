@@ -12,6 +12,15 @@ ext:
       dir: ./build/generated-antora-resources
 asciidoc:
   attributes:
+    attribute-missing: 'warn'
+    chomp: 'all'
+    fold: 'all'
+    table-stripes: 'odd'
+    today-tech-site: 'https://today-tech.cn'
+    today-github-org: 'https://github.com/today-tech'
+    today-framework-github: '{today-github-org}/today-infrastructure'
+    today-framework-docs-root: 'https://today-infra.cn/docs'
+    today-security-github: '{today-github-org}/infra-security'
     icondir: icons
     gh-old-samples-url: 'https://github.com/today-tech/today-security/tree/5.4.x/samples'
     spring-framework-api-url: 'https://docs.spring.io/spring-framework/docs/current/javadoc-api/'

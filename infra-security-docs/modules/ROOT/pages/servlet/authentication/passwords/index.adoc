@@ -62,43 +62,6 @@ XML::
 	</user-service>
 </http>
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.security.config.annotation.web.invoke
-
-@Configuration
-@EnableWebSecurity
-class SecurityConfig {
-
-	@Bean
-	fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
-		http {
-			authorizeHttpRequests {
-				authorize(anyRequest, authenticated)
-			}
-			formLogin { }
-			httpBasic { }
-		}
-
-		return http.build()
-	}
-
-	@Bean
-	fun userDetailsService(): UserDetailsService {
-		val user = User.withDefaultPasswordEncoder()
-			.username("user")
-			.password("password")
-			.roles("USER")
-			.build()
-
-		return InMemoryUserDetailsManager(user)
-	}
-
-}
-----
 =====
 
 [WARNING]
@@ -204,68 +167,13 @@ XML::
 			class="infra.security.crypto.factory.PasswordEncoderFactories" factory-method="createDelegatingPasswordEncoder"/>
 </http>
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.security.config.annotation.web.invoke
-
-@Configuration
-@EnableWebSecurity
-class SecurityConfig {
-
-	@Bean
-	fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
-		http {
-			authorizeHttpRequests {
-				authorize("/login", permitAll)
-				authorize(anyRequest, authenticated)
-			}
-		}
-
-		return http.build()
-	}
-
-	@Bean
-	fun authenticationManager(
-			userDetailsService: UserDetailsService,
-			passwordEncoder: PasswordEncoder): AuthenticationManager {
-		val authenticationProvider = DaoAuthenticationProvider(userDetailsService)
-		authenticationProvider.setPasswordEncoder(passwordEncoder)
-
-		return ProviderManager(authenticationProvider)
-	}
-
-	@Bean
-	fun userDetailsService(): UserDetailsService {
-		val user = User.withDefaultPasswordEncoder()
-			.username("user")
-			.password("password")
-			.roles("USER")
-			.build()
-
-		return InMemoryUserDetailsManager(user)
-	}
-
-	@Bean
-	fun passwordEncoder(): PasswordEncoder {
-		return PasswordEncoderFactories.createDelegatingPasswordEncoder()
-	}
-
-}
-----
 =====
 
 With the preceding configuration in place, you can create a `@RestController` that uses the `AuthenticationManager` as follows:
 
 
 .Create a `@RestController` for Authentication
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @RestController
 public class LoginController {
@@ -291,29 +199,6 @@ public class LoginController {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@RestController
-class LoginController(val authenticationManager: AuthenticationManager) {
-
-	@PostMapping("/login")
-	fun login(@RequestBody loginRequest: LoginRequest): ResponseEntity<Void> {
-		val authenticationRequest =
-			UsernamePasswordAuthenticationToken.unauthenticated(
-				loginRequest.username, loginRequest.password)
-		val authenticationResponse =
-			authenticationManager.authenticate(authenticationRequest)
-		// ...
-	}
-
-	data class LoginRequest(val username: String, val password: String)
-
-}
-----
-=====
-
 [NOTE]
 ====
 In this example, it is your responsibility to save the authenticated user in the `SecurityContextRepository` if needed.
@@ -331,11 +216,7 @@ To do this, you can take advantage of the fact that the `AuthenticationManagerBu
 You can configure the builder as follows:
 
 .Configure global `AuthenticationManagerBuilder`
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -360,37 +241,6 @@ public class SecurityConfig {
 
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.security.config.annotation.web.invoke
-
-@Configuration
-@EnableWebSecurity
-class SecurityConfig {
-
-	@Bean
-	fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
-		// ...
-		return http.build()
-	}
-
-	@Bean
-	fun userDetailsService(): UserDetailsService {
-		// Return a UserDetailsService that caches users
-		// ...
-	}
-
-	@Autowired
-	fun configure(builder: AuthenticationManagerBuilder) {
-		builder.eraseCredentials(false)
-	}
-
-}
-----
-=====
 
 Alternatively, you may configure a local `AuthenticationManager` to override the global one.
 
@@ -473,58 +323,6 @@ XML::
 	<bean id="passwordEncoder"
 			class="infra.security.crypto.factory.PasswordEncoderFactories" factory-method="createDelegatingPasswordEncoder"/>
 </http>
-----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.security.config.annotation.web.invoke
-
-@Configuration
-@EnableWebSecurity
-class SecurityConfig {
-
-	@Bean
-	fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
-		http {
-			authorizeHttpRequests {
-				authorize(anyRequest, authenticated)
-			}
-			formLogin { }
-			httpBasic { }
-			authenticationManager = authenticationManager()
-		}
-
-		return http.build()
-	}
-
-	@Bean
-	fun authenticationManager(): AuthenticationManager {
-		val authenticationProvider = DaoAuthenticationProvider(userDetailsService())
-		authenticationProvider.setPasswordEncoder(passwordEncoder())
-
-		val providerManager = ProviderManager(authenticationProvider)
-		providerManager.eraseCredentialsAfterAuthentication = false
-
-		return providerManager
-	}
-
-	private fun userDetailsService(): UserDetailsService {
-		val user = User.withDefaultPasswordEncoder()
-			.username("user")
-			.password("password")
-			.roles("USER")
-			.build()
-
-		return InMemoryUserDetailsManager(user)
-	}
-
-	private fun passwordEncoder(): PasswordEncoder {
-		return PasswordEncoderFactories.createDelegatingPasswordEncoder()
-	}
-
-}
 ----
 =====
 

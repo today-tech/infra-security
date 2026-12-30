@@ -29,7 +29,7 @@ The default implementation `DefaultOAuth2AuthorizationRequestResolver` matches o
 
 Consider the following Spring Boot properties for an OAuth 2.0 Client registration:
 
-[source,yaml,attrs="-attributes"]
+[configprops,yaml]
 ----
 spring:
   security:
@@ -130,11 +130,7 @@ The `prompt` parameter is optional. Space delimited, case sensitive list of ASCI
 
 The following example shows how to configure the `DefaultOAuth2AuthorizationRequestResolver` with a `Consumer<OAuth2AuthorizationRequest.Builder>` that customizes the Authorization Request for `oauth2Login()`, by including the request parameter `prompt=consent`.
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -178,56 +174,11 @@ public class OAuth2LoginSecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-@EnableWebSecurity
-class SecurityConfig {
-
-    @Autowired
-    private lateinit var customClientRegistrationRepository: ClientRegistrationRepository
-
-    @Bean
-    open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-        http {
-            authorizeHttpRequests {
-                authorize(anyRequest, authenticated)
-            }
-            oauth2Login {
-                authorizationEndpoint {
-                    authorizationRequestResolver = authorizationRequestResolver(customClientRegistrationRepository)
-                }
-            }
-        }
-        return http.build()
-    }
-
-    private fun authorizationRequestResolver(
-            clientRegistrationRepository: ClientRegistrationRepository?): OAuth2AuthorizationRequestResolver {
-        val authorizationRequestResolver = DefaultOAuth2AuthorizationRequestResolver(
-                clientRegistrationRepository, "/oauth2/authorization")
-        authorizationRequestResolver.setAuthorizationRequestCustomizer(
-                authorizationRequestCustomizer())
-        return authorizationRequestResolver
-    }
-
-    private fun authorizationRequestCustomizer(): Consumer<OAuth2AuthorizationRequest.Builder> {
-        return Consumer { customizer ->
-            customizer
-                    .additionalParameters { params -> params["prompt"] = "consent" }
-        }
-    }
-}
-----
-======
-
 For the simple use case where the additional request parameter is always the same for a specific provider, you can add it directly in the `authorization-uri` property.
 
 For example, if the value for the request parameter `prompt` is always `consent` for the provider `okta`, you can configure it as follows:
 
-[source,yaml]
+[configprops,yaml]
 ----
 spring:
   security:
@@ -248,11 +199,7 @@ Alternatively, if your requirements are more advanced, you can take full control
 
 The following example shows a variation of `authorizationRequestCustomizer()` from the preceding example and instead overrides the `OAuth2AuthorizationRequest.authorizationRequestUri` property:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 private Consumer<OAuth2AuthorizationRequest.Builder> authorizationRequestCustomizer() {
 	return customizer -> customizer
@@ -260,22 +207,6 @@ private Consumer<OAuth2AuthorizationRequest.Builder> authorizationRequestCustomi
 					.queryParam("prompt", "consent").build());
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-private fun authorizationRequestCustomizer(): Consumer<OAuth2AuthorizationRequest.Builder> {
-    return Consumer { customizer: OAuth2AuthorizationRequest.Builder ->
-        customizer
-                .authorizationRequestUri { uriBuilder: UriBuilder ->
-                    uriBuilder
-                            .queryParam("prompt", "consent").build()
-                }
-    }
-}
-----
-======
 
 [[oauth2-client-authorization-code-authorization-request-repository]]
 === Storing the Authorization Request
@@ -327,28 +258,6 @@ public class OAuth2ClientSecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-@EnableWebSecurity
-class OAuth2ClientSecurityConfig {
-
-    @Bean
-    open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-        http {
-            oauth2Client {
-                authorizationCodeGrant {
-                    authorizationRequestRepository = authorizationRequestRepository()
-                }
-            }
-        }
-        return http.build()
-    }
-}
-----
-
 Xml::
 +
 [source,xml,role="secondary"]
@@ -383,7 +292,7 @@ include::partial$servlet/oauth2/client/rest-client-access-token-response-client.
 [[oauth2-client-authorization-code-access-token-response-client-dsl]]
 === Customize using the DSL
 
-Whether you customize `{class-name}` or provide your own implementation of `OAuth2AccessTokenResponseClient`, you can configure it using the DSL (as an alternative to <<oauth2-client-authorization-code-access-token-response-client-bean,publishing a bean>>) as follows:
+Whether you customize `{class-name}` or provide your own implementation of `OAuth2AccessTokenResponseClient`, you can configure it using the DSL (as an alternative to xref:servlet/oauth2/index.adoc#oauth2-client-customize-rest-client[publishing a bean]) as follows:
 
 .Access Token Response Configuration via DSL
 [tabs]
@@ -407,28 +316,6 @@ public class OAuth2ClientSecurityConfig {
 			);
 		return http.build();
 	}
-}
-----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-@EnableWebSecurity
-class OAuth2ClientSecurityConfig {
-
-    @Bean
-    open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-        http {
-            oauth2Client {
-                authorizationCodeGrant {
-                    accessTokenResponseClient = accessTokenResponseClient()
-                }
-            }
-        }
-        return http.build()
-    }
 }
 ----
 
@@ -474,14 +361,10 @@ include::partial$servlet/oauth2/client/rest-client-access-token-response-client.
 [[oauth2-client-refresh-token-authorized-client-provider-builder]]
 === Customize using the Builder
 
-Whether you customize `RestClientRefreshTokenTokenResponseClient` or provide your own implementation of `OAuth2AccessTokenResponseClient`, you can configure it using the `OAuth2AuthorizedClientProviderBuilder` (as an alternative to <<oauth2-client-refresh-token-access-token-response-client-bean,publishing a bean>>) as follows:
+Whether you customize `RestClientRefreshTokenTokenResponseClient` or provide your own implementation of `OAuth2AccessTokenResponseClient`, you can configure it using the `OAuth2AuthorizedClientProviderBuilder` (as an alternative to xref:servlet/oauth2/index.adoc#oauth2-client-customize-rest-client[publishing a bean]) as follows:
 
 .Access Token Response Configuration via Builder
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 // Customize
 OAuth2AccessTokenResponseClient<OAuth2RefreshTokenGrantRequest> refreshTokenTokenResponseClient = ...
@@ -496,24 +379,6 @@ OAuth2AuthorizedClientProvider authorizedClientProvider =
 
 authorizedClientManager.setAuthorizedClientProvider(authorizedClientProvider);
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-// Customize
-val refreshTokenTokenResponseClient: OAuth2AccessTokenResponseClient<OAuth2RefreshTokenGrantRequest> = ...
-
-val authorizedClientProvider = OAuth2AuthorizedClientProviderBuilder.builder()
-        .authorizationCode()
-        .refreshToken { it.accessTokenResponseClient(refreshTokenTokenResponseClient) }
-        .build()
-
-// ...
-
-authorizedClientManager.setAuthorizedClientProvider(authorizedClientProvider)
-----
-======
 
 [NOTE]
 ====
@@ -554,14 +419,10 @@ include::partial$servlet/oauth2/client/rest-client-access-token-response-client.
 [[oauth2-client-client-credentials-authorized-client-provider-builder]]
 === Customize using the Builder
 
-Whether you customize `RestClientClientCredentialsTokenResponseClient` or provide your own implementation of `OAuth2AccessTokenResponseClient`, you can configure it using the `OAuth2AuthorizedClientProviderBuilder` (as an alternative to <<oauth2-client-client-credentials-access-token-response-client-bean,publishing a bean>>) as follows:
+Whether you customize `RestClientClientCredentialsTokenResponseClient` or provide your own implementation of `OAuth2AccessTokenResponseClient`, you can configure it using the `OAuth2AuthorizedClientProviderBuilder` (as an alternative to xref:servlet/oauth2/index.adoc#oauth2-client-customize-rest-client[publishing a bean]) as follows:
 
 .Access Token Response Configuration via Builder
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 // Customize
 OAuth2AccessTokenResponseClient<OAuth2ClientCredentialsGrantRequest> clientCredentialsTokenResponseClient = ...
@@ -576,23 +437,6 @@ OAuth2AuthorizedClientProvider authorizedClientProvider =
 authorizedClientManager.setAuthorizedClientProvider(authorizedClientProvider);
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-// Customize
-val clientCredentialsTokenResponseClient: OAuth2AccessTokenResponseClient<OAuth2ClientCredentialsGrantRequest> = ...
-
-val authorizedClientProvider = OAuth2AuthorizedClientProviderBuilder.builder()
-        .clientCredentials { it.accessTokenResponseClient(clientCredentialsTokenResponseClient) }
-        .build()
-
-// ...
-
-authorizedClientManager.setAuthorizedClientProvider(authorizedClientProvider)
-----
-======
-
 [NOTE]
 ====
 `OAuth2AuthorizedClientProviderBuilder.builder().clientCredentials()` configures a `ClientCredentialsOAuth2AuthorizedClientProvider`,
@@ -604,7 +448,7 @@ which is an implementation of an `OAuth2AuthorizedClientProvider` for the Client
 
 Consider the following Spring Boot properties for an OAuth 2.0 Client registration:
 
-[source,yaml]
+[configprops,yaml]
 ----
 spring:
   security:
@@ -623,11 +467,7 @@ spring:
 
 Further consider the following `OAuth2AuthorizedClientManager` `@Bean`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public OAuth2AuthorizedClientManager authorizedClientManager(
@@ -648,32 +488,9 @@ public OAuth2AuthorizedClientManager authorizedClientManager(
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun authorizedClientManager(
-        clientRegistrationRepository: ClientRegistrationRepository,
-        authorizedClientRepository: OAuth2AuthorizedClientRepository): OAuth2AuthorizedClientManager {
-    val authorizedClientProvider = OAuth2AuthorizedClientProviderBuilder.builder()
-            .clientCredentials()
-            .build()
-    val authorizedClientManager = DefaultOAuth2AuthorizedClientManager(
-            clientRegistrationRepository, authorizedClientRepository)
-    authorizedClientManager.setAuthorizedClientProvider(authorizedClientProvider)
-    return authorizedClientManager
-}
-----
-======
-
 Given the preceding properties and bean, you can obtain the `OAuth2AccessToken` as follows:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Controller
 public class OAuth2ClientController {
@@ -703,37 +520,6 @@ public class OAuth2ClientController {
 	}
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-class OAuth2ClientController {
-
-    @Autowired
-    private lateinit var authorizedClientManager: OAuth2AuthorizedClientManager
-
-    @GetMapping("/")
-    fun index(authentication: Authentication?,
-              servletRequest: RequestContext,
-              servletResponse: MockResponse): String {
-        val authorizeRequest: OAuth2AuthorizeRequest = OAuth2AuthorizeRequest.withClientRegistrationId("okta")
-                .principal(authentication)
-                .attributes(Consumer { attrs: MutableMap<String, Any> ->
-                    attrs[RequestContext::class.java.name] = servletRequest
-                    attrs[MockResponse::class.java.name] = servletResponse
-                })
-                .build()
-        val authorizedClient = authorizedClientManager.authorize(authorizeRequest)
-        val accessToken: OAuth2AccessToken = authorizedClient.accessToken
-
-        // ...
-
-        return "index"
-    }
-}
-----
-======
 
 [NOTE]
 ====
@@ -771,14 +557,10 @@ include::partial$servlet/oauth2/client/rest-client-access-token-response-client.
 [[oauth2-client-jwt-bearer-authorized-client-provider-builder]]
 === Customize using the Builder
 
-Whether you customize `RestClientJwtBearerTokenResponseClient` or provide your own implementation of `OAuth2AccessTokenResponseClient`, you can configure it using the `OAuth2AuthorizedClientProviderBuilder` (as an alternative to <<oauth2-client-jwt-bearer-access-token-response-client-bean,publishing a bean>>) as follows:
+Whether you customize `RestClientJwtBearerTokenResponseClient` or provide your own implementation of `OAuth2AccessTokenResponseClient`, you can configure it using the `OAuth2AuthorizedClientProviderBuilder` (as an alternative to xref:servlet/oauth2/index.adoc#oauth2-client-customize-rest-client[publishing a bean]) as follows:
 
 .Access Token Response Configuration via Builder
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 // Customize
 OAuth2AccessTokenResponseClient<JwtBearerGrantRequest> jwtBearerTokenResponseClient = ...
@@ -796,32 +578,12 @@ OAuth2AuthorizedClientProvider authorizedClientProvider =
 authorizedClientManager.setAuthorizedClientProvider(authorizedClientProvider);
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-// Customize
-val jwtBearerTokenResponseClient: OAuth2AccessTokenResponseClient<JwtBearerGrantRequest> = ...
-
-val jwtBearerAuthorizedClientProvider = JwtBearerOAuth2AuthorizedClientProvider()
-jwtBearerAuthorizedClientProvider.setAccessTokenResponseClient(jwtBearerTokenResponseClient)
-
-val authorizedClientProvider = OAuth2AuthorizedClientProviderBuilder.builder()
-        .provider(jwtBearerAuthorizedClientProvider)
-        .build()
-
-// ...
-
-authorizedClientManager.setAuthorizedClientProvider(authorizedClientProvider)
-----
-======
-
 [[oauth2-client-jwt-bearer-authorized-client-manager]]
 === Using the Access Token
 
 Given the following Spring Boot properties for an OAuth 2.0 Client registration:
 
-[source,yaml]
+[configprops,yaml]
 ----
 spring:
   security:
@@ -840,11 +602,7 @@ spring:
 
 ...and the `OAuth2AuthorizedClientManager` `@Bean`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public OAuth2AuthorizedClientManager authorizedClientManager(
@@ -868,33 +626,9 @@ public OAuth2AuthorizedClientManager authorizedClientManager(
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun authorizedClientManager(
-        clientRegistrationRepository: ClientRegistrationRepository,
-        authorizedClientRepository: OAuth2AuthorizedClientRepository): OAuth2AuthorizedClientManager {
-    val jwtBearerAuthorizedClientProvider = JwtBearerOAuth2AuthorizedClientProvider()
-    val authorizedClientProvider = OAuth2AuthorizedClientProviderBuilder.builder()
-            .provider(jwtBearerAuthorizedClientProvider)
-            .build()
-    val authorizedClientManager = DefaultOAuth2AuthorizedClientManager(
-            clientRegistrationRepository, authorizedClientRepository)
-    authorizedClientManager.setAuthorizedClientProvider(authorizedClientProvider)
-    return authorizedClientManager
-}
-----
-======
-
 You may obtain the `OAuth2AccessToken` as follows:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @RestController
 public class OAuth2ResourceServerController {
@@ -915,30 +649,6 @@ public class OAuth2ResourceServerController {
 	}
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-class OAuth2ResourceServerController {
-
-    @Autowired
-    private lateinit var authorizedClientManager: OAuth2AuthorizedClientManager
-
-    @GetMapping("/resource")
-    fun resource(jwtAuthentication: JwtAuthenticationToken?): String {
-        val authorizeRequest: OAuth2AuthorizeRequest = OAuth2AuthorizeRequest.withClientRegistrationId("okta")
-                .principal(jwtAuthentication)
-                .build()
-        val authorizedClient = authorizedClientManager.authorize(authorizeRequest)
-        val accessToken: OAuth2AccessToken = authorizedClient.accessToken
-
-        // ...
-
-    }
-}
-----
-======
 
 [NOTE]
 ====
@@ -980,14 +690,10 @@ include::partial$servlet/oauth2/client/rest-client-access-token-response-client.
 [[oauth2-client-token-exchange-authorized-client-provider-builder]]
 === Customize using the Builder
 
-Whether you customize `RestClientTokenExchangeTokenResponseClient` or provide your own implementation of `OAuth2AccessTokenResponseClient`, you can configure it using the `OAuth2AuthorizedClientProviderBuilder` (as an alternative to <<oauth2-client-token-exchange-access-token-response-client-bean,publishing a bean>>) as follows:
+Whether you customize `RestClientTokenExchangeTokenResponseClient` or provide your own implementation of `OAuth2AccessTokenResponseClient`, you can configure it using the `OAuth2AuthorizedClientProviderBuilder` (as an alternative to xref:servlet/oauth2/index.adoc#oauth2-client-customize-rest-client[publishing a bean]) as follows:
 
 .Access Token Response Configuration via Builder
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 // Customize
 OAuth2AccessTokenResponseClient<TokenExchangeGrantRequest> tokenExchangeTokenResponseClient = ...
@@ -1005,32 +711,12 @@ OAuth2AuthorizedClientProvider authorizedClientProvider =
 authorizedClientManager.setAuthorizedClientProvider(authorizedClientProvider);
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-// Customize
-val tokenExchangeTokenResponseClient: OAuth2AccessTokenResponseClient<TokenExchangeGrantRequest> = ...
-
-val tokenExchangeAuthorizedClientProvider = TokenExchangeOAuth2AuthorizedClientProvider()
-tokenExchangeAuthorizedClientProvider.setAccessTokenResponseClient(tokenExchangeTokenResponseClient)
-
-val authorizedClientProvider = OAuth2AuthorizedClientProviderBuilder.builder()
-        .provider(tokenExchangeAuthorizedClientProvider)
-        .build()
-
-// ...
-
-authorizedClientManager.setAuthorizedClientProvider(authorizedClientProvider)
-----
-======
-
 [[oauth2-client-token-exchange-authorized-client-manager]]
 === [[token-exchange-grant-access-token]]Using the Access Token
 
 Given the following Spring Boot properties for an OAuth 2.0 Client registration:
 
-[source,yaml]
+[configprops,yaml]
 ----
 spring:
   security:
@@ -1049,11 +735,7 @@ spring:
 
 ...and the `OAuth2AuthorizedClientManager` `@Bean`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public OAuth2AuthorizedClientManager authorizedClientManager(
@@ -1077,33 +759,9 @@ public OAuth2AuthorizedClientManager authorizedClientManager(
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun authorizedClientManager(
-        clientRegistrationRepository: ClientRegistrationRepository,
-        authorizedClientRepository: OAuth2AuthorizedClientRepository): OAuth2AuthorizedClientManager {
-    val tokenExchangeAuthorizedClientProvider = TokenExchangeOAuth2AuthorizedClientProvider()
-    val authorizedClientProvider = OAuth2AuthorizedClientProviderBuilder.builder()
-            .provider(tokenExchangeAuthorizedClientProvider)
-            .build()
-    val authorizedClientManager = DefaultOAuth2AuthorizedClientManager(
-            clientRegistrationRepository, authorizedClientRepository)
-    authorizedClientManager.setAuthorizedClientProvider(authorizedClientProvider)
-    return authorizedClientManager
-}
-----
-======
-
 You may obtain the `OAuth2AccessToken` as follows:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @RestController
 public class OAuth2ResourceServerController {
@@ -1124,30 +782,6 @@ public class OAuth2ResourceServerController {
 	}
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-class OAuth2ResourceServerController {
-
-    @Autowired
-    private lateinit var authorizedClientManager: OAuth2AuthorizedClientManager
-
-    @GetMapping("/resource")
-    fun resource(jwtAuthentication: JwtAuthenticationToken?): String {
-        val authorizeRequest: OAuth2AuthorizeRequest = OAuth2AuthorizeRequest.withClientRegistrationId("okta")
-                .principal(jwtAuthentication)
-                .build()
-        val authorizedClient = authorizedClientManager.authorize(authorizeRequest)
-        val accessToken: OAuth2AccessToken = authorizedClient.accessToken
-
-        // ...
-
-    }
-}
-----
-======
 
 [NOTE]
 ====

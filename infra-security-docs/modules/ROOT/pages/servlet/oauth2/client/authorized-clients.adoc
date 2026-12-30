@@ -10,11 +10,7 @@ The `@RegisteredOAuth2AuthorizedClient` annotation provides the ability to resol
 This is a convenient alternative compared to accessing the `OAuth2AuthorizedClient` by using the `OAuth2AuthorizedClientManager` or `OAuth2AuthorizedClientService`.
 The following example shows how to use `@RegisteredOAuth2AuthorizedClient`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Controller
 public class OAuth2ClientController {
@@ -29,24 +25,6 @@ public class OAuth2ClientController {
 	}
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Controller
-class OAuth2ClientController {
-    @GetMapping("/")
-    fun index(@RegisteredOAuth2AuthorizedClient("okta") authorizedClient: OAuth2AuthorizedClient): String {
-        val accessToken = authorizedClient.accessToken
-
-        ...
-
-        return "index"
-    }
-}
-----
-======
 
 The `@RegisteredOAuth2AuthorizedClient` annotation is handled by `OAuth2AuthorizedClientArgumentResolver`, which directly uses an xref:servlet/oauth2/client/core.adoc#oauth2Client-authorized-manager-provider[`OAuth2AuthorizedClientManager`] and, therefore, inherits its capabilities.
 
@@ -66,11 +44,7 @@ The interceptor directly uses an `OAuth2AuthorizedClientManager` and therefore i
 The following example uses the default `OAuth2AuthorizedClientManager` to configure a `RestClient` capable of accessing protected resources by placing `Bearer` tokens in the `Authorization` header of each request:
 
 .Configure `RestClient` with `ClientHttpRequestInterceptor`
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 public class RestClientConfig {
@@ -88,26 +62,6 @@ public class RestClientConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-class RestClientConfig {
-
-	@Bean
-	fun restClient(authorizedClientManager: OAuth2AuthorizedClientManager): RestClient {
-		val requestInterceptor = OAuth2ClientHttpRequestInterceptor(authorizedClientManager)
-
-		return RestClient.builder()
-			.requestInterceptor(requestInterceptor)
-			.build()
-	}
-
-}
-----
-=====
-
 [[oauth2-client-rest-client-registration-id]]
 === Providing the `clientRegistrationId`
 
@@ -117,11 +71,7 @@ By default, `RequestAttributeClientRegistrationIdResolver` is used to resolve th
 The following example demonstrates providing a `clientRegistrationId` via attributes:
 
 .Provide `clientRegistrationId` via attributes
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 import static infra.security.oauth2.client.web.client.RequestAttributeClientRegistrationIdResolver.clientRegistrationId;
 
@@ -151,46 +101,13 @@ public class ResourceController {
 
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.security.oauth2.client.web.client.RequestAttributeClientRegistrationIdResolver.clientRegistrationId
-import infra.web.client.body
-
-@Controller
-class ResourceController(private restClient: RestClient) {
-
-	@GetMapping("/")
-	fun index(): String {
-		val resourceUri = "..."
-
-		val body: String = restClient.get()
-				.uri(resourceUri)
-				.attributes(clientRegistrationId("okta"))   // <1>
-				.retrieve()
-				.body<String>()
-
-		// ...
-
-		return "index"
-	}
-
-}
-----
-======
 <1> `clientRegistrationId()` is a `static` method in `RequestAttributeClientRegistrationIdResolver`.
 
 Alternatively, a custom `ClientRegistrationIdResolver` can be provided.
 The following example configures a custom implementation that resolves the `clientRegistrationId` from the current user.
 
 .Configure `ClientHttpRequestInterceptor` with custom `ClientRegistrationIdResolver`
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 public class RestClientConfig {
@@ -217,38 +134,6 @@ public class RestClientConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-class RestClientConfig {
-
-	@Bean
-	fun restClient(authorizedClientManager: OAuth2AuthorizedClientManager): RestClient {
-		val requestInterceptor = OAuth2ClientHttpRequestInterceptor(authorizedClientManager)
-		requestInterceptor.setClientRegistrationIdResolver(clientRegistrationIdResolver())
-
-		return RestClient.builder()
-			.requestInterceptor(requestInterceptor)
-			.build()
-	}
-
-	fun clientRegistrationIdResolver(): ClientRegistrationIdResolver {
-		return ClientRegistrationIdResolver { request ->
-			val authentication = SecurityContextHolder.getContext().getAuthentication()
-			return if (authentication instanceof OAuth2AuthenticationToken) {
-				authentication.getAuthorizedClientRegistrationId()
-			} else {
-                null
-			}
-		}
-	}
-
-}
-----
-=====
-
 [[oauth2-client-rest-client-principal]]
 === Providing the `principal`
 
@@ -258,11 +143,7 @@ By default, `SecurityContextHolderPrincipalResolver` is used to resolve the curr
 Alternatively, the `principal` can be resolved from `HttpRequest#attributes()` by configuring `RequestAttributePrincipalResolver`, as the following example shows:
 
 .Configure `ClientHttpRequestInterceptor` with `RequestAttributePrincipalResolver`
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 public class RestClientConfig {
@@ -281,35 +162,10 @@ public class RestClientConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-class RestClientConfig {
-
-	@Bean
-	fun restClient(authorizedClientManager: OAuth2AuthorizedClientManager): RestClient {
-		val requestInterceptor = OAuth2ClientHttpRequestInterceptor(authorizedClientManager)
-		requestInterceptor.setPrincipalResolver(RequestAttributePrincipalResolver())
-
-		return RestClient.builder()
-			.requestInterceptor(requestInterceptor)
-			.build()
-	}
-
-}
-----
-=====
-
 The following example demonstrates providing a `principal` name via attributes that scopes the `OAuth2AuthorizedClient` to the application instead of the current user:
 
 .Provide `principal` name via attributes
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 import static infra.security.oauth2.client.web.client.RequestAttributeClientRegistrationIdResolver.clientRegistrationId;
 import static infra.security.oauth2.client.web.client.RequestAttributePrincipalResolver.principal;
@@ -341,37 +197,6 @@ public class ResourceController {
 
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.security.oauth2.client.web.client.RequestAttributeClientRegistrationIdResolver.clientRegistrationId
-import infra.security.oauth2.client.web.client.RequestAttributePrincipalResolver.principal
-import infra.web.client.body
-
-@Controller
-class ResourceController(private restClient: RestClient) {
-
-    @GetMapping("/")
-	fun index(): String {
-		val resourceUri = "..."
-
-		val body: String = restClient.get()
-				.uri(resourceUri)
-				.attributes(clientRegistrationId("okta"))
-				.attributes(principal("my-application"))   // <1>
-				.retrieve()
-				.body<String>()
-
-		// ...
-
-		return "index"
-	}
-
-}
-----
-======
 <1> `principal()` is a `static` method in `RequestAttributePrincipalResolver`.
 
 [[oauth2-client-rest-client-authorization-failure-handler]]
@@ -383,11 +208,7 @@ You can set up the interceptor to do this automatically by providing an `OAuth2A
 The following example uses an `OAuth2AuthorizedClientRepository` to set up an `OAuth2AuthorizationFailureHandler` that removes an invalid `OAuth2AuthorizedClient` *within* the context of an `RequestContext`:
 
 .Configure `OAuth2AuthorizationFailureHandler` using `OAuth2AuthorizedClientRepository`
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 public class RestClientConfig {
@@ -411,40 +232,10 @@ public class RestClientConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-class RestClientConfig {
-
-	@Bean
-	fun restClient(authorizedClientManager: OAuth2AuthorizedClientManager,
-			authorizedClientRepository: OAuth2AuthorizedClientRepository): RestClient {
-
-		val requestInterceptor = OAuth2ClientHttpRequestInterceptor(authorizedClientManager)
-
-		val authorizationFailureHandler = OAuth2ClientHttpRequestInterceptor
-			.authorizationFailureHandler(authorizedClientRepository)
-		requestInterceptor.setAuthorizationFailureHandler(authorizationFailureHandler)
-
-		return RestClient.builder()
-			.requestInterceptor(requestInterceptor)
-			.build()
-	}
-
-}
-----
-=====
-
 Alternatively, an `OAuth2AuthorizedClientService` can be used to remove an invalid `OAuth2AuthorizedClient` *outside* the context of an `RequestContext`, as the following example shows:
 
 .Configure `OAuth2AuthorizationFailureHandler` using `OAuth2AuthorizedClientService`
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 public class RestClientConfig {
@@ -468,32 +259,6 @@ public class RestClientConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-class RestClientConfig {
-
-	@Bean
-	fun restClient(authorizedClientManager: OAuth2AuthorizedClientManager,
-			authorizedClientService: OAuth2AuthorizedClientService): RestClient {
-
-		val requestInterceptor = OAuth2ClientHttpRequestInterceptor(authorizedClientManager)
-
-		val authorizationFailureHandler = OAuth2ClientHttpRequestInterceptor
-			.authorizationFailureHandler(authorizedClientService)
-		requestInterceptor.setAuthorizationFailureHandler(authorizationFailureHandler)
-
-		return RestClient.builder()
-			.requestInterceptor(requestInterceptor)
-			.build()
-	}
-
-}
-----
-=====
-
 [[oauth2-client-rest-client-interface]]
 === HTTP Service Clients
 
@@ -514,11 +279,7 @@ It directly uses an xref:servlet/oauth2/client/core.adoc#oauth2Client-authorized
 
 The following code shows an example of how to configure `WebClient` with OAuth 2.0 Client support:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 WebClient webClient(OAuth2AuthorizedClientManager authorizedClientManager) {
@@ -530,20 +291,6 @@ WebClient webClient(OAuth2AuthorizedClientManager authorizedClientManager) {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun webClient(authorizedClientManager: OAuth2AuthorizedClientManager?): WebClient {
-    val oauth2Client = ServletOAuth2AuthorizedClientExchangeFilterFunction(authorizedClientManager)
-    return WebClient.builder()
-            .apply(oauth2Client.oauth2Configuration())
-            .build()
-}
-----
-======
-
 [[oauth2-client-web-client-authorized-client]]
 === Providing the Authorized Client
 
@@ -551,11 +298,7 @@ The `ServletOAuth2AuthorizedClientExchangeFilterFunction` determines the client 
 
 The following code shows how to set an `OAuth2AuthorizedClient` as a request attribute:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @GetMapping("/")
 public String index(@RegisteredOAuth2AuthorizedClient("okta") OAuth2AuthorizedClient authorizedClient) {
@@ -574,37 +317,11 @@ public String index(@RegisteredOAuth2AuthorizedClient("okta") OAuth2AuthorizedCl
 	return "index";
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@GetMapping("/")
-fun index(@RegisteredOAuth2AuthorizedClient("okta") authorizedClient: OAuth2AuthorizedClient): String {
-    val resourceUri: String = ...
-    val body: String = webClient
-            .get()
-            .uri(resourceUri)
-            .attributes(oauth2AuthorizedClient(authorizedClient)) <1>
-            .retrieve()
-            .bodyToMono()
-            .block()
-
-    ...
-
-    return "index"
-}
-----
-======
 <1> `oauth2AuthorizedClient()` is a `static` method in `ServletOAuth2AuthorizedClientExchangeFilterFunction`.
 
 The following code shows how to set the `ClientRegistration.getRegistrationId()` as a request attribute:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @GetMapping("/")
 public String index() {
@@ -623,38 +340,11 @@ public String index() {
 	return "index";
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@GetMapping("/")
-fun index(): String {
-    val resourceUri: String = ...
-
-    val body: String = webClient
-            .get()
-            .uri(resourceUri)
-            .attributes(clientRegistrationId("okta"))  <1>
-            .retrieve()
-            .bodyToMono()
-            .block()
-
-    ...
-
-    return "index"
-}
-----
-======
 <1> `clientRegistrationId()` is a `static` method in `ServletOAuth2AuthorizedClientExchangeFilterFunction`.
 
 The following code shows how to set an `Authentication` as a request attribute:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @GetMapping("/")
 public String index() {
@@ -675,31 +365,6 @@ public String index() {
 	return "index";
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@GetMapping("/")
-fun index(): String {
-    val resourceUri: String = ...
-
-    val anonymousAuthentication: Authentication = AnonymousAuthenticationToken(
-            "anonymous", "anonymousUser", AuthorityUtils.createAuthorityList("ROLE_ANONYMOUS"))
-    val body: String = webClient
-            .get()
-            .uri(resourceUri)
-            .attributes(authentication(anonymousAuthentication))  <1>
-            .retrieve()
-            .bodyToMono()
-            .block()
-
-    ...
-
-    return "index"
-}
-----
-======
 <1> `authentication()` is a `static` method in `ServletOAuth2AuthorizedClientExchangeFilterFunction`.
 
 [WARNING]
@@ -716,11 +381,7 @@ If `setDefaultOAuth2AuthorizedClient(true)` is configured and the user has authe
 
 The following code shows the specific configuration:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 WebClient webClient(OAuth2AuthorizedClientManager authorizedClientManager) {
@@ -733,21 +394,6 @@ WebClient webClient(OAuth2AuthorizedClientManager authorizedClientManager) {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun webClient(authorizedClientManager: OAuth2AuthorizedClientManager?): WebClient {
-    val oauth2Client = ServletOAuth2AuthorizedClientExchangeFilterFunction(authorizedClientManager)
-    oauth2Client.setDefaultOAuth2AuthorizedClient(true)
-    return WebClient.builder()
-            .apply(oauth2Client.oauth2Configuration())
-            .build()
-}
-----
-======
-
 [WARNING]
 ====
 Be cautious with this feature, since all HTTP requests receive the access token.
@@ -757,11 +403,7 @@ Alternatively, if `setDefaultClientRegistrationId("okta")` is configured with a 
 
 The following code shows the specific configuration:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 WebClient webClient(OAuth2AuthorizedClientManager authorizedClientManager) {
@@ -773,21 +415,6 @@ WebClient webClient(OAuth2AuthorizedClientManager authorizedClientManager) {
 			.build();
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun webClient(authorizedClientManager: OAuth2AuthorizedClientManager?): WebClient {
-    val oauth2Client = ServletOAuth2AuthorizedClientExchangeFilterFunction(authorizedClientManager)
-    oauth2Client.setDefaultClientRegistrationId("okta")
-    return WebClient.builder()
-            .apply(oauth2Client.oauth2Configuration())
-            .build()
-}
-----
-======
 
 [WARNING]
 ====

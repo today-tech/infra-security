@@ -81,7 +81,7 @@ If you write your own or choose to implement `AuthenticationProvider` without a 
 
 
 == Persistent Login (Remember-Me) Schema
-This table is used to store the data used by the more secure <<remember-me-persistent-token,persistent token>> remember-me implementation.
+This table stores the tokens used by the xref:servlet/authentication/rememberme.adoc#remember-me-persistent-token[persistent token] remember-me implementation.
 If you use `JdbcTokenRepositoryImpl` either directly or through the namespace, you need this table.
 Remember to adjust this schema to match the database dialect you use:
 
@@ -99,7 +99,7 @@ create table persistent_logins (
 
 [[dbschema-acl]]
 == ACL Schema
-The INFRA Security xref:servlet/authorization/acls.adoc#domain-acls[ACL] implementation uses four tables.
+The INFRA Security xref:servlet/authorization/acls.adoc[ACL] implementation uses four tables.
 
 * `acl_sid` stores the security identities recognised by the ACL system.
 These can be unique principals or authorities, which may apply to multiple principals.

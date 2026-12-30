@@ -1,21 +1,26 @@
 = SecurityMockMvcResultHandlers
 
-INFRA Security provides a few ``ResultHandler``s implementations.
-In order to use INFRA Security's ``ResultHandler``s implementations ensure the following static import is used:
+Use the following static import to access the javadoc:infra.security.test.web.servlet.response.SecurityMockMvcResultHandlers[] result handler:
 
-[source,java]
+[source,java,fold=none]
 ----
-
+import static infra.security.test.web.servlet.response.SecurityMockMvcResultHandlers.exportTestSecurityContext;
 ----
 
 == Exporting the SecurityContext
 
-Often times we want to query a repository to see if some `MockMvc` request actually persisted in the database.
-Let's see an example:
+The security filter chain clears the `SecurityContextHolder` when a request completes.
+To access the test user's authentication after a `MockMvc` request, use `exportTestSecurityContext()` to copy the context from `TestSecurityContextHolder` back into `SecurityContextHolder`:
 
-
-This test won't pass because after our request finishes, the `SecurityContextHolder` will be cleared out by the filter chain.
-We can then export the `TestSecurityContextHolder` to our `SecurityContextHolder` and use it as we want:
+[source,java]
+----
+@Test
+@WithMockUser
+void accessTestUserAfterRequest() throws Exception {
+    this.mockMvc.perform(get("/")).andDo(exportTestSecurityContext());
+    assertThat(SecurityContextHolder.getContext().getAuthentication().getName()).isEqualTo("user");
+}
+----
 
 [NOTE]
 ====

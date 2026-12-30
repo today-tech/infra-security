@@ -1,0 +1,13 @@
+= Authorization Migrations
+
+== Request Authorization
+
+Move rules from `authorizeRequests` to xref:servlet/authorization/authorize-http-requests.adoc#migrate-authorize-requests[`authorizeHttpRequests`].
+Keep the matchers in the same order: the first matching rule determines access to a request.
+If your rules use custom voters, review how to xref:servlet/authorization/architecture.adoc#authz-voter-adaptation[adapt them to `AuthorizationManager`].
+
+== Method Authorization
+
+Replace `@EnableGlobalMethodSecurity` with xref:servlet/authorization/method-security.adoc#servlet-replace-globalmethodsecurity-with-methodsecurity[`@EnableMethodSecurity`].
+Pre- and post-invocation annotations are enabled by default.
+If your application uses `@Secured` or JSR-250 annotations, enable them with `securedEnabled = true` or `jsr250Enabled = true`, respectively.

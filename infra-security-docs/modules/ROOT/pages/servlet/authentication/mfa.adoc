@@ -130,7 +130,7 @@ include-code::./ValidDurationConfiguration[tag=httpSecurity,indent=0]
 
 In the previous examples, access requires satisfying that the user has authenticated with all factors.
 There are times when an application wants to allow users to satisfy one of several different combinations of factors.
-javadoc:infra.security.authorization.AllRequiredFactorsAuthorizationManager#anyOf(AllRequiredFactorsAuthorizationManager...)[AllRequiredFactorsAuthorizationManager.anyOf] grants access if at least one of the provided combinations of factors is satisfied.
+javadoc:infra.security.authorization.AllRequiredFactorsAuthorizationManager#anyOf(infra.security.authorization.AllRequiredFactorsAuthorizationManager%2E%2E%2E)[AllRequiredFactorsAuthorizationManager.anyOf] grants access if at least one of the provided combinations of factors is satisfied.
 
 Consider a scenario where a user can authenticate with WebAuthn alone, or with both a password and a one-time token.
 

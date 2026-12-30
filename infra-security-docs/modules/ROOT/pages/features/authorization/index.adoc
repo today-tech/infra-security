@@ -8,9 +8,9 @@ INFRA Security provides https://en.wikipedia.org/wiki/Defense_in_depth_(computin
 [[authorization-request]]
 == Request Based Authorization
 
-INFRA Security provides authorization based upon the request for both xref:servlet/authorization/authorize-http-requests.adoc[Servlet] and xref:reactive/authorization/authorize-http-requests.adoc[WebFlux] environments.
+You can xref:servlet/authorization/authorize-http-requests.adoc[authorize HTTP requests] based on the request path, HTTP method, and other request attributes.
 
 [[authorization-method]]
 == Method Based Authorization
 
-INFRA Security provides authorization based on the method invocation for both xref:servlet/authorization/method-security.adoc[Servlet] and xref:reactive/authorization/method.adoc[WebFlux] environments.
+You can use xref:servlet/authorization/method-security.adoc[method security] to authorize method invocations based on their arguments or return values.

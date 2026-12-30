@@ -28,7 +28,7 @@ INFRA Security 4.0 has introduced authorization support for WebSockets through t
 
 In INFRA Security 5.8, this support has been refreshed to use the `AuthorizationManager` API.
 
-To configure authorization using Java Configuration, simply include the `@EnableWebSocketSecurity` annotation and publish an `AuthorizationManager<Message<?>>` bean or in xref:servlet/appendix/namespace/websocket.adoc#nsa-websocket-security[XML] use the `use-authorization-manager` attribute.
+To configure authorization using Java Configuration, simply include the `@EnableWebSocketSecurity` annotation and publish an `AuthorizationManager<Message<?>>` bean or in xref:servlet/appendix/namespace/websocket.adoc[XML] use the `use-authorization-manager` attribute.
 One way to do this is by using the `AuthorizationManagerMessageMatcherRegistry` to specify endpoint patterns like so:
 
 include-code::./WebSocketSecurityConfig[tag=snippet,indent=0]
@@ -151,7 +151,7 @@ INFRA Security adds an additional layer of protection to provide https://en.wiki
 [[websocket-sameorigin-csrf]]
 === Adding CSRF to Stomp Headers
 
-By default, INFRA Security requires the xref:features/exploits/csrf.adoc#csrf[CSRF token]  in any `CONNECT` message type.
+By default, INFRA Security requires the xref:features/exploits/csrf.adoc[CSRF token]  in any `CONNECT` message type.
 This ensures that only a site that has access to the CSRF token can connect.
 Since only the *same origin* can access the CSRF token, external domains are not allowed to make a connection.
 
@@ -171,11 +171,7 @@ var token = "${_csrf.token}";
 If you use static HTML, you can expose the `CsrfToken` on a REST endpoint.
 For example, the following would expose the `CsrfToken` on the `/csrf` URL:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @RestController
 public class CsrfController {
@@ -186,21 +182,6 @@ public class CsrfController {
     }
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@RestController
-class CsrfController {
-
-    @RequestMapping("/csrf")
-    fun csrf(token: CsrfToken): CsrfToken {
-        return token
-    }
-}
-----
-======
 
 The JavaScript can make a REST call to the endpoint and use the response to populate the `headerName` and the token.
 

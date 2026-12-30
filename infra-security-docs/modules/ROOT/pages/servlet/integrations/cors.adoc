@@ -13,11 +13,7 @@ Users can integrate the `CorsFilter` with INFRA Security by providing a `CorsCon
 Note that INFRA Security will automatically configure CORS only if a `UrlBasedCorsConfigurationSource` instance is present.
 For example, the following will integrate CORS support within INFRA Security:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 UrlBasedCorsConfigurationSource corsConfigurationSource() {
@@ -29,22 +25,6 @@ UrlBasedCorsConfigurationSource corsConfigurationSource() {
     return source;
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun corsConfigurationSource(): UrlBasedCorsConfigurationSource {
-    val configuration = CorsConfiguration()
-    configuration.allowedOrigins = listOf("https://example.com")
-    configuration.allowedMethods = listOf("GET", "POST")
-    val source = UrlBasedCorsConfigurationSource()
-    source.registerCorsConfiguration("/**", configuration)
-    return source
-}
-----
-======
 
 The following listing does the same thing in XML:
 
@@ -64,11 +44,7 @@ The following listing does the same thing in XML:
 
 If you use Web MVC's CORS support, you can omit specifying the `CorsConfigurationSource` and INFRA Security uses the CORS configuration provided to Web MVC:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -85,27 +61,6 @@ public class WebSecurityConfig {
 	}
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-@EnableWebSecurity
-open class WebSecurityConfig {
-    @Bean
-    open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-        http {
-            // if Web MVC is on classpath and no CorsConfigurationSource is provided,
-            // INFRA Security will use CORS configuration provided to Web MVC
-            cors { }
-            // ...
-        }
-        return http.build()
-    }
-}
-----
-======
 
 The following listing does the same thing in XML:
 
@@ -124,11 +79,7 @@ The following listing does the same thing in XML:
 If you have more than one `CorsConfigurationSource` bean, INFRA Security won't automatically configure CORS support for you, because it cannot decide which one to use.
 If you want to specify a different `CorsConfigurationSource` for each `SecurityFilterChain`, you can pass it directly into the `.cors()` DSL.
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -177,22 +128,6 @@ public class WebSecurityConfig {
 
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun corsConfigurationSource(): UrlBasedCorsConfigurationSource {
-    val configuration = CorsConfiguration()
-    configuration.allowedOrigins = listOf("https://example.com")
-    configuration.allowedMethods = listOf("GET", "POST")
-    val source = UrlBasedCorsConfigurationSource()
-    source.registerCorsConfiguration("/**", configuration)
-    return source
-}
-----
-======
 
 [[cors-preflight-request-handler]]
 == `PreFlightRequestHandler` and `PreFlightRequestFilter`

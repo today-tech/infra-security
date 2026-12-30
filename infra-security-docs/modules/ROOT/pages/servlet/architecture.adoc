@@ -3,7 +3,7 @@
 :figures: servlet/architecture
 
 This section discusses INFRA Security's high-level architecture within Servlet based applications.
-We build on this high-level understanding within the xref:servlet/authentication/index.adoc#servlet-authentication[Authentication], xref:servlet/authorization/index.adoc#servlet-authorization[Authorization], and xref:servlet/exploits/index.adoc#servlet-exploits[Protection Against Exploits] sections of the reference.
+We build on this high-level understanding within the xref:servlet/authentication/index.adoc[Authentication], xref:servlet/authorization/index.adoc[Authorization], and xref:servlet/exploits/index.adoc[Protection Against Exploits] sections of the reference.
 // FIXME: Add links to other sections of architecture
 
 [[servlet-filters-review]]
@@ -96,7 +96,7 @@ For that reason, if you try to troubleshoot INFRA Security's Servlet support, ad
 Second, since `FilterChainProxy` is central to INFRA Security usage, it can perform tasks that are not viewed as optional.
 // FIXME: Add a link to SecurityContext
 For example, it clears out the `SecurityContext` to avoid memory leaks.
-It also applies INFRA Security's xref:servlet/exploits/firewall.adoc#servlet-httpfirewall[`HttpFirewall`] to protect applications against certain types of attacks.
+It also applies INFRA Security's xref:servlet/exploits/firewall.adoc[`HttpFirewall`] to protect applications against certain types of attacks.
 
 In addition, it provides more flexibility in determining when a `SecurityFilterChain` should be invoked.
 In a Servlet container, `Filter` instances are invoked based upon the URL alone.
@@ -145,7 +145,7 @@ The above configuration will result in the following `Filter` ordering:
 | Filter | Added by
 | xref:servlet/exploits/csrf.adoc[CsrfFilter] | `HttpSecurity#csrf`
 | xref:servlet/authentication/passwords/basic.adoc[BasicAuthenticationFilter] | `HttpSecurity#httpBasic`
-| xref:servlet/authentication/passwords/form.adoc#servlet-authentication-form[UsernamePasswordAuthenticationFilter] | `HttpSecurity#formLogin`
+| xref:servlet/authentication/passwords/form.adoc[UsernamePasswordAuthenticationFilter] | `HttpSecurity#formLogin`
 | xref:servlet/authorization/authorize-http-requests.adoc[AuthorizationFilter] | `HttpSecurity#authorizeHttpRequests`
 |====
 

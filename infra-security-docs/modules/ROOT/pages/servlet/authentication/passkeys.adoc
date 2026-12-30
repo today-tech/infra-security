@@ -46,11 +46,7 @@ dependencies {
 The following configuration enables passkey authentication.
 It provides a way to xref:./passkeys.adoc#passkeys-register[] at `/webauthn/register` and a default log in page that allows xref:./passkeys.adoc#passkeys-verify[authenticating with passkeys].
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 SecurityFilterChain filterChain(HttpSecurity http) {
@@ -80,36 +76,6 @@ UserDetailsService userDetailsService() {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-	// ...
-	http {
-		webAuthn {
-			rpId = "example.com"
-			allowedOrigins = setOf("https://example.com")
-			// optional properties
-			creationOptionsRepository = CustomPublicKeyCredentialCreationOptionsRepository()
-			messageConverter = CustomHttpMessageConverter()
-		}
-	}
-}
-
-@Bean
-open fun userDetailsService(): UserDetailsService {
-	val userDetails = User.withDefaultPasswordEncoder()
-		.username("user")
-		.password("password")
-		.roles("USER")
-		.build()
-	return InMemoryUserDetailsManager(userDetails)
-}
-----
-======
-
 
 [[passkeys-configuration-persistence]]
 === JDBC & Custom Persistence
@@ -118,11 +84,7 @@ WebAuthn performs persistence with javadoc:infra.security.web.webauthn.managemen
 The default is to use in memory persistence, but JDBC persistence is support with javadoc:infra.security.web.webauthn.management.JdbcPublicKeyCredentialUserEntityRepository[] and javadoc:infra.security.web.webauthn.management.JdbcUserCredentialRepository[].
 To configure JDBC based persistence, expose the repositories as a Bean:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 JdbcPublicKeyCredentialUserEntityRepository jdbcPublicKeyCredentialRepository(JdbcOperations jdbc) {
@@ -135,22 +97,6 @@ JdbcUserCredentialRepository jdbcUserCredentialRepository(JdbcOperations jdbc) {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun jdbcPublicKeyCredentialRepository(jdbc: JdbcOperations): JdbcPublicKeyCredentialUserEntityRepository {
-    return JdbcPublicKeyCredentialUserEntityRepository(jdbc)
-}
-
-@Bean
-fun jdbcUserCredentialRepository(jdbc: JdbcOperations): JdbcUserCredentialRepository {
-    return JdbcUserCredentialRepository(jdbc)
-}
-----
-======
-
 If JDBC does not meet your needs, you can create your own implementations of the interfaces and use them by exposing them as a Bean similar to the example above.
 
 [[passkeys-configuration-pkccor]]
@@ -160,28 +106,13 @@ The `PublicKeyCredentialCreationOptionsRepository` is used to persist the `Publi
 The default is to persist it the `Session`, but at times users may need to customize this behavior.
 This can be done by setting the optional property `creationOptionsRepository` demonstrated in xref:./passkeys.adoc#passkeys-configuration[Configuration] or by exposing a `PublicKeyCredentialCreationOptionsRepository` Bean:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 CustomPublicKeyCredentialCreationOptionsRepository creationOptionsRepository() {
 	return new CustomPublicKeyCredentialCreationOptionsRepository();
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-open fun creationOptionsRepository(): CustomPublicKeyCredentialCreationOptionsRepository {
-	return CustomPublicKeyCredentialCreationOptionsRepository()
-}
-----
-======
 
 [[passkeys-register]]
 == Register a New Credential

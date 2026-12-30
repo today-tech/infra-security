@@ -250,7 +250,7 @@ Optional attribute that specifies the bean name of a `CorsConfigurationSource` t
 == <headers>
 This element allows for configuring additional (security) headers to be sent with the response.
 It enables easy configuration for several headers and also allows for setting custom headers through the <<nsa-header,header>> element.
-Additional information, can be found in the xref:features/exploits/headers.adoc#headers[Security Headers] section of the reference.
+Additional information, can be found in the xref:features/exploits/headers.adoc[Security Headers] section of the reference.
 
 ** `Cache-Control`, `Pragma`, and `Expires` - Can be set using the <<nsa-cache-control,cache-control>> element.
 This ensures that the browser does not cache your secured pages.
@@ -756,7 +756,7 @@ if unset, defaults to `anonymousUser`.
 == <csrf>
 This element will add https://en.wikipedia.org/wiki/Cross-site_request_forgery[Cross Site Request Forger (CSRF)] protection to the application.
 It also updates the default RequestCache to only replay "GET" requests upon successful authentication.
-Additional information can be found in the xref:features/exploits/csrf.adoc#csrf[Cross Site Request Forgery (CSRF)] section of the reference.
+Additional information can be found in the xref:features/exploits/csrf.adoc[Cross Site Request Forgery (CSRF)] section of the reference.
 
 
 [[nsa-csrf-parents]]
@@ -956,7 +956,7 @@ Maps a `ForwardAuthenticationFailureHandler` to `authenticationFailureHandler` p
 
 [[nsa-oauth2-login]]
 == <oauth2-login>
-The xref:servlet/oauth2/login/index.adoc#oauth2login[OAuth 2.0 Login] feature configures authentication support using an OAuth 2.0 and/or OpenID Connect 1.0 Provider.
+The xref:servlet/oauth2/login/index.adoc[OAuth 2.0 Login] feature configures authentication support using an OAuth 2.0 and/or OpenID Connect 1.0 Provider.
 
 
 [[nsa-oauth2-login-parents]]
@@ -1045,7 +1045,7 @@ Reference to the `JwtDecoderFactory` used by `OidcAuthorizationCodeAuthenticatio
 
 [[nsa-oauth2-client]]
 == <oauth2-client>
-Configures xref:servlet/oauth2/client/index.adoc#oauth2client[OAuth 2.0 Client] support.
+Configures xref:servlet/oauth2/client/index.adoc[OAuth 2.0 Client] support.
 
 
 [[nsa-oauth2-client-parents]]
@@ -1115,7 +1115,7 @@ Reference to the `OAuth2AccessTokenResponseClient`.
 
 [[nsa-client-registrations]]
 == <client-registrations>
-A container element for client(s) registered (xref:servlet/oauth2/client/index.adoc#oauth2Client-client-registration[ClientRegistration]) with an OAuth 2.0 or OpenID Connect 1.0 Provider.
+A container element for client(s) registered (xref:servlet/oauth2/client/core.adoc#oauth2Client-client-registration[ClientRegistration]) with an OAuth 2.0 or OpenID Connect 1.0 Provider.
 
 
 [[nsa-client-registrations-children]]
@@ -1773,7 +1773,7 @@ May be used to supply an instance of `LogoutSuccessHandler` which will be invoke
 
 [[nsa-saml2-login]]
 == <saml2-login>
-The xref:servlet/saml2/login/index.adoc#servlet-saml2login[SAML 2.0 Login] feature configures authentication support using an SAML 2.0 Service Provider.
+The xref:servlet/saml2/login/index.adoc[SAML 2.0 Login] feature configures authentication support using an SAML 2.0 Service Provider.
 
 
 [[nsa-saml2-login-parents]]
@@ -1832,7 +1832,7 @@ Reference to the `AuthenticationManager`.
 
 [[nsa-saml2-logout]]
 == <saml2-logout>
-The xref:servlet/saml2/logout.adoc#servlet-saml2login-logout[SAML 2.0 Single Logout] feature configures support for RP- and AP-initiated SAML 2.0 Single Logout.
+The xref:servlet/saml2/logout.adoc[SAML 2.0 Single Logout] feature configures support for RP- and AP-initiated SAML 2.0 Single Logout.
 
 
 [[nsa-saml2-logout-parents]]

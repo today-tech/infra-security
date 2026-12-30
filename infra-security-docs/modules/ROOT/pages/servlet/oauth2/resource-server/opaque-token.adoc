@@ -21,7 +21,7 @@ First, include the needed dependencies and second, indicate the introspection en
 
 To specify where the introspection endpoint is, simply do:
 
-[source,yaml]
+[configprops,yaml]
 ----
 spring:
   security:
@@ -106,11 +106,7 @@ Once a token is authenticated, an instance of `BearerTokenAuthentication` is set
 
 This means that it's available in `@Controller` methods when using `@EnableWebMvc` in your configuration:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @GetMapping("/foo")
 public String foo(BearerTokenAuthentication authentication) {
@@ -118,24 +114,9 @@ public String foo(BearerTokenAuthentication authentication) {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@GetMapping("/foo")
-fun foo(authentication: BearerTokenAuthentication): String {
-    return authentication.tokenAttributes["sub"].toString() + " is the subject"
-}
-----
-======
-
 Since `BearerTokenAuthentication` holds an `OAuth2AuthenticatedPrincipal`, that also means that it's available to controller methods, too:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @GetMapping("/foo")
 public String foo(@AuthenticationPrincipal OAuth2AuthenticatedPrincipal principal) {
@@ -143,45 +124,19 @@ public String foo(@AuthenticationPrincipal OAuth2AuthenticatedPrincipal principa
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@GetMapping("/foo")
-fun foo(@AuthenticationPrincipal principal: OAuth2AuthenticatedPrincipal): String {
-    return principal.getAttribute<Any>("sub").toString() + " is the subject"
-}
-----
-======
-
 === Looking Up Attributes Via SpEL
 
 Of course, this also means that attributes can be accessed via SpEL.
 
 For example, if using `@EnableMethodSecurity` so that you can use `@PreAuthorize` annotations, you can do:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @PreAuthorize("principal?.attributes['sub'] == 'foo'")
 public String forFoosEyesOnly() {
     return "foo";
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@PreAuthorize("principal?.attributes['sub'] == 'foo'")
-fun forFoosEyesOnly(): String {
-    return "foo"
-}
-----
-======
 
 [[oauth2resourceserver-opaque-sansboot]]
 == Overriding or Replacing Boot Auto Configuration
@@ -192,11 +147,7 @@ The first is a `SecurityFilterChain` that configures the app as a resource serve
 When use Opaque Token, this `SecurityFilterChain` looks like:
 
 .Default Opaque Token Configuration
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -211,35 +162,12 @@ public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-    http {
-        authorizeHttpRequests {
-            authorize(anyRequest, authenticated)
-        }
-        oauth2ResourceServer {
-            opaqueToken { }
-        }
-    }
-    return http.build()
-}
-----
-======
-
 If the application doesn't expose a `SecurityFilterChain` bean, then Spring Boot will expose the above default one.
 
 Replacing this is as simple as exposing the bean within the application:
 
 .Custom Opaque Token Configuration
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 import static infra.security.oauth2.core.authorization.OAuth2AuthorizationManagers.hasScope;
 
@@ -263,34 +191,6 @@ public class MyCustomSecurityConfiguration {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.security.oauth2.core.authorization.OAuth2AuthorizationManagers.hasScope;
-
-@Configuration
-@EnableWebSecurity
-class MyCustomSecurityConfiguration {
-    @Bean
-    open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-        http {
-            authorizeHttpRequests {
-                authorize("/messages/**", hasScope("SCOPE_message:read"))
-                authorize(anyRequest, authenticated)
-            }
-            oauth2ResourceServer {
-                opaqueToken {
-                    introspector = myIntrospector()
-                }
-            }
-        }
-        return http.build()
-    }
-}
-----
-======
-
 The above requires the scope of `message:read` for any URL that starts with `/messages/`.
 
 Methods on the `oauth2ResourceServer` DSL will also override or replace auto configuration.
@@ -298,11 +198,7 @@ Methods on the `oauth2ResourceServer` DSL will also override or replace auto con
 [[oauth2resourceserver-opaque-introspector]]
 For example, the second `@Bean` Spring Boot creates is an `OpaqueTokenIntrospector`, <<oauth2resourceserver-opaque-architecture-introspector,which decodes `String` tokens into validated instances of `OAuth2AuthenticatedPrincipal`>>:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public OpaqueTokenIntrospector introspector() {
@@ -310,18 +206,6 @@ public OpaqueTokenIntrospector introspector() {
             .clientId(clientId).clientSecret(clientSecret).build();
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun introspector(): OpaqueTokenIntrospector {
-    return SpringOpaqueTokenIntrospector.withIntrospectionUri(introspectionUri)
-            .clientId(clientId).clientSecret(clientSecret).build()
-}
-----
-======
 
 If the application doesn't expose an <<oauth2resourceserver-opaque-architecture-introspector,`OpaqueTokenIntrospector`>> bean, then Spring Boot will expose the above default one.
 
@@ -334,11 +218,7 @@ Or, if you're not using Spring Boot at all, then all of these components - the f
 The filter chain is specified like so:
 
 .Default Opaque Token Configuration
-[tabs]
-======
-Xml::
-+
-[source,xml,role="primary"]
+[source,xml]
 ----
 <http>
     <intercept-uri pattern="/**" access="authenticated"/>
@@ -348,16 +228,11 @@ Xml::
     </oauth2-resource-server>
 </http>
 ----
-======
 
 And the <<oauth2resourceserver-opaque-architecture-introspector,`OpaqueTokenIntrospector`>> like so:
 
 .Opaque Token Introspector
-[tabs]
-======
-Xml::
-+
-[source,xml,role="primary"]
+[source,xml]
 ----
 <bean id="opaqueTokenIntrospector"
         class="infra.security.oauth2.server.resource.introspection.InfraOpaqueTokenIntrospector">
@@ -366,21 +241,15 @@ Xml::
     <constructor-arg value="${infra.security.oauth2.resourceserver.opaquetoken.client_secret}"/>
 </bean>
 ----
-======
 
 And the `OpaqueTokenAuthenticationConverter` like so:
 
 .Opaque Token Authentication Converter
-[tabs]
-======
-Xml::
-+
-[source,xml,role="primary"]
+[source,xml]
 ----
 <bean id="opaqueTokenAuthenticationConverter"
         class="com.example.CustomOpaqueTokenAuthenticationConverter"/>
 ----
-======
 
 [[oauth2resourceserver-opaque-introspectionuri-dsl]]
 === Using `introspectionUri()`
@@ -410,31 +279,6 @@ public class DirectlyConfiguredIntrospectionUri {
                 )
             );
         return http.build();
-    }
-}
-----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-@EnableWebSecurity
-class DirectlyConfiguredIntrospectionUri {
-    @Bean
-    open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-        http {
-            authorizeHttpRequests {
-                authorize(anyRequest, authenticated)
-            }
-            oauth2ResourceServer {
-                opaqueToken {
-                    introspectionUri = "https://idp.example.com/introspect"
-                    introspectionClientCredentials("client", "secret")
-                }
-            }
-        }
-        return http.build()
     }
 }
 ----
@@ -481,30 +325,6 @@ public class DirectlyConfiguredIntrospector {
                 )
             );
         return http.build();
-    }
-}
-----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-@EnableWebSecurity
-class DirectlyConfiguredIntrospector {
-    @Bean
-    open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-        http {
-            authorizeHttpRequests {
-                authorize(anyRequest, authenticated)
-            }
-            oauth2ResourceServer {
-                opaqueToken {
-                    introspector = myCustomIntrospector()
-                }
-            }
-        }
-        return http.build()
     }
 }
 ----
@@ -577,32 +397,6 @@ public class MappedAuthorities {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.security.oauth2.core.authorization.OAuth2AuthorizationManagers.hasScope
-
-@Configuration
-@EnableWebSecurity
-class MappedAuthorities {
-    @Bean
-    open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-       http {
-            authorizeHttpRequests {
-                authorize("/contacts/**", hasScope("contacts"))
-                authorize("/messages/**", hasScope("messages"))
-                authorize(anyRequest, authenticated)
-            }
-           oauth2ResourceServer {
-               opaqueToken { }
-           }
-        }
-        return http.build()
-    }
-}
-----
-
 Xml::
 +
 [source,xml,role="secondary"]
@@ -619,24 +413,11 @@ Xml::
 
 Or similarly with method security:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @PreAuthorize("hasAuthority('SCOPE_messages')")
 public List<Message> getMessages(...) {}
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@PreAuthorize("hasAuthority('SCOPE_messages')")
-fun getMessages(): List<Message?> {}
-----
-======
 
 [[method-security-has-scope]]
 === Using `hasScope` in Method Security
@@ -672,11 +453,7 @@ Then Resource Server would generate an `Authentication` with two authorities, on
 
 This can, of course, be customized using a custom <<oauth2resourceserver-opaque-architecture-introspector,`OpaqueTokenIntrospector`>> that takes a look at the attribute set and converts in its own way:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 public class CustomAuthoritiesOpaqueTokenIntrospector implements OpaqueTokenIntrospector {
     private OpaqueTokenIntrospector delegate = SpringOpaqueTokenIntrospector
@@ -698,53 +475,15 @@ public class CustomAuthoritiesOpaqueTokenIntrospector implements OpaqueTokenIntr
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-class CustomAuthoritiesOpaqueTokenIntrospector : OpaqueTokenIntrospector {
-    private val delegate: OpaqueTokenIntrospector = SpringOpaqueTokenIntrospector
-            .withIntrospectionUri("https://idp.example.org/introspect")
-            .clientId("client").clientSecret("secret").build()
-    override fun introspect(token: String): OAuth2AuthenticatedPrincipal {
-        val principal: OAuth2AuthenticatedPrincipal = delegate.introspect(token)
-        return DefaultOAuth2AuthenticatedPrincipal(
-                principal.name, principal.attributes, extractAuthorities(principal))
-    }
-
-    private fun extractAuthorities(principal: OAuth2AuthenticatedPrincipal): Collection<GrantedAuthority> {
-        val scopes: List<String> = principal.getAttribute(OAuth2IntrospectionClaimNames.SCOPE)
-        return scopes
-                .map { SimpleGrantedAuthority(it) }
-    }
-}
-----
-======
-
 Thereafter, this custom introspector can be configured simply by exposing it as a `@Bean`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public OpaqueTokenIntrospector introspector() {
     return new CustomAuthoritiesOpaqueTokenIntrospector();
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun introspector(): OpaqueTokenIntrospector {
-    return CustomAuthoritiesOpaqueTokenIntrospector()
-}
-----
-======
 
 [[oauth2resourceserver-opaque-timeouts]]
 == Configuring Timeouts
@@ -787,7 +526,7 @@ So, let's say that you've got a requirement that requires you to check with the 
 
 Even though you are using the JWT format for the token, your validation method is introspection, meaning you'd want to do:
 
-[source,yaml]
+[configprops,yaml]
 ----
 spring:
   security:
@@ -807,11 +546,7 @@ Now what?
 
 In this case, you can create a custom <<oauth2resourceserver-opaque-architecture-introspector,`OpaqueTokenIntrospector`>> that still hits the endpoint, but then updates the returned principal to have the JWTs claims as the attributes:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 public class JwtOpaqueTokenIntrospector implements OpaqueTokenIntrospector {
     private OpaqueTokenIntrospector delegate = SpringOpaqueTokenIntrospector
@@ -838,58 +573,15 @@ public class JwtOpaqueTokenIntrospector implements OpaqueTokenIntrospector {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-class JwtOpaqueTokenIntrospector : OpaqueTokenIntrospector {
-    private val delegate: OpaqueTokenIntrospector = SpringOpaqueTokenIntrospector
-            .withIntrospectionUri("https://idp.example.org/introspect")
-            .clientId("client").clientSecret("secret").build()
-    private val jwtDecoder: JwtDecoder = NimbusJwtDecoder(ParseOnlyJWTProcessor())
-    override fun introspect(token: String): OAuth2AuthenticatedPrincipal {
-        val principal = delegate.introspect(token)
-        return try {
-            val jwt: Jwt = jwtDecoder.decode(token)
-            DefaultOAuth2AuthenticatedPrincipal(jwt.claims, NO_AUTHORITIES)
-        } catch (ex: JwtException) {
-            throw OAuth2IntrospectionException(ex.message)
-        }
-    }
-
-    private class ParseOnlyJWTProcessor : DefaultJWTProcessor<SecurityContext>() {
-        override fun process(jwt: SignedJWT, context: SecurityContext): JWTClaimsSet {
-            return jwt.jwtClaimsSet
-        }
-    }
-}
-----
-======
-
 Thereafter, this custom introspector can be configured simply by exposing it as a `@Bean`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public OpaqueTokenIntrospector introspector() {
     return new JwtOpaqueTokenIntrospector();
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun introspector(): OpaqueTokenIntrospector {
-    return JwtOpaqueTokenIntrospector()
-}
-----
-======
 
 [[oauth2resourceserver-opaque-userinfo]]
 == Calling a `/userinfo` Endpoint
@@ -905,11 +597,7 @@ This implementation below does three things:
 * Looks up the appropriate client registration associated with the `/userinfo` endpoint
 * Invokes and returns the response from the `/userinfo` endpoint
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 public class UserInfoOpaqueTokenIntrospector implements OpaqueTokenIntrospector {
     private final OpaqueTokenIntrospector delegate = SpringOpaqueTokenIntrospector
@@ -934,40 +622,10 @@ public class UserInfoOpaqueTokenIntrospector implements OpaqueTokenIntrospector 
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-class UserInfoOpaqueTokenIntrospector : OpaqueTokenIntrospector {
-    private val delegate: OpaqueTokenIntrospector = SpringOpaqueTokenIntrospector
-            .withIntrospectionUri("https://idp.example.org/introspect")
-            .clientId("client").clientSecret("secret").build()
-    private val oauth2UserService = DefaultOAuth2UserService()
-    private val repository: ClientRegistrationRepository? = null
-
-    // ... constructor
-
-    override fun introspect(token: String): OAuth2AuthenticatedPrincipal {
-        val authorized = delegate.introspect(token)
-        val issuedAt: Instant? = authorized.getAttribute(ISSUED_AT)
-        val expiresAt: Instant? = authorized.getAttribute(EXPIRES_AT)
-        val clientRegistration: ClientRegistration = repository!!.findByRegistrationId("registration-id")
-        val accessToken = OAuth2AccessToken(BEARER, token, issuedAt, expiresAt)
-        val oauth2UserRequest = OAuth2UserRequest(clientRegistration, accessToken)
-        return oauth2UserService.loadUser(oauth2UserRequest)
-    }
-}
-----
-======
-
 If you aren't using `infra-security-oauth2-client`, it's still quite simple.
 You will simply need to invoke the `/userinfo` with your own instance of `WebClient`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 public class UserInfoOpaqueTokenIntrospector implements OpaqueTokenIntrospector {
     private final OpaqueTokenIntrospector delegate = SpringOpaqueTokenIntrospector
@@ -983,45 +641,12 @@ public class UserInfoOpaqueTokenIntrospector implements OpaqueTokenIntrospector 
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-class UserInfoOpaqueTokenIntrospector : OpaqueTokenIntrospector {
-    private val delegate: OpaqueTokenIntrospector = SpringOpaqueTokenIntrospector
-            .withIntrospectionUri("https://idp.example.org/introspect")
-            .clientId("client").clientSecret("secret").build()
-    private val rest: WebClient = WebClient.create()
-
-    override fun introspect(token: String): OAuth2AuthenticatedPrincipal {
-        val authorized = delegate.introspect(token)
-        return makeUserInfoRequest(authorized)
-    }
-}
-----
-======
-
 Either way, having created your <<oauth2resourceserver-opaque-architecture-introspector,`OpaqueTokenIntrospector`>>, you should publish it as a `@Bean` to override the defaults:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 OpaqueTokenIntrospector introspector() {
     return new UserInfoOpaqueTokenIntrospector(...);
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun introspector(): OpaqueTokenIntrospector {
-    return UserInfoOpaqueTokenIntrospector(...)
-}
-----
-======

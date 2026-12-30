@@ -17,11 +17,7 @@ and the result would be a redirect that included a `SAMLRequest` parameter conta
 
 To configure the endpoint differently from the default, you can set the value in `saml2Login`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 SecurityFilterChain filterChain(HttpSecurity http) {
@@ -33,55 +29,24 @@ SecurityFilterChain filterChain(HttpSecurity http) {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun filterChain(http: HttpSecurity): SecurityFilterChain {
-    http {
-        saml2Login {
-            authenticationRequestUriQuery = "/custom/auth/sso?peerEntityID={registrationId}"
-        }
-    }
-    return CustomSaml2AuthenticationRequestRepository()
-}
-----
-======
-
 [[servlet-saml2login-store-authn-request]]
 == Changing How the `<saml2:AuthnRequest>` Gets Stored
 
-`Saml2WebSsoAuthenticationRequestFilter` uses an `Saml2AuthenticationRequestRepository` to persist an `AbstractSaml2AuthenticationRequest` instance before xref:servlet/saml2/login/authentication-requests.adoc#servlet-saml2login-sp-initiated-factory[sending the `<saml2:AuthnRequest>`] to the asserting party.
+`Saml2WebSsoAuthenticationRequestFilter` uses an `Saml2AuthenticationRequestRepository` to persist an `AbstractSaml2AuthenticationRequest` instance before xref:servlet/saml2/login/authentication-requests.adoc[sending the `<saml2:AuthnRequest>`] to the asserting party.
 
-Additionally, `Saml2WebSsoAuthenticationFilter` and `Saml2AuthenticationTokenConverter` use an `Saml2AuthenticationRequestRepository` to load any `AbstractSaml2AuthenticationRequest` as part of xref:servlet/saml2/login/authentication.adoc#servlet-saml2login-authenticate-responses[authenticating the `<saml2:Response>`].
+Additionally, `Saml2WebSsoAuthenticationFilter` and `Saml2AuthenticationTokenConverter` use an `Saml2AuthenticationRequestRepository` to load any `AbstractSaml2AuthenticationRequest` as part of xref:servlet/saml2/login/authentication.adoc[authenticating the `<saml2:Response>`].
 
 By default, INFRA Security uses an `HttpSessionSaml2AuthenticationRequestRepository`, which stores the `AbstractSaml2AuthenticationRequest` in the `Session`.
 
 If you have a custom implementation of `Saml2AuthenticationRequestRepository`, you may configure it by exposing it as a `@Bean` as shown in the following example:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 Saml2AuthenticationRequestRepository<AbstractSaml2AuthenticationRequest> authenticationRequestRepository() {
 	return new CustomSaml2AuthenticationRequestRepository();
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-open fun authenticationRequestRepository(): Saml2AuthenticationRequestRepository<AbstractSaml2AuthenticationRequest> {
-    return CustomSaml2AuthenticationRequestRepository()
-}
-----
-======
 
 === Caching the `<saml2:AuthnRequest>` by the Relay State
 
@@ -99,28 +64,13 @@ On the other hand, if we trust the InResponseTo or RelayState to retrieve the au
 
 To help with this, INFRA Security has `CacheSaml2AuthenticationRequestRepository`, which you can publish as a bean for the filter chain to pick up:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 Saml2AuthenticationRequestRepository<?> authenticationRequestRepository() {
 	return new CacheSaml2AuthenticationRequestRepository();
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun authenticationRequestRepository(): Saml2AuthenticationRequestRepository<*> {
-    return CacheSaml2AuthenticationRequestRepository()
-}
-----
-======
 
 
 [[servlet-saml2login-sp-initiated-factory-signing]]
@@ -162,20 +112,6 @@ RelyingPartyRegistration relyingPartyRegistration = RelyingPartyRegistration.wit
         )
         .build();
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-var relyingPartyRegistration: RelyingPartyRegistration =
-    RelyingPartyRegistration.withRegistrationId("okta")
-        // ...
-        .assertingPartyMetadata { party: AssertingPartyMetadata.Builder -> party
-                // ...
-                .wantAuthnRequestsSigned(false)
-        }
-        .build()
-----
 ======
 
 Otherwise, you will need to specify a private key to `RelyingPartyRegistration#signingX509Credentials` so that INFRA Security can sign the `<saml2:AuthnRequest>` before sending.
@@ -187,11 +123,7 @@ You can configure the algorithm based on the asserting party's xref:servlet/saml
 
 Or, you can provide it manually:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 String metadataLocation = "classpath:asserting-party-metadata.xml";
 RelyingPartyRegistration relyingPartyRegistration = RelyingPartyRegistrations.fromMetadataLocation(metadataLocation)
@@ -203,26 +135,6 @@ RelyingPartyRegistration relyingPartyRegistration = RelyingPartyRegistrations.fr
         .build();
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-var metadataLocation = "classpath:asserting-party-metadata.xml"
-var relyingPartyRegistration: RelyingPartyRegistration =
-    RelyingPartyRegistrations.fromMetadataLocation(metadataLocation)
-        // ...
-        .assertingPartyMetadata { party: AssertingPartyMetadata.Builder -> party
-                // ...
-                .signingAlgorithms { sign: MutableList<String?> ->
-                    sign.add(
-                        SignatureConstants.ALGO_ID_SIGNATURE_RSA_SHA512
-                    )
-                }
-        }
-        .build()
-----
-======
-
 NOTE: The snippet above uses the OpenSAML `SignatureConstants` class to supply the algorithm name.
 But, that's just for convenience.
 Since the datatype is `String`, you can supply the name of the algorithm directly.
@@ -231,11 +143,7 @@ Since the datatype is `String`, you can supply the name of the algorithm directl
 Some asserting parties require that the `<saml2:AuthnRequest>` be POSTed.
 This can be configured automatically via `RelyingPartyRegistrations`, or you can supply it manually, like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 RelyingPartyRegistration relyingPartyRegistration = RelyingPartyRegistration.withRegistrationId("okta")
         // ...
@@ -246,21 +154,6 @@ RelyingPartyRegistration relyingPartyRegistration = RelyingPartyRegistration.wit
         .build();
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-var relyingPartyRegistration: RelyingPartyRegistration? =
-    RelyingPartyRegistration.withRegistrationId("okta")
-        // ...
-        .assertingPartyMetadata { party: AssertingPartyMetadata.Builder -> party
-            // ...
-            .singleSignOnServiceBinding(Saml2MessageBinding.POST)
-        }
-        .build()
-----
-======
-
 [[servlet-saml2login-sp-initiated-factory-custom-authnrequest]]
 == Customizing OpenSAML's `AuthnRequest` Instance
 
@@ -269,11 +162,7 @@ For example, you may want `ForceAuthN` to be set to `true`, which INFRA Security
 
 You can customize elements of OpenSAML's `AuthnRequest` by publishing an `OpenSaml5AuthenticationRequestResolver` as a `@Bean`, like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 Saml2AuthenticationRequestResolver authenticationRequestResolver(RelyingPartyRegistrationRepository registrations) {
@@ -286,21 +175,4 @@ Saml2AuthenticationRequestResolver authenticationRequestResolver(RelyingPartyReg
     return authenticationRequestResolver;
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun authenticationRequestResolver(registrations : RelyingPartyRegistrationRepository) : Saml2AuthenticationRequestResolver {
-    val registrationResolver : RelyingPartyRegistrationResolver =
-            new DefaultRelyingPartyRegistrationResolver(registrations)
-    val authenticationRequestResolver : OpenSaml5AuthenticationRequestResolver =
-            new OpenSaml5AuthenticationRequestResolver(registrationResolver)
-    authenticationRequestResolver.setAuthnRequestCustomizer((context) -> context
-            .getAuthnRequest().setForceAuthn(true))
-    return authenticationRequestResolver
-}
-----
-======
 

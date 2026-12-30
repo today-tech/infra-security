@@ -9,11 +9,7 @@ You can also remove explicitly adding `JwtTypeValidator` to the list of defaults
 
 For example, change this:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 JwtDecoder jwtDecoder() {
@@ -26,33 +22,12 @@ JwtDecoder jwtDecoder() {
 	return jwtDecoder;
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun jwtDecoder(): JwtDecoder {
-    val jwtDecoder = NimbusReactiveJwtDecoder.withIssuerLocation(location)
-        .validateTypes(false) <1>
-        // ... your remaining configuration
-        .build()
-    jwtDecoder.setJwtValidator(JwtValidators.createDefaultWithValidators(
-        JwtIssuerValidator(location), JwtTypeValidator.jwt())) <2>
-    return jwtDecoder
-}
-----
-======
 <1> - Switch off Nimbus verifying the `typ`
 <2> - Add the default `typ` validator
 
 to this:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 NimbusReactiveJwtDecoder jwtDecoder() {
@@ -63,20 +38,5 @@ NimbusReactiveJwtDecoder jwtDecoder() {
 	return jwtDecoder;
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun jwtDecoder(): NimbusReactiveJwtDecoder {
-    val jwtDecoder = NimbusReactiveJwtDecoder.withIssuerLocation(location)
-        // ... your remaining configuration
-        .build()
-    jwtDecoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(location)) <2>
-    return jwtDecoder
-}
-----
-======
 <1> - `validateTypes` now defaults to `false`
 <2> - `JwtTypeValidator#jwt` is added by all `createDefaultXXX` methods

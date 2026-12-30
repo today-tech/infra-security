@@ -26,16 +26,12 @@ import infra.security.oauth2.client.OAuth2AuthorizedClient;
 import infra.security.oauth2.client.registration.ClientRegistration;
 
 /**
- * Used for accessing the attribute that stores the
- * {@link ClientRegistration#getRegistrationId()}. This ensures that
- * {@link infra.security.oauth2.client.web.client.ClientRegistrationIdProcessor}
- * aligns with all of ways of setting on both
- * {@link infra.web.client.RestClient}
+ * Reads and writes the request attribute that stores the
+ * {@link ClientRegistration#getRegistrationId() client registration ID} for
+ * {@link infra.restclient.RestClient} requests.
  *
  * @see infra.security.oauth2.client.web.client.ClientRegistrationIdProcessor
  * @see infra.security.oauth2.client.web.client.RequestAttributeClientRegistrationIdResolver
- * @see infra.security.oauth2.client.web.reactive.function.client.ServerOAuth2AuthorizedClientExchangeFilterFunction
- * @see infra.security.oauth2.client.web.reactive.function.client.ServletOAuth2AuthorizedClientExchangeFilterFunction
  */
 public final class ClientAttributes {
 

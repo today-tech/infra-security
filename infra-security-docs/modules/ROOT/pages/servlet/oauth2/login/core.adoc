@@ -38,7 +38,7 @@ In the "`Set a redirect URI`" subsection, ensure that the *Authorized redirect U
 [TIP]
 ====
 The default redirect URI template is `+{baseUrl}/login/oauth2/code/{registrationId}+`.
-The `registrationId` is a unique identifier for the xref:servlet/oauth2/client/index.adoc#oauth2Client-client-registration[`ClientRegistration`].
+The `registrationId` is a unique identifier for the xref:servlet/oauth2/client/core.adoc#oauth2Client-client-registration[`ClientRegistration`].
 ====
 
 [IMPORTANT]
@@ -70,7 +70,7 @@ spring:
 +
 .OAuth Client properties
 <1> `infra.security.oauth2.client.registration` is the base property prefix for OAuth Client properties.
-<2> Following the base property prefix is the ID for the xref:servlet/oauth2/client/index.adoc#oauth2Client-client-registration[`ClientRegistration`], such as Google.
+<2> Following the base property prefix is the ID for the xref:servlet/oauth2/client/core.adoc#oauth2Client-client-registration[`ClientRegistration`], such as Google.
 
 . Replace the values in the `client-id` and `client-secret` property with the OAuth 2.0 credentials you created earlier.
 
@@ -93,7 +93,7 @@ At this point, the OAuth Client retrieves your email address and basic profile i
 [[oauth2login-boot-property-mappings]]
 == Spring Boot Property Mappings
 
-The following table outlines the mapping of the Spring Boot OAuth Client properties to the xref:servlet/oauth2/client/index.adoc#oauth2Client-client-registration[ClientRegistration] properties.
+The following table outlines the mapping of the Spring Boot OAuth Client properties to the xref:servlet/oauth2/client/core.adoc#oauth2Client-client-registration[ClientRegistration] properties.
 
 |===
 |Spring Boot |ClientRegistration
@@ -162,7 +162,7 @@ As demonstrated previously, when we <<oauth2login-sample-application-config,conf
 
 The following listing shows an example:
 
-[source,yaml]
+[configprops,yaml]
 ----
 spring:
   security:
@@ -248,11 +248,7 @@ If you need to override the auto-configuration based on your specific requiremen
 
 The following example shows how to register a `ClientRegistrationRepository` `@Bean`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary",attrs="-attributes"]
+[source,java,attrs="-attributes"]
 ----
 @Configuration
 public class OAuth2LoginConfig {
@@ -281,37 +277,6 @@ public class OAuth2LoginConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary",attrs="-attributes"]
-----
-@Configuration
-class OAuth2LoginConfig {
-    @Bean
-    fun clientRegistrationRepository(): ClientRegistrationRepository {
-        return InMemoryClientRegistrationRepository(googleClientRegistration())
-    }
-
-    private fun googleClientRegistration(): ClientRegistration {
-        return ClientRegistration.withRegistrationId("google")
-                .clientId("google-client-id")
-                .clientSecret("google-client-secret")
-                .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
-                .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
-                .redirectUri("{baseUrl}/login/oauth2/code/{registrationId}")
-                .scope("openid", "profile", "email", "address", "phone")
-                .authorizationUri("https://accounts.google.com/o/oauth2/v2/auth")
-                .tokenUri("https://www.googleapis.com/oauth2/v4/token")
-                .userInfoUri("https://www.googleapis.com/oauth2/v3/userinfo")
-                .userNameAttributeName(IdTokenClaimNames.SUB)
-                .jwkSetUri("https://www.googleapis.com/oauth2/v3/certs")
-                .clientName("Google")
-                .build()
-    }
-}
-----
-======
-
 
 [[oauth2login-provide-securityfilterchain-bean]]
 === Register a SecurityFilterChain @Bean
@@ -319,11 +284,7 @@ class OAuth2LoginConfig {
 The following example shows how to register a `SecurityFilterChain` `@Bean` with `@EnableWebSecurity` and enable OAuth 2.0 login through `httpSecurity.oauth2Login()`:
 
 .OAuth2 Login Configuration
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -341,27 +302,6 @@ public class OAuth2LoginSecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-@EnableWebSecurity
-class OAuth2LoginSecurityConfig {
-
-    open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-        http {
-            authorizeHttpRequests {
-                authorize(anyRequest, authenticated)
-            }
-            oauth2Login { }
-        }
-        return http.build()
-    }
-}
-----
-======
-
 
 [[oauth2login-completely-override-autoconfiguration]]
 === Completely Override the Auto-configuration
@@ -369,11 +309,7 @@ class OAuth2LoginSecurityConfig {
 The following example shows how to completely override the auto-configuration by registering a `ClientRegistrationRepository` `@Bean` and a `SecurityFilterChain` `@Bean`.
 
 .Overriding the auto-configuration
-[tabs]
-======
-Java::
-+
-[source,java,role="primary",attrs="-attributes"]
+[source,java,attrs="-attributes"]
 ----
 @Configuration
 public class OAuth2LoginConfig {
@@ -411,49 +347,6 @@ public class OAuth2LoginConfig {
 	}
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary",attrs="-attributes"]
-----
-@Configuration
-class OAuth2LoginConfig {
-
-    @Bean
-    open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-        http {
-            authorizeHttpRequests {
-                authorize(anyRequest, authenticated)
-            }
-            oauth2Login { }
-        }
-        return http.build()
-    }
-
-    @Bean
-    fun clientRegistrationRepository(): ClientRegistrationRepository {
-        return InMemoryClientRegistrationRepository(googleClientRegistration())
-    }
-
-    private fun googleClientRegistration(): ClientRegistration {
-        return ClientRegistration.withRegistrationId("google")
-                .clientId("google-client-id")
-                .clientSecret("google-client-secret")
-                .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
-                .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
-                .redirectUri("{baseUrl}/login/oauth2/code/{registrationId}")
-                .scope("openid", "profile", "email", "address", "phone")
-                .authorizationUri("https://accounts.google.com/o/oauth2/v2/auth")
-                .tokenUri("https://www.googleapis.com/oauth2/v4/token")
-                .userInfoUri("https://www.googleapis.com/oauth2/v3/userinfo")
-                .userNameAttributeName(IdTokenClaimNames.SUB)
-                .jwkSetUri("https://www.googleapis.com/oauth2/v3/certs")
-                .clientName("Google")
-                .build()
-    }
-}
-----
-======
 
 
 [[oauth2login-javaconfig-wo-boot]]
@@ -505,52 +398,6 @@ public class OAuth2LoginConfig {
 			.clientSecret("google-client-secret")
 			.build();
 	}
-}
-----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-@EnableWebSecurity
-open class OAuth2LoginConfig {
-    @Bean
-    open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-        http {
-            authorizeHttpRequests {
-                authorize(anyRequest, authenticated)
-            }
-            oauth2Login { }
-        }
-        return http.build()
-    }
-
-    @Bean
-    open fun clientRegistrationRepository(): ClientRegistrationRepository {
-        return InMemoryClientRegistrationRepository(googleClientRegistration())
-    }
-
-    @Bean
-    open fun authorizedClientService(
-        clientRegistrationRepository: ClientRegistrationRepository?
-    ): OAuth2AuthorizedClientService {
-        return InMemoryOAuth2AuthorizedClientService(clientRegistrationRepository)
-    }
-
-    @Bean
-    open fun authorizedClientRepository(
-        authorizedClientService: OAuth2AuthorizedClientService?
-    ): OAuth2AuthorizedClientRepository {
-        return AuthenticatedPrincipalOAuth2AuthorizedClientRepository(authorizedClientService)
-    }
-
-    private fun googleClientRegistration(): ClientRegistration {
-        return CommonOAuth2Provider.GOOGLE.getBuilder("google")
-            .clientId("google-client-id")
-            .clientSecret("google-client-secret")
-            .build()
-    }
 }
 ----
 

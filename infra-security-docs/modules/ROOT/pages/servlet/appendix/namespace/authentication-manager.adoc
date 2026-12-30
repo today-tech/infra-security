@@ -182,7 +182,7 @@ select username, password, enabled from users where username = ?
 
 [[nsa-password-encoder]]
 == <password-encoder>
-Authentication providers can optionally be configured to use a password encoder as described in the xref:features/authentication/password-storage.adoc#authentication-password-storage[Password Storage].
+Authentication providers can optionally be configured to use a password encoder as described in the xref:features/authentication/password-storage.adoc[Password Storage].
 This will result in the bean being injected with the appropriate `PasswordEncoder` instance.
 
 
@@ -191,7 +191,7 @@ This will result in the bean being injected with the appropriate `PasswordEncode
 
 
 * <<nsa-authentication-provider,authentication-provider>>
-* xref:servlet/appendix/namespace/authentication-manager.adoc#nsa-password-compare[password-compare]
+* xref:servlet/appendix/namespace/ldap.adoc#nsa-password-compare[password-compare]
 
 
 

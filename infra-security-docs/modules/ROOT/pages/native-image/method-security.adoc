@@ -41,7 +41,7 @@ public String hello() {
 
 [NOTE]
 ====
-Remember that you need to xref:servlet/authorization/method-security.adoc#jc-enable-method-security[add `@EnableMethodSecurity` annotation] to your configuration class to enable method security annotations.
+To enable method security annotations, xref:servlet/authorization/method-security.adoc#activate-method-security[add `@EnableMethodSecurity`] to your configuration class.
 ====
 
 If you {spring-boot-reference-url}how-to/native-image/developing-your-first-application.html[run the native image] of your application with the above configuration, you will get an error similar to the following when trying to invoke the `hello()` method:

@@ -199,11 +199,7 @@ This differs from one company to another, so you have to find it out yourself.
 Before adding a INFRA Security LDAP configuration to an application, you should write a simple test by using standard Java LDAP code (without INFRA Security involved) and make sure you can get that to work first.
 For example, to authenticate a user, you could use the following code:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 
 @Test
@@ -220,23 +216,6 @@ public void ldapAuthenticationIsSuccessful() throws Exception {
 }
 
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Test
-fun ldapAuthenticationIsSuccessful() {
-    val env = Hashtable<String, String>()
-    env[Context.SECURITY_AUTHENTICATION] = "simple"
-    env[Context.SECURITY_PRINCIPAL] = "cn=joe,ou=users,dc=mycompany,dc=com"
-    env[Context.PROVIDER_URL] = "ldap://mycompany.com:389/dc=mycompany,dc=com"
-    env[Context.SECURITY_CREDENTIALS] = "joespassword"
-    env[Context.INITIAL_CONTEXT_FACTORY] = "com.sun.jndi.ldap.LdapCtxFactory"
-    val ctx = InitialLdapContext(env, null)
-}
-----
-======
 
 === Session Management
 
@@ -320,7 +299,7 @@ If you have trouble working out where a session is being created, you can add so
 [[appendix-faq-forbidden-csrf]]
 === I get a 403 Forbidden when performing a POST. What is wrong?
 
-If an HTTP 403 Forbidden error is returned for HTTP POST, but it works for HTTP GET, the issue is most likely related to xref:features/exploits/csrf.adoc#csrf[CSRF]. Either provide the CSRF Token or disable CSRF protection (the latter is not recommended).
+If an HTTP 403 Forbidden error is returned for HTTP POST, but it works for HTTP GET, the issue is most likely related to xref:features/exploits/csrf.adoc[CSRF]. Either provide the CSRF Token or disable CSRF protection (the latter is not recommended).
 
 [[appendix-faq-no-security-on-forward]]
 === I am forwarding a request to another URL by using the RequestDispatcher, but my security constraints are not being applied.
@@ -408,7 +387,7 @@ A good starting point is to copy those from one of the pre-built sample applicat
 For a basic application, you can start with the tutorial sample.
 For a basic application, you can start with the tutorial sample.
 If you want to use LDAP with an embedded test server, use the LDAP sample as a starting point.
-The reference manual also includes <<appendix-namespace,an appendix>> that lists the first-level dependencies for each INFRA Security module, with some information on whether they are optional and when they are required.
+See xref:modules.adoc[Project Modules and Dependencies] for each module's direct dependencies and when they are required.
 
 If you build your project with Maven, adding the appropriate INFRA Security modules as dependencies to your `pom.xml` file automatically pulls in the core jars that the framework requires.
 Any that are marked as "`optional`" in the INFRA Security `pom.xml` files have to be added to your own `pom.xml` file if you need them.
@@ -532,11 +511,7 @@ You can make it fully dynamic if you choose.
 Both method and web security are protected by implementations of `AuthorizationManager`.
 For web security, you can supply your own implementation of `AuthorizationManager<RequestAuthorizationContext>` and supply it to the filter chain DSL like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Component
 public class DynamicAuthorizationManager implements AuthorizationManager<RequestAuthorizationContext> {
@@ -556,38 +531,9 @@ http
     .authorizeHttpRequests((authorize) -> authorize.anyRequest().access(dynamicAuthorizationManager))
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Component
-class DynamicAuthorizationManager : AuthorizationManager<RequestAuthorizationContext?> {
-    private val rules: MyAuthorizationRulesRepository? = null
-
-    // ...
-
-    override fun authorize(authentication: Supplier<Authentication?>?, context: RequestAuthorizationContext?): AuthorizationResult {
-		// look up rules from the database
-    }
-}
-
-// ...
-
-http {
-    authorizeHttpRequests {
-        authorize(anyRequest, dynamicAuthorizationManager)
-    }
-}
-----
-======
-
 For method security, you can supply your own implementation of `AuthorizationManager<MethodInvocation>` and supply it to Infra AOP like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Component
 public class DynamicAuthorizationManager implements AuthorizationManager<MethodInvocation> {
@@ -609,29 +555,6 @@ static Advisor securedAuthorizationAdvisor(DynamicAuthorizationManager dynamicAu
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Component
-class DynamicAuthorizationManager : AuthorizationManager<MethodInvocation?> {
-    private val authz: MyExternalAuthorizationService? = null
-
-     // ...
-    override fun authorize(authentication: Supplier<Authentication?>?, invocation: MethodInvocation?): AuthorizationResult {
-		// query the external service
-    }
-}
-
-companion object {
-    @Bean
-    fun securedAuthorizationAdvisor(dynamicAuthorizationManager: DynamicAuthorizationManager): Advisor {
-        return AuthorizationManagerBeforeMethodInterceptor.preAuthorize(dynamicAuthorizationManager)
-    }
-}
-----
-======
-
 
 [[appendix-faq-ldap-authorities]]
 === How do I authenticate against LDAP but load user roles from a database?
@@ -641,11 +564,7 @@ The `DefaultLdapAuthoritiesPopulator` loads the user authorities from the LDAP d
 
 To use JDBC instead, you can implement the interface yourself, by using whatever SQL is appropriate for your schema:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 
 public class MyAuthoritiesPopulator implements LdapAuthoritiesPopulator {
@@ -670,29 +589,6 @@ public class MyAuthoritiesPopulator implements LdapAuthoritiesPopulator {
 
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-class MyAuthoritiesPopulator : LdapAuthoritiesPopulator {
-    @Autowired
-    lateinit var template: JdbcTemplate
-
-    override fun getGrantedAuthorities(userData: DirContextOperations, username: String): MutableList<GrantedAuthority?> {
-        return template.query("select role from roles where username = ?",
-            arrayOf(username)
-        ) { rs, _ ->
-            /**
-             * We're assuming here that you're using the standard convention of using the role
-             * prefix "ROLE_" to mark attributes which are supported by INFRA Security's RoleVoter.
-             */
-            SimpleGrantedAuthority("ROLE_" + rs.getString(1))
-        }
-    }
-}
-----
-======
-
 You would then add a bean of this type to your application context and inject it into the `LdapAuthenticationProvider`. This is covered in the section on configuring LDAP by using explicit Spring beans in the LDAP chapter of the reference manual.
 Note that you cannot use the namespace for configuration in this case.
 You should also consult the xref:attachment$api/java/index.html[Javadoc] for the relevant classes and interfaces.
@@ -708,11 +604,7 @@ You can find more information in the {spring-framework-reference-url}core/beans/
 Normally, you would add the functionality you require to the `postProcessBeforeInitialization` method of `BeanPostProcessor`. Suppose that you want to customize the `AuthenticationDetailsSource` used by the `UsernamePasswordAuthenticationFilter` (created by the `form-login` element). You want to extract a particular header called `CUSTOM_HEADER` from the request and use it while authenticating the user.
 The processor class would look like the following listing:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 public class CustomBeanPostProcessor implements BeanPostProcessor {
 
@@ -734,27 +626,6 @@ public class CustomBeanPostProcessor implements BeanPostProcessor {
 		}
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-class CustomBeanPostProcessor : BeanPostProcessor {
-    override fun postProcessAfterInitialization(bean: Any, name: String): Any {
-        if (bean is UsernamePasswordAuthenticationFilter) {
-            println("********* Post-processing $name")
-            bean.setAuthenticationDetailsSource(
-                AuthenticationDetailsSource<RequestContext, Any?> { context -> context.getHeader("CUSTOM_HEADER") })
-        }
-        return bean
-    }
-
-    override fun postProcessBeforeInitialization(bean: Any, name: String?): Any {
-        return bean
-    }
-}
-----
-======
 
 You would then register this bean in your application context.
 Spring automatically invoke it on the beans defined in the application context.

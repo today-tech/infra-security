@@ -41,11 +41,7 @@ spring:
 
 Also, you should configure `OidcClientInitiatedLogoutSuccessHandler`, which implements RP-Initiated Logout, as follows:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -80,42 +76,6 @@ public class OAuth2LoginSecurityConfig {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Configuration
-@EnableWebSecurity
-class OAuth2LoginSecurityConfig {
-    @Autowired
-    private lateinit var clientRegistrationRepository: ClientRegistrationRepository
-
-    @Bean
-    open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-        http {
-            authorizeHttpRequests {
-                authorize(anyRequest, authenticated)
-            }
-            oauth2Login { }
-            logout {
-                logoutSuccessHandler = oidcLogoutSuccessHandler()
-            }
-        }
-        return http.build()
-    }
-
-    private fun oidcLogoutSuccessHandler(): LogoutSuccessHandler {
-        val oidcLogoutSuccessHandler = OidcClientInitiatedLogoutSuccessHandler(clientRegistrationRepository)
-
-        // Sets the location that the End-User's User Agent will be redirected to
-        // after the logout has been performed at the Provider
-        oidcLogoutSuccessHandler.setPostLogoutRedirectUri("{baseUrl}")
-        return oidcLogoutSuccessHandler
-    }
-}
-----
-======
-
 [NOTE]
 ====
 `OidcClientInitiatedLogoutSuccessHandler` supports the `+{baseUrl}+` placeholder.
@@ -136,11 +96,7 @@ This is referred to as https://openid.net/specs/openid-connect-backchannel-1_0.h
 
 To enable this, you can stand up the Back-Channel Logout endpoint in the DSL like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 OidcBackChannelLogoutHandler oidcLogoutHandler() {
@@ -161,55 +117,15 @@ public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun oidcLogoutHandler(): OidcBackChannelLogoutHandler {
-    return OidcBackChannelLogoutHandler()
-}
-
-@Bean
-open fun filterChain(http: HttpSecurity): SecurityFilterChain {
-    http {
-        authorizeHttpRequests {
-            authorize(anyRequest, authenticated)
-        }
-        oauth2Login { }
-        oidcLogout {
-            backChannel { }
-        }
-    }
-    return http.build()
-}
-----
-======
-
 Then, you need a way listen to events published by INFRA Security to remove old `OidcSessionInformation` entries, like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public HttpSessionEventPublisher sessionEventPublisher() {
     return new HttpSessionEventPublisher();
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-open fun sessionEventPublisher(): HttpSessionEventPublisher {
-    return HttpSessionEventPublisher()
-}
-----
-======
 
 This will make so that if `Session#invalidate` is called, then the session is also removed from memory.
 
@@ -255,11 +171,7 @@ If `OidcBackChannelLogoutHandler` is not wired, then the URL is `+{baseUrl}+/log
 In the event that you need to customize the endpoint, you can provide the URL as follows:
 
 
-[tabs]
-======
-Java::
-+
-[source=java,role="primary"]
+[source,java]
 ----
 http
     // ...
@@ -270,20 +182,6 @@ http
     );
 ----
 
-Kotlin::
-+
-[source=kotlin,role="secondary"]
-----
-http {
-    oidcLogout {
-        backChannel {
-            logoutUri = "http://localhost:9000/logout/connect/back-channel/+{registrationId}+"
-        }
-    }
-}
-----
-======
-
 === Customizing the Session Logout Cookie Name
 
 By default, the session logout endpoint uses the `JSESSIONID` cookie to correlate the session to the corresponding `OidcSessionInformation`.
@@ -292,11 +190,7 @@ However, the default cookie name in Spring Session is `SESSION`.
 
 You can configure Spring Session's cookie name in the DSL like so:
 
-[tabs]
-======
-Java::
-+
-[source=java,role="primary"]
+[source,java]
 ----
 @Bean
 OidcBackChannelLogoutHandler oidcLogoutHandler(OidcSessionRegistry oidcSessionRegistry) {
@@ -305,19 +199,6 @@ OidcBackChannelLogoutHandler oidcLogoutHandler(OidcSessionRegistry oidcSessionRe
     return logoutHandler;
 }
 ----
-
-Kotlin::
-+
-[source=kotlin,role="secondary"]
-----
-@Bean
-open fun oidcLogoutHandler(val sessionRegistry: OidcSessionRegistry): OidcBackChannelLogoutHandler {
-    val logoutHandler = OidcBackChannelLogoutHandler(sessionRegistry)
-    logoutHandler.setSessionCookieName("SESSION")
-    return logoutHandler
-}
-----
-======
 
 [[oidc-backchannel-logout-session-registry]]
 === Customizing the OIDC Provider Session Registry
@@ -328,11 +209,7 @@ There are a number of circumstances, like a clustered application, where it woul
 
 You can achieve this by configuring a custom `OidcSessionRegistry`, like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Component
 public final class MySpringDataOidcSessionRegistry implements OidcSessionRegistry {
@@ -358,34 +235,4 @@ public final class MySpringDataOidcSessionRegistry implements OidcSessionRegistr
     }
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Component
-class MySpringDataOidcSessionRegistry: OidcSessionRegistry {
-    val sessions: OidcProviderSessionRepository
-
-    // ...
-
-    @Override
-    fun saveSessionInformation(info: OidcSessionInformation) {
-        this.sessions.save(info)
-    }
-
-    @Override
-    fun removeSessionInformation(clientSessionId: String): OidcSessionInformation {
-       return this.sessions.removeByClientSessionId(clientSessionId);
-    }
-
-    @Override
-    fun removeSessionInformation(token: OidcLogoutToken): Iterable<OidcSessionInformation> {
-        return token.getSessionId() != null ?
-            this.sessions.removeBySessionIdAndIssuerAndAudience(...) :
-            this.sessions.removeBySubjectAndIssuerAndAudience(...);
-    }
-}
-----
-======
 

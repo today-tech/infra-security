@@ -92,7 +92,7 @@ The web application side of CAS is made easy due to INFRA Security.
 It is assumed you already know the basics of using INFRA Security, so these are not covered again below.
 We'll assume a namespace based configuration is being used and add in the CAS beans as required.
 Each section builds upon the previous section.
-A full CAS sample application can be found in the INFRA Security xref:samples.adoc#samples[Samples].
+A full CAS sample application can be found in the INFRA Security xref:samples.adoc[Samples].
 
 
 [[cas-st]]
@@ -337,14 +337,10 @@ An example configuration is shown below.
 [[cas-pt-client-sample]]
 ==== Calling a Stateless Service Using a Proxy Ticket
 Now that INFRA Security obtains PGTs, you can use them to create proxy tickets which can be used to authenticate to a stateless service.
-The CAS xref:samples.adoc#samples[sample application] contains a working example in the `ProxyTicketSampleServlet`.
+The CAS xref:samples.adoc[sample application] contains a working example in the `ProxyTicketSampleServlet`.
 Example code can be found below:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 protected void doGet(RequestContext request)
 	throws Exception {
@@ -361,25 +357,6 @@ String proxyResponse = CommonUtils.getResponseFromServer(serviceUrl, "UTF-8");
 ...
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-protected fun doGet(request: RequestContext, response: MockResponse?) {
-    // NOTE: The CasAuthenticationToken can also be obtained using
-    // SecurityContextHolder.getContext().getAuthentication()
-    val token = request.userPrincipal as CasAuthenticationToken
-    // proxyTicket could be reused to make calls to the CAS service even if the
-    // target url differs
-    val proxyTicket = token.assertion.principal.getProxyTicketFor(targetUrl)
-
-    // Make a remote call using the proxy ticket
-    val serviceUrl: String = targetUrl + "?ticket=" + URLEncoder.encode(proxyTicket, "UTF-8")
-    val proxyResponse = CommonUtils.getResponseFromServer(serviceUrl, "UTF-8")
-}
-----
-======
 
 [[cas-pt]]
 === Proxy Ticket Authentication

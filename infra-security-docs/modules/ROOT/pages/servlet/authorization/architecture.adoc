@@ -56,18 +56,6 @@ static GrantedAuthorityDefaults grantedAuthorityDefaults() {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-companion object {
-	@Bean
-	fun grantedAuthorityDefaults() : GrantedAuthorityDefaults {
-		return GrantedAuthorityDefaults("MYPREFIX_");
-	}
-}
-----
-
 Xml::
 +
 [source,xml,role="secondary"]
@@ -89,6 +77,7 @@ INFRA Security provides interceptors that control access to secure objects, such
 A pre-invocation decision on whether the invocation is allowed to proceed is made by `AuthorizationManager` instances.
 Also post-invocation decisions on whether a given value may be returned is made by `AuthorizationManager` instances.
 
+[[authz-authorization-manager]]
 === The AuthorizationManager
 `AuthorizationManager` supersedes both <<authz-legacy-note,`AccessDecisionManager` and `AccessDecisionVoter`>>.
 
@@ -217,11 +206,7 @@ In some cases, like migrating an older application, it may be desirable to intro
 To call an existing `AccessDecisionManager`, you can do:
 
 .Adapting an AccessDecisionManager
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Component
 public class AccessDecisionManagerAuthorizationManagerAdapter implements AuthorizationManager {
@@ -246,18 +231,13 @@ public class AccessDecisionManagerAuthorizationManagerAdapter implements Authori
     }
 }
 ----
-======
 
 And then wire it into your `SecurityFilterChain`.
 
 Or to only call an `AccessDecisionVoter`, you can do:
 
 .Adapting an AccessDecisionVoter
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Component
 public class AccessDecisionVoterAuthorizationManagerAdapter implements AuthorizationManager {
@@ -278,7 +258,6 @@ public class AccessDecisionVoterAuthorizationManagerAdapter implements Authoriza
     }
 }
 ----
-======
 
 And then wire it into your `SecurityFilterChain`.
 
@@ -321,7 +300,7 @@ static MethodSecurityExpressionHandler methodSecurityExpressionHandler(RoleHiera
 
 Xml::
 +
-[source,java,role="secondary"]
+[source,xml,role="secondary"]
 ----
 <bean id="roleHierarchy"
 		class="infra.security.access.hierarchicalroles.RoleHierarchyImpl" factory-method="fromHierarchy">
@@ -442,8 +421,7 @@ Another voter which we have implicitly seen is the `AuthenticatedVoter`, which c
 Many sites allow certain limited access under remember-me authentication but require a user to confirm their identity by logging in for full access.
 
 When we have used the `IS_AUTHENTICATED_ANONYMOUSLY` attribute to grant anonymous access, this attribute was being processed by the `AuthenticatedVoter`.
-For more information, see
-javadoc:infra.security.access.vote.AuthenticatedVoter[].
+For the equivalent checks with `AuthorizationManager`, see javadoc:infra.security.authorization.AuthenticatedAuthorizationManager[].
 
 
 [[authz-custom-voter]]

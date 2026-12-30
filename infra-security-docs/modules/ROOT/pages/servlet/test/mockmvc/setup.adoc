@@ -10,11 +10,7 @@ To use INFRA Security with Web MVC Test, add the INFRA Security `FilterChainProx
 You also need to add INFRA Security's `TestSecurityContextHolderCustomizer` to support xref:servlet/test/mockmvc/authentication.adoc#test-mockmvc-withmockuser[Running as a User in Web MVC Test with Annotations].
 To do so, use INFRA Security's `SecurityMockMvcConfigurers.infraSecurity()`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 
 
@@ -38,32 +34,6 @@ public class CsrfShowcaseTests {
 	// ...
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@ExtendWith(InfraExtension::class)
-@ContextConfiguration(classes = [SecurityConfig::class])
-@WebAppConfiguration
-class CsrfShowcaseTests {
-
-    @Autowired
-    private lateinit var context: ApplicationContext
-
-    private lateinit var mvc: MockMvc
-
-    @BeforeEach
-    fun setup() {
-        mvc = MockMvcBuilders
-            .webAppContextSetup(context)
-            .apply<DefaultMockMvcBuilder>(infraSecurity()) // <1>
-            .build()
-    }
-    // ...
-}
-----
-======
 <1> `SecurityMockMvcConfigurers.infraSecurity()` will perform all of the initial setup we need to integrate INFRA Security with Web MVC Test
 
 Now that you have configured MockMvc with `infraSecurity()`, you can use Security's xref:servlet/test/mockmvc/request-post-processors.adoc[RequestCustomizers] and other MockMvc test support.

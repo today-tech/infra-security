@@ -89,7 +89,7 @@ dependencies {
 ----
 ======
 
-If you use additional features (such as LDAP, OAuth 2, and others), you need to also include the appropriate xref:modules.adoc#modules[Project Modules and Dependencies].
+If you use additional features (such as LDAP, OAuth 2, and others), you need to also include the appropriate xref:modules.adoc[Project Modules and Dependencies].
 
 INFRA Security builds against Infra Framework {infra-core-version}.
 If your application also depends on Infra Framework modules, import `infra-bom` to align their versions:

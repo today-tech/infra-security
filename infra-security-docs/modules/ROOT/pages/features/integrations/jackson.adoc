@@ -11,11 +11,7 @@ Jackson 2 support is still available but deprecated for removal, so you are enco
 
 To use it, register `SecurityJacksonModules.getModules(ClassLoader)` with `JsonMapper.Builder` (https://github.com/FasterXML/jackson-databind[jackson-databind]):
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 ClassLoader loader = getClass().getClassLoader();
 JsonMapper mapper = JsonMapper.builder()
@@ -28,22 +24,6 @@ SecurityContext context = new SecurityContextImpl();
 String json = mapper.writeValueAsString(context);
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-val loader = javaClass.classLoader
-val mapper = JsonMapper.builder()
-    .addModules(SecurityJacksonModules.getModules(loader))
-    .build()
-
-// ... use JsonMapper as normally ...
-val context: SecurityContext = SecurityContextImpl()
-// ...
-val json: String = mapper.writeValueAsString(context)
-----
-======
-
 [NOTE]
 ====
 Using `SecurityJacksonModules` as above enables automatic inclusion of type information and configure a
@@ -52,11 +32,7 @@ Using `SecurityJacksonModules` as above enables automatic inclusion of type info
 
 If needed, you can add custom classes to the validation handling.
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 ClassLoader loader = getClass().getClassLoader();
 BasicPolymorphicTypeValidator.Builder builder = BasicPolymorphicTypeValidator.builder()
@@ -65,19 +41,6 @@ JsonMapper mapper = JsonMapper.builder()
         .addModules(SecurityJacksonModules.getModules(loader, builder))
         .build();
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-val loader = javaClass.classLoader
-val builder = BasicPolymorphicTypeValidator.builder()
-        .allowIfSubType(MyCustomType::class)
-val mapper = JsonMapper.builder()
-    .addModules(SecurityJacksonModules.getModules(loader, builder))
-    .build()
-----
-======
 
 [NOTE]
 ====
@@ -88,6 +51,6 @@ The following INFRA Security modules provide Jackson support:
 - infra-security-oauth2-client (javadoc:infra.security.oauth2.client.jackson.OAuth2ClientJacksonModule[])
 - infra-security-oauth2-authorization-server (javadoc:infra.security.oauth2.server.authorization.jackson.OAuth2AuthorizationServerJacksonModule[])
 - infra-security-cas (javadoc:infra.security.cas.jackson.CasJacksonModule[])
-- infra-security-ldap (javadoc:jackson.infra.security.ldap.LdapJacksonModule[])
+- infra-security-ldap (javadoc:infra.security.ldap.jackson.LdapJacksonModule[])
 - spring-security-saml2 (javadoc:infra.security.saml2.jackson.Saml2JacksonModule[])
 ====

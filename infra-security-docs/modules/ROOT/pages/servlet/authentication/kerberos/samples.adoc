@@ -33,7 +33,7 @@ Goals of this sample:
 - In non-windows environment, User will be presented with a screen
   to provide Active directory credentials.
 
-[source,yaml,indent=0]
+[configprops,yaml]
 ----
 server:
     port: 8080
@@ -93,7 +93,7 @@ Run a server.
 $ java -jar sec-server-client-auth-{infra-security-version}.jar
 ----
 
-[source,yaml,indent=0]
+[configprops,yaml]
 ----
 server:
     port: 8080
@@ -151,7 +151,7 @@ See xref:servlet/authentication/kerberos/appendix.adoc#browserspnegoconfig[Confi
 for more instructions for configuring browsers to use Spnego.
 ====
 
-[source,yaml,indent=0]
+[configprops,yaml]
 ----
 server:
     port: 8080
@@ -167,7 +167,7 @@ protected resource. You can use this together with
 <<samples-sec-server-spnego-form-auth>>.
 
 Default application is configured as shown below.
-[source,yaml,indent=0]
+[configprops,yaml]
 ----
 app:
     user-principal: user2@EXAMPLE.ORG

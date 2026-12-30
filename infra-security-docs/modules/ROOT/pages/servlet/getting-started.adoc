@@ -161,7 +161,7 @@ To figure out what's next for you and your application, consider these common us
 ** I need to xref:servlet/saml2/login/index.adoc[login using SAML 2.0]
 ** I need to xref:servlet/authentication/cas.adoc[login using CAS]
 * I need to manage
-** Users in xref:servlet/authentication/passwords/ldap.adoc[LDAP] or xref:servlet/authentication/passwords/ldap.adoc#_active_directory[Active Directory], with xref:servlet/integrations/data.adoc[Spring Data], or with xref:servlet/authentication/passwords/jdbc.adoc[JDBC]
+** Users in xref:servlet/authentication/passwords/ldap.adoc[LDAP] or xref:servlet/authentication/passwords/ldap.adoc#_active_directory[Active Directory], with xref:servlet/authentication/passwords/jdbc.adoc[JDBC], or with a xref:servlet/authentication/passwords/user-details-service.adoc[custom `UserDetailsService`]
 ** xref:servlet/authentication/passwords/storage.adoc[Passwords]
 
 In case none of those match what you are looking for, consider thinking about your application in the following order:

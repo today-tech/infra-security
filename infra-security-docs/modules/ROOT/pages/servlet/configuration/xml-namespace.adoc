@@ -17,7 +17,7 @@ For example, adding the following element from the `security` namespace to an ap
 
 This is much simpler than wiring up the equivalent UnboundID Server beans.
 The most common alternative configuration requirements are supported by attributes on the `ldap-server` element, and the user is isolated from worrying about which beans they need to create and what the bean property names are.
-You can find out more about the use of the `ldap-server` element in the chapter on xref:servlet/authentication/passwords/ldap.adoc#servlet-authentication-ldap[LDAP Authentication].
+You can find out more about the use of the `ldap-server` element in the chapter on xref:servlet/authentication/passwords/ldap.adoc[LDAP Authentication].
 A good XML editor while editing the application context file should provide information on the attributes and elements that are available.
 We recommend that you try the https://spring.io/tools/sts[Spring Tool Suite], as it has special features for working with standard Spring namespaces.
 
@@ -129,7 +129,7 @@ That listing says that we want:
 * A logout URL registered which will allow us to log out of the application
 
 The `<http>` element is the parent for all web-related namespace functionality.
-The `<intercept-url>` element defines a `pattern`, which is matched against the URLs of incoming requests using Ant path syntax. See the section on xref:servlet/exploits/firewall.adoc#servlet-httpfirewall[`HttpFirewall`] for more details on how matches are actually performed.
+The `<intercept-url>` element defines a `pattern`, which is matched against the URLs of incoming requests using Ant path syntax. See the section on xref:servlet/exploits/firewall.adoc[`HttpFirewall`] for more details on how matches are actually performed.
 You can also use regular-expression matching as an alternative (see the namespace appendix for more details).
 The `access` attribute defines the access requirements for requests that match the given pattern.
 With the default configuration, this is typically a comma-separated list of roles, one of which a user must have to be allowed to make the request.
@@ -191,13 +191,13 @@ Previously common problems, such as incorrect filter ordering, are no longer an 
 
 The `<authentication-provider>` element creates a `DaoAuthenticationProvider` bean, and the `<user-service>` element creates an `InMemoryDaoImpl`.
 All `authentication-provider` elements must be children of the `<authentication-manager>` element, which creates a `ProviderManager` and registers the authentication providers with it.
-You can find more detailed information on the beans that are created in the xref:servlet/appendix/namespace/index.adoc#appendix-namespace[namespace appendix].
+You can find more detailed information on the beans that are created in the xref:servlet/appendix/namespace/index.adoc[namespace appendix].
 You should cross-check this appendix if you want to start understanding what the important classes in the framework are and how they are used, particularly if you want to customize things later.
 ****
 
 The preceding configuration defines two users, their passwords, and their roles within the application (which are used for access control).
 You can also possible load user information from a standard properties file by setting the `properties` attribute on the `user-service` element.
-See the section on xref:servlet/authentication/passwords/in-memory.adoc#servlet-authentication-inmemory[in-memory authentication] for more details on the file format.
+See the section on xref:servlet/authentication/passwords/in-memory.adoc[in-memory authentication] for more details on the file format.
 Using the `<authentication-provider>` element means that the user information is used by the authentication manager to process authentication requests.
 You can have multiple `<authentication-provider>` elements to define different authentication sources. Each is consulted in turn.
 
@@ -376,7 +376,7 @@ If you do not, you can skip it and come back to it later, as this section is rel
 When you use a namespace configuration, a default instance of `AccessDecisionManager` is automatically registered for you and is used to make access decisions for method invocations and web URL access, based on the access attributes you specify in your `intercept-url` and `protect-pointcut` declarations (and in annotations, if you use annotations to secure methods).
 
 The default strategy is to use an `AffirmativeBased` `AccessDecisionManager` with a `RoleVoter` and an `AuthenticatedVoter`.
-You can find out more about these in the chapter on xref:servlet/authorization/architecture.adoc#authz-arch[authorization].
+You can find out more about these in the chapter on xref:servlet/authorization/architecture.adoc[authorization].
 
 
 [[ns-custom-access-mgr]]

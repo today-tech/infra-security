@@ -68,11 +68,7 @@ The following shows a representation of the DPoP Proof JWT header and claims:
 
 The following code shows an example of how to generate the DPoP Proof JWT:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 RSAKey rsaKey = ...
 JWKSource<SecurityContext> jwkSource = (jwkSelector, securityContext) -> jwkSelector
@@ -92,7 +88,6 @@ JwtClaimsSet claims = JwtClaimsSet.builder()
 
 Jwt dPoPProof = jwtEncoder.encode(JwtEncoderParameters.from(jwsHeader, claims));
 ----
-======
 
 After the authorization server successfully validates the DPoP proof, the public key from the DPoP proof will be bound (sender-constrained) to the issued access token.
 
@@ -182,11 +177,7 @@ The following shows a representation of the DPoP Proof JWT header and claims wit
 
 The following code shows an example of how to generate the DPoP Proof JWT:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 RSAKey rsaKey = ...
 JWKSource<SecurityContext> jwkSource = (jwkSelector, securityContext) -> jwkSelector
@@ -209,4 +200,3 @@ JwtClaimsSet claims = JwtClaimsSet.builder()
 
 Jwt dPoPProof = jwtEncoder.encode(JwtEncoderParameters.from(jwsHeader, claims));
 ----
-======

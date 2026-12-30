@@ -37,16 +37,6 @@ PathPatternRequestMatcherBuilderFactoryBean usePathPattern() {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun usePathPattern(): PathPatternRequestMatcherBuilderFactoryBean {
-    return PathPatternRequestMatcherBuilderFactoryBean()
-}
-----
-
 Xml::
 +
 [source,xml,role="secondary"]
@@ -90,11 +80,7 @@ Once you have properly configured `AuthenticationPrincipalArgumentResolver`, you
 
 Consider a situation where a custom `UserDetailsService` returns an `Object` that implements `UserDetails` and your own `CustomUser` `Object`. The `CustomUser` of the currently authenticated user could be accessed by using the following code:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @RequestMapping("/messages/inbox")
 public ModelAndView findMessagesForUser() {
@@ -106,27 +92,9 @@ public ModelAndView findMessagesForUser() {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@RequestMapping("/messages/inbox")
-open fun findMessagesForUser(): ModelAndView {
-    val authentication: Authentication = SecurityContextHolder.getContext().authentication
-    val custom: CustomUser? = if (authentication as CustomUser == null) null else authentication.principal
-
-    // .. find messages for this user and return them ...
-}
-----
-======
-
 As of INFRA Security 3.2, we can resolve the argument more directly by adding an annotation:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 import infra.security.annotation.core.AuthenticationPrincipal;
 
@@ -139,27 +107,11 @@ public ModelAndView findMessagesForUser(@AuthenticationPrincipal CustomUser cust
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@RequestMapping("/messages/inbox")
-open fun findMessagesForUser(@AuthenticationPrincipal customUser: CustomUser?): ModelAndView {
-
-    // .. find messages for this user and return them ...
-}
-----
-======
-
 Sometimes, you may need to transform the principal in some way.
 For example, if `CustomUser` needed to be final, it could not be extended.
 In this situation, the `UserDetailsService` might return an `Object` that implements `UserDetails` and provides a method named `getCustomUser` to access `CustomUser`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 public class CustomUserUserDetails extends User {
 		// ...
@@ -169,28 +121,9 @@ public class CustomUserUserDetails extends User {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-class CustomUserUserDetails(
-    username: String?,
-    password: String?,
-    authorities: MutableCollection<out GrantedAuthority>?
-) : User(username, password, authorities) {
-    // ...
-    val customUser: CustomUser? = null
-}
-----
-======
-
 We could then access the `CustomUser` by using a {spring-framework-reference-url}core/expressions.html[SpEL expression] that uses `Authentication.getPrincipal()` as the root object:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 import infra.security.annotation.core.AuthenticationPrincipal;
 
@@ -203,30 +136,10 @@ public ModelAndView findMessagesForUser(@AuthenticationPrincipal(expression = "c
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.security.annotation.core.AuthenticationPrincipal
-
-// ...
-
-@RequestMapping("/messages/inbox")
-open fun findMessagesForUser(@AuthenticationPrincipal(expression = "customUser") customUser: CustomUser?): ModelAndView {
-
-    // .. find messages for this user and return them ...
-}
-----
-======
-
 We can also refer to beans in our SpEL expressions.
 For example, we could use the following if we were using JPA to manage our users and if we wanted to modify and save a property on the current user:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 import infra.security.annotation.core.AuthenticationPrincipal;
 
@@ -243,28 +156,6 @@ public ModelAndView updateName(@AuthenticationPrincipal(expression = "@jpaEntity
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-import infra.security.annotation.core.AuthenticationPrincipal
-
-// ...
-
-@PutMapping("/users/self")
-open fun updateName(
-    @AuthenticationPrincipal(expression = "@jpaEntityManager.merge(#this)") attachedCustomUser: CustomUser,
-    @RequestParam firstName: String?
-): ModelAndView {
-
-    // change the firstName on an attached instance which will be persisted to the database
-    attachedCustomUser.setFirstName(firstName)
-
-    // ...
-}
-----
-======
-
 We can further remove our dependency on INFRA Security by making `@AuthenticationPrincipal` a meta-annotation on our own annotation.
 The next example demonstrates how we could do so on an annotation named `@CurrentUser`.
 
@@ -274,11 +165,7 @@ To remove the dependency on INFRA Security, it is the consuming application that
 This step is not strictly required but assists in isolating your dependency to INFRA Security to a more central location.
 ====
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Target({ElementType.PARAMETER, ElementType.TYPE})
 @Retention(RetentionPolicy.RUNTIME)
@@ -287,26 +174,10 @@ Java::
 public @interface CurrentUser {}
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Target(AnnotationTarget.VALUE_PARAMETER, AnnotationTarget.TYPE)
-@Retention(AnnotationRetention.RUNTIME)
-@MustBeDocumented
-@AuthenticationPrincipal
-annotation class CurrentUser
-----
-======
-
 We have isolated our dependency on INFRA Security to a single file.
 Now that `@CurrentUser` has been specified, we can use it to signal to resolve our `CustomUser` of the currently authenticated user:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @RequestMapping("/messages/inbox")
 public ModelAndView findMessagesForUser(@CurrentUser CustomUser customUser) {
@@ -315,28 +186,12 @@ public ModelAndView findMessagesForUser(@CurrentUser CustomUser customUser) {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@RequestMapping("/messages/inbox")
-open fun findMessagesForUser(@CurrentUser customUser: CustomUser?): ModelAndView {
-
-    // .. find messages for this user and return them ...
-}
-----
-======
-
 Once it is a meta-annotation, parameterization is also available to you.
 
 For example, consider when you have a JWT as your principal and you want to say which claim to retrieve.
 As a meta-annotation, you might do:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Target({ElementType.PARAMETER, ElementType.TYPE})
 @Retention(RetentionPolicy.RUNTIME)
@@ -344,18 +199,6 @@ Java::
 @AuthenticationPrincipal(expression = "claims['sub']")
 public @interface CurrentUser {}
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Target(AnnotationTarget.VALUE_PARAMETER, AnnotationTarget.TYPE)
-@Retention(AnnotationRetention.RUNTIME)
-@MustBeDocumented
-@AuthenticationPrincipal(expression = "claims['sub']")
-annotation class CurrentUser
-----
-======
 
 which is already quite powerful.
 But, it is also limited to retrieving the `sub` claim.
@@ -374,16 +217,6 @@ public AnnotationTemplateExpressionDefaults templateDefaults() {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Bean
-fun templateDefaults(): AnnotationTemplateExpressionDefaults {
-	return AnnotationTemplateExpressionDefaults()
-}
-----
-
 Xml::
 +
 [source,xml,role="secondary"]
@@ -394,11 +227,7 @@ Xml::
 
 and then you can supply a parameter to `@CurrentUser` like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Target({ElementType.PARAMETER, ElementType.TYPE})
 @Retention(RetentionPolicy.RUNTIME)
@@ -409,25 +238,9 @@ public @interface CurrentUser {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@Target(AnnotationTarget.VALUE_PARAMETER, AnnotationTarget.TYPE)
-@Retention(AnnotationRetention.RUNTIME)
-@MustBeDocumented
-@AuthenticationPrincipal(expression = "claims['{claim}']")
-annotation class CurrentUser(val claim: String = "sub")
-----
-======
-
 This will allow you more flexibility across your set of applications in the following way:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @RequestMapping("/messages/inbox")
 public ModelAndView findMessagesForUser(@CurrentUser("user_id") String userId) {
@@ -435,18 +248,6 @@ public ModelAndView findMessagesForUser(@CurrentUser("user_id") String userId) {
 	// .. find messages for this user and return them ...
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@RequestMapping("/messages/inbox")
-open fun findMessagesForUser(@CurrentUser("user_id") userId: String?): ModelAndView {
-
-    // .. find messages for this user and return them ...
-}
-----
-======
 
 [[mvc-current-security-context]]
 == @CurrentSecurityContext
@@ -466,11 +267,7 @@ If you use XML-based configuration, you must add this yourself:
 
 Once `CurrentSecurityContextArgumentResolver` is configured, you can access the `SecurityContext` directly:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @GetMapping("/me")
 public String me(@CurrentSecurityContext SecurityContext context) {
@@ -478,41 +275,15 @@ public String me(@CurrentSecurityContext SecurityContext context) {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@GetMapping("/me")
-fun me(@CurrentSecurityContext context: SecurityContext): String {
-    return context.authentication.name
-}
-----
-======
-
 You can also use a SpEL expression that is rooted at the `SecurityContext`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @GetMapping("/me")
 public String me(@CurrentSecurityContext(expression = "authentication") Authentication authentication) {
 	return authentication.getName();
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@GetMapping("/me")
-fun me(@CurrentSecurityContext(expression = "authentication") authentication: Authentication): String {
-    return authentication.name
-}
-----
-======
 
 [[mvc-async]]
 == Web MVC Async Integration
@@ -521,11 +292,7 @@ Web MVC 3.2+ has excellent support for {spring-framework-reference-url}web/webmv
 With no additional configuration, INFRA Security automatically sets up the `SecurityContext` to the `Thread` that invokes a `Callable` returned by your controllers.
 For example, the following method automatically has its `Callable` invoked with the `SecurityContext` that was available when the `Callable` was created:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @RequestMapping(method=RequestMethod.POST)
 public Callable<String> processUpload(final MultipartFile file) {
@@ -539,20 +306,6 @@ return new Callable<String>() {
 }
 ----
 
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@RequestMapping(method = [RequestMethod.POST])
-open fun processUpload(file: MultipartFile?): Callable<String> {
-    return Callable {
-        // ...
-        "someView"
-    }
-}
-----
-======
-
 
 .Associating SecurityContext to Callable's
 [NOTE]
@@ -563,7 +316,7 @@ The `SecurityContext` that is used to process the `Callable` is the `SecurityCon
 
 There is no automatic integration with a `DeferredResult` that is returned by controllers.
 This is because `DeferredResult` is processed by the users and, thus, there is no way of automatically integrating with it.
-However, you can still use xref:features/integrations/concurrency.adoc#concurrency[Concurrency Support] to provide transparent integration with INFRA Security.
+However, you can still use xref:features/integrations/concurrency.adoc[Concurrency Support] to provide transparent integration with INFRA Security.
 
 [[mvc-csrf]]
 == Web MVC and CSRF Integration
@@ -622,11 +375,7 @@ If you use XML-based configuration, you must add this yourself.
 
 Once `CsrfTokenArgumentResolver` is properly configured, you can expose the `CsrfToken` to your static HTML based application:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @RestController
 public class CsrfController {
@@ -637,20 +386,6 @@ public class CsrfController {
 	}
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-@RestController
-class CsrfController {
-    @RequestMapping("/csrf")
-    fun csrf(token: CsrfToken): CsrfToken {
-        return token
-    }
-}
-----
-======
 
 It is important to keep the `CsrfToken` a secret from other domains.
 This means that, if you use https://developer.mozilla.org/en-US/docs/Web/HTTP/Access_control_CORS[Cross Origin Sharing (CORS)], you should *NOT* expose the `CsrfToken` to any external domains.
@@ -664,11 +399,7 @@ Otherwise, for Java Config, including both `@EnableWebMvc` and `@EnableWebSecuri
 
 Of, if you are using ``ServletListener``s you can do:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 public class SecurityInitializer extends
     AbstractAnnotationConfigDispatcherServletInitializer {
@@ -690,29 +421,6 @@ public class SecurityInitializer extends
   }
 }
 ----
-
-Kotlin::
-+
-[source,kotlin,role="secondary"]
-----
-class SecurityInitializer : AbstractAnnotationConfigDispatcherServletInitializer() {
-    override fun getRootConfigClasses(): Array<Class<*>>? {
-        return null
-    }
-
-    override fun getServletConfigClasses(): Array<Class<*>> {
-        return arrayOf(
-            RootConfiguration::class.java,
-            WebMvcConfiguration::class.java
-        )
-    }
-
-    override fun getServletMappings(): Array<String> {
-        return arrayOf("/")
-    }
-}
-----
-======
 
 And finally for a `web.xml` file, you configure the `DispatcherServlet` like so:
 
