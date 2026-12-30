@@ -50,11 +50,11 @@ import infra.security.core.userdetails.UserDetailsService;
 import infra.security.crypto.password.NoOpPasswordEncoder;
 import infra.security.crypto.password.PasswordEncoder;
 import infra.security.provisioning.InMemoryUserDetailsManager;
-import infra.security.test.web.servlet.response.SecurityMockMvcResultMatchers;
+import infra.security.test.web.mock.response.SecurityMockMvcResultMatchers;
 import infra.test.web.mock.MockMvc;
 
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
-import static infra.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestBuilders.formLogin;
+import static infra.security.test.web.mock.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;

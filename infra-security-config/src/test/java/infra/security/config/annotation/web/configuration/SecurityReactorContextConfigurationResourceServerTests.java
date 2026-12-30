@@ -29,21 +29,21 @@ import infra.security.config.test.InfraTestContextExtension;
 import infra.security.core.context.SecurityContextHolderStrategy;
 import infra.security.oauth2.server.resource.authentication.BearerTokenAuthentication;
 import infra.security.oauth2.server.resource.authentication.TestBearerTokenAuthentications;
-import infra.security.oauth2.server.resource.web.reactive.function.client.ServletBearerExchangeFilterFunction;
+import infra.security.oauth2.server.resource.web.reactive.function.client.BearerExchangeFilterFunction;
 import infra.security.web.SecurityFilterChain;
 import infra.test.web.mock.MockMvc;
 import infra.test.web.mock.request.MockHttpRequestBuilder;
 import infra.util.StringUtils;
 import infra.web.annotation.GetMapping;
 import infra.web.annotation.RestController;
-import infra.web.reactive.client.WebClient;
+import infra.webclient.WebClient;
 import jakarta.annotation.PreDestroy;
 import okhttp3.mockwebserver.Dispatcher;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import okhttp3.mockwebserver.RecordedRequest;
 
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.authentication;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.authentication;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.content;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
@@ -121,7 +121,7 @@ public class SecurityReactorContextConfigurationResourceServerTests {
 
     @Bean
     WebClient rest() {
-      ServletBearerExchangeFilterFunction bearer = new ServletBearerExchangeFilterFunction();
+      BearerExchangeFilterFunction bearer = new BearerExchangeFilterFunction();
       return WebClient.builder().filter(bearer).build();
     }
 

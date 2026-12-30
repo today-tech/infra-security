@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
 import infra.context.support.GenericApplicationContext;
 import infra.http.HttpMethod;
 import infra.security.test.support.ClassPathExclusions;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.matcher.RequestMatcher;
 
 import static org.assertj.core.api.Assertions.assertThat;

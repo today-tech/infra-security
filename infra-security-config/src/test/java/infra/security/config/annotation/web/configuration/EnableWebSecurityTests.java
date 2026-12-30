@@ -39,7 +39,7 @@ import infra.web.annotation.GetMapping;
 import infra.web.annotation.RestController;
 import infra.web.config.annotation.EnableWebMvc;
 
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.authentication;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.authentication;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.content;
 import static org.assertj.core.api.Assertions.assertThat;

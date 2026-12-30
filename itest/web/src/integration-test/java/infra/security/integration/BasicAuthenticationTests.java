@@ -18,10 +18,15 @@ package infra.security.integration;
 
 import org.junit.jupiter.api.Test;
 
+import infra.context.annotation.Bean;
+import infra.context.annotation.Configuration;
+import infra.security.config.Customizer;
+import infra.security.config.annotation.web.builders.HttpSecurity;
+import infra.security.web.SecurityFilterChain;
 import infra.test.web.mock.MockMvc;
 import infra.test.web.mock.request.MockHttpRequestBuilder;
 
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.httpBasic;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.httpBasic;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 
@@ -29,8 +34,7 @@ public class BasicAuthenticationTests extends AbstractWebServerIntegrationTests 
 
   @Test
   public void httpBasicWhenAuthenticationRequiredAndNotAuthenticatedThen401() throws Exception {
-    MockMvc mockMvc = createMockMvc("classpath:/spring/http-security-basic.xml",
-            "classpath:/spring/in-memory-provider.xml", "classpath:/spring/testapp-servlet.xml");
+    MockMvc mockMvc = createMockMvc(BasicConfig.class);
     // @formatter:off
 		mockMvc.perform(get("/secure/index"))
 				.andExpect(status().isUnauthorized());
@@ -39,13 +43,24 @@ public class BasicAuthenticationTests extends AbstractWebServerIntegrationTests 
 
   @Test
   public void httpBasicWhenProvidedThen200() throws Exception {
-    MockMvc mockMvc = createMockMvc("classpath:/spring/http-security-basic.xml",
-            "classpath:/spring/in-memory-provider.xml", "classpath:/spring/testapp-servlet.xml");
+    MockMvc mockMvc = createMockMvc(BasicConfig.class);
     // @formatter:off
 		MockHttpRequestBuilder request = get("/secure/index")
 				.with(httpBasic("johnc", "johncspassword"));
 		// @formatter:on
     mockMvc.perform(request).andExpect(status().isOk());
+  }
+
+  @Configuration(proxyBeanMethods = false)
+  static class BasicConfig {
+
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http) {
+      return http.authorizeHttpRequests(auth -> auth.anyRequest().hasAnyRole("DEVELOPER", "USER"))
+              .httpBasic(Customizer.withDefaults())
+              .build();
+    }
+
   }
 
 }

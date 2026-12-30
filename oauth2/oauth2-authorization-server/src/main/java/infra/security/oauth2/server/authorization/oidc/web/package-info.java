@@ -15,7 +15,7 @@
  */
 
 /**
- * Servlet filters and web support for OpenID Connect 1.0 endpoints.
+ * HTTP filters and web support for OpenID Connect 1.0 endpoints.
  */
 @NullMarked
 package infra.security.oauth2.server.authorization.oidc.web;

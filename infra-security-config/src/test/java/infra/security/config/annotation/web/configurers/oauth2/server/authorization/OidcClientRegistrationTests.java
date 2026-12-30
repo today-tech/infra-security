@@ -113,8 +113,8 @@ import infra.web.util.UriComponentsBuilder;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.httpBasic;
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.jwt;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.httpBasic;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.jwt;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.post;
 import static infra.test.web.mock.result.MockMvcResultMatchers.header;

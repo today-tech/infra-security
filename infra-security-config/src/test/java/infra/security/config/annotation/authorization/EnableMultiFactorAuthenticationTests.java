@@ -48,9 +48,9 @@ import infra.web.ServerHttpExchange;
 import infra.web.annotation.GetMapping;
 import infra.web.annotation.RestController;
 
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
-import static infra.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
-import static infra.security.test.web.servlet.setup.SecurityMockMvcConfigurers.infraSecurity;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestBuilders.formLogin;
+import static infra.security.test.web.mock.response.SecurityMockMvcResultMatchers.authenticated;
+import static infra.security.test.web.mock.setup.SecurityMockMvcConfigurers.infraSecurity;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 
@@ -63,7 +63,7 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 @WebAppConfiguration
 public class EnableMultiFactorAuthenticationTests {
 
-  private static final String ATTR_NAME = "infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers$SecurityContextRequestCustomizerSupport$TestSecurityContextRepository.REPO";
+  private static final String ATTR_NAME = "infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers$SecurityContextRequestCustomizerSupport$TestSecurityContextRepository.REPO";
 
   @Autowired
   MockMvc mvc;

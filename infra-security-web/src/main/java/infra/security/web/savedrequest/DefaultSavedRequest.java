@@ -121,7 +121,10 @@ public class DefaultSavedRequest implements SavedRequest {
       }
     }
     // Locales
-    addLocale(request.getPreferredLocale());
+    Locale locale = request.getPreferredLocale();
+    if (locale != null) {
+      this.locales.add(locale);
+    }
     // Parameters
     addParameters(request.getParameters());
     // Primitives
@@ -162,10 +165,6 @@ public class DefaultSavedRequest implements SavedRequest {
   private void addHeader(String name, String value) {
     List<String> values = this.headers.computeIfAbsent(name, (key) -> new ArrayList<>());
     values.add(value);
-  }
-
-  private void addLocale(Locale locale) {
-    this.locales.add(locale);
   }
 
   private void addParameters(MultiValueMap<String, String> parameters) {

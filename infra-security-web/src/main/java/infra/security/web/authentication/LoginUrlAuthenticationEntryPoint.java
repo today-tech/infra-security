@@ -257,8 +257,8 @@ public class LoginUrlAuthenticationEntryPoint implements AuthenticationEntryPoin
   }
 
   /**
-   * Tells if we are to do a forward to the {@code loginFormUrl} using the
-   * {@code RequestDispatcher}, instead of a 302 redirect.
+   * Configures whether to forward to the {@code loginFormUrl} using
+   * {@link ServerHttpExchange#forward(String)}.
    *
    * @param useForward true if a forward to the login page should be used. Must be false
    * (the default) if {@code loginFormUrl} is set to an absolute value.

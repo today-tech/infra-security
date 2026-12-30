@@ -43,8 +43,8 @@ import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
 import infra.web.mock.MockResponse;
 
-import static infra.security.web.servlet.TestMockHttpServletRequests.get;
-import static infra.security.web.servlet.TestMockHttpServletRequests.post;
+import static infra.security.web.TestMockHttpRequests.get;
+import static infra.security.web.TestMockHttpRequests.post;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
@@ -111,7 +111,6 @@ public class CasAuthenticationFilterTests {
     MockRequest request = get("/pgtCallback").build();
     MockResponse response = new MockResponse();
     assertThat(filter.requiresAuthentication(new MockServerHttpExchange(request, response))).isFalse();
-//    filter.setProxyReceptorUrl(request.getServletPath());
     assertThat(filter.requiresAuthentication(new MockServerHttpExchange(request, response))).isFalse();
     filter.setProxyGrantingTicketStorage(mock(ProxyGrantingTicketStorage.class));
     assertThat(filter.requiresAuthentication(new MockServerHttpExchange(request, response))).isTrue();
@@ -151,7 +150,6 @@ public class CasAuthenticationFilterTests {
     MockRequest request = get("/pgtCallback").build();
     MockResponse response = new MockResponse();
     filter.setProxyGrantingTicketStorage(mock(ProxyGrantingTicketStorage.class));
-//    filter.setProxyReceptorUrl(request.getServletPath());
     assertThat(filter.attemptAuthentication(new MockServerHttpExchange(request, response))).isNull();
   }
 
@@ -178,7 +176,6 @@ public class CasAuthenticationFilterTests {
     verify(chain).doFilter(new MockServerHttpExchange(request, response));
     verifyNoInteractions(successHandler);
     // validate for when the filterProcessUrl matches
-//    filter.setFilterProcessesUrl(request.getServletPath());
     SecurityContextHolder.clearContext();
     filter.doFilter(new MockServerHttpExchange(request, response), chain);
     verifyNoMoreInteractions(chain);
@@ -193,7 +190,6 @@ public class CasAuthenticationFilterTests {
     MockResponse response = new MockResponse();
     FilterChain chain = mock(FilterChain.class);
     filter.setProxyGrantingTicketStorage(mock(ProxyGrantingTicketStorage.class));
-//    filter.setProxyReceptorUrl(request.getServletPath());
     filter.doFilter(new MockServerHttpExchange(request, response), chain);
     verifyNoInteractions(chain);
   }
@@ -262,7 +258,6 @@ public class CasAuthenticationFilterTests {
     MockRequest request = get("/pgtCallback").build();
     MockResponse response = new MockResponse();
     assertThat(filter.requiresAuthentication(new MockServerHttpExchange(request, response))).isFalse();
-//    filter.setProxyReceptorMatcher(pathPattern(request.getServletPath()));
     assertThat(filter.requiresAuthentication(new MockServerHttpExchange(request, response))).isFalse();
     filter.setProxyGrantingTicketStorage(mock(ProxyGrantingTicketStorage.class));
     assertThat(filter.requiresAuthentication(new MockServerHttpExchange(request, response))).isTrue();

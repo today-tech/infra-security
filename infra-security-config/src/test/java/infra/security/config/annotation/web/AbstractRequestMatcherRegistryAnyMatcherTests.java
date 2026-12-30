@@ -25,10 +25,10 @@ import infra.context.annotation.Configuration;
 import infra.security.config.annotation.web.builders.HttpSecurity;
 import infra.security.config.annotation.web.configuration.EnableWebSecurity;
 import infra.security.web.SecurityFilterChain;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.matcher.RegexRequestMatcher;
 
-import static infra.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
+import static infra.security.web.util.matcher.PathPatternRequestMatcher.pathPattern;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 /**

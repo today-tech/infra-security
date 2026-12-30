@@ -36,7 +36,7 @@ import infra.test.web.mock.MockMvc;
 import infra.web.ServerHttpExchange;
 
 import static infra.security.config.Customizer.withDefaults;
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;

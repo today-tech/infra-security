@@ -26,7 +26,7 @@ import infra.security.oauth2.server.authorization.oidc.OidcProviderConfiguration
 import infra.security.oauth2.server.authorization.oidc.web.OidcProviderConfigurationEndpointFilter;
 import infra.security.oauth2.server.authorization.settings.AuthorizationServerSettings;
 import infra.security.web.authentication.preauth.AbstractPreAuthenticatedProcessingFilter;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.matcher.RequestMatcher;
 
 /**

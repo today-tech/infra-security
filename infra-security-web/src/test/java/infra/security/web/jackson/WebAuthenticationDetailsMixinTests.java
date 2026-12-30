@@ -37,23 +37,23 @@ public class WebAuthenticationDetailsMixinTests extends AbstractMixinTests {
           + "\"@class\": \"infra.security.web.authentication.WebAuthenticationDetails\","
           + "\"sessionId\": \"1\", "
           + "\"remoteAddress\": "
-          + "\"/localhost\""
+          + "\"127.0.0.1\""
           + "}";
 
   @Test
   public void buildWebAuthenticationDetailsUsingDifferentConstructors() {
     MockRequest request = new MockRequest();
-    request.setRemoteAddr("localhost");
+    request.setRemoteAddr("127.0.0.1");
     request.setSession(new MockSession("1"));
     WebAuthenticationDetails details = new WebAuthenticationDetails(new MockServerHttpExchange(request));
     WebAuthenticationDetails authenticationDetails = this.mapper.readValue(AUTHENTICATION_DETAILS_JSON, WebAuthenticationDetails.class);
-    assertThat(details.equals(authenticationDetails));
+    assertThat(details).isEqualTo(authenticationDetails);
   }
 
   @Test
   public void webAuthenticationDetailsSerializeTest() throws JacksonException, JSONException {
     MockRequest request = new MockRequest();
-    request.setRemoteAddr("/localhost");
+    request.setRemoteAddr("127.0.0.1");
     request.setSession(new MockSession("1"));
     WebAuthenticationDetails details = new WebAuthenticationDetails(new MockServerHttpExchange(request));
     String actualJson = this.mapper.writeValueAsString(details);
@@ -62,7 +62,7 @@ public class WebAuthenticationDetailsMixinTests extends AbstractMixinTests {
 
   @Test
   public void webAuthenticationDetailsJacksonSerializeTest() throws JacksonException, JSONException {
-    WebAuthenticationDetails details = new WebAuthenticationDetails("/localhost", "1");
+    WebAuthenticationDetails details = new WebAuthenticationDetails("127.0.0.1", "1");
     String actualJson = this.mapper.writeValueAsString(details);
     JSONAssert.assertEquals(AUTHENTICATION_DETAILS_JSON, actualJson, true);
   }
@@ -71,7 +71,7 @@ public class WebAuthenticationDetailsMixinTests extends AbstractMixinTests {
   public void webAuthenticationDetailsDeserializeTest() {
     WebAuthenticationDetails details = this.mapper.readValue(AUTHENTICATION_DETAILS_JSON, WebAuthenticationDetails.class);
     assertThat(details).isNotNull();
-    assertThat(details.getRemoteAddress()).isEqualTo("/localhost");
+    assertThat(details.getRemoteAddress()).isEqualTo("127.0.0.1");
     assertThat(details.getSessionId()).isEqualTo("1");
   }
 

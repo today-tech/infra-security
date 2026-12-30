@@ -25,8 +25,8 @@ import infra.security.core.Authentication;
 import infra.web.mock.MockRequest;
 import infra.web.mock.MockServerHttpExchange;
 
-import static infra.security.web.servlet.TestMockHttpServletRequests.get;
-import static infra.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
+import static infra.security.web.TestMockHttpRequests.get;
+import static infra.security.web.util.matcher.PathPatternRequestMatcher.pathPattern;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.mock;

@@ -100,7 +100,7 @@ public class FilterInvocation {
   /**
    * Obtains the web application-specific fragment of the URL.
    *
-   * @return the URL, excluding any server name, context path or servlet path
+   * @return the request URI and query string, if present
    */
   public String getRequestUrl() {
     return UrlUtils.buildRequestUrl(this.request);

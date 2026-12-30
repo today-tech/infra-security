@@ -33,7 +33,7 @@ import infra.security.config.test.InfraTestContextExtension;
 import infra.security.config.web.PathPatternRequestMatcherBuilderFactoryBean;
 import infra.security.core.userdetails.User;
 import infra.security.provisioning.InMemoryUserDetailsManager;
-import infra.security.test.web.servlet.RequestCacheResultMatcher;
+import infra.security.test.web.mock.RequestCacheResultMatcher;
 import infra.security.web.SecurityFilterChain;
 import infra.security.web.savedrequest.NullRequestCache;
 import infra.security.web.savedrequest.RequestCache;
@@ -47,7 +47,7 @@ import infra.web.mock.MockMemoryFilePart;
 import infra.web.mock.MockSession;
 
 import static infra.security.config.Customizer.withDefaults;
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.csrf;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.csrf;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.multipart;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.post;

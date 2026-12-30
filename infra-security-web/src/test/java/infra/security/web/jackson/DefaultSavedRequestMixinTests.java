@@ -98,6 +98,7 @@ public class DefaultSavedRequestMixinTests extends AbstractMixinTests {
     MockRequest request = new MockRequest();
     request.addHeader("x-auth-token", "12");
     MockServerHttpExchange requestToWrite = new MockServerHttpExchange(request);
+    requestToWrite.setLocale(Locale.ENGLISH);
     requestToWrite.addRequestCookies(new HttpCookie("SESSION", "123456789"));
 
     DefaultSavedRequest value = new DefaultSavedRequest(requestToWrite);

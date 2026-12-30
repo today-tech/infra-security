@@ -29,12 +29,12 @@ import infra.core.ResolvableType;
 import infra.http.HttpMethod;
 import infra.security.config.ObjectPostProcessor;
 import infra.security.config.annotation.web.configuration.EnableWebSecurity;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.matcher.RegexRequestMatcher;
 import infra.security.web.util.matcher.RequestMatcher;
 import infra.web.config.annotation.EnableWebMvc;
 
-import static infra.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
+import static infra.security.web.util.matcher.PathPatternRequestMatcher.pathPattern;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;

@@ -43,7 +43,7 @@ import infra.security.web.csrf.HttpSessionCsrfTokenRepository;
 import infra.security.web.util.matcher.AnyRequestMatcher;
 import infra.web.mock.MockRequest;
 
-import static infra.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
+import static infra.security.web.util.matcher.PathPatternRequestMatcher.pathPattern;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 

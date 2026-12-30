@@ -43,7 +43,7 @@ import infra.util.Assert;
 import infra.util.MultiValueMap;
 import infra.web.ServerHttpExchange;
 
-import static infra.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
+import static infra.security.web.util.matcher.PathPatternRequestMatcher.pathPattern;
 
 /**
  * An implementation of an {@link AbstractAuthenticationProcessingFilter} for OAuth 2.0

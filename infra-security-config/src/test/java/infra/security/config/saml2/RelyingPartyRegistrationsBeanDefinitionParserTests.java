@@ -42,7 +42,7 @@ import infra.security.saml2.provider.service.web.authentication.OpenSaml5Authent
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
-import static infra.security.web.servlet.TestMockHttpServletRequests.get;
+import static infra.security.web.TestMockHttpRequests.get;
 
 /**
  * Tests for {@link RelyingPartyRegistrationsBeanDefinitionParser}.

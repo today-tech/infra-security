@@ -444,7 +444,7 @@ Java::
 +
 [source,java,role="primary"]
 ----
-import static infra.security.web.servlet.util.matcher.PathPatternRequestMatcher.withDefaults;
+import static infra.security.web.util.matcher.PathPatternRequestMatcher.withDefaults;
 
 @Bean
 SecurityFilterChain appEndpoints(HttpSecurity http) {
@@ -465,8 +465,8 @@ Xml::
 [source,xml,role="secondary"]
 ----
 <http>
-    <intercept-url servlet-path="/spring-mvc" pattern="/admin/**" access="hasAuthority('admin')"/>
-    <intercept-url servlet-path="/spring-mvc" pattern="/my/controller/**" access="hasAuthority('controller')"/>
+    <intercept-url pattern="/spring-mvc/admin/**" access="hasAuthority('admin')"/>
+    <intercept-url pattern="/spring-mvc/my/controller/**" access="hasAuthority('controller')"/>
     <intercept-url pattern="/**" access="authenticated"/>
 </http>
 ----
@@ -828,14 +828,14 @@ public class SecurityConfig {
 <3> Allow access to URLs that start with `/api/admin/` to users with the `ADMIN` role
 <4> Any other request that doesn't match the rules above, will require authentication
 
-The `securityMatcher(s)` and `requestMatcher(s)` methods will construct ``RequestMatcher``s using a javadoc:infra.security.web.servlet.util.matcher.PathPatternRequestMatcher$Builder[] bean, if available.
+The `securityMatcher(s)` and `requestMatcher(s)` methods will construct ``RequestMatcher``s using a javadoc:infra.security.web.util.matcher.PathPatternRequestMatcher$Builder[] bean, if available.
 You can read more about the Web MVC integration xref:servlet/integrations/mvc.adoc[here].
 
 If you want to use a specific `RequestMatcher`, just pass an implementation to the `securityMatcher` and/or `requestMatcher` methods:
 
 [source,java]
 ----
-import static infra.security.web.servlet.util.matcher.PathPatternRequestMatcher.withDefaults; <1>
+import static infra.security.web.util.matcher.PathPatternRequestMatcher.withDefaults; <1>
 import static infra.security.web.util.matcher.RegexRequestMatcher.regexMatcher;
 
 @Configuration

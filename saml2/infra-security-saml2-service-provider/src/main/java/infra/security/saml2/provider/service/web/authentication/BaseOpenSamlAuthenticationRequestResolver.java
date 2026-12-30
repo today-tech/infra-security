@@ -55,14 +55,14 @@ import infra.security.saml2.provider.service.registration.Saml2MessageBinding;
 import infra.security.saml2.provider.service.web.RelyingPartyRegistrationPlaceholderResolvers;
 import infra.security.saml2.provider.service.web.RelyingPartyRegistrationPlaceholderResolvers.UriResolver;
 import infra.security.saml2.provider.service.web.RelyingPartyRegistrationResolver;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.matcher.AndRequestMatcher;
 import infra.security.web.util.matcher.ParameterRequestMatcher;
 import infra.security.web.util.matcher.RequestMatcher;
 import infra.security.web.util.matcher.RequestMatchers;
 import infra.web.ServerHttpExchange;
 
-import static infra.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
+import static infra.security.web.util.matcher.PathPatternRequestMatcher.pathPattern;
 
 /**
  * For internal use only. Intended for consolidating common behavior related to minting a

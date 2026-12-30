@@ -31,7 +31,7 @@ import infra.web.annotation.PathVariable;
 import infra.web.annotation.RequestMapping;
 import infra.web.annotation.RestController;
 
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.httpBasic;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.httpBasic;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.patch;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.post;
@@ -266,46 +266,8 @@ public class InterceptUrlConfigTests {
   }
 
   @Test
-  public void configureWhenUsingRegexMatcherAndServletPathThenThrowsException() {
-    assertThatExceptionOfType(BeanDefinitionParsingException.class)
-            .isThrownBy(() -> this.infra.configLocations(this.xml("RegexMatcherServletPath")).autowire());
-  }
-
-  @Test
-  public void configureWhenUsingRegexMatcherAndServletPathAndAuthorizationManagerThenThrowsException() {
-    assertThatExceptionOfType(BeanDefinitionParsingException.class).isThrownBy(
-            () -> this.infra.configLocations(this.xml("RegexMatcherServletPathAuthorizationManager")).autowire());
-  }
-
-  @Test
-  public void configureWhenUsingCiRegexMatcherAndServletPathThenThrowsException() {
-    assertThatExceptionOfType(BeanDefinitionParsingException.class)
-            .isThrownBy(() -> this.infra.configLocations(this.xml("CiRegexMatcherServletPath")).autowire());
-  }
-
-  @Test
-  public void configureWhenUsingCiRegexMatcherAndServletPathAndAuthorizationManagerThenThrowsException() {
-    assertThatExceptionOfType(BeanDefinitionParsingException.class)
-            .isThrownBy(() -> this.infra.configLocations(this.xml("CiRegexMatcherServletPathAuthorizationManager"))
-                    .autowire());
-  }
-
-  @Test
-  public void configureWhenUsingDefaultMatcherAndServletPathThenNoException() {
-    assertThatNoException()
-            .isThrownBy(() -> this.infra.configLocations(this.xml("DefaultMatcherServletPath")).autowire());
-  }
-
-  @Test
-  public void configureWhenUsingDefaultMatcherAndServletPathAndAuthorizationManagerThenNoException() {
-    assertThatNoException()
-            .isThrownBy(() -> this.infra.configLocations(this.xml("DefaultMatcherServletPathAuthorizationManager"))
-                    .autowire());
-  }
-
-  @Test
-  public void requestWhenUsingDefaultMatcherAndServletPathThenAuthorizesRequestsAccordingly() throws Exception {
-    this.infra.configLocations(this.xml("DefaultMatcherServletPath")).autowire();
+  public void requestWhenUsingDefaultMatcherAndPathPrefixThenAuthorizesRequestsAccordingly() throws Exception {
+    this.infra.configLocations(this.xml("DefaultMatcherPathPrefix")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/spring/path").with(userCredentials()))
 				.andExpect(status().isForbidden());
@@ -315,9 +277,9 @@ public class InterceptUrlConfigTests {
   }
 
   @Test
-  public void requestWhenUsingDefaultMatcherAndServletPathAndAuthorizationManagerThenAuthorizesRequestsAccordingly()
+  public void requestWhenUsingDefaultMatcherAndPathPrefixAndAuthorizationManagerThenAuthorizesRequestsAccordingly()
           throws Exception {
-    this.infra.configLocations(this.xml("DefaultMatcherServletPathAuthorizationManager")).autowire();
+    this.infra.configLocations(this.xml("DefaultMatcherPathPrefixAuthorizationManager")).autowire();
     // @formatter:off
 		this.mvc.perform(get("/spring/path").with(userCredentials()))
 				.andExpect(status().isForbidden());

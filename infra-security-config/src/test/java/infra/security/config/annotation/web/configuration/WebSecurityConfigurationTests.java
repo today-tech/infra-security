@@ -66,7 +66,7 @@ import infra.web.mock.MockFilterChain;
 import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
 
-import static infra.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
+import static infra.security.web.util.matcher.PathPatternRequestMatcher.pathPattern;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.post;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;

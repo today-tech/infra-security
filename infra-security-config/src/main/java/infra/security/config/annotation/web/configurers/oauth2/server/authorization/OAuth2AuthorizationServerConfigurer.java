@@ -58,7 +58,7 @@ import infra.security.oauth2.server.authorization.web.NimbusJwkSetEndpointFilter
 import infra.security.web.authentication.HttpStatusEntryPoint;
 import infra.security.web.authentication.preauth.AbstractPreAuthenticatedProcessingFilter;
 import infra.security.web.context.SecurityContextHolderFilter;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.matcher.OrRequestMatcher;
 import infra.security.web.util.matcher.RequestMatcher;
 import infra.util.Assert;

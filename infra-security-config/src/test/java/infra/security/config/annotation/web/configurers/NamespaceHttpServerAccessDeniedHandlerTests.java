@@ -35,7 +35,7 @@ import infra.security.web.access.AccessDeniedHandler;
 import infra.test.web.mock.MockMvc;
 import infra.web.ServerHttpExchange;
 
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.authentication;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.authentication;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.forwardedUrl;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;

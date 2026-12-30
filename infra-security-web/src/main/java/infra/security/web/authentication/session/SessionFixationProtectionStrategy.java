@@ -33,8 +33,8 @@ import infra.web.ServerHttpExchange;
  * setting {@code migrateSessionAttributes} to {@code false} (note that even in this case,
  * internal INFRA Security attributes will still be migrated to the new session).
  * <p>
- * This approach will only be effective if your servlet container always assigns a new
- * session Id when a session is invalidated and a new session created by calling
+ * This approach requires the session manager to assign a new ID when a session
+ * is invalidated and a new session is created by calling
  * {@link ServerHttpExchange#getSession()}.
  * <p>
  * <h3>Issues with {@code HttpSessionBindingListener}</h3>

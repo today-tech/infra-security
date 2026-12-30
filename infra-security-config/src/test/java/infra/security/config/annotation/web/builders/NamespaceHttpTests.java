@@ -42,22 +42,20 @@ import infra.security.web.SecurityFilterChain;
 import infra.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import infra.security.web.context.NullSecurityContextRepository;
 import infra.security.web.jaasapi.JaasApiIntegrationFilter;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.matcher.RegexRequestMatcher;
 import infra.security.web.util.matcher.RequestMatcher;
 import infra.session.Session;
-import infra.stereotype.Controller;
 import infra.test.web.mock.MockMvc;
 import infra.test.web.mock.MvcResult;
 import infra.web.ServerHttpExchange;
-import infra.web.annotation.GetMapping;
 import infra.web.config.annotation.EnableWebMvc;
 
 import static infra.security.config.Customizer.withDefaults;
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.authentication;
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.user;
-import static infra.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestBuilders.formLogin;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.authentication;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.user;
+import static infra.security.web.util.matcher.PathPatternRequestMatcher.pathPattern;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.forwardedUrl;
 import static infra.test.web.mock.result.MockMvcResultMatchers.header;
@@ -490,49 +488,6 @@ public class NamespaceHttpTests {
     @Bean
     UserDetailsService userDetailsService() {
       return new InMemoryUserDetailsManager(PasswordEncodedUser.user());
-    }
-
-  }
-
-  @Configuration
-  @EnableWebSecurity
-  static class ServletApiProvisionConfig {
-
-    @Bean
-    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-      http
-              .authorizeHttpRequests((requests) -> requests
-                      .anyRequest().permitAll());
-      return http.build();
-    }
-
-  }
-
-  @Configuration
-  @EnableWebSecurity
-  static class ServletApiProvisionDefaultsConfig {
-
-    @Bean
-    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-      // @formatter:off
-			http
-				.authorizeHttpRequests((requests) -> requests
-					.anyRequest().permitAll());
-			return http.build();
-			// @formatter:on
-    }
-
-  }
-
-  @Controller
-  static class MainController {
-
-    static Class<? extends ServerHttpExchange> HTTP_SERVLET_REQUEST_TYPE;
-
-    @GetMapping("/")
-    String index(ServerHttpExchange request) {
-      HTTP_SERVLET_REQUEST_TYPE = request.getClass();
-      return "index";
     }
 
   }

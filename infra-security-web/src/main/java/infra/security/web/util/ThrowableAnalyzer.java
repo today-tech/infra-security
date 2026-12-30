@@ -217,7 +217,7 @@ public class ThrowableAnalyzer {
    * @throws IllegalArgumentException if <code>throwable</code> is either
    * <code>null</code> or its type is not assignable to <code>expectedBaseType</code>
    */
-  public static void verifyThrowableHierarchy(Throwable throwable, Class<? extends Throwable> expectedBaseType) {
+  public static void verifyThrowableHierarchy(Throwable throwable, @Nullable Class<? extends Throwable> expectedBaseType) {
     if (expectedBaseType == null) {
       return;
     }

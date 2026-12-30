@@ -42,7 +42,7 @@ import infra.web.mock.MockRequest;
 import infra.web.mock.MockResponse;
 import infra.web.util.UriComponentsBuilder;
 
-import static infra.security.web.servlet.TestMockHttpServletRequests.get;
+import static infra.security.web.TestMockHttpRequests.get;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.mockito.ArgumentMatchers.any;

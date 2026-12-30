@@ -50,7 +50,7 @@ import reactor.util.context.Context;
  *
  * <p>
  * The {@code Publisher} is solely responsible for adding the current
- * {@code ServerHttpExchange}, {@code MockResponse} and {@code Authentication} to
+ * {@code ServerHttpExchange} and {@code Authentication} to
  * the Reactor {@code Context} so that it's accessible in every flow, if required.
  *
  * @author Joe Grandja

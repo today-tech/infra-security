@@ -50,7 +50,7 @@ import infra.security.core.userdetails.UserDetailsService;
 import infra.security.crypto.factory.PasswordEncoderFactories;
 import infra.security.crypto.password.PasswordEncoder;
 import infra.security.web.context.request.async.WebAsyncManagerIntegrationFilter;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.util.InfraStrategies;
 import infra.util.ReflectionUtils;
 import infra.util.function.ThrowingSupplier;

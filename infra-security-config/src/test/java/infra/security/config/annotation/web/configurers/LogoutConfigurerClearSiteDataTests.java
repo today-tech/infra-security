@@ -36,7 +36,7 @@ import infra.test.context.junit.jupiter.InfraExtension;
 import infra.test.web.mock.MockMvc;
 import infra.test.web.mock.request.MockHttpRequestBuilder;
 
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.csrf;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.csrf;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.post;
 import static infra.test.web.mock.result.MockMvcResultMatchers.header;

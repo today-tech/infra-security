@@ -24,19 +24,9 @@ import infra.session.Session;
 import infra.session.SessionListener;
 
 /**
- * Declared in web.xml as
- *
- * <pre>
- * &lt;listener&gt;
- *     &lt;listener-class&gt;infra.security.web.session.HttpSessionEventPublisher&lt;/listener-class&gt;
- * &lt;/listener&gt;
- * </pre>
- *
- * Publishes <code>HttpSessionApplicationEvent</code>s to the Spring Root
- * ApplicationContext. Maps SessionListener.sessionCreated()
- * to {@link HttpSessionCreatedEvent}. Maps
- * SessionListener.sessionDestroyed() to
- * {@link HttpSessionDestroyedEvent}.
+ * Publishes session lifecycle events through the configured {@link ApplicationEventPublisher}.
+ * Register this listener with the session manager to publish {@link HttpSessionCreatedEvent},
+ * {@link HttpSessionDestroyedEvent}, and {@link HttpSessionIdChangedEvent}.
  *
  * @author Ray Krueger
  */

@@ -36,8 +36,8 @@ import infra.security.crypto.bcrypt.BCryptPasswordEncoder;
 import infra.security.provisioning.InMemoryUserDetailsManager;
 import infra.test.web.mock.MockMvc;
 
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
-import static infra.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestBuilders.formLogin;
+import static infra.security.test.web.mock.response.SecurityMockMvcResultMatchers.authenticated;
 
 /**
  * @author Rob Winch

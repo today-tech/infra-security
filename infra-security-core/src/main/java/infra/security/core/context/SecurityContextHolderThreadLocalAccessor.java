@@ -28,7 +28,7 @@ import io.micrometer.context.ThreadLocalAccessor;
  * <p>
  * This class adapts the {@link SecurityContextHolder} to the {@link ThreadLocalAccessor}
  * contract to allow Micrometer Context Propagation to automatically propagate a
- * {@link SecurityContext} in Servlet applications. It is automatically registered with
+ * {@link SecurityContext} across threads. It is automatically registered with
  * the {@link io.micrometer.context.ContextRegistry} through the
  * {@link java.util.ServiceLoader} mechanism when context-propagation is on the classpath.
  *

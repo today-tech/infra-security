@@ -49,14 +49,12 @@ import infra.security.core.context.SecurityContextHolder;
 import infra.security.core.context.SecurityContextHolderStrategy;
 import infra.security.oauth2.server.resource.web.MockExchangeFunction;
 import infra.security.web.SecurityFilterChain;
+import infra.web.HttpExchangeHolder;
 import infra.web.ServerHttpExchange;
-import infra.web.HttpContextHolder;
 import infra.web.mock.MockServerHttpExchange;
-import infra.web.mock.MockRequest;
-import infra.web.mock.MockResponse;
-import infra.web.reactive.client.ClientRequest;
-import infra.web.reactive.client.ClientResponse;
-import infra.web.reactive.client.ExchangeFilterFunction;
+import infra.webclient.ClientRequest;
+import infra.webclient.ClientResponse;
+import infra.webclient.ExchangeFilterFunction;
 import reactor.core.CoreSubscriber;
 import reactor.core.publisher.BaseSubscriber;
 import reactor.core.publisher.Mono;
@@ -77,9 +75,7 @@ import static org.mockito.Mockito.verify;
 @ExtendWith(InfraTestContextExtension.class)
 public class SecurityReactorContextConfigurationTests {
 
-  private MockRequest servletRequest;
-
-  private MockResponse servletResponse;
+  private MockServerHttpExchange httpExchange;
 
   private Authentication authentication;
 
@@ -89,15 +85,14 @@ public class SecurityReactorContextConfigurationTests {
 
   @BeforeEach
   public void setup() {
-    this.servletRequest = new MockRequest();
-    this.servletResponse = new MockResponse();
+    this.httpExchange = new MockServerHttpExchange();
     this.authentication = new TestingAuthenticationToken("principal", "password");
   }
 
   @AfterEach
   public void cleanup() {
     SecurityContextHolder.clearContext();
-    HttpContextHolder.cleanup();
+    HttpExchangeHolder.cleanup();
   }
 
   @Test
@@ -116,7 +111,7 @@ public class SecurityReactorContextConfigurationTests {
 
   @Test
   public void createSubscriberIfNecessaryWhenWebSecurityContextAvailableThenCreateWithParentContext() {
-    HttpContextHolder.set(new MockServerHttpExchange(this.servletRequest, this.servletResponse));
+    HttpExchangeHolder.set(this.httpExchange);
     SecurityContextHolder.getContext().setAuthentication(this.authentication);
     String testKey = "test_key";
     String testValue = "test_value";
@@ -131,15 +126,14 @@ public class SecurityReactorContextConfigurationTests {
     assertThat(resultContext.getOrEmpty(testKey)).hasValue(testValue);
     Map<Object, Object> securityContextAttributes = resultContext
             .getOrDefault(SecurityReactorContextSubscriber.SECURITY_CONTEXT_ATTRIBUTES, null);
-    assertThat(securityContextAttributes).hasSize(3);
-    assertThat(securityContextAttributes).contains(entry(ServerHttpExchange.class, this.servletRequest),
-            entry(MockResponse.class, this.servletResponse),
+    assertThat(securityContextAttributes).hasSize(2);
+    assertThat(securityContextAttributes).contains(entry(ServerHttpExchange.class, this.httpExchange),
             entry(Authentication.class, this.authentication));
   }
 
   @Test
   public void createSubscriberIfNecessaryWhenParentContextContainsSecurityContextAttributesThenUseParentContext() {
-    HttpContextHolder.set(new MockServerHttpExchange(this.servletRequest, this.servletResponse));
+    HttpExchangeHolder.set(this.httpExchange);
     SecurityContextHolder.getContext().setAuthentication(this.authentication);
     Context parentContext = Context.of(SecurityReactorContextSubscriber.SECURITY_CONTEXT_ATTRIBUTES,
             new HashMap<>());
@@ -155,8 +149,8 @@ public class SecurityReactorContextConfigurationTests {
   }
 
   @Test
-  public void createSubscriberIfNecessaryWhenNotServletRequestAttributesThenStillCreate() {
-    HttpContextHolder.set(new MockServerHttpExchange());
+  public void createSubscriberIfNecessaryWhenNoExchangeThenStillCreate() {
+    HttpExchangeHolder.cleanup();
     CoreSubscriber<Object> subscriber = this.subscriberRegistrar
             .createSubscriberIfNecessary(Operators.emptySubscriber());
     assertThat(subscriber).isInstanceOf(SecurityReactorContextConfiguration.SecurityReactorContextSubscriber.class);
@@ -168,8 +162,7 @@ public class SecurityReactorContextConfigurationTests {
     // OAuth2ImportSelector
     this.infra.register(SecurityConfig.class).autowire();
     // Setup for SecurityReactorContextSubscriberRegistrar
-    HttpContextHolder
-            .set(new MockServerHttpExchange(this.servletRequest, this.servletResponse));
+    HttpExchangeHolder.set(this.httpExchange);
     SecurityContextHolder.getContext().setAuthentication(this.authentication);
     ClientResponse clientResponseOk = ClientResponse.create(HttpStatus.OK).build();
     // @formatter:off
@@ -179,7 +172,6 @@ public class SecurityReactorContextConfigurationTests {
 				.cast(Map.class)
 				.map((attributes) -> {
 					if (attributes.containsKey(ServerHttpExchange.class)
-							&& attributes.containsKey(MockResponse.class)
 							&& attributes.containsKey(Authentication.class)) {
 						return clientResponseOk;
 					}
@@ -191,8 +183,7 @@ public class SecurityReactorContextConfigurationTests {
     ClientRequest clientRequest = ClientRequest.create(HttpMethod.GET, URI.create("https://example.com")).build();
     MockExchangeFunction exchange = new MockExchangeFunction();
     Map<Object, Object> expectedContextAttributes = new HashMap<>();
-    expectedContextAttributes.put(ServerHttpExchange.class, this.servletRequest);
-    expectedContextAttributes.put(MockResponse.class, this.servletResponse);
+    expectedContextAttributes.put(ServerHttpExchange.class, this.httpExchange);
     expectedContextAttributes.put(Authentication.class, this.authentication);
     Mono<ClientResponse> clientResponseMono = filter.filter(clientRequest, exchange)
             .flatMap((response) -> filter.filter(clientRequest, exchange));
@@ -223,7 +214,6 @@ public class SecurityReactorContextConfigurationTests {
     MockExchangeFunction exchange = new MockExchangeFunction();
     Map<Object, Object> expectedContextAttributes = new HashMap<>();
     expectedContextAttributes.put(ServerHttpExchange.class, null);
-    expectedContextAttributes.put(MockResponse.class, null);
     expectedContextAttributes.put(Authentication.class, this.authentication);
     Mono<ClientResponse> clientResponseMono = filter.filter(clientRequest, exchange)
             .flatMap((response) -> filter.filter(clientRequest, exchange));
@@ -257,8 +247,7 @@ public class SecurityReactorContextConfigurationTests {
 
   private void assertContextAttributesAvailable(ThreadFactory threadFactory) throws Exception {
     Map<Object, Object> expectedContextAttributes = new HashMap<>();
-    expectedContextAttributes.put(ServerHttpExchange.class, this.servletRequest);
-    expectedContextAttributes.put(MockResponse.class, this.servletResponse);
+    expectedContextAttributes.put(ServerHttpExchange.class, this.httpExchange);
     expectedContextAttributes.put(Authentication.class, this.authentication);
 
     try (SimpleAsyncTaskExecutor taskExecutor = new SimpleAsyncTaskExecutor(threadFactory)) {
@@ -268,8 +257,7 @@ public class SecurityReactorContextConfigurationTests {
   }
 
   private Map<Object, Object> propagateRequestAttributes() {
-    var requestAttributes = new MockServerHttpExchange(this.servletRequest, this.servletResponse);
-    HttpContextHolder.set(requestAttributes);
+    HttpExchangeHolder.set(this.httpExchange);
 
     SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
     securityContext.setAuthentication(this.authentication);
@@ -282,7 +270,7 @@ public class SecurityReactorContextConfigurationTests {
 				.map((attributes) -> {
 					Map<Object, Object> map = new HashMap<>();
 					// Copy over items from lazily loaded map
-					Arrays.asList(ServerHttpExchange.class, MockResponse.class, Authentication.class)
+					Arrays.asList(ServerHttpExchange.class, Authentication.class)
 							.forEach((key) -> map.put(key, attributes.get(key)));
 					return map;
 				})

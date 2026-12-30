@@ -84,7 +84,7 @@ import infra.security.web.authentication.AuthenticationConverter;
 import infra.security.web.authentication.AuthenticationFailureHandler;
 import infra.security.web.context.HttpSessionSecurityContextRepository;
 import infra.security.web.context.SecurityContextRepository;
-import infra.security.web.servlet.TestMockHttpServletRequests;
+import infra.security.web.TestMockHttpRequests;
 import infra.test.util.ReflectionTestUtils;
 import infra.test.web.mock.MockMvc;
 import infra.test.web.mock.MvcResult;
@@ -185,7 +185,7 @@ public class Saml2LoginConfigurerTests {
 
   @BeforeEach
   public void setup() {
-    this.request = TestMockHttpServletRequests.post("/login/saml2/sso/test-rp").build();
+    this.request = TestMockHttpRequests.post("/login/saml2/sso/test-rp").build();
     this.response = new MockResponse();
     this.filterChain = new MockFilterChain();
   }

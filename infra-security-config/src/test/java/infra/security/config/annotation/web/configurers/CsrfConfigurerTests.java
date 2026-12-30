@@ -65,11 +65,11 @@ import infra.web.mock.MockSession;
 import infra.web.mock.api.Cookie;
 
 import static infra.security.config.Customizer.withDefaults;
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.csrf;
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.user;
-import static infra.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
-import static infra.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
-import static infra.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.csrf;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.user;
+import static infra.security.test.web.mock.response.SecurityMockMvcResultMatchers.authenticated;
+import static infra.security.test.web.mock.response.SecurityMockMvcResultMatchers.unauthenticated;
+import static infra.security.web.util.matcher.PathPatternRequestMatcher.pathPattern;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.delete;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.head;

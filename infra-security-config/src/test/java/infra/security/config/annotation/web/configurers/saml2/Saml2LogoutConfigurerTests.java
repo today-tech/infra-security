@@ -75,7 +75,7 @@ import infra.security.web.SecurityFilterChain;
 import infra.security.web.authentication.logout.LogoutFilter;
 import infra.security.web.authentication.logout.LogoutHandler;
 import infra.security.web.authentication.logout.LogoutSuccessHandler;
-import infra.security.web.servlet.TestMockHttpServletRequests;
+import infra.security.web.TestMockHttpRequests;
 import infra.test.web.mock.MockMvc;
 import infra.test.web.mock.MvcResult;
 import infra.test.web.mock.request.MockRequestCustomizer;
@@ -87,9 +87,9 @@ import infra.web.util.UriComponentsBuilder;
 import infra.web.util.UriUtils;
 
 import static infra.security.config.Customizer.withDefaults;
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.authentication;
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.csrf;
-import static infra.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.authentication;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.csrf;
+import static infra.security.web.util.matcher.PathPatternRequestMatcher.pathPattern;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.delete;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.post;
@@ -162,7 +162,7 @@ public class Saml2LogoutConfigurerTests {
             Collections.emptyMap());
     principal.setRelyingPartyRegistrationId("registration-id");
     this.user = new Saml2Authentication(principal, "response", AuthorityUtils.createAuthorityList("ROLE_USER"));
-    this.request = TestMockHttpServletRequests.post("/login/saml2/sso/test-rp").build();
+    this.request = TestMockHttpRequests.post("/login/saml2/sso/test-rp").build();
     this.response = new MockResponse();
   }
 

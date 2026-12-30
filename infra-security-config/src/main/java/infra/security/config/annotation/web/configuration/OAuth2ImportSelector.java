@@ -32,7 +32,7 @@ import java.util.Set;
  * module is present on the classpath</li>
  * <li>{@link SecurityReactorContextConfiguration} when either the
  * {@code infra-security-oauth2-client} or {@code infra-security-oauth2-resource-server}
- * module as well as the {@code spring-webflux} module are present on the classpath</li>
+ * module as well as the {@code infra-webclient} module are present on the classpath</li>
  * </ul>
  *
  * @author Joe Grandja
@@ -48,18 +48,13 @@ final class OAuth2ImportSelector implements ImportSelector {
     ClassLoader classLoader = getClass().getClassLoader();
     boolean oauth2ClientPresent = ClassUtils
             .isPresent("infra.security.oauth2.client.registration.ClientRegistration", classLoader);
-    boolean webfluxPresent = ClassUtils
-            .isPresent("infra.web.reactive.function.client.ExchangeFilterFunction", classLoader);
+    boolean webClientPresent = ClassUtils.isPresent("infra.webclient.ExchangeFilterFunction", classLoader);
     boolean oauth2ResourceServerPresent = ClassUtils
             .isPresent("infra.security.oauth2.server.resource.BearerTokenError", classLoader);
     if (oauth2ClientPresent) {
       imports.add("infra.security.config.annotation.web.configuration.OAuth2ClientConfiguration");
     }
-    if (webfluxPresent && oauth2ClientPresent) {
-      imports.add(
-              "infra.security.config.annotation.web.configuration.SecurityReactorContextConfiguration");
-    }
-    if (webfluxPresent && oauth2ResourceServerPresent) {
+    if (webClientPresent && (oauth2ClientPresent || oauth2ResourceServerPresent)) {
       imports.add(
               "infra.security.config.annotation.web.configuration.SecurityReactorContextConfiguration");
     }

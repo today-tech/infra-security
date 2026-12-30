@@ -492,12 +492,8 @@ final class OpenSaml5Template implements OpenSamlOperations {
      * The methods that follow are adapted from OpenSAML's {@link DecryptAssertions},
      * {@link DecryptNameIDs}, and {@link DecryptAttributes}.
      *
-     * <p>The reason that these OpenSAML classes are not used directly is because they
-     * reference {@link javax.servlet.http.ServerHttpExchange} which is a lower
-     * Servlet API version than what INFRA Security SAML uses.
-     *
-     * If OpenSAML 5 updates to {@link infra.web.ServerHttpExchange}, then
-     * this arrangement can be revisited.
+     * The adapted methods operate directly on SAML objects and do not require
+     * OpenSAML's HTTP request infrastructure.
      */
 
     private void decryptResponse(Response response) {

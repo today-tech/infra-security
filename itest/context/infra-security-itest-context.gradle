@@ -11,10 +11,12 @@ dependencies {
   implementation 'cn.infra-tech:infra-context'
   implementation 'cn.infra-tech:infra-tx'
 
+  testImplementation project(':infra-security-config')
   testImplementation project(path: ':infra-security-web')
   testImplementation project(path: ':infra-security-web', configuration: 'tests')
   testImplementation 'cn.infra-tech:infra-web'
   testImplementation 'cn.infra-tech:infra-webmvc'
+  testImplementation 'cn.infra-tech:infra-webmvc-mock'
   testImplementation "org.assertj:assertj-core"
   testImplementation "org.junit.jupiter:junit-jupiter-api"
   testImplementation "org.junit.jupiter:junit-jupiter-params"
@@ -23,7 +25,6 @@ dependencies {
   testImplementation "org.mockito:mockito-junit-jupiter"
   testImplementation "cn.infra-tech:infra-test"
 
-  testRuntimeOnly project(':infra-security-config')
   testRuntimeOnly 'org.aspectj:aspectjweaver'
   testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

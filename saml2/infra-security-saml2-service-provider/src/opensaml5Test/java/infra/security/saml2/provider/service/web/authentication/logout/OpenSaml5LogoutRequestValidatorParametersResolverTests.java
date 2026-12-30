@@ -35,7 +35,7 @@ import infra.security.saml2.provider.service.authentication.logout.Saml2LogoutRe
 import infra.security.saml2.provider.service.registration.RelyingPartyRegistration;
 import infra.security.saml2.provider.service.registration.RelyingPartyRegistrationRepository;
 import infra.security.saml2.provider.service.registration.TestRelyingPartyRegistrations;
-import infra.security.web.servlet.TestMockHttpServletRequests;
+import infra.security.web.TestMockHttpRequests;
 import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
 
@@ -137,11 +137,11 @@ public final class OpenSaml5LogoutRequestValidatorParametersResolverTests {
   }
 
   private MockRequest post(String uri) {
-    return TestMockHttpServletRequests.post(uri).build();
+    return TestMockHttpRequests.post(uri).build();
   }
 
   private MockRequest get(String uri) {
-    return TestMockHttpServletRequests.get(uri).build();
+    return TestMockHttpRequests.get(uri).build();
   }
 
   private String serialize(XMLObject object) {

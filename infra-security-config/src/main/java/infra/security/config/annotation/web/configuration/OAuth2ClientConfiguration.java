@@ -62,9 +62,11 @@ import infra.security.oauth2.client.registration.ClientRegistrationRepository;
 import infra.security.oauth2.client.web.DefaultOAuth2AuthorizedClientManager;
 import infra.security.oauth2.client.web.OAuth2AuthorizedClientRepository;
 import infra.security.oauth2.client.web.method.annotation.OAuth2AuthorizedClientArgumentResolver;
-import infra.util.ClassUtils;
 import infra.web.config.annotation.WebMvcConfigurer;
 import infra.web.handler.method.ParameterResolvingStrategies;
+
+import static infra.util.Feature.WEB_MVC;
+import static infra.util.FeatureDetector.isPresent;
 
 /**
  * {@link Configuration} for OAuth 2.0 Client support.
@@ -80,22 +82,14 @@ import infra.web.handler.method.ParameterResolvingStrategies;
         OAuth2ClientConfiguration.OAuth2AuthorizedClientManagerConfiguration.class })
 final class OAuth2ClientConfiguration {
 
-  private static final boolean webMvcPresent;
-
-  static {
-    ClassLoader classLoader = OAuth2ClientConfiguration.class.getClassLoader();
-    webMvcPresent = ClassUtils.isPresent("infra.web.servlet.DispatcherServlet", classLoader);
-  }
-
   static class OAuth2ClientWebMvcImportSelector implements ImportSelector {
 
     @Override
     public String[] selectImports(AnnotationMetadata importingClassMetadata) {
-      if (!webMvcPresent) {
-        return new String[0];
+      if (isPresent(WEB_MVC, OAuth2ClientWebMvcImportSelector.class.getClassLoader())) {
+        return new String[] { OAuth2ClientWebMvcSecurityConfiguration.class.getName() };
       }
-      return new String[] {
-              OAuth2ClientConfiguration.class.getName() + ".OAuth2ClientWebMvcSecurityConfiguration" };
+      return new String[0];
     }
 
   }

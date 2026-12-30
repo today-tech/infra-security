@@ -22,8 +22,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import infra.context.support.GenericApplicationContext;
-import infra.security.web.servlet.TestMockHttpServletRequests;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.TestMockHttpRequests;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.web.util.pattern.PathPatternParser;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -84,8 +84,8 @@ class PathPatternRequestMatcherBuilderFactoryBeanTests {
     factoryBean.setBasePath("/mvc");
     PathPatternRequestMatcher.Builder builder = factoryBean.getObject();
     PathPatternRequestMatcher matcher = builder.matcher("/path/**");
-    assertThat(matcher.matches(TestMockHttpServletRequests.get("/mvc/path/123").buildContext())).isTrue();
-    assertThat(matcher.matches(TestMockHttpServletRequests.get("/path/123").buildContext())).isFalse();
+    assertThat(matcher.matches(TestMockHttpRequests.get("/mvc/path/123").buildContext())).isTrue();
+    assertThat(matcher.matches(TestMockHttpRequests.get("/path/123").buildContext())).isFalse();
   }
 
   PathPatternRequestMatcherBuilderFactoryBean factoryBean() {

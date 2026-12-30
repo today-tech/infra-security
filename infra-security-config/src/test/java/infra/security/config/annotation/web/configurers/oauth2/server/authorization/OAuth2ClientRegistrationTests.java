@@ -99,8 +99,8 @@ import infra.web.ServerHttpExchange;
 import infra.web.mock.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.httpBasic;
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.jwt;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.httpBasic;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.jwt;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.post;
 import static infra.test.web.mock.result.MockMvcResultMatchers.header;
 import static infra.test.web.mock.result.MockMvcResultMatchers.jsonPath;

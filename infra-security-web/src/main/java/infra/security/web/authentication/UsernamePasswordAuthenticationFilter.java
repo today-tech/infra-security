@@ -24,7 +24,7 @@ import infra.security.authentication.AuthenticationServiceException;
 import infra.security.authentication.UsernamePasswordAuthenticationToken;
 import infra.security.core.Authentication;
 import infra.security.core.AuthenticationException;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.matcher.RequestMatcher;
 import infra.web.ServerHttpExchange;
 

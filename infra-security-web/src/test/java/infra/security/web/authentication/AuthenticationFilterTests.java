@@ -232,7 +232,7 @@ public class AuthenticationFilterTests {
     MockResponse response = new MockResponse();
     FilterChain chain = mock(FilterChain.class);
     filter.doFilter(new MockServerHttpExchange(request, response), chain);
-    verify(this.successHandler).onAuthenticationSuccess(any(), eq(authentication));
+    verify(this.successHandler).onAuthenticationSuccess(any(), eq(chain), eq(authentication));
     verifyNoMoreInteractions(this.failureHandler);
     assertThat(SecurityContextHolder.getContext().getAuthentication()).isNotNull();
     assertThat(request.getAttribute(RequestAttributeSecurityContextRepository.DEFAULT_REQUEST_ATTR_NAME))

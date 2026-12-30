@@ -48,7 +48,7 @@ import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockResponse;
 import infra.web.mock.api.MockException;
 
-import static infra.security.web.servlet.TestMockHttpServletRequests.get;
+import static infra.security.web.TestMockHttpRequests.get;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;

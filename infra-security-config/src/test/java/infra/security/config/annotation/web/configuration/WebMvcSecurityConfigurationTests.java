@@ -16,7 +16,6 @@
 
 package infra.security.config.annotation.web.configuration;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -36,16 +35,13 @@ import infra.security.core.annotation.AnnotationTemplateExpressionDefaults;
 import infra.security.core.annotation.AuthenticationPrincipal;
 import infra.security.core.annotation.CurrentSecurityContext;
 import infra.security.core.authority.AuthorityUtils;
-import infra.security.core.context.SecurityContextHolder;
 import infra.security.web.csrf.CsrfToken;
-import infra.security.web.csrf.DefaultCsrfToken;
 import infra.stereotype.Controller;
 import infra.test.context.ContextConfiguration;
 import infra.test.context.junit.jupiter.InfraExtension;
 import infra.test.context.web.WebAppConfiguration;
 import infra.test.web.mock.MockMvc;
 import infra.test.web.mock.ResultMatcher;
-import infra.test.web.mock.request.MockHttpRequestBuilder;
 import infra.test.web.mock.setup.MockMvcBuilders;
 import infra.web.annotation.GetMapping;
 import infra.web.annotation.RequestMapping;
@@ -53,10 +49,12 @@ import infra.web.annotation.ResponseBody;
 import infra.web.config.annotation.EnableWebMvc;
 import infra.web.view.ModelAndView;
 
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.authentication;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.content;
 import static infra.test.web.mock.result.MockMvcResultMatchers.model;
 import static infra.test.web.mock.result.MockMvcResultMatchers.view;
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * @author Rob Winch
@@ -75,15 +73,11 @@ public class WebMvcSecurityConfigurationTests {
 
   @BeforeEach
   public void setup() {
-    this.mockMvc = MockMvcBuilders.webAppContextSetup(this.context).build();
     this.authentication = new TestingAuthenticationToken("user", "password",
             AuthorityUtils.createAuthorityList("ROLE_USER"));
-    SecurityContextHolder.getContext().setAuthentication(this.authentication);
-  }
-
-  @AfterEach
-  public void cleanup() {
-    SecurityContextHolder.clearContext();
+    this.mockMvc = MockMvcBuilders.webAppContextSetup(this.context)
+            .defaultRequest(get("/").with(authentication(this.authentication)))
+            .build();
   }
 
   @Test
@@ -94,17 +88,11 @@ public class WebMvcSecurityConfigurationTests {
   }
 
   @Test
-  public void deprecatedAuthenticationPrincipalResolved() throws Exception {
-    this.mockMvc.perform(get("/deprecated-authentication-principal"))
-            .andExpect(assertResult(this.authentication.getPrincipal()))
-            .andExpect(view().name("deprecated-authentication-principal-view"));
-  }
-
-  @Test
   public void csrfToken() throws Exception {
-    CsrfToken csrfToken = new DefaultCsrfToken("headerName", "paramName", "token");
-    MockHttpRequestBuilder request = get("/csrf").requestAttr(CsrfToken.class.getName(), csrfToken);
-    this.mockMvc.perform(request).andExpect(assertResult(csrfToken));
+    var result = this.mockMvc.perform(get("/csrf")).andReturn();
+    Object csrfToken = result.getExchange().getAttribute(CsrfToken.class.getName());
+    assertThat(csrfToken).isInstanceOf(CsrfToken.class);
+    assertResult(csrfToken).match(result);
   }
 
   @Test
@@ -112,8 +100,7 @@ public class WebMvcSecurityConfigurationTests {
     this.mockMvc.perform(get("/hi")).andExpect(content().string("Hi, Stranger!"));
     Authentication harold = new TestingAuthenticationToken("harold", "password",
             AuthorityUtils.createAuthorityList("ROLE_USER"));
-    SecurityContextHolder.getContext().setAuthentication(harold);
-    this.mockMvc.perform(get("/hi")).andExpect(content().string("Hi, Harold!"));
+    this.mockMvc.perform(get("/hi").with(authentication(harold))).andExpect(content().string("Hi, Harold!"));
   }
 
   @Test
@@ -121,8 +108,7 @@ public class WebMvcSecurityConfigurationTests {
     this.mockMvc.perform(get("/hello")).andExpect(content().string("user"));
     Authentication harold = new TestingAuthenticationToken("harold", "password",
             AuthorityUtils.createAuthorityList("ROLE_USER"));
-    SecurityContextHolder.getContext().setAuthentication(harold);
-    this.mockMvc.perform(get("/hello")).andExpect(content().string("harold"));
+    this.mockMvc.perform(get("/hello").with(authentication(harold))).andExpect(content().string("harold"));
   }
 
   private ResultMatcher assertResult(Object expected) {
@@ -153,12 +139,6 @@ public class WebMvcSecurityConfigurationTests {
     @RequestMapping("/authentication-principal")
     ModelAndView authenticationPrincipal(@AuthenticationPrincipal String principal) {
       return new ModelAndView("authentication-principal-view", "result", principal);
-    }
-
-    @RequestMapping("/deprecated-authentication-principal")
-    ModelAndView deprecatedAuthenticationPrincipal(
-            @infra.security.web.bind.annotation.AuthenticationPrincipal String principal) {
-      return new ModelAndView("deprecated-authentication-principal-view", "result", principal);
     }
 
     @RequestMapping("/csrf")

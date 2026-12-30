@@ -21,7 +21,6 @@ import org.jspecify.annotations.Nullable;
 import infra.aot.hint.MemberCategory;
 import infra.aot.hint.RuntimeHints;
 import infra.aot.hint.RuntimeHintsRegistrar;
-import infra.aot.hint.TypeReference;
 import infra.security.web.FilterChainProxy;
 import infra.security.web.context.SecurityContextHolderFilter;
 import infra.security.web.csrf.CsrfFilter;
@@ -40,21 +39,9 @@ class WebTestUtilsRuntimeHints implements RuntimeHintsRegistrar {
     if (!ClassUtils.isPresent("infra.web.Filter", classLoader)) {
       return;
     }
-    registerFilterChainProxyHints(hints);
+    hints.reflection().registerType(FilterChainProxy.class, MemberCategory.INVOKE_DECLARED_METHODS);
     registerSecurityContextRepositoryHints(hints);
     registerCsrfTokenRepositoryHints(hints);
-  }
-
-  private void registerFilterChainProxyHints(RuntimeHints hints) {
-    hints.reflection().registerType(FilterChainProxy.class, MemberCategory.INVOKE_DECLARED_METHODS);
-    hints.reflection()
-            .registerType(TypeReference
-                            .of("infra.security.config.annotation.web.configuration.WebMvcSecurityConfiguration$CompositeFilterChainProxy"),
-                    MemberCategory.INVOKE_DECLARED_METHODS);
-    hints.reflection()
-            .registerType(TypeReference
-                            .of("infra.security.config.annotation.web.configuration.WebSecurityConfiguration$CompositeFilterChainProxy"),
-                    MemberCategory.INVOKE_DECLARED_METHODS);
   }
 
   private void registerCsrfTokenRepositoryHints(RuntimeHints hints) {

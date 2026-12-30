@@ -53,7 +53,7 @@ import infra.util.StringUtils;
 import infra.web.FilterChain;
 import infra.web.ServerHttpExchange;
 
-import static infra.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
+import static infra.security.web.util.matcher.PathPatternRequestMatcher.pathPattern;
 
 /**
  * Processes a CAS service ticket, obtains proxy granting tickets, and processes proxy

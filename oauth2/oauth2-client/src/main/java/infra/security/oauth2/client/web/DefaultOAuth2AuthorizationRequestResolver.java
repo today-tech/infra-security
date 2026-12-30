@@ -39,7 +39,7 @@ import infra.security.oauth2.core.endpoint.OAuth2AuthorizationRequest;
 import infra.security.oauth2.core.endpoint.OAuth2ParameterNames;
 import infra.security.oauth2.core.oidc.OidcScopes;
 import infra.security.oauth2.core.oidc.endpoint.OidcParameterNames;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.UrlUtils;
 import infra.security.web.util.matcher.RequestMatcher;
 import infra.util.Assert;

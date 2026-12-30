@@ -106,6 +106,7 @@ public class CookieRequestCacheTests {
     SavedRequest savedRequest = cookieRequestCache.getRequest(new MockServerHttpExchange(request));
     assertThat(savedRequest).isNotNull();
     assertThat(savedRequest.getRedirectUrl()).isEqualTo(redirectUrl);
+    assertThat(savedRequest.getLocales()).isEmpty();
   }
 
   @Test
@@ -215,6 +216,7 @@ public class CookieRequestCacheTests {
     MockResponse response = new MockResponse();
     ServerHttpExchange matchingRequest = cookieRequestCache.getMatchingRequest(new MockServerHttpExchange(request, response));
     assertThat(matchingRequest).isNotNull();
+    assertThat(matchingRequest.getPreferredLocale()).isEqualTo(Locale.FRENCH);
   }
 
   @Test

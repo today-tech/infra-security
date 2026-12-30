@@ -19,58 +19,71 @@ package infra.security.integration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import infra.beans.factory.annotation.Autowired;
+import infra.context.annotation.Bean;
+import infra.context.annotation.Configuration;
 import infra.http.HttpStatus;
 import infra.web.mock.MockFilterChain;
 import infra.web.mock.MockRequest;
-import infra.web.mock.MockResponse;
+import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockSession;
 import infra.test.context.ContextConfiguration;
 import infra.test.context.junit.jupiter.InfraExtension;
 
 import infra.security.authentication.TestingAuthenticationToken;
+import infra.security.config.annotation.web.builders.HttpSecurity;
+import infra.security.config.annotation.web.configuration.EnableWebSecurity;
 import infra.security.core.context.SecurityContextHolder;
 import infra.security.web.FilterChainProxy;
+import infra.security.web.SecurityFilterChain;
 import infra.security.web.context.HttpSessionSecurityContextRepository;
 import infra.session.Session;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@ContextConfiguration(locations = { "/http-path-param-stripping-app-context.xml" })
+@ContextConfiguration(classes = HttpPathParameterStrippingTests.Config.class)
 @ExtendWith(InfraExtension.class)
 public class HttpPathParameterStrippingTests {
 
   @Autowired
   private FilterChainProxy fcp;
 
+  @Configuration(proxyBeanMethods = false)
+  @EnableWebSecurity
+  static class Config {
+
+    @Bean
+    SecurityFilterChain secured(HttpSecurity http) {
+      return http.securityMatcher("/secured/**")
+              .authorizeHttpRequests(auth -> auth
+                      .requestMatchers("/secured/*user.html", "/secured/user/**").hasRole("USER")
+                      .requestMatchers("/secured/admin.html", "/secured/admin/*").hasRole("ADMIN")
+                      .anyRequest().denyAll())
+              .build();
+    }
+
+  }
+
   @Test
   public void securedFilterChainCannotBeBypassedByAddingPathParameters() throws Exception {
-    MockRequest request = new MockRequest();
-    request.setPathInfo("/secured;x=y/admin.html");
-    request.setSession(createAuthenticatedSession("ROLE_USER"));
-    MockResponse response = new MockResponse();
-    this.fcp.doFilter(request, response, new MockFilterChain());
-    assertThat(response.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value());
+    assertRejected("/secured;x=y/admin.html");
   }
 
   @Test
   public void adminFilePatternCannotBeBypassedByAddingPathParameters() throws Exception {
-    MockRequest request = new MockRequest();
-    request.setServletPath("/secured/admin.html;x=user.html");
-    request.setSession(createAuthenticatedSession("ROLE_USER"));
-    MockResponse response = new MockResponse();
-    this.fcp.doFilter(request, response, new MockFilterChain());
-    assertThat(response.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value());
+    assertRejected("/secured/admin.html;x=user.html");
   }
 
   @Test
-  public void adminFilePatternCannotBeBypassedByAddingPathParametersWithPathInfo() throws Exception {
-    MockRequest request = new MockRequest();
-    request.setServletPath("/secured");
-    request.setPathInfo("/admin.html;x=user.html");
+  public void rejectsPathParametersOnMultipleSegments() throws Exception {
+    assertRejected("/secured;x=y/admin.html;x=user.html");
+  }
+
+  private void assertRejected(String uri) throws Exception {
+    MockRequest request = new MockRequest("GET", uri);
     request.setSession(createAuthenticatedSession("ROLE_USER"));
-    MockResponse response = new MockResponse();
-    this.fcp.doFilter(request, response, new MockFilterChain());
-    assertThat(response.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value());
+    MockServerHttpExchange exchange = new MockServerHttpExchange(request);
+    this.fcp.doFilter(exchange, new MockFilterChain());
+    assertThat(exchange.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value());
   }
 
   public Session createAuthenticatedSession(String... roles) {

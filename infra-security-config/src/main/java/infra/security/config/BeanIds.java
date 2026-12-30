@@ -36,7 +36,7 @@ public abstract class BeanIds {
   public static final String AUTHENTICATION_MANAGER = PREFIX + "authenticationManager";
 
   /**
-   * External alias for FilterChainProxy bean, for use in web.xml files
+   * External alias for the FilterChainProxy bean.
    */
   public static final String INFRA_SECURITY_FILTER_CHAIN = "infraSecurityFilterChain";
 

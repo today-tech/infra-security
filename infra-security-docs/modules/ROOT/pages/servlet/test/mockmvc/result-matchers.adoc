@@ -6,8 +6,8 @@ Use the following static imports to assert the authentication state:
 
 [source,java,fold=none]
 ----
-import static infra.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
-import static infra.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
+import static infra.security.test.web.mock.response.SecurityMockMvcResultMatchers.authenticated;
+import static infra.security.test.web.mock.response.SecurityMockMvcResultMatchers.unauthenticated;
 ----
 
 == Unauthenticated Assertion

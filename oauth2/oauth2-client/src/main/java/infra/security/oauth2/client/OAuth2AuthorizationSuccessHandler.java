@@ -38,11 +38,8 @@ public interface OAuth2AuthorizationSuccessHandler {
    * @param authorizedClient the client that was successfully authorized (or
    * re-authorized)
    * @param principal the {@code Principal} associated with the authorized client
-   * @param attributes an immutable {@code Map} of (optional) attributes present under
-   * certain conditions. For example, this might contain a
-   * {@code infra.web.ServerHttpExchange} and
-   * {@code infra.web.mock.MockResponse} if the authorization was performed
-   * within the context of a {@code jakarta.servlet.ServletContext}.
+   * @param attributes an immutable map of optional attributes, such as the current
+   * {@code infra.web.ServerHttpExchange} for a web request
    */
   void onAuthorizationSuccess(OAuth2AuthorizedClient authorizedClient, Authentication principal,
           Map<String, Object> attributes);

@@ -37,7 +37,7 @@ import infra.security.web.webauthn.management.RelyingPartyAuthenticationRequest;
 import infra.web.ServerHttpExchange;
 import tools.jackson.databind.json.JsonMapper;
 
-import static infra.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
+import static infra.security.web.util.matcher.PathPatternRequestMatcher.pathPattern;
 
 /**
  * Authenticates {@code PublicKeyCredential<AuthenticatorAssertionResponse>} that is

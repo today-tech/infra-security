@@ -35,7 +35,7 @@ public interface AuthenticationEntryPoint {
    * <code>AbstractAuthenticationProcessingFilter.INFRA_SECURITY_SAVED_REQUEST_KEY</code>
    * with the requested target URL before calling this method.
    * <p>
-   * Implementations should modify the headers on the <code>MockResponse</code> as
+   * Implementations should modify the response headers on the exchange as
    * necessary to commence the authentication process.
    *
    * @param context that resulted in an <code>AuthenticationException</code>

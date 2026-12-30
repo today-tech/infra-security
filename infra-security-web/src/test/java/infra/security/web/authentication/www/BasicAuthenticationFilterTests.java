@@ -53,8 +53,8 @@ import infra.web.mock.MockRequest;
 import infra.web.mock.MockResponse;
 import infra.web.mock.MockSession;
 
-import static infra.security.web.servlet.TestMockHttpServletRequests.get;
-import static infra.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
+import static infra.security.web.TestMockHttpRequests.get;
+import static infra.security.web.util.matcher.PathPatternRequestMatcher.pathPattern;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.mockito.AdditionalMatchers.not;

@@ -40,7 +40,7 @@ import infra.security.saml2.provider.service.registration.TestRelyingPartyRegist
 import infra.security.saml2.provider.service.web.RelyingPartyRegistrationResolver;
 import infra.security.web.authentication.logout.LogoutHandler;
 
-import static infra.security.web.servlet.TestMockHttpServletRequests.post;
+import static infra.security.web.TestMockHttpRequests.post;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;

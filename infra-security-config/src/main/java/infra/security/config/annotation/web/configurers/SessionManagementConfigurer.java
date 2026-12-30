@@ -648,10 +648,8 @@ public final class SessionManagementConfigurer<H extends HttpSecurityBuilder<H>>
     }
 
     /**
-     * Specifies that the Servlet container-provided session fixation protection
-     * should be used. When a session authenticates, the Servlet method
-     * {@code ServerHttpExchange#changeSessionId()} is called to change the session ID
-     * and retain all session attributes.
+     * Calls {@link infra.web.ServerHttpExchange#changeSessionId()} on authentication
+     * to change the session ID and retain all session attributes.
      *
      * @return the {@link SessionManagementConfigurer} for further customizations
      */

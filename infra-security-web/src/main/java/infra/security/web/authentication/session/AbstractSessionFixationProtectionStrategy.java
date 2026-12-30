@@ -85,7 +85,7 @@ public abstract class AbstractSessionFixationProtectionStrategy
         newSessionId = session.getId();
       }
       if (originalSessionId.equals(newSessionId)) {
-        this.logger.warn("Your servlet container did not change the session ID when a new session "
+        this.logger.warn("The session manager did not change the session ID when a new session "
                 + "was created. You will not be adequately protected against session-fixation attacks");
       }
       else {

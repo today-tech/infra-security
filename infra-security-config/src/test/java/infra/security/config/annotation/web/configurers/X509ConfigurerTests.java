@@ -57,8 +57,8 @@ import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static infra.security.config.Customizer.withDefaults;
 import static infra.security.config.annotation.SecurityContextChangedListenerArgumentMatchers.setAuthentication;
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.x509;
-import static infra.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.x509;
+import static infra.security.test.web.mock.response.SecurityMockMvcResultMatchers.authenticated;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 
 /**

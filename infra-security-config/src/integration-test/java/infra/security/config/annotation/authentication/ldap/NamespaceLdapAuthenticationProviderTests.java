@@ -35,13 +35,13 @@ import infra.security.core.GrantedAuthority;
 import infra.security.core.authority.AuthorityUtils;
 import infra.security.ldap.DefaultInfraSecurityContextSource;
 import infra.security.ldap.userdetails.DefaultLdapAuthoritiesPopulator;
-import infra.security.test.web.servlet.request.SecurityMockMvcRequestBuilders;
-import infra.security.test.web.servlet.response.SecurityMockMvcResultMatchers;
+import infra.security.test.web.mock.request.SecurityMockMvcRequestBuilders;
+import infra.security.test.web.mock.response.SecurityMockMvcResultMatchers;
 import infra.security.web.FilterChainProxy;
 import infra.test.web.mock.MockMvc;
 
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
-import static infra.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestBuilders.formLogin;
+import static infra.security.test.web.mock.response.SecurityMockMvcResultMatchers.authenticated;
 
 @ExtendWith(InfraTestContextExtension.class)
 public class NamespaceLdapAuthenticationProviderTests {

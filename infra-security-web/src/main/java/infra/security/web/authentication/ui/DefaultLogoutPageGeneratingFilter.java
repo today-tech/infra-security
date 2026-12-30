@@ -30,7 +30,7 @@ import infra.web.Filter;
 import infra.web.FilterChain;
 import infra.web.ServerHttpExchange;
 
-import static infra.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
+import static infra.security.web.util.matcher.PathPatternRequestMatcher.pathPattern;
 
 /**
  * Generates a default log out page.

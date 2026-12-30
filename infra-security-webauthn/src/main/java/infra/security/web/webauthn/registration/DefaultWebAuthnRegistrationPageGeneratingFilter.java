@@ -31,7 +31,7 @@ import infra.http.HttpMethod;
 import infra.http.HttpStatus;
 import infra.http.MediaType;
 import infra.security.web.csrf.CsrfToken;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.matcher.RequestMatcher;
 import infra.security.web.webauthn.api.CredentialRecord;
 import infra.security.web.webauthn.api.PublicKeyCredentialUserEntity;

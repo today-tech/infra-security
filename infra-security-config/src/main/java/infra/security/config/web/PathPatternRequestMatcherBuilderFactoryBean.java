@@ -26,7 +26,7 @@ import infra.beans.factory.config.ConfigurableBeanFactory;
 import infra.context.ApplicationContext;
 import infra.context.ApplicationContextAware;
 import infra.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.web.util.pattern.PathPatternParser;
 
 /**

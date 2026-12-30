@@ -40,7 +40,7 @@ import infra.security.web.util.matcher.OrRequestMatcher;
 import infra.security.web.util.matcher.RequestMatcher;
 import infra.web.ServerHttpExchange;
 
-import static infra.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
+import static infra.security.web.util.matcher.PathPatternRequestMatcher.pathPattern;
 
 /**
  * An implementation of {@link Saml2MetadataResponseResolver} that identifies which

@@ -26,7 +26,7 @@ import infra.util.Assert;
 import infra.logging.Logger;
 import infra.logging.LoggerFactory;
 import infra.security.config.web.PathPatternRequestMatcherBuilderFactoryBean;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.matcher.AnyRequestMatcher;
 import infra.security.web.util.matcher.RequestMatcher;
 import infra.util.function.ThrowingSupplier;

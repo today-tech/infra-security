@@ -14,5 +14,4 @@ Import-Template:
  infra.security.authentication.*;version="${secRange}",
  infra.security.web.*;version="${secRange}",
  infra.beans.factory;version="${infraRange}",
- infra.util;version="${infraRange}",
- javax.servlet.*;version="0"
+ infra.util;version="${infraRange}"

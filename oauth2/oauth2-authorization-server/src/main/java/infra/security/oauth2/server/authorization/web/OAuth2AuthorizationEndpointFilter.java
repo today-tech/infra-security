@@ -61,7 +61,7 @@ import infra.security.web.authentication.AuthenticationSuccessHandler;
 import infra.security.web.authentication.DelegatingAuthenticationConverter;
 import infra.security.web.authentication.WebAuthenticationDetailsSource;
 import infra.security.web.authentication.session.SessionAuthenticationStrategy;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.RedirectUrlBuilder;
 import infra.security.web.util.UrlUtils;
 import infra.security.web.util.matcher.AndRequestMatcher;

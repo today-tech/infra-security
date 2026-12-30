@@ -32,7 +32,7 @@ import infra.test.web.mock.MockMvc;
 import infra.web.annotation.GetMapping;
 import infra.web.annotation.RestController;
 
-import static infra.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
+import static infra.security.test.web.mock.response.SecurityMockMvcResultMatchers.authenticated;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.redirectedUrl;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;

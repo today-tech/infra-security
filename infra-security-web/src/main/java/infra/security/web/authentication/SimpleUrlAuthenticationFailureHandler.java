@@ -37,8 +37,8 @@ import infra.web.ServerHttpExchange;
  * will send a 401 response to the client, with the error message from the
  * <tt>AuthenticationException</tt> which caused the failure.
  * <p>
- * If the {@code useForward} property is set, a {@code RequestDispatcher.forward} call
- * will be made to the destination instead of a redirect.
+ * If the {@code useForward} property is set, the handler forwards to the destination
+ * using {@link ServerHttpExchange#forward(String)}.
  *
  * @author Luke Taylor
  */

@@ -15,9 +15,8 @@
  */
 
 /**
- * X.509 client certificate authentication support. Hooks into the certificate exposed by
- * the servlet container through the {@code web.request.X509Certificate}
- * property.
+ * X.509 client certificate authentication using the certificate chain stored in
+ * the {@code web.request.X509Certificate} exchange attribute.
  */
 @NullMarked
 package infra.security.web.authentication.preauth.x509;

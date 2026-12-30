@@ -49,8 +49,8 @@ import infra.security.ldap.userdetails.UserDetailsContextMapper;
 import infra.test.web.mock.MockMvc;
 
 import static org.mockito.Mockito.mock;
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
-import static infra.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestBuilders.formLogin;
+import static infra.security.test.web.mock.response.SecurityMockMvcResultMatchers.authenticated;
 
 @ExtendWith(InfraTestContextExtension.class)
 public class LdapBindAuthenticationManagerFactoryITests {

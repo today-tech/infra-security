@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
 
 import infra.context.ConfigurableApplicationContext;
 import infra.security.config.util.InMemoryXmlApplicationContext;
-import infra.security.web.servlet.TestMockHttpServletRequests;
+import infra.security.web.TestMockHttpRequests;
 import infra.web.Filter;
 import infra.web.mock.MockFilterChain;
 import infra.web.mock.MockServerHttpExchange;
@@ -73,7 +73,7 @@ public class SessionManagementConfigServlet31Tests {
 
   @Test
   public void changeSessionIdThenPreserveParameters() throws Exception {
-    MockRequest request = TestMockHttpServletRequests.post("/login")
+    MockRequest request = TestMockHttpRequests.post("/login")
             .param("username", "user")
             .param("password", "password")
             .build();
@@ -96,7 +96,7 @@ public class SessionManagementConfigServlet31Tests {
 
   @Test
   public void changeSessionId() throws Exception {
-    MockRequest request = TestMockHttpServletRequests.post("/login")
+    MockRequest request = TestMockHttpRequests.post("/login")
             .param("username", "user")
             .param("password", "password")
             .build();

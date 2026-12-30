@@ -15,8 +15,7 @@
  */
 
 /**
- * INFRA Security's web security module. Classes which have a dependency on the Servlet
- * API can be found here.
+ * Web security filters and support for {@link infra.web.ServerHttpExchange}.
  */
 @NullMarked
 package infra.security.web;

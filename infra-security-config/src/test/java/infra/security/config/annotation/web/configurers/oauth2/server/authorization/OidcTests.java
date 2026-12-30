@@ -108,7 +108,7 @@ import infra.web.mock.MockSession;
 import infra.web.util.UriComponents;
 import infra.web.util.UriComponentsBuilder;
 
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.user;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.user;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.post;
 import static infra.test.web.mock.result.MockMvcResultMatchers.header;

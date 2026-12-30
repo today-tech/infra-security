@@ -103,8 +103,8 @@ import infra.web.client.RestOperations;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.csrf;
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.httpBasic;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.csrf;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.httpBasic;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.post;
 import static infra.test.web.mock.result.MockMvcResultMatchers.header;

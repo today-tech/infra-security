@@ -23,7 +23,7 @@ import infra.security.config.annotation.web.builders.HttpSecurity;
 import infra.security.config.annotation.web.configurers.FormLoginConfigurer;
 import infra.security.web.DefaultSecurityFilterChain;
 
-import static infra.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
+import static infra.security.web.util.matcher.PathPatternRequestMatcher.pathPattern;
 
 /**
  * @author Rob Winch

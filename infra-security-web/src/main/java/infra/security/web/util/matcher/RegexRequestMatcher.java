@@ -28,13 +28,12 @@ import infra.util.StringUtils;
 import infra.web.ServerHttpExchange;
 
 /**
- * Uses a regular expression to decide whether a supplied the URL of a supplied
- * {@code ServerHttpExchange}.
+ * Matches the URL of a {@link ServerHttpExchange} against a regular expression.
  * <p>
  * Can also be configured to match a specific HTTP method.
  * <p>
- * The match is performed against the {@code servletPath + pathInfo + queryString} of the
- * request and is case-sensitive by default. Case-insensitive matching can be used by
+ * Matching uses the request URI and optional query string. It is case-sensitive by
+ * default. Case-insensitive matching can be enabled by
  * using the constructor which takes the {@code caseInsensitive} argument.
  *
  * @author Luke Taylor
@@ -108,9 +107,8 @@ public final class RegexRequestMatcher implements RequestMatcher {
   }
 
   /**
-   * Performs the match of the request URL ({@code servletPath + pathInfo + queryString}
-   * ) against the compiled pattern. If the query string is present, a question mark
-   * will be prepended.
+   * Matches the request URI against the compiled pattern, appending a question mark
+   * and the query string when present.
    *
    * @param request the request to match
    * @return true if the pattern matches the URL, false otherwise.

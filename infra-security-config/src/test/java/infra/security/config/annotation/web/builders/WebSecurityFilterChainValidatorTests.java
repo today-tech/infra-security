@@ -30,7 +30,7 @@ import infra.security.web.SecurityFilterChain;
 import infra.security.web.UnreachableFilterChainException;
 import infra.security.web.access.ExceptionTranslationFilter;
 import infra.security.web.authentication.AnonymousAuthenticationFilter;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.matcher.AnyRequestMatcher;
 import infra.security.web.util.matcher.RequestMatcher;
 import infra.security.web.util.matcher.RequestMatchers;

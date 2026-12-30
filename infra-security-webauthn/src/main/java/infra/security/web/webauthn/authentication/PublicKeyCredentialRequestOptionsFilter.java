@@ -25,7 +25,7 @@ import infra.util.Assert;
 import infra.security.core.context.SecurityContext;
 import infra.security.core.context.SecurityContextHolder;
 import infra.security.core.context.SecurityContextHolderStrategy;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.matcher.RequestMatcher;
 import infra.security.web.webauthn.api.PublicKeyCredentialRequestOptions;
 import infra.security.web.webauthn.jackson.WebauthnJacksonModule;

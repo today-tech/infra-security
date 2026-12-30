@@ -30,7 +30,7 @@ import infra.security.core.userdetails.PasswordEncodedUser;
 import infra.security.core.userdetails.UserDetailsService;
 import infra.security.provisioning.InMemoryUserDetailsManager;
 import infra.security.web.SecurityFilterChain;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.test.web.mock.MockMvc;
 import infra.web.config.annotation.EnableWebMvc;
 

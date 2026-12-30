@@ -40,7 +40,7 @@ import infra.web.ServerHttpExchange;
 import static infra.http.HttpMethod.POST;
 
 /**
- * Commons utilities related to the web (Jakarta) request/response.
+ * Utilities for handling CAS requests and responses with {@link ServerHttpExchange}.
  *
  * @author Jerome LELEU
  * @since 4.0.3
@@ -130,12 +130,12 @@ public final class WebUtils {
   }
 
   /**
-   * Constructs a service url from the HttpServletRequest or from the given
+   * Constructs a service URL from the current exchange or from the given
    * serviceUrl. Prefers the serviceUrl provided if both a serviceUrl and a
    * serviceName. Compiles a list of all service parameters for supported protocols
    * and removes them all from the query string.
    *
-   * @param request the HttpServletRequest
+   * @param request the current exchange
    * @param service the configured service url (this will be used if not null)
    * @param serverNames the server name to  use to construct the service url if the service param is empty.  Note, prior to CAS Client 3.3, this was a single value.
    * As of 3.3, it can be a space-separated value.  We keep it as a single value, but will convert it to an array internally to get the matching value. This keeps backward compatability with anything using this public
@@ -152,11 +152,11 @@ public final class WebUtils {
   }
 
   /**
-   * Constructs a service url from the HttpServletRequest or from the given
+   * Constructs a service URL from the current exchange or from the given
    * serviceUrl. Prefers the serviceUrl provided if both a serviceUrl and a
    * serviceName.
    *
-   * @param request the HttpServletRequest
+   * @param request the current exchange
    * @param service the configured service url (this will be used if not null)
    * @param serverNames the server name to  use to construct the service url if the service param is empty.  Note, prior to CAS Client 3.3, this was a single value.
    * As of 3.3, it can be a space-separated value.  We keep it as a single value, but will convert it to an array internally to get the matching value. This keeps backward compatability with anything using this public
@@ -238,7 +238,7 @@ public final class WebUtils {
    */
   public static String safeGetParameter(final ServerHttpExchange request, final String parameter, final Collection<String> parameters) {
     if (POST == request.getMethod() && parameters.contains(parameter)) {
-      LOGGER.debug("safeGetParameter called on a POST HttpServletRequest for Restricted Parameters.  Cannot complete check safely.  Reverting to standard behavior for this Parameter");
+      LOGGER.debug("Using standard parameter lookup for a restricted parameter on a POST request");
       return request.getParameter(parameter);
     }
     return request.getQueryString() == null || !request.getQueryString().contains(parameter) ? null : request
@@ -252,7 +252,7 @@ public final class WebUtils {
   /**
    * Sends the redirect message and captures the exceptions that we can't possibly do anything with.
    *
-   * @param response the MockResponse.  CANNOT be NULL.
+   * @param response the exchange used to send the redirect
    * @param url the url to redirect to.
    */
   public static void sendRedirect(final ServerHttpExchange response, final String url) {

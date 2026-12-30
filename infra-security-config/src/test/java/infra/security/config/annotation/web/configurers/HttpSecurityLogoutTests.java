@@ -39,7 +39,7 @@ import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
 import infra.web.mock.MockResponse;
 
-import static infra.security.web.servlet.TestMockHttpServletRequests.post;
+import static infra.security.web.TestMockHttpRequests.post;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**

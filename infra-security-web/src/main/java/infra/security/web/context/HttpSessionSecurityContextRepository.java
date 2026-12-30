@@ -69,7 +69,7 @@ import infra.web.util.WebUtils;
  * <p>
  * If for whatever reason no {@code Session} should <b>ever</b> be created (for
  * example, if Basic authentication is being used or similar clients that will never
- * present the same {@code jsessionid}), then {@link #setAllowSessionCreation(boolean)
+ * present the same session ID), then {@link #setAllowSessionCreation(boolean)
  * allowSessionCreation} should be set to <code>false</code>. Only do this if you really
  * need to conserve server memory and ensure all classes using the
  * {@code SecurityContextHolder} are designed to have no persistence of the

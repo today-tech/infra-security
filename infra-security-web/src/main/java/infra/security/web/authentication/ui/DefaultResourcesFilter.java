@@ -27,7 +27,7 @@ import infra.web.FilterChain;
 import infra.web.ServerHttpExchange;
 import infra.web.filter.GenericFilterBean;
 
-import static infra.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
+import static infra.security.web.util.matcher.PathPatternRequestMatcher.pathPattern;
 
 /**
  * Serve common static assets used in default UIs, such as CSS or Javascript files. For

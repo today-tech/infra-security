@@ -41,7 +41,7 @@ import infra.test.web.mock.setup.MockMvcBuilders;
 import infra.web.annotation.GetMapping;
 import infra.web.annotation.RestController;
 
-import static infra.security.test.web.servlet.setup.SecurityMockMvcConfigurers.infraSecurity;
+import static infra.security.test.web.mock.setup.SecurityMockMvcConfigurers.infraSecurity;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 

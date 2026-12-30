@@ -1,0 +1,97 @@
+/*
+ * Copyright 2004-present the original author or authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package infra.security.test.web.mock.request;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.Arrays;
+
+import infra.http.HttpMethod;
+import infra.http.MediaType;
+import infra.security.web.csrf.CsrfToken;
+import infra.test.web.mock.MockMvc;
+import infra.test.web.mock.MvcResult;
+import infra.test.web.mock.request.MockMvcRequestBuilders;
+import infra.test.web.mock.request.MockRequestCustomizer;
+import infra.test.web.mock.setup.MockMvcBuilders;
+import infra.web.mock.api.MockContext;
+import infra.web.mock.MockRequest;
+
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestBuilders.logout;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+
+public class SecurityMockMvcRequestBuildersFormLogoutTests {
+
+  private MockContext mockContext;
+
+  @BeforeEach
+  public void setup() {
+    this.mockContext = MockMvcBuilders.standaloneSetup(new Object()).build().getMockContext();
+  }
+
+  @Test
+  public void defaults() {
+    MockRequest request = logout().buildRequest(this.mockContext);
+    CsrfToken token = (CsrfToken) request.getAttribute(CsrfToken.class.getName());
+    assertThat(request.getMethod()).isEqualTo("POST");
+    assertThat(request.getParameter(token.getParameterName())).isEqualTo(token.getToken());
+    assertThat(request.getRequestURI()).isEqualTo("/logout");
+  }
+
+  @Test
+  public void custom() {
+    MockRequest request = logout("/admin/logout").buildRequest(this.mockContext);
+    CsrfToken token = (CsrfToken) request.getAttribute(CsrfToken.class.getName());
+    assertThat(request.getMethod()).isEqualTo("POST");
+    assertThat(request.getParameter(token.getParameterName())).isEqualTo(token.getToken());
+    assertThat(request.getRequestURI()).isEqualTo("/admin/logout");
+  }
+
+  @Test
+  public void customWithUriVars() {
+    MockRequest request = logout().logoutUrl("/uri-logout/{var1}/{var2}", "val1", "val2")
+            .buildRequest(this.mockContext);
+    CsrfToken token = (CsrfToken) request.getAttribute(CsrfToken.class.getName());
+    assertThat(request.getMethod()).isEqualTo("POST");
+    assertThat(request.getParameter(token.getParameterName())).isEqualTo(token.getToken());
+    assertThat(request.getRequestURI()).isEqualTo("/uri-logout/val1/val2");
+  }
+
+  /**
+   * spring-restdocs uses postprocessors to do its trick. It will work only if these are
+   * merged together with our request builders. (gh-7572)
+   */
+  @Test
+  public void postProcessorsAreMergedDuringMockMvcPerform() throws Exception {
+    MockRequestCustomizer postProcessor = mock(MockRequestCustomizer.class);
+    MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new Object())
+            .defaultRequest(MockMvcRequestBuilders.get("/").with(postProcessor))
+            .build();
+    MvcResult mvcResult = mockMvc.perform(logout()).andReturn();
+    assertThat(mvcResult.getRequest().getMethod()).isEqualTo(HttpMethod.POST.name());
+    assertThat(mvcResult.getRequest().getHeader("Accept"))
+            .isEqualTo(MediaType.toString(Arrays.asList(MediaType.TEXT_HTML, MediaType.ALL)));
+    assertThat(mvcResult.getRequest().getRequestURI()).isEqualTo("/logout");
+    assertThat(mvcResult.getRequest().getParameter("_csrf")).isNotEmpty();
+    verify(postProcessor).customize(any(), any());
+  }
+
+}

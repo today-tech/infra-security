@@ -53,9 +53,7 @@ public class RemoveAuthorizedClientOAuth2AuthorizationFailureHandler implements 
   static {
     Set<String> codes = new LinkedHashSet<>();
     // Returned from Resource Servers when an access token provided is expired,
-    // revoked, malformed, or invalid for other reasons. Note that this is needed
-    // because ServletOAuth2AuthorizedClientExchangeFilterFunction delegates this type
-    // of failure received from a Resource Server to this failure handler.
+    // revoked, malformed, or invalid for other reasons.
     codes.add(OAuth2ErrorCodes.INVALID_TOKEN);
     // Returned from Authorization Servers when the authorization grant or refresh
     // token is invalid, expired, revoked, does not match the redirection URI used in
@@ -147,11 +145,8 @@ public class RemoveAuthorizedClientOAuth2AuthorizationFailureHandler implements 
      *
      * @param clientRegistrationId the identifier for the client's registration
      * @param principal the End-User {@link Authentication} (Resource Owner)
-     * @param attributes an immutable {@code Map} of (optional) attributes present
-     * under certain conditions. For example, this might contain a
-     * {@code infra.web.ServerHttpExchange} and
-     * {@code infra.web.mock.MockResponse} if the authorization was
-     * performed within the context of a {@code jakarta.servlet.ServletContext}.
+     * @param attributes an immutable map of optional attributes, such as the current
+     * {@code infra.web.ServerHttpExchange} for a web request
      */
     void removeAuthorizedClient(String clientRegistrationId, Authentication principal,
             Map<String, Object> attributes);

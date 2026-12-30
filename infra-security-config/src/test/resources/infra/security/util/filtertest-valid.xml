@@ -24,12 +24,14 @@
 		http://www.springframework.org/schema/util https://www.springframework.org/schema/util/spring-util-3.0.xsd
 		http://www.springframework.org/schema/security https://www.springframework.org/schema/security/spring-security.xsd">
 
-	<bean id="mockFilter" class="infra.security.web.servletapi.SecurityContextHolderAwareRequestFilter"/>
+	<bean id="mockFilter" class="infra.security.web.savedrequest.RequestCacheAwareFilter"/>
 
-	<bean id="mockFilter2" class="infra.security.web.servletapi.SecurityContextHolderAwareRequestFilter"/>
+	<bean id="mockFilter2" class="infra.security.web.savedrequest.RequestCacheAwareFilter"/>
 
 	<!-- These are just here so we have filters of a specific type to check the ordering is as expected -->
-	<bean id="sif" class="infra.security.web.context.SecurityContextHolderFilter" />
+	<bean id="sif" class="infra.security.web.context.SecurityContextHolderFilter">
+		<constructor-arg><bean class="infra.security.web.context.HttpSessionSecurityContextRepository"/></constructor-arg>
+	</bean>
 
 	<bean id="apf" class="infra.security.web.authentication.UsernamePasswordAuthenticationFilter">
 	   <property name="authenticationManager" ref="authenticationManager"/>

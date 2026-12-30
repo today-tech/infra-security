@@ -32,14 +32,14 @@ import infra.test.context.ContextConfiguration;
 import infra.test.context.junit.jupiter.InfraExtension;
 import infra.test.context.web.WebAppConfiguration;
 import infra.test.web.mock.MockMvc;
-import infra.test.web.servlet.setup.MockMvcBuilders;
+import infra.test.web.mock.setup.MockMvcBuilders;
 import infra.context.ApplicationContext;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.user;
-import static infra.security.test.web.servlet.setup.SecurityMockMvcConfigurers.infraSecurity;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.user;
+import static infra.security.test.web.mock.setup.SecurityMockMvcConfigurers.infraSecurity;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
-import static infra.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
+import static infra.security.test.web.mock.response.SecurityMockMvcResultMatchers.authenticated;
 import infra.web.annotation.GetMapping;
 import infra.web.annotation.RestController;
 

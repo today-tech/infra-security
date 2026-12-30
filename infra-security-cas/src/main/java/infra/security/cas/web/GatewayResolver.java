@@ -27,7 +27,7 @@ public interface GatewayResolver {
   /**
    * Determines if the request has  been gatewayed already.  Should also do gateway clean up.
    *
-   * @param request the Http Servlet Request
+   * @param request the current exchange
    * @param serviceUrl the service url
    * @return true if yes, false otherwise.
    */
@@ -36,7 +36,7 @@ public interface GatewayResolver {
   /**
    * Storage the request for gatewaying and return the service url, which can be modified.
    *
-   * @param request the HttpServletRequest.
+   * @param request the current exchange
    * @param serviceUrl the service url
    * @return the potentially modified service url to redirect to
    */

@@ -41,7 +41,7 @@ import infra.web.ServerHttpExchange;
 import infra.web.filter.GenericFilterBean;
 import infra.web.mock.api.MockContext;
 
-import static infra.security.test.web.servlet.setup.SecurityMockMvcConfigurers.infraSecurity;
+import static infra.security.test.web.mock.setup.SecurityMockMvcConfigurers.infraSecurity;
 
 /**
  * @author Rob Winch

@@ -37,7 +37,7 @@ import infra.test.web.mock.request.MockRequestCustomizer;
 import infra.web.annotation.GetMapping;
 import infra.web.annotation.RestController;
 
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.authentication;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.authentication;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;

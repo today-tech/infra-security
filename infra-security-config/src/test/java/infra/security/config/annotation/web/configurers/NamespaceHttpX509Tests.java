@@ -52,7 +52,7 @@ import infra.web.annotation.RestController;
 import infra.web.config.annotation.EnableWebMvc;
 
 import static infra.security.config.Customizer.withDefaults;
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.x509;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.x509;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.content;
 import static org.mockito.ArgumentMatchers.any;

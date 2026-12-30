@@ -1,10 +1,10 @@
 = SecurityMockMvcResultHandlers
 
-Use the following static import to access the javadoc:infra.security.test.web.servlet.response.SecurityMockMvcResultHandlers[] result handler:
+Use the following static import to access the javadoc:infra.security.test.web.mock.response.SecurityMockMvcResultHandlers[] result handler:
 
 [source,java,fold=none]
 ----
-import static infra.security.test.web.servlet.response.SecurityMockMvcResultHandlers.exportTestSecurityContext;
+import static infra.security.test.web.mock.response.SecurityMockMvcResultHandlers.exportTestSecurityContext;
 ----
 
 == Exporting the SecurityContext

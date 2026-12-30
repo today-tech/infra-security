@@ -15,7 +15,7 @@
  */
 
 /**
- * Servlet filters and web support for OAuth2 Authorization Server endpoints.
+ * HTTP filters and web support for OAuth2 Authorization Server endpoints.
  */
 @NullMarked
 package infra.security.oauth2.server.authorization.web;

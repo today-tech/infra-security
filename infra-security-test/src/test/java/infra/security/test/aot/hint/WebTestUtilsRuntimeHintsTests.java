@@ -22,7 +22,6 @@ import org.junit.jupiter.api.Test;
 import infra.aot.hint.MemberCategory;
 import infra.aot.hint.RuntimeHints;
 import infra.aot.hint.RuntimeHintsRegistrar;
-import infra.aot.hint.TypeReference;
 import infra.aot.hint.predicate.RuntimeHintsPredicates;
 import infra.util.InfraStrategies;
 import infra.security.web.FilterChainProxy;
@@ -53,18 +52,6 @@ class WebTestUtilsRuntimeHintsTests {
     assertThat(RuntimeHintsPredicates.reflection()
             .onType(FilterChainProxy.class)
             .withMemberCategories(MemberCategory.INVOKE_DECLARED_METHODS)).accepts(this.hints);
-  }
-
-  @Test
-  void compositeFilterChainProxyHasHints() {
-    assertThat(RuntimeHintsPredicates.reflection()
-            .onType(TypeReference
-                    .of("infra.security.config.annotation.web.configuration.WebMvcSecurityConfiguration$CompositeFilterChainProxy"))
-            .withMemberCategory(MemberCategory.INVOKE_DECLARED_METHODS)).accepts(this.hints);
-    assertThat(RuntimeHintsPredicates.reflection()
-            .onType(TypeReference
-                    .of("infra.security.config.annotation.web.configuration.WebSecurityConfiguration$CompositeFilterChainProxy"))
-            .withMemberCategory(MemberCategory.INVOKE_DECLARED_METHODS)).accepts(this.hints);
   }
 
   @Test

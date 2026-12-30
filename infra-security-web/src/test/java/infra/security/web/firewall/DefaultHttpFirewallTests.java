@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 import infra.web.mock.MockRequest;
 import infra.web.mock.MockServerHttpExchange;
 
-import static infra.security.web.servlet.TestMockHttpServletRequests.get;
+import static infra.security.web.TestMockHttpRequests.get;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 /**

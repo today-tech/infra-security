@@ -34,7 +34,7 @@ import infra.security.core.context.SecurityContextImpl;
 import infra.security.web.WebAttributes;
 import infra.security.web.access.DelegatingMissingAuthorityAccessDeniedHandler;
 import infra.security.web.authentication.ui.DefaultLoginPageGeneratingFilter;
-import infra.security.web.servlet.TestMockHttpServletRequests;
+import infra.security.web.TestMockHttpRequests;
 import infra.web.FilterChain;
 import infra.web.mock.MockRequest;
 import infra.web.mock.MockServerHttpExchange;
@@ -241,7 +241,7 @@ public class DefaultLoginPageGeneratingFilterTests {
     filter.setOneTimeTokenEnabled(true);
     filter.setOneTimeTokenGenerationUrl("/ott/authenticate");
     MockResponse response = new MockResponse();
-    filter.doFilter(new MockServerHttpExchange(TestMockHttpServletRequests
+    filter.doFilter(new MockServerHttpExchange(TestMockHttpRequests
             .get("/login?factor.type=ott&factor.type=password&factor.reason=missing&factor.reason=missing")
             .build(), response), this.chain);
     assertThat(response.getContentAsString()).contains("Request a One-Time Token");
@@ -276,7 +276,7 @@ public class DefaultLoginPageGeneratingFilterTests {
     MockResponse response = new MockResponse();
     FactorAuthorizationDecision decision = new FactorAuthorizationDecision(factorErrors);
     handler.handle(new MockServerHttpExchange(request, response), new AuthorizationDeniedException("", decision));
-    return TestMockHttpServletRequests.get(response.getRedirectedUrl()).build();
+    return TestMockHttpRequests.get(response.getRedirectedUrl()).build();
   }
 
   @Test
@@ -292,7 +292,7 @@ public class DefaultLoginPageGeneratingFilterTests {
     filter.setSecurityContextHolderStrategy(strategy);
     given(strategy.getContext()).willReturn(new SecurityContextImpl(TestAuthentication.authenticatedUser()));
     MockResponse response = new MockResponse();
-    filter.doFilter(new MockServerHttpExchange(TestMockHttpServletRequests.get("/login").build(), response), this.chain);
+    filter.doFilter(new MockServerHttpExchange(TestMockHttpRequests.get("/login").build(), response), this.chain);
     assertThat(response.getContentAsString()).contains("Request a One-Time Token");
     assertThat(response.getContentAsString()).contains(
             """

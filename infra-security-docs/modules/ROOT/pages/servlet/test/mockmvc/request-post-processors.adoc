@@ -7,6 +7,6 @@ For example, use these static imports to add a CSRF token or a user to a request
 
 [source,java,fold=none]
 ----
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.csrf;
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.user;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.csrf;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.user;
 ----

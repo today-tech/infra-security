@@ -43,8 +43,8 @@ import infra.test.web.mock.MockMvc;
 import infra.test.web.mock.ResultMatcher;
 import infra.test.web.mock.request.MockHttpRequestBuilder;
 
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.csrf;
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.user;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.csrf;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.user;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.post;
 import static infra.test.web.mock.result.MockMvcResultMatchers.cookie;
 import static infra.test.web.mock.result.MockMvcResultMatchers.redirectedUrl;

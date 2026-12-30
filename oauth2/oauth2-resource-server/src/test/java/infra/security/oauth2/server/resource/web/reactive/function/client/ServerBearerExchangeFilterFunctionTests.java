@@ -32,7 +32,7 @@ import infra.security.core.context.ReactiveSecurityContextHolder;
 import infra.security.oauth2.core.OAuth2AccessToken;
 import infra.security.oauth2.server.resource.authentication.AbstractOAuth2TokenAuthenticationToken;
 import infra.security.oauth2.server.resource.web.MockExchangeFunction;
-import infra.web.reactive.client.ClientRequest;
+import infra.webclient.ClientRequest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

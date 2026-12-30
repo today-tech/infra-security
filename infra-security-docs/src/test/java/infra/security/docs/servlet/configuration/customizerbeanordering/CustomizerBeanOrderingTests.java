@@ -24,7 +24,7 @@ import infra.security.config.test.InfraTestContext;
 import infra.security.config.test.InfraTestContextExtension;
 import infra.test.web.mock.MockMvc;
 
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.user;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.user;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 

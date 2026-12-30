@@ -31,7 +31,7 @@ import infra.security.oauth2.server.authorization.context.AuthorizationServerCon
 import infra.security.oauth2.server.authorization.context.AuthorizationServerContextHolder;
 import infra.security.oauth2.server.authorization.http.converter.OAuth2AuthorizationServerMetadataHttpMessageConverter;
 import infra.security.oauth2.server.authorization.settings.AuthorizationServerSettings;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.matcher.RequestMatcher;
 import infra.util.Assert;
 import infra.web.Filter;

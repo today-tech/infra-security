@@ -31,7 +31,7 @@ import infra.http.converter.json.JacksonJsonHttpMessageConverter;
 import infra.http.converter.json.JsonbHttpMessageConverter;
 import infra.http.uri.UriComponentsBuilder;
 import infra.security.oauth2.server.resource.OAuth2ProtectedResourceMetadata;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.UrlUtils;
 import infra.security.web.util.matcher.RequestMatcher;
 import infra.util.Assert;

@@ -16,6 +16,8 @@
 
 package infra.security.web.util.matcher;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.Map;
 import java.util.Objects;
 
@@ -68,13 +70,13 @@ public final class ParameterRequestMatcher implements RequestMatcher {
 
   private interface ValueMatcher {
 
-    MatchResult matcher(String value);
+    MatchResult matcher(@Nullable String value);
 
   }
 
   private interface MatchesValueMatcher extends ValueMatcher {
 
-    default MatchResult matcher(String value) {
+    default MatchResult matcher(@Nullable String value) {
       if (matches(value)) {
         return MatchResult.match();
       }
@@ -83,7 +85,7 @@ public final class ParameterRequestMatcher implements RequestMatcher {
       }
     }
 
-    boolean matches(String value);
+    boolean matches(@Nullable String value);
 
   }
 

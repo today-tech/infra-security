@@ -63,7 +63,7 @@ import infra.web.FilterChain;
 import infra.web.ServerHttpExchange;
 import infra.web.filter.GenericFilterBean;
 
-import static infra.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
+import static infra.security.web.util.matcher.PathPatternRequestMatcher.pathPattern;
 
 /**
  * Switch User processing filter responsible for user context switching.
@@ -242,7 +242,7 @@ public class SwitchUserFilter extends GenericFilterBean implements ApplicationEv
   /**
    * Attempt to exit from an already switched user.
    *
-   * @param request The http servlet request
+   * @param request the current exchange
    * @return The original <code>Authentication</code> object or <code>null</code>
    * otherwise.
    * @throws AuthenticationCredentialsNotFoundException If no
@@ -280,7 +280,7 @@ public class SwitchUserFilter extends GenericFilterBean implements ApplicationEv
    * Create a switch user token that contains an additional <tt>GrantedAuthority</tt>
    * that contains the original <code>Authentication</code> object.
    *
-   * @param request The http servlet request.
+   * @param request the current exchange
    * @param targetUser The target user
    * @return The authentication token
    * @see SwitchUserGrantedAuthority
@@ -345,7 +345,7 @@ public class SwitchUserFilter extends GenericFilterBean implements ApplicationEv
   /**
    * Checks the request URI for the presence of <tt>exitUserUrl</tt>.
    *
-   * @param request The http servlet request
+   * @param request the current exchange
    * @return <code>true</code> if the request requires a exit user, <code>false</code>
    * otherwise.
    * @see SwitchUserFilter#setExitUserUrl(String)
@@ -357,7 +357,7 @@ public class SwitchUserFilter extends GenericFilterBean implements ApplicationEv
   /**
    * Checks the request URI for the presence of <tt>switchUserUrl</tt>.
    *
-   * @param request The http servlet request
+   * @param request the current exchange
    * @return <code>true</code> if the request requires a switch, <code>false</code>
    * otherwise.
    * @see SwitchUserFilter#setSwitchUserUrl(String)

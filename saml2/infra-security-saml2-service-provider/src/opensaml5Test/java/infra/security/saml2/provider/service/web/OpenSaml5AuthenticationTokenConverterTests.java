@@ -40,7 +40,7 @@ import infra.security.saml2.provider.service.authentication.TestOpenSamlObjects;
 import infra.security.saml2.provider.service.registration.RelyingPartyRegistration;
 import infra.security.saml2.provider.service.registration.RelyingPartyRegistrationRepository;
 import infra.security.saml2.provider.service.registration.TestRelyingPartyRegistrations;
-import infra.security.web.servlet.TestMockHttpServletRequests;
+import infra.security.web.TestMockHttpRequests;
 import infra.util.StreamUtils;
 import infra.web.ServerHttpExchange;
 import infra.web.mock.MockServerHttpExchange;
@@ -218,11 +218,11 @@ public final class OpenSaml5AuthenticationTokenConverterTests {
   }
 
   private MockRequest post(String uri) {
-    return TestMockHttpServletRequests.post(uri).build();
+    return TestMockHttpRequests.post(uri).build();
   }
 
   private MockRequest get(String uri) {
-    return TestMockHttpServletRequests.get(uri).build();
+    return TestMockHttpRequests.get(uri).build();
   }
 
   private <T extends SignableSAMLObject> T signed(T toSign) {

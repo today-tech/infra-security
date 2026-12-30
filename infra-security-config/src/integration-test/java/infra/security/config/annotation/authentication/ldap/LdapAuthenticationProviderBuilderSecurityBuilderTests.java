@@ -48,8 +48,8 @@ import infra.test.util.ReflectionTestUtils;
 import infra.test.web.mock.MockMvc;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
-import static infra.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestBuilders.formLogin;
+import static infra.security.test.web.mock.response.SecurityMockMvcResultMatchers.authenticated;
 
 @ExtendWith(InfraTestContextExtension.class)
 public class LdapAuthenticationProviderBuilderSecurityBuilderTests {

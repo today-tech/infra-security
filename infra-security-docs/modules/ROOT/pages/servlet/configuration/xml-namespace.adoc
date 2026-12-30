@@ -302,10 +302,6 @@ The filters, aliases, and namespace elements and attributes that create the filt
 | `BasicAuthenticationFilter`
 | `http/http-basic`
 
-|  SERVLET_API_SUPPORT_FILTER
-| `SecurityContextHolderAwareRequestFilter`
-| `http/@servlet-api-provision`
-
 | JAAS_API_SUPPORT_FILTER
 | `JaasApiIntegrationFilter`
 | `http/@jaas-api-provision`

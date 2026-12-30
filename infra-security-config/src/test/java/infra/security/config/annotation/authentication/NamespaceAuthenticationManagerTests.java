@@ -26,12 +26,12 @@ import infra.security.config.annotation.web.configuration.EnableWebSecurity;
 import infra.security.config.test.InfraTestContext;
 import infra.security.config.test.InfraTestContextExtension;
 import infra.security.core.userdetails.PasswordEncodedUser;
-import infra.security.test.web.servlet.response.SecurityMockMvcResultMatchers;
+import infra.security.test.web.mock.response.SecurityMockMvcResultMatchers;
 import infra.test.web.mock.MockMvc;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
-import static infra.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestBuilders.formLogin;
+import static infra.security.test.web.mock.response.SecurityMockMvcResultMatchers.authenticated;
 
 /**
  * @author Rob Winch

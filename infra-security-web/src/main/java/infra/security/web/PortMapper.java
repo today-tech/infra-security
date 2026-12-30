@@ -53,7 +53,7 @@ public interface PortMapper {
   /**
    * Get server port from request and automatically apply the configured mapping.
    *
-   * @param request MockRequest
+   * @param request the current exchange
    * @return the mapped port
    */
   default Integer getServerPort(ServerHttpExchange request) {

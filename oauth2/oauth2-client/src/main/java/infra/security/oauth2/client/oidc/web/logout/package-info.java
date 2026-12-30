@@ -15,7 +15,7 @@
  */
 
 /**
- * Support for OpenID Connect 1.0 Logout (servlet).
+ * Web MVC support for OpenID Connect 1.0 Logout.
  */
 @NullMarked
 package infra.security.oauth2.client.oidc.web.logout;

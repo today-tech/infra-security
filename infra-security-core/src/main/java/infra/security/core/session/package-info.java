@@ -19,8 +19,7 @@
  * {@code infra.security.session.core.SessionInformation
  * SessionInformation} class. The
  * {@link infra.security.core.session.SessionRegistry SessionRegistry} is a
- * core part of the web-based concurrent session control, but the code is not dependent on
- * any of the servlet APIs.
+ * core part of web-based concurrent session control and is independent of the HTTP server.
  */
 @NullMarked
 package infra.security.core.session;

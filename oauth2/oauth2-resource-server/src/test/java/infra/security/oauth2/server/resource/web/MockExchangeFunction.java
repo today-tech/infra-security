@@ -19,9 +19,9 @@ package infra.security.oauth2.server.resource.web;
 import java.util.ArrayList;
 import java.util.List;
 
-import infra.web.reactive.client.ClientRequest;
-import infra.web.reactive.client.ClientResponse;
-import infra.web.reactive.client.ExchangeFunction;
+import infra.webclient.ClientRequest;
+import infra.webclient.ClientResponse;
+import infra.webclient.ExchangeFunction;
 import reactor.core.publisher.Mono;
 
 import static org.mockito.Mockito.mock;

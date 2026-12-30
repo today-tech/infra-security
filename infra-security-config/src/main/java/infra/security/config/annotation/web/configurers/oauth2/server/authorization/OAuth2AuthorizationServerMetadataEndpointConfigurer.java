@@ -26,7 +26,7 @@ import infra.security.oauth2.server.authorization.OAuth2AuthorizationServerMetad
 import infra.security.oauth2.server.authorization.settings.AuthorizationServerSettings;
 import infra.security.oauth2.server.authorization.web.OAuth2AuthorizationServerMetadataEndpointFilter;
 import infra.security.web.authentication.preauth.AbstractPreAuthenticatedProcessingFilter;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.matcher.RequestMatcher;
 
 /**

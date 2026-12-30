@@ -36,7 +36,7 @@ import infra.util.StringUtils;
  * <p>
  * The logic from this class was migrated from
  * {@code infra.security.web.util.matcher.IpAddressMatcher} to provide a
- * more general API that did not depend on the servlet APIs (e.g. ServerHttpExchange).
+ * general-purpose API independent of the web layer.
  *
  * @author Luke Taylor
  * @author Steve Riesenberg

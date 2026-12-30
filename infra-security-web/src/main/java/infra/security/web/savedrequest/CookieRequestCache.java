@@ -20,6 +20,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.Base64;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 
 import infra.http.ResponseCookie;
@@ -80,6 +81,10 @@ public class CookieRequestCache implements RequestCache {
     }
     UriComponents uriComponents = UriComponentsBuilder.forURIString(originalURI).build();
     DefaultSavedRequest.Builder builder = new DefaultSavedRequest.Builder();
+    Locale locale = request.getPreferredLocale();
+    if (locale != null) {
+      builder.setLocales(List.of(locale));
+    }
     int port = getPort(uriComponents);
     return builder.setScheme(uriComponents.getScheme())
             .setServerName(uriComponents.getHost())
@@ -87,7 +92,6 @@ public class CookieRequestCache implements RequestCache {
             .setQueryString(uriComponents.getQuery())
             .setServerPort(port)
             .setMethod(request.getMethod())
-            .setLocales(List.of(request.getPreferredLocale()))
             .setParameters(request.getParameters())
             .build();
   }

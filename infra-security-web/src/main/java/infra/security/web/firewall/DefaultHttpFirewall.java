@@ -19,26 +19,11 @@ package infra.security.web.firewall;
 import infra.web.ServerHttpExchange;
 
 /**
+ * Checks the request URI for path segments equal to {@code .} or {@code ..} and
+ * rejects encoded slashes by default. The returned {@link FirewalledHttpContext}
+ * also validates redirect locations.
  * <p>
- * User's should consider using {@link StrictHttpFirewall} because rather than trying to
- * sanitize a malicious URL it rejects the malicious URL providing better security
- * guarantees.
- * <p>
- * Default implementation which wraps requests in order to provide consistent values of
- * the {@code servletPath} and {@code pathInfo}, which do not contain path parameters (as
- * defined in <a href="https://www.ietf.org/rfc/rfc2396.txt">RFC 2396</a>). Different
- * servlet containers interpret the servlet spec differently as to how path parameters are
- * treated and it is possible they might be added in order to bypass particular security
- * constraints. When using this implementation, they will be removed for all requests as
- * the request passes through the security filter chain. Note that this means that any
- * segments in the decoded path which contain a semi-colon, will have the part following
- * the semi-colon removed for request matching. Your application should not contain any
- * valid paths which contain semi-colons.
- * <p>
- * If any un-normalized paths are found (containing directory-traversal character
- * sequences), the request will be rejected immediately. Most containers normalize the
- * paths before performing the servlet-mapping, but again this is not guaranteed by the
- * servlet spec.
+ * Prefer {@link StrictHttpFirewall} for more comprehensive request validation.
  *
  * @author Luke Taylor
  * @see StrictHttpFirewall

@@ -27,7 +27,7 @@ import infra.security.oauth2.client.registration.ClientRegistrationRepository;
 import infra.security.oauth2.core.OAuth2AuthenticationException;
 import infra.security.oauth2.core.OAuth2ErrorCodes;
 import infra.security.web.authentication.AuthenticationConverter;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.matcher.RequestMatcher;
 import infra.web.ServerHttpExchange;
 

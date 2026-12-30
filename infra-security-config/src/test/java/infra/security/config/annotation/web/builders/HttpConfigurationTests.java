@@ -38,7 +38,7 @@ import infra.web.config.annotation.EnableWebMvc;
 import infra.web.filter.GenericFilterBean;
 
 import static infra.security.config.Customizer.withDefaults;
-import static infra.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
+import static infra.security.web.util.matcher.PathPatternRequestMatcher.pathPattern;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;

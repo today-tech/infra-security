@@ -29,7 +29,7 @@ import infra.security.config.test.InfraTestContextExtension;
 import infra.security.web.SecurityFilterChain;
 import infra.test.web.mock.MockMvc;
 
-import static infra.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
+import static infra.security.web.util.matcher.PathPatternRequestMatcher.pathPattern;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 

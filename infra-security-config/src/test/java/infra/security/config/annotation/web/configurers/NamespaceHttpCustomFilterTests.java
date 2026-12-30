@@ -16,14 +16,11 @@
 
 package infra.security.config.annotation.web.configurers;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import infra.web.FilterChain;
-import jakarta.servlet.ServletException;
 import infra.web.ServerHttpExchange;
-import infra.web.mock.MockResponse;
 import org.assertj.core.api.ListAssert;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

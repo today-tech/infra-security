@@ -41,7 +41,7 @@ import infra.web.annotation.GetMapping;
 import infra.web.annotation.RestController;
 import infra.web.mock.api.Cookie;
 
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.csrf;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.csrf;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.post;
 import static infra.test.web.mock.result.MockMvcResultMatchers.cookie;

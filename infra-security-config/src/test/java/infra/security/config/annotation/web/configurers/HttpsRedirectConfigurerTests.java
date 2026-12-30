@@ -29,7 +29,7 @@ import infra.security.config.test.InfraTestContextExtension;
 import infra.security.config.web.PathPatternRequestMatcherBuilderFactoryBean;
 import infra.security.web.PortMapper;
 import infra.security.web.SecurityFilterChain;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.test.web.mock.MockMvc;
 import infra.web.config.annotation.EnableWebMvc;
 

@@ -45,7 +45,7 @@ import infra.security.oauth2.server.authorization.client.RegisteredClient;
 import infra.security.oauth2.server.authorization.client.TestRegisteredClients;
 import infra.security.web.authentication.AuthenticationConverter;
 import infra.security.web.authentication.WebAuthenticationDetails;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.matcher.RequestMatcher;
 import infra.web.FilterChain;
 import infra.web.ServerHttpExchange;

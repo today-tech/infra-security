@@ -27,7 +27,7 @@ import java.io.Writer;
 import infra.http.HttpMethod;
 import infra.http.MediaType;
 import infra.util.Assert;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.matcher.RequestMatcher;
 import infra.web.Filter;
 import infra.web.FilterChain;

@@ -51,7 +51,7 @@ import infra.web.ServerHttpExchange;
 import infra.web.mock.MockServerHttpExchange;
 
 import static infra.security.config.Customizer.withDefaults;
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestBuilders.formLogin;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;

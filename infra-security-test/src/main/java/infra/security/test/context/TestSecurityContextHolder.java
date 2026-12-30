@@ -19,7 +19,7 @@ package infra.security.test.context;
 import infra.security.core.Authentication;
 import infra.security.core.context.SecurityContext;
 import infra.security.core.context.SecurityContextHolder;
-import infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers;
+import infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers;
 import infra.security.web.context.SecurityContextHolderFilter;
 import infra.security.web.context.SecurityContextRepository;
 import infra.test.web.mock.MockMvc;

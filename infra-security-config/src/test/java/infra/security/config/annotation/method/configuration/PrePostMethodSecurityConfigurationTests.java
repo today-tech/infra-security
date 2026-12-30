@@ -127,9 +127,9 @@ import io.micrometer.observation.ObservationHandler;
 import io.micrometer.observation.ObservationRegistry;
 import io.micrometer.observation.ObservationTextPublisher;
 import jakarta.annotation.security.DenyAll;
-import jakarta.servlet.RequestDispatcher;
+import infra.web.util.WebUtils;
 
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.user;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.user;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.request;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
@@ -1269,7 +1269,8 @@ public class PrePostMethodSecurityConfigurationTests {
 				.with(user("rob"));
 		// @formatter:on
     this.mvc.perform(requestWithUser)
-            .andExpect(request().attribute(RequestDispatcher.ERROR_EXCEPTION, nullValue()));
+            .andExpect(status().isForbidden())
+            .andExpect(request().attribute(WebUtils.ERROR_EXCEPTION_ATTRIBUTE, nullValue()));
   }
 
   @Test

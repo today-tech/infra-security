@@ -23,9 +23,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import infra.beans.factory.annotation.Autowired;
 import infra.beans.factory.annotation.Qualifier;
+import infra.context.annotation.Bean;
+import infra.context.annotation.Configuration;
 import infra.web.mock.MockFilterChain;
 import infra.web.mock.MockRequest;
-import infra.web.mock.MockResponse;
+import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockSession;
 import infra.test.context.ContextConfiguration;
 import infra.test.context.junit.jupiter.InfraExtension;
@@ -34,18 +36,37 @@ import infra.util.StopWatch;
 import java.util.Arrays;
 import java.util.List;
 
+import infra.security.authentication.AuthenticationManager;
+import infra.security.authentication.ProviderManager;
 import infra.security.authentication.UsernamePasswordAuthenticationToken;
+import infra.security.authentication.dao.DaoAuthenticationProvider;
 import infra.security.core.GrantedAuthority;
 import infra.security.core.authority.SimpleGrantedAuthority;
 import infra.security.core.context.SecurityContextHolder;
+import infra.security.core.userdetails.User;
+import infra.security.provisioning.InMemoryUserDetailsManager;
+import infra.security.web.DefaultSecurityFilterChain;
 import infra.security.web.FilterChainProxy;
+import infra.security.web.access.ExceptionTranslationFilter;
+import infra.security.web.access.intercept.AuthorizationFilter;
+import infra.security.web.access.intercept.RequestMatcherDelegatingAuthorizationManager;
+import infra.security.web.authentication.Http403ForbiddenEntryPoint;
+import infra.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import infra.security.web.authentication.logout.LogoutFilter;
+import infra.security.web.authentication.logout.SecurityContextLogoutHandler;
+import infra.security.web.authentication.preauth.RequestHeaderAuthenticationFilter;
+import infra.security.web.authentication.www.BasicAuthenticationFilter;
 import infra.security.web.context.HttpSessionSecurityContextRepository;
+import infra.security.web.context.SecurityContextHolderFilter;
+import infra.security.web.util.matcher.AnyRequestMatcher;
 import infra.session.Session;
+
+import static infra.security.web.util.matcher.PathPatternRequestMatcher.pathPattern;
 
 /**
  * @author Luke Taylor
  */
-@ContextConfiguration(locations = { "/filter-chain-performance-app-context.xml" })
+@ContextConfiguration(classes = FilterChainPerformanceTests.Config.class)
 @ExtendWith(InfraExtension.class)
 public class FilterChainPerformanceTests {
 
@@ -69,6 +90,48 @@ public class FilterChainPerformanceTests {
   @Qualifier("fcpFullStack")
   private FilterChainProxy fullStack;
 
+  @Configuration(proxyBeanMethods = false)
+  static class Config {
+
+    @Bean
+    AuthenticationManager authenticationManager() {
+      var users = new InMemoryUserDetailsManager(User.withUsername("bob")
+              .password("{noop}bobspassword").roles("0", "1").build());
+      return new ProviderManager(new DaoAuthenticationProvider(users));
+    }
+
+    @Bean
+    FilterChainProxy fcpMinimalStack(AuthenticationManager manager) {
+      return new FilterChainProxy(new DefaultSecurityFilterChain(AnyRequestMatcher.INSTANCE,
+              new SecurityContextHolderFilter(new HttpSessionSecurityContextRepository()), preAuth(manager),
+              new ExceptionTranslationFilter(new Http403ForbiddenEntryPoint()), authorization()));
+    }
+
+    @Bean
+    FilterChainProxy fcpFullStack(AuthenticationManager manager) {
+      return new FilterChainProxy(new DefaultSecurityFilterChain(AnyRequestMatcher.INSTANCE,
+              new SecurityContextHolderFilter(new HttpSessionSecurityContextRepository()), preAuth(manager),
+              new UsernamePasswordAuthenticationFilter(manager), new BasicAuthenticationFilter(manager),
+              new LogoutFilter("/", new SecurityContextLogoutHandler()),
+              new ExceptionTranslationFilter(new Http403ForbiddenEntryPoint()), authorization()));
+    }
+
+    private RequestHeaderAuthenticationFilter preAuth(AuthenticationManager manager) {
+      RequestHeaderAuthenticationFilter filter = new RequestHeaderAuthenticationFilter();
+      filter.setAuthenticationManager(manager);
+      filter.setExceptionIfHeaderMissing(false);
+      return filter;
+    }
+
+    private AuthorizationFilter authorization() {
+      return new AuthorizationFilter(RequestMatcherDelegatingAuthorizationManager.builder()
+              .requestMatchers(pathPattern("/secure/extreme/**")).hasRole("2")
+              .requestMatchers(pathPattern("/secure/**")).hasRole("1")
+              .anyRequest().hasRole("0").build());
+    }
+
+  }
+
   @BeforeEach
   public void createAuthenticatedSession() {
     this.session = new MockSession();
@@ -89,18 +152,17 @@ public class FilterChainPerformanceTests {
   }
 
   private MockRequest createRequest(String url) {
-    MockRequest request = new MockRequest();
+    MockRequest request = new MockRequest("GET", url);
     request.setSession(this.session);
-    request.setServletPath(url);
-    request.setMethod("GET");
     return request;
   }
 
   private void runWithStack(FilterChainProxy stack) throws Exception {
     for (int i = 0; i < N_INVOCATIONS; i++) {
       MockRequest request = createRequest("/somefile.html");
-      stack.doFilter(request, new MockResponse(), new MockFilterChain());
-      this.session = request.getSession();
+      MockServerHttpExchange exchange = new MockServerHttpExchange(request);
+      stack.doFilter(exchange, new MockFilterChain());
+      this.session = exchange.getSession();
     }
   }
 

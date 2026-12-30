@@ -107,7 +107,7 @@ import infra.security.web.authentication.HttpStatusEntryPoint;
 import infra.security.web.context.HttpSessionSecurityContextRepository;
 import infra.security.web.context.NullSecurityContextRepository;
 import infra.security.web.context.SecurityContextRepository;
-import infra.security.web.servlet.TestMockHttpServletRequests;
+import infra.security.web.TestMockHttpRequests;
 import infra.security.web.session.HttpSessionDestroyedEvent;
 import infra.security.web.util.matcher.RequestHeaderRequestMatcher;
 import infra.test.util.ReflectionTestUtils;
@@ -119,9 +119,9 @@ import infra.web.mock.MockResponse;
 
 import static infra.security.config.Customizer.withDefaults;
 import static infra.security.config.annotation.SecurityContextChangedListenerArgumentMatchers.setAuthentication;
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.authentication;
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.csrf;
-import static infra.security.web.servlet.TestMockHttpServletRequests.get;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.authentication;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.csrf;
+import static infra.security.web.TestMockHttpRequests.get;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.post;
 import static infra.test.web.mock.result.MockMvcResultMatchers.redirectedUrl;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -187,7 +187,7 @@ public class OAuth2LoginConfigurerTests {
 
   @BeforeEach
   public void setup() {
-    this.request = TestMockHttpServletRequests.get("/login/oauth2/code/google").build();
+    this.request = TestMockHttpRequests.get("/login/oauth2/code/google").build();
     this.response = new MockResponse();
     this.filterChain = new MockFilterChain();
   }
@@ -372,7 +372,7 @@ public class OAuth2LoginConfigurerTests {
 		// @formatter:on
     given(resolver.resolve(any())).willReturn(result);
     String requestUri = "/oauth2/authorization/google";
-    this.request = TestMockHttpServletRequests.get(requestUri).build();
+    this.request = TestMockHttpRequests.get(requestUri).build();
     this.infraSecurityFilterChain.doFilter(new MockServerHttpExchange(request, response), this.filterChain);
     assertThat(this.response.getRedirectedUrl()).isEqualTo(
             "https://accounts.google.com/o/oauth2/v2/auth?response_type=code&client_id=clientId&scope=openid+profile+email&state=state&redirect_uri=http%3A%2F%2Flocalhost%2Flogin%2Foauth2%2Fcode%2Fgoogle&custom-param1=custom-value1");
@@ -384,7 +384,7 @@ public class OAuth2LoginConfigurerTests {
     // @formatter:off
 		// @formatter:on
     String requestUri = "/oauth2/authorization/google";
-    this.request = TestMockHttpServletRequests.get(requestUri).build();
+    this.request = TestMockHttpRequests.get(requestUri).build();
     this.infraSecurityFilterChain.doFilter(new MockServerHttpExchange(request, response), this.filterChain);
     assertThat(this.response.getRedirectedUrl()).isEqualTo(
             "https://accounts.google.com/o/oauth2/v2/auth?response_type=code&client_id=clientId&scope=openid+profile+email&state=state&redirect_uri=http%3A%2F%2Flocalhost%2Flogin%2Foauth2%2Fcode%2Fgoogle&custom-param1=custom-value1");
@@ -407,7 +407,7 @@ public class OAuth2LoginConfigurerTests {
 		// @formatter:on
     given(resolver.resolve(any())).willReturn(result);
     String requestUri = "/oauth2/authorization/google";
-    this.request = TestMockHttpServletRequests.get(requestUri).build();
+    this.request = TestMockHttpRequests.get(requestUri).build();
     this.infraSecurityFilterChain.doFilter(new MockServerHttpExchange(request, response), this.filterChain);
     assertThat(this.response.getRedirectedUrl()).isEqualTo(
             "https://accounts.google.com/o/oauth2/v2/auth?response_type=code&client_id=clientId&scope=openid+profile+email&state=state&redirect_uri=http%3A%2F%2Flocalhost%2Flogin%2Foauth2%2Fcode%2Fgoogle&custom-param1=custom-value1");

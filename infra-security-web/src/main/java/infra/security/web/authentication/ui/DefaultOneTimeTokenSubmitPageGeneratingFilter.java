@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
 import infra.http.HttpMethod;
 import infra.util.Assert;
 import infra.security.web.authentication.ott.OneTimeTokenAuthenticationFilter;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.matcher.RequestMatcher;
 import infra.util.StringUtils;
 import infra.web.Filter;

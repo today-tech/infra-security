@@ -35,7 +35,7 @@ import infra.security.core.context.SecurityContextHolder;
 import infra.security.core.context.SecurityContextHolderStrategy;
 import infra.security.test.context.TestSecurityContextHolder;
 import infra.security.test.context.TestSecurityContextHolderStrategyAdapter;
-import infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers;
+import infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers;
 import infra.test.context.TestContext;
 import infra.test.context.TestContextAnnotationUtils;
 import infra.test.context.TestExecutionListener;

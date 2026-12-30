@@ -77,7 +77,7 @@ import infra.security.web.PortMapper;
 import infra.security.web.PortMapperImpl;
 import infra.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import infra.security.web.context.SecurityContextRepository;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.session.SessionEventPublisher;
 import infra.security.web.util.matcher.AnyRequestMatcher;
 import infra.security.web.util.matcher.OrRequestMatcher;
@@ -427,8 +427,7 @@ public final class HttpSecurity extends AbstractConfiguredSecurityBuilder<Defaul
    * <h2>Example Configuration</h2>
    *
    * The following configuration will attempt to extract the username from the X509
-   * certificate. Remember that the Servlet Container will need to be configured to
-   * request client certificates in order for this to work.
+   * certificate. Configure the HTTP server to request client certificates.
    *
    * <pre>
    * &#064;Configuration

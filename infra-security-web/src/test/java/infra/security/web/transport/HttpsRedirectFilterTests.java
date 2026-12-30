@@ -30,8 +30,8 @@ import infra.web.ServerHttpExchange;
 import infra.web.mock.MockRequest;
 import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockResponse;
-import infra.web.util.UriComponents;
-import infra.web.util.UriComponentsBuilder;
+import infra.http.uri.UriComponents;
+import infra.http.uri.UriComponentsBuilder;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;

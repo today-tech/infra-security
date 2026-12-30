@@ -38,11 +38,8 @@ public interface OAuth2AuthorizationFailureHandler {
    *
    * @param authorizationException the exception that contains details about what failed
    * @param principal the {@code Principal} associated with the attempted authorization
-   * @param attributes an immutable {@code Map} of (optional) attributes present under
-   * certain conditions. For example, this might contain a
-   * {@code infra.web.ServerHttpExchange} and
-   * {@code infra.web.mock.MockResponse} if the authorization was performed
-   * within the context of a {@code jakarta.servlet.ServletContext}.
+   * @param attributes an immutable map of optional attributes, such as the current
+   * {@code infra.web.ServerHttpExchange} for a web request
    */
   void onAuthorizationFailure(OAuth2AuthorizationException authorizationException, Authentication principal,
           Map<String, Object> attributes);

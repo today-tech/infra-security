@@ -41,6 +41,7 @@ import infra.security.oauth2.core.http.converter.OAuth2ErrorHttpMessageConverter
 import infra.security.web.authentication.logout.LogoutFilter;
 import infra.security.web.authentication.logout.LogoutHandler;
 import infra.security.web.util.UrlUtils;
+import infra.session.config.CookieProperties;
 import infra.util.Assert;
 import infra.util.LinkedMultiValueMap;
 import infra.util.MultiValueMap;
@@ -65,7 +66,7 @@ public final class OidcBackChannelLogoutHandler implements LogoutHandler {
 
   private String logoutUri = "{baseUrl}/logout/connect/back-channel/{registrationId}";
 
-  private String sessionCookieName = "JSESSIONID";
+  private String sessionCookieName = CookieProperties.DEFAULT_COOKIE_NAME;
 
   private final OAuth2ErrorHttpMessageConverter errorHttpMessageConverter = new OAuth2ErrorHttpMessageConverter();
 
@@ -182,7 +183,8 @@ public final class OidcBackChannelLogoutHandler implements LogoutHandler {
   }
 
   /**
-   * Use this cookie name for the session identifier. Defaults to {@code JSESSIONID}.
+   * Use this cookie name for the session identifier. Defaults to
+   * {@value CookieProperties#DEFAULT_COOKIE_NAME}.
    *
    * <p>
    * Note that if you are using Session, this likely needs to change to SESSION.

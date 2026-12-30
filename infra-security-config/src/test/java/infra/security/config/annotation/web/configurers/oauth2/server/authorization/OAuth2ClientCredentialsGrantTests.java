@@ -30,7 +30,7 @@ import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.proc.SecurityContext;
 
-import infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers;
+import infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers;
 import infra.web.ServerHttpExchange;
 
 import org.junit.jupiter.api.AfterAll;

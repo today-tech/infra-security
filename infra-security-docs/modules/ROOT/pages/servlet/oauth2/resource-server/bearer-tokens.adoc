@@ -80,14 +80,14 @@ Xml::
 == Bearer Token Propagation
 
 Now that your resource server has validated the token, it might be handy to pass it to downstream services.
-This is quite simple with javadoc:infra.security.oauth2.server.resource.web.reactive.function.client.ServletBearerExchangeFilterFunction[], which you can see in the following example:
+This is quite simple with javadoc:infra.security.oauth2.server.resource.web.reactive.function.client.BearerExchangeFilterFunction[], which you can see in the following example:
 
 [source,java]
 ----
 @Bean
 public WebClient rest() {
     return WebClient.builder()
-            .filter(new ServletBearerExchangeFilterFunction())
+            .filter(new BearerExchangeFilterFunction())
             .build();
 }
 ----
@@ -123,12 +123,12 @@ this.rest.get()
 In this case, the filter will fall back and simply forward the request onto the rest of the web filter chain.
 
 [NOTE]
-`ServletBearerExchangeFilterFunction` forwards the existing bearer token without renewing it.
+`BearerExchangeFilterFunction` forwards the existing bearer token without renewing it.
 For automatic token renewal, see the xref:servlet/oauth2/client/authorized-clients.adoc#oauth2-client-rest-client[OAuth 2.0 Client integration with `RestClient`].
 
 === `RestTemplate` support
 
-There is no `RestTemplate` equivalent for `ServletBearerExchangeFilterFunction` at the moment, but you can propagate the request's bearer token quite simply with your own interceptor:
+There is no `RestTemplate` equivalent for `BearerExchangeFilterFunction` at the moment, but you can propagate the request's bearer token quite simply with your own interceptor:
 
 [source,java]
 ----

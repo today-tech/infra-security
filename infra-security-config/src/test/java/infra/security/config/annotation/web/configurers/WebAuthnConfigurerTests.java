@@ -62,8 +62,8 @@ import infra.security.web.webauthn.registration.HttpSessionPublicKeyCredentialCr
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.authentication;
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.csrf;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.authentication;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.csrf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;

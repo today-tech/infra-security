@@ -34,7 +34,7 @@ import infra.security.oauth2.server.authorization.oidc.web.authentication.OidcLo
 import infra.security.web.authentication.AuthenticationConverter;
 import infra.security.web.authentication.AuthenticationFailureHandler;
 import infra.security.web.authentication.AuthenticationSuccessHandler;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.matcher.OrRequestMatcher;
 import infra.security.web.util.matcher.RequestMatcher;
 import infra.web.FilterChain;

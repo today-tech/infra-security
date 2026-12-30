@@ -150,9 +150,8 @@ public class AuthenticationManagerBuilder
    * This method also ensure that a {@link UserDetailsService} is available for the
    * {@link #getDefaultUserDetailsService()} method. Note that additional
    * {@link UserDetailsService}'s may override this {@link UserDetailsService} as the
-   * default. See the <a href=
-   * "https://docs.spring.io/spring-security/reference/servlet/appendix/database-schema.html"
-   * >User Schema</a> section of the reference for the default schema.
+   * default. See {@link JdbcUserDetailsManagerConfigurer#withDefaultSchema()} for
+   * the default schema.
    * </p>
    *
    * @return a {@link JdbcUserDetailsManagerConfigurer} to allow customization of the

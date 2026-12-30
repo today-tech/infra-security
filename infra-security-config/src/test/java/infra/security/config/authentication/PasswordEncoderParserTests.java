@@ -27,7 +27,7 @@ import infra.security.crypto.bcrypt.BCryptPasswordEncoder;
 import infra.test.web.mock.MockMvc;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.httpBasic;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.httpBasic;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 

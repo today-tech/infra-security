@@ -6,6 +6,7 @@ dependencies {
   implementation 'cn.infra-tech:infra-context'
   implementation 'cn.infra-tech:infra-web'
 
+  testImplementation project(':infra-security-config')
   testImplementation project(':infra-security-core')
   testImplementation project(':infra-security-test')
   testImplementation project(':infra-security-web')
@@ -13,6 +14,7 @@ dependencies {
   testImplementation 'cn.infra-tech:infra-beans'
   testImplementation 'cn.infra-tech:infra-test'
   testImplementation 'cn.infra-tech:infra-webmvc'
+  testImplementation 'cn.infra-tech:infra-webmvc-mock'
   testImplementation "org.assertj:assertj-core"
   testImplementation "org.junit.jupiter:junit-jupiter-api"
   testImplementation "org.junit.jupiter:junit-jupiter-params"
@@ -21,7 +23,6 @@ dependencies {
   testImplementation "org.mockito:mockito-junit-jupiter"
   testImplementation "cn.infra-tech:infra-test"
 
-  testRuntimeOnly project(':infra-security-config')
   testRuntimeOnly project(':infra-security-ldap')
   testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

@@ -33,7 +33,7 @@ import infra.security.core.userdetails.UserDetailsService;
 import infra.security.provisioning.InMemoryUserDetailsManager;
 import infra.security.web.FilterChainProxy;
 import infra.security.web.SecurityFilterChain;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.web.annotation.RequestMapping;
 import infra.web.annotation.RestController;
 import infra.web.config.annotation.EnableWebMvc;
@@ -44,7 +44,7 @@ import infra.web.mock.MockRequest;
 import infra.web.mock.MockResponse;
 
 import static infra.security.config.Customizer.withDefaults;
-import static infra.security.web.servlet.TestMockHttpServletRequests.get;
+import static infra.security.web.TestMockHttpRequests.get;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**

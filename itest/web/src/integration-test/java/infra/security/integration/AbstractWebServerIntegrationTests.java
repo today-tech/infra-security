@@ -19,18 +19,23 @@ package infra.security.integration;
 import org.junit.jupiter.api.AfterEach;
 
 import infra.context.ConfigurableApplicationContext;
-import infra.mock.web.DefaultMockContext;
+import infra.context.annotation.AnnotationConfigApplicationContext;
+import infra.context.annotation.Bean;
+import infra.context.annotation.Configuration;
+import infra.context.annotation.Import;
+import infra.security.config.annotation.web.configuration.EnableWebSecurity;
+import infra.security.core.userdetails.User;
+import infra.security.core.userdetails.UserDetailsService;
+import infra.security.itest.web.TestController;
+import infra.security.provisioning.InMemoryUserDetailsManager;
 import infra.test.web.mock.MockMvc;
-import infra.test.web.servlet.setup.MockMvcBuilders;
-import infra.web.context.support.XmlWebApplicationContext;
+import infra.test.web.mock.setup.MockMvcBuilders;
+import infra.web.config.annotation.EnableWebMvc;
 
-import static infra.security.test.web.servlet.setup.SecurityMockMvcConfigurers.infraSecurity;
+import static infra.security.test.web.mock.setup.SecurityMockMvcConfigurers.infraSecurity;
 
 /**
- * Base class which allows the application to be started with a particular Spring
- * application context. Subclasses override the <tt>getContextConfigLocations</tt> method
- * to return a list of context file names which is passed to the
- * <tt>ContextLoaderListener</tt> when starting up the webapp.
+ * Builds a MockMvc instance with the application's MVC and security configuration.
  *
  * @author Luke Taylor
  */
@@ -45,22 +50,33 @@ public abstract class AbstractWebServerIntegrationTests {
     }
   }
 
-  protected final MockMvc createMockMvc(String... configLocations) {
+  protected final MockMvc createMockMvc(Class<?> securityConfig) {
     if (this.context != null) {
       throw new IllegalStateException("context is already loaded");
     }
 
-    XmlWebApplicationContext context = new XmlWebApplicationContext();
-    context.setConfigLocations(configLocations);
-    context.setServletContext(new DefaultMockContext());
-    context.refresh();
-    this.context = context;
+    this.context = new AnnotationConfigApplicationContext(WebConfig.class, securityConfig);
 
     // @formatter:off
-		return MockMvcBuilders.webAppContextSetup(context)
+		return MockMvcBuilders.webAppContextSetup(this.context)
 				.apply(infraSecurity())
 				.build();
 		// @formatter:on
+  }
+
+  @Configuration(proxyBeanMethods = false)
+  @EnableWebMvc
+  @EnableWebSecurity
+  @Import(TestController.class)
+  static class WebConfig {
+
+    @Bean
+    UserDetailsService users() {
+      return new InMemoryUserDetailsManager(
+              User.withUsername("johnc").password("{noop}johncspassword").roles("USER", "JAZZ", "SAXOPHONIST").build(),
+              User.withUsername("jimi").password("{noop}jimispassword").roles("USER", "ROCK", "GUITARIST").build());
+    }
+
   }
 
 }

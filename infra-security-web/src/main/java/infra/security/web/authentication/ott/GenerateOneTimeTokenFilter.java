@@ -21,7 +21,7 @@ import infra.util.Assert;
 import infra.security.authentication.ott.GenerateOneTimeTokenRequest;
 import infra.security.authentication.ott.OneTimeToken;
 import infra.security.authentication.ott.OneTimeTokenService;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.matcher.RequestMatcher;
 import infra.web.FilterChain;
 import infra.web.ServerHttpExchange;

@@ -205,8 +205,8 @@ public class StrictHttpFirewall implements HttpFirewall {
    * alternatives are listed below:
    * </p>
    * <ul>
-   * <li>Including the JSESSIONID in the path - You should not include session id (or
-   * any sensitive information) in a URL as it can lead to leaking. Instead use Cookies.
+   * <li>Including a session ID in the path can expose it in logs and browser history.
+   * Use a session cookie to transmit the ID.
    * </li>
    * <li>Matrix Variables - Users wanting to leverage Matrix Variables should consider
    * using HTTP parameters instead.</li>

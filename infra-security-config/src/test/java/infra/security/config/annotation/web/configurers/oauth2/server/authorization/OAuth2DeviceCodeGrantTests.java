@@ -91,7 +91,7 @@ import infra.util.MultiValueMap;
 import infra.util.StringUtils;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.user;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.user;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.post;
 import static infra.test.web.mock.result.MockMvcResultMatchers.content;

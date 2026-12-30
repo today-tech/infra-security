@@ -26,12 +26,12 @@ import infra.security.saml2.provider.service.registration.RelyingPartyRegistrati
 import infra.security.saml2.provider.service.registration.Saml2MessageBinding;
 import infra.security.saml2.provider.service.registration.TestRelyingPartyRegistrations;
 import infra.security.saml2.provider.service.web.RelyingPartyRegistrationResolver;
-import infra.security.web.servlet.TestMockHttpServletRequests;
+import infra.security.web.TestMockHttpRequests;
 import infra.web.ServerHttpExchange;
 import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
 
-import static infra.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
+import static infra.security.web.util.matcher.PathPatternRequestMatcher.pathPattern;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
@@ -104,7 +104,7 @@ public class OpenSaml5AuthenticationRequestResolverTests {
   }
 
   private MockRequest givenRequest(String path) {
-    return TestMockHttpServletRequests.get(path).build();
+    return TestMockHttpRequests.get(path).build();
   }
 
 }

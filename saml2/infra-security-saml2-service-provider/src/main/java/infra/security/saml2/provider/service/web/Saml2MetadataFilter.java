@@ -31,7 +31,7 @@ import infra.security.saml2.provider.service.metadata.Saml2MetadataResponse;
 import infra.security.saml2.provider.service.metadata.Saml2MetadataResponseResolver;
 import infra.security.saml2.provider.service.registration.RelyingPartyRegistration;
 import infra.security.saml2.provider.service.registration.RelyingPartyRegistrationRepository;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.matcher.RequestMatcher;
 import infra.web.Filter;
 import infra.web.FilterChain;

@@ -25,7 +25,7 @@ import infra.context.ApplicationContextAware;
 import infra.http.HttpMethod;
 import infra.util.StringUtils;
 
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 
 public final class PathPatternRequestMatcherFactoryBean
         implements FactoryBean<PathPatternRequestMatcher>, ApplicationContextAware, InitializingBean {

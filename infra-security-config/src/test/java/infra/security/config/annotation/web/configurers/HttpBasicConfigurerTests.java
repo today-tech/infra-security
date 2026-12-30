@@ -61,7 +61,7 @@ import io.micrometer.observation.ObservationTextPublisher;
 
 import static infra.security.config.Customizer.withDefaults;
 import static infra.security.config.annotation.SecurityContextChangedListenerArgumentMatchers.setAuthentication;
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.httpBasic;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.httpBasic;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.content;
 import static infra.test.web.mock.result.MockMvcResultMatchers.cookie;

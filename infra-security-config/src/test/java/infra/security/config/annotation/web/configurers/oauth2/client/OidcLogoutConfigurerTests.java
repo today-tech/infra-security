@@ -28,6 +28,8 @@ import com.nimbusds.openid.connect.sdk.token.OIDCTokens;
 import org.htmlunit.util.UrlUtils;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
 import java.security.KeyPair;
@@ -75,13 +77,14 @@ import infra.security.provisioning.InMemoryUserDetailsManager;
 import infra.security.web.SecurityFilterChain;
 import infra.security.web.authentication.logout.LogoutHandler;
 import infra.session.Session;
+import infra.session.config.CookieProperties;
+import infra.session.config.SessionProperties;
 import infra.test.web.mock.MockMvc;
 import infra.test.web.mock.MvcResult;
 import infra.test.web.mock.request.MockHttpRequestBuilder;
 import infra.web.ServerHttpExchange;
 import infra.web.annotation.GetMapping;
 import infra.web.annotation.PostMapping;
-import infra.web.annotation.RequestParam;
 import infra.web.annotation.RestController;
 import infra.web.config.annotation.EnableWebMvc;
 import infra.web.mock.MockSession;
@@ -91,8 +94,8 @@ import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import okhttp3.mockwebserver.RecordedRequest;
 
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.csrf;
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.httpBasic;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.csrf;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.httpBasic;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.post;
 import static infra.test.web.mock.result.MockMvcResultMatchers.content;
@@ -148,7 +151,7 @@ public class OidcLogoutConfigurerTests {
     MvcResult result = this.mvc.perform(get("/oauth2/authorization/" + registrationId))
             .andExpect(status().isFound())
             .andReturn();
-    MockSession session = (MockSession) result.getRequest().getSession();
+    MockSession session = (MockSession) result.getExchange().getSession();
     String redirectUrl = UrlUtils.decode(result.getResponse().getRedirectedUrl());
     String state = this.mvc
             .perform(get(redirectUrl)
@@ -162,7 +165,7 @@ public class OidcLogoutConfigurerTests {
                     .session(session))
             .andExpect(status().isFound())
             .andReturn();
-    session = (MockSession) result.getRequest().getSession();
+    session = (MockSession) result.getExchange().getSession();
     this.mvc
             .perform(post(this.web.url("/logout/connect/back-channel/" + registrationId).toString())
                     .param("logout_token", "invalid"))
@@ -237,9 +240,10 @@ public class OidcLogoutConfigurerTests {
     this.mvc.perform(get("/token/logout").session(session)).andExpect(status().isUnauthorized());
   }
 
-  @Test
-  void logoutWhenDifferentCookieNameThenUses() throws Exception {
-    this.infra.register(OidcProviderConfig.class, CookieConfig.class).autowire();
+  @ParameterizedTest
+  @ValueSource(classes = { CustomCookieHandlerConfig.class, SessionPropertiesConfig.class })
+  void logoutWhenDifferentCookieNameThenUses(Class<?> cookieConfig) throws Exception {
+    this.infra.register(OidcProviderConfig.class, CookieConfig.class, cookieConfig).autowire();
     String registrationId = this.clientRegistration.getRegistrationId();
     MockSession session = login();
     String logoutToken = this.mvc.perform(get("/token/logout").session(session))
@@ -318,7 +322,7 @@ public class OidcLogoutConfigurerTests {
     MvcResult result = this.mvc.perform(get("/oauth2/authorization/" + registrationId))
             .andExpect(status().isFound())
             .andReturn();
-    MockSession session = (MockSession) result.getRequest().getSession();
+    MockSession session = (MockSession) result.getExchange().getSession();
     String redirectUrl = UrlUtils.decode(result.getResponse().getRedirectedUrl());
     String state = this.mvc
             .perform(get(redirectUrl)
@@ -332,7 +336,7 @@ public class OidcLogoutConfigurerTests {
                     .session(session))
             .andExpect(status().isFound())
             .andReturn();
-    session = (MockSession) result.getRequest().getSession();
+    session = (MockSession) result.getExchange().getSession();
     dispatcher.registerSession(session);
     return session;
   }
@@ -429,6 +433,30 @@ public class OidcLogoutConfigurerTests {
 
   }
 
+  @Configuration(proxyBeanMethods = false)
+  static class SessionPropertiesConfig {
+
+    @Bean
+    SessionProperties sessionProperties() {
+      SessionProperties properties = new SessionProperties();
+      properties.cookie.setName("CUSTOM_SESSION");
+      return properties;
+    }
+
+  }
+
+  @Configuration(proxyBeanMethods = false)
+  static class CustomCookieHandlerConfig {
+
+    @Bean
+    OidcBackChannelLogoutHandler oidcLogoutHandler(OidcSessionRegistry sessionRegistry) {
+      OidcBackChannelLogoutHandler logoutHandler = new OidcBackChannelLogoutHandler(sessionRegistry);
+      logoutHandler.setSessionCookieName("CUSTOM_SESSION");
+      return logoutHandler;
+    }
+
+  }
+
   @Configuration
   @EnableWebSecurity
   @Import(RegistrationConfig.class)
@@ -457,13 +485,6 @@ public class OidcLogoutConfigurerTests {
     }
 
     @Bean
-    OidcBackChannelLogoutHandler oidcLogoutHandler(OidcSessionRegistry sessionRegistry) {
-      OidcBackChannelLogoutHandler logoutHandler = new OidcBackChannelLogoutHandler(sessionRegistry);
-      logoutHandler.setSessionCookieName("SESSION");
-      return logoutHandler;
-    }
-
-    @Bean
     MockWebServer web(ObjectProvider<MockMvc> mvc) {
       MockMvcDispatcher dispatcher = new MockMvcDispatcher(mvc);
       dispatcher.setAssertion((rr) -> {
@@ -471,7 +492,7 @@ public class OidcLogoutConfigurerTests {
         if (cookie == null) {
           return;
         }
-        assertThat(cookie).contains("SESSION").doesNotContain("JSESSIONID");
+        assertThat(cookie).startsWith("CUSTOM_SESSION=");
       });
       this.server.setDispatcher(dispatcher);
       return this.server;
@@ -652,9 +673,9 @@ public class OidcLogoutConfigurerTests {
     }
 
     @GetMapping("/login/oauth/authorize")
-    String nonce(@RequestParam("nonce") String nonce, @RequestParam("state") String state) {
-      this.nonce = nonce;
-      return state;
+    String nonce(ServerHttpExchange exchange) {
+      this.nonce = exchange.getParameter("nonce");
+      return exchange.getParameter("state");
     }
 
     @PostMapping("/token")
@@ -800,14 +821,10 @@ public class OidcLogoutConfigurerTests {
       }
       String[] cookies = cookieHeaderValue.split(";");
       for (String cookie : cookies) {
-        String[] parts = cookie.split("=");
-        if ("JSESSIONID".equals(parts[0])) {
-          return this.session.computeIfAbsent(parts[1],
-                  (k) -> new MockSession(parts[1]));
-        }
-        if ("SESSION".equals(parts[0])) {
-          return this.session.computeIfAbsent(parts[1],
-                  (k) -> new MockSession(parts[1]));
+        String[] parts = cookie.trim().split("=", 2);
+        if (parts.length == 2 && (CookieProperties.DEFAULT_COOKIE_NAME.equals(parts[0])
+                || "CUSTOM_SESSION".equals(parts[0]))) {
+          return this.session.computeIfAbsent(parts[1], MockSession::new);
         }
       }
       return new MockSession();

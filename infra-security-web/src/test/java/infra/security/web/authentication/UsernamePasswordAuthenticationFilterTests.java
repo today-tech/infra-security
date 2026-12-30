@@ -32,7 +32,7 @@ import infra.web.mock.MockFilterChain;
 import infra.web.mock.MockRequest;
 import infra.web.mock.MockServerHttpExchange;
 
-import static infra.security.web.servlet.TestMockHttpServletRequests.post;
+import static infra.security.web.TestMockHttpRequests.post;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;

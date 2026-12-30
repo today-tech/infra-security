@@ -54,7 +54,7 @@ import infra.security.web.SecurityFilterChain;
 import infra.test.web.mock.MockMvc;
 import infra.test.web.mock.ResultMatcher;
 
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.user;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.user;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.jsonPath;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;

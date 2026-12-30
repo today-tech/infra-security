@@ -40,8 +40,8 @@ import infra.web.annotation.ResponseStatus;
 import infra.web.annotation.RestController;
 import infra.web.config.annotation.EnableWebMvc;
 
-import static infra.security.test.web.servlet.request.SecurityMockMvcRequestCustomizers.authentication;
-import static infra.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.authentication;
+import static infra.security.test.web.mock.response.SecurityMockMvcResultMatchers.authenticated;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 

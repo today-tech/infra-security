@@ -28,7 +28,7 @@ import tools.jackson.core.Version;
 import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
 
 /**
- * Jackson module for infra-security-web related to servlet. This module registers
+ * Jackson module for Web MVC security types. This module registers
  * {@link ResponseCookieMixin}, {@link HttpCookieMixin}, {@link DefaultSavedRequestMixin},
  * {@link WebAuthenticationDetailsMixin}, and {@link SwitchUserGrantedAuthorityMixIn}.
  *

@@ -39,10 +39,8 @@ import infra.logging.LoggerFactory;
  * listens for {@link SessionDestroyedEvent
  * SessionDestroyedEvent}s published in the Infra application context.
  * <p>
- * For this class to function correctly in a web application, it is important that you
- * register an <a href="
- * {@docRoot}/infra/security/web/session/HttpSessionEventPublisher.html">HttpSessionEventPublisher</a> in
- * the <tt>web.xml</tt> file so that this class is notified of sessions that expire.
+ * In a web application, register {@code infra.security.web.session.SessionEventPublisher}
+ * as a session listener so that this registry receives session expiry events.
  *
  * @author Ben Alex
  * @author Luke Taylor

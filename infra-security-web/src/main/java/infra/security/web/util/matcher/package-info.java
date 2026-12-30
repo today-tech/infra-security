@@ -15,8 +15,7 @@
  */
 
 /**
- * Servlet APIs for matching requests which are used for, among other things, mapping
- * authorization rules.
+ * Request matchers for selecting security filters and applying authorization rules.
  */
 @NullMarked
 package infra.security.web.util.matcher;

@@ -33,7 +33,7 @@ import infra.security.core.userdetails.UserDetailsService;
 import infra.security.provisioning.InMemoryUserDetailsManager;
 import infra.security.web.SecurityFilterChain;
 import infra.security.web.firewall.HttpStatusRequestRejectedHandler;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.web.Filter;
 import infra.web.annotation.RequestMapping;
 import infra.web.annotation.RestController;

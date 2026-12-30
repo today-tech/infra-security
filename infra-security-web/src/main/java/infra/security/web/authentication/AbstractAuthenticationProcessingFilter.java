@@ -51,7 +51,7 @@ import infra.web.FilterChain;
 import infra.web.ServerHttpExchange;
 import infra.web.filter.GenericFilterBean;
 
-import static infra.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
+import static infra.security.web.util.matcher.PathPatternRequestMatcher.pathPattern;
 
 /**
  * Abstract processor of browser-based HTTP-based authentication requests.
@@ -306,9 +306,7 @@ public abstract class AbstractAuthenticationProcessingFilter extends GenericFilt
    * Indicates whether this filter should attempt to process a login request for the
    * current invocation.
    * <p>
-   * It strips any parameters from the "path" section of the request URL (such as the
-   * jsessionid parameter in <em>https://host/myapp/index.html;jsessionid=blah</em>)
-   * before matching against the <code>filterProcessesUrl</code> property.
+   * Delegates to the configured authentication request matcher.
    * <p>
    * Subclasses may override for special requirements, such as Tapestry integration.
    *

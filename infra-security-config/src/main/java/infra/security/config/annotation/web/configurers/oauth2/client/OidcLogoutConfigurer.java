@@ -36,6 +36,7 @@ import infra.security.web.authentication.logout.CompositeLogoutHandler;
 import infra.security.web.authentication.logout.LogoutHandler;
 import infra.security.web.authentication.logout.SecurityContextLogoutHandler;
 import infra.security.web.csrf.CsrfFilter;
+import infra.session.config.SessionProperties;
 import infra.web.ServerHttpExchange;
 
 /**
@@ -148,7 +149,16 @@ public final class OidcLogoutConfigurer<B extends HttpSecurityBuilder<B>>
       if (logoutHandler != null) {
         return logoutHandler;
       }
-      logoutHandler = new OidcBackChannelLogoutHandler(OAuth2ClientConfigurerUtils.getOidcSessionRegistry(http));
+      return createLogoutHandler(http);
+    }
+
+    private OidcBackChannelLogoutHandler createLogoutHandler(B http) {
+      OidcBackChannelLogoutHandler logoutHandler = new OidcBackChannelLogoutHandler(
+              OAuth2ClientConfigurerUtils.getOidcSessionRegistry(http));
+      SessionProperties properties = getBeanOrNull(SessionProperties.class);
+      if (properties != null) {
+        logoutHandler.setSessionCookieName(properties.cookie.getName());
+      }
       return logoutHandler;
     }
 
@@ -183,8 +193,7 @@ public final class OidcLogoutConfigurer<B extends HttpSecurityBuilder<B>>
      */
     public BackChannelLogoutConfigurer logoutUri(String logoutUri) {
       this.logoutHandler = (http) -> {
-        OidcBackChannelLogoutHandler logoutHandler = new OidcBackChannelLogoutHandler(
-                OAuth2ClientConfigurerUtils.getOidcSessionRegistry(http));
+        OidcBackChannelLogoutHandler logoutHandler = createLogoutHandler(http);
         logoutHandler.setLogoutUri(logoutUri);
         return logoutHandler;
       };
@@ -252,7 +261,7 @@ public final class OidcLogoutConfigurer<B extends HttpSecurityBuilder<B>>
      * 	&commat;Bean
      * 	OidcBackChannelLogoutHandler oidcLogoutHandler(OidcSessionRegistry sessionRegistry) {
      *  	OidcBackChannelLogoutHandler logoutHandler = new OidcBackChannelLogoutHandler(sessionRegistry);
-     *  	logoutHandler.setSessionCookieName("SESSION");
+     *  	logoutHandler.setSessionCookieName("CUSTOM_SESSION");
      *  	return logoutHandler;
      *  }
      * </pre>

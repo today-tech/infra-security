@@ -18,31 +18,27 @@ package infra.security.config.annotation.web.configuration;
 
 import infra.context.annotation.ImportSelector;
 import infra.core.type.AnnotationMetadata;
-import infra.util.ClassUtils;
+import infra.lang.Constant;
+
+import static infra.util.Feature.WEB_MVC;
+import static infra.util.FeatureDetector.isPresent;
 
 /**
  * Used by {@link EnableWebSecurity} to conditionally import
- * {@link WebMvcSecurityConfiguration} when the DispatcherServlet is present on the
- * classpath.
+ * {@link WebMvcSecurityConfiguration} when Web MVC is on the classpath.
  *
  * @author Rob Winch
+ * @author <a href="https://github.com/TAKETODAY">海子 Yang</a>
  */
 class InfraWebMvcImportSelector implements ImportSelector {
 
-  private static final boolean webMvcPresent;
-
-  static {
-    ClassLoader classLoader = InfraWebMvcImportSelector.class.getClassLoader();
-    webMvcPresent = ClassUtils.isPresent("infra.web.servlet.DispatcherServlet", classLoader);
-  }
-
   @Override
   public String[] selectImports(AnnotationMetadata importingClassMetadata) {
-    if (!webMvcPresent) {
-      return new String[0];
+    if (isPresent(WEB_MVC, InfraWebMvcImportSelector.class.getClassLoader())) {
+      return new String[] {
+              "infra.security.config.annotation.web.configuration.WebMvcSecurityConfiguration" };
     }
-    return new String[] {
-            "infra.security.config.annotation.web.configuration.WebMvcSecurityConfiguration" };
+    return Constant.EMPTY_STRING_ARRAY;
   }
 
 }

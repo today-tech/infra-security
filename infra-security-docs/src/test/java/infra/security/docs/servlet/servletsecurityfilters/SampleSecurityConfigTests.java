@@ -31,7 +31,7 @@ import infra.test.context.ContextConfiguration;
 import infra.test.context.junit.jupiter.InfraExtension;
 import infra.test.context.web.WebAppConfiguration;
 import infra.test.web.mock.MockMvc;
-import infra.test.web.servlet.setup.MockMvcBuilders;
+import infra.test.web.mock.setup.MockMvcBuilders;
 import infra.context.ApplicationContext;
 
 import static infra.test.web.mock.request.MockMvcRequestBuilders.*;

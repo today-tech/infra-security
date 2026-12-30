@@ -78,22 +78,10 @@ public final class UrlUtils {
   }
 
   /**
-   * Obtains the web application-specific fragment of the request URL.
-   * <p>
-   * Under normal spec conditions,
+   * Builds the request URL from {@link ServerHttpExchange#getRequestURI()} and
+   * appends the query string when present. The URI retains its original encoding.
    *
-   * <pre>
-   * requestURI = contextPath + servletPath + pathInfo
-   * </pre>
-   *
-   * But the requestURI is not decoded, whereas the servletPath and pathInfo are
-   * (SEC-1255). This method is typically used to return a URL for matching against
-   * secured paths, hence the decoded form is used in preference to the requestURI for
-   * building the returned value. But this method may also be called using dummy request
-   * objects which just have the requestURI and contextPath set, for example, so it will
-   * fall back to using those.
-   *
-   * @return the decoded URL, excluding any server name, context path or servlet path
+   * @return the request URI and optional query string
    */
   public static String buildRequestUrl(ServerHttpExchange r) {
     return buildRequestUrl(r.getRequestURI(), r.getQueryString());

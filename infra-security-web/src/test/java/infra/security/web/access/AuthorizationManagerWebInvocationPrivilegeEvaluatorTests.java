@@ -31,7 +31,7 @@ import infra.security.web.access.intercept.RequestMatcherDelegatingAuthorization
 import infra.web.ServerHttpExchange;
 import infra.web.mock.MockServerHttpExchange;
 
-import static infra.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
+import static infra.security.web.util.matcher.PathPatternRequestMatcher.pathPattern;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.mockito.ArgumentMatchers.any;

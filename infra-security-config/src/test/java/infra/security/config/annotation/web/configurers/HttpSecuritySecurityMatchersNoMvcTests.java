@@ -33,7 +33,7 @@ import infra.security.test.support.ClassPathExclusions;
 import infra.security.web.DefaultSecurityFilterChain;
 import infra.security.web.FilterChainProxy;
 import infra.security.web.SecurityFilterChain;
-import infra.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.matcher.RequestMatcher;
 import infra.test.util.ReflectionTestUtils;
 import infra.web.annotation.RequestMapping;
