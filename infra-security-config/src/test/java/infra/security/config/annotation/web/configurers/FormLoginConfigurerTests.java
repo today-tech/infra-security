@@ -65,6 +65,7 @@ import infra.test.web.mock.MockMvc;
 import infra.web.annotation.GetMapping;
 import infra.web.annotation.RestController;
 import infra.web.config.annotation.EnableWebMvc;
+import infra.web.mock.MockSession;
 
 import static infra.security.config.Customizer.withDefaults;
 import static infra.security.config.annotation.SecurityContextChangedListenerArgumentMatchers.setAuthentication;
@@ -249,6 +250,14 @@ public class FormLoginConfigurerTests {
 				.andExpect(status().isFound())
 				.andExpect(redirectedUrl("/login"));
 		// @formatter:on
+  }
+
+  @Test
+  public void requestWithExistingSessionThenLoginRedirectOmitsSessionId() throws Exception {
+    this.infra.register(FormLoginInLambdaConfig.class).autowire();
+    this.mockMvc.perform(get("/private").session(new MockSession()))
+            .andExpect(status().isFound())
+            .andExpect(redirectedUrl("/login"));
   }
 
   @Test

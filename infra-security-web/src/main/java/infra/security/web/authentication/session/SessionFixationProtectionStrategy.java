@@ -24,33 +24,16 @@ import infra.session.Session;
 import infra.web.ServerHttpExchange;
 
 /**
- * Uses {@code ServerHttpExchange.invalidate()} to protect against session fixation
- * attacks.
+ * Protects against session fixation by invalidating the existing {@link Session}
+ * after authentication and obtaining a new one from {@link ServerHttpExchange#getSession()}.
+ * The session manager must assign the new session a different ID.
  * <p>
- * Creates a new session for the newly authenticated user if they already have a session
- * (as a defence against session-fixation protection attacks), and copies their session
- * attributes across to the new session. The copying of the attributes can be disabled by
- * setting {@code migrateSessionAttributes} to {@code false} (note that even in this case,
- * internal INFRA Security attributes will still be migrated to the new session).
+ * By default, the new session inherits the attributes and maximum idle time of
+ * the original session. Set {@link #setMigrateSessionAttributes(boolean) migrateSessionAttributes}
+ * to {@code false} to copy only attributes whose names start with {@code INFRA_SECURITY_}.
  * <p>
- * This approach requires the session manager to assign a new ID when a session
- * is invalidated and a new session is created by calling
- * {@link ServerHttpExchange#getSession()}.
- * <p>
- * <h3>Issues with {@code HttpSessionBindingListener}</h3>
- * <p>
- * The migration of existing attributes to the newly-created session may cause problems if
- * any of the objects implement the {@code HttpSessionBindingListener} interface in a way
- * which makes assumptions about the life-cycle of the object. An example is the use of
- * Spring session-scoped beans, where the initial removal of the bean from the session
- * will cause the {@code DisposableBean} interface to be invoked, in the assumption that
- * the bean is no longer required.
- * <p>
- * We'd recommend that you take account of this when designing your application and do not
- * store attributes which may not function correctly when they are removed and then placed
- * back in the session. Alternatively, you should customize the
- * {@code SessionAuthenticationStrategy} to deal with the issue in an application-specific
- * way.
+ * If invalidating a session releases resources held by an attribute, override
+ * {@link #extractAttributes(Session)} to exclude that attribute from migration.
  *
  * @author Luke Taylor
  */
@@ -64,7 +47,7 @@ public class SessionFixationProtectionStrategy extends AbstractSessionFixationPr
 
   /**
    * Called to extract the existing attributes from the session, prior to invalidating
-   * it. If {@code migrateAttributes} is set to {@code false}, only INFRA Security
+   * it. If {@code migrateSessionAttributes} is set to {@code false}, only INFRA Security
    * attributes will be retained. All application attributes will be discarded.
    * <p>
    * You can override this method to control exactly what is transferred to the new

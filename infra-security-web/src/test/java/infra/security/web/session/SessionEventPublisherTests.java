@@ -24,7 +24,7 @@ import infra.web.mock.support.GenericMockWebApplicationContext;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * The HttpSessionEventPublisher tests
+ * Tests for {@link SessionEventPublisher}.
  *
  * @author Ray Krueger
  */

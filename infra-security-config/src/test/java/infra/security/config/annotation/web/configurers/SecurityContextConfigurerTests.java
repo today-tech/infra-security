@@ -49,10 +49,12 @@ import infra.test.web.mock.MvcResult;
 import infra.web.Filter;
 import infra.web.ServerHttpExchange;
 import infra.web.mock.MockServerHttpExchange;
+import infra.web.mock.MockSession;
 
 import static infra.security.config.Customizer.withDefaults;
 import static infra.security.test.web.mock.request.SecurityMockMvcRequestBuilders.formLogin;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
+import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
@@ -118,6 +120,15 @@ public class SecurityContextConfigurerTests {
     MvcResult mvcResult = this.mvc.perform(formLogin()).andReturn();
     Session session = mvcResult.getRequest().getSession(false);
     assertThat(session).isNull();
+  }
+
+  @Test
+  public void loginPageWhenUsingNullSecurityContextRepositoryThenFormActionOmitsSessionId() throws Exception {
+    this.infra.register(NullSecurityContextRepositoryInLambdaConfig.class).autowire();
+    MvcResult result = this.mvc.perform(get("/login").session(new MockSession()))
+            .andExpect(status().isOk())
+            .andReturn();
+    assertThat(result.getResponse().getContentAsString()).contains("action=\"/login\"");
   }
 
   @Test

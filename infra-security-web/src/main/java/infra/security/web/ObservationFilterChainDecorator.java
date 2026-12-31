@@ -152,10 +152,8 @@ public final class ObservationFilterChainDecorator implements FilterChainProxy.F
       OBSERVATION_NAMES.put("OAuth2AuthorizationRequestRedirectFilter", "oauth2.authnrequest");
       OBSERVATION_NAMES.put("Saml2WebSsoAuthenticationRequestFilter", "saml2.authnrequest");
       OBSERVATION_NAMES.put("X509AuthenticationFilter", "authentication.x509");
-      OBSERVATION_NAMES.put("J2eePreAuthenticatedProcessingFilter", "preauthentication.j2ee");
       OBSERVATION_NAMES.put("RequestHeaderAuthenticationFilter", "preauthentication.header");
       OBSERVATION_NAMES.put("RequestAttributeAuthenticationFilter", "preauthentication.attribute");
-      OBSERVATION_NAMES.put("WebSpherePreAuthenticatedProcessingFilter", "preauthentication.websphere");
       OBSERVATION_NAMES.put("CasAuthenticationFilter", "cas.authentication");
       OBSERVATION_NAMES.put("OAuth2LoginAuthenticationFilter", "oauth2.authentication");
       OBSERVATION_NAMES.put("Saml2WebSsoAuthenticationFilter", "saml2.authentication");

@@ -37,7 +37,6 @@ import infra.util.Assert;
 import infra.web.Filter;
 import infra.web.FilterChain;
 import infra.web.ServerHttpExchange;
-import infra.web.filter.DelegatingFilterProxy;
 
 import static infra.http.HttpMethod.GET;
 
@@ -80,10 +79,9 @@ import static infra.http.HttpMethod.GET;
  * Note that this means that you must use the INFRA Security filters in combination with
  * a {@code FilterChainProxy} if you want this protection.
  * <p>
- * {@code FilterChainProxy} will use the firewall instance to obtain both request and
- * response objects which will be fed down the filter chain, so it is also possible to use
- * this functionality to control the functionality of the response. When the request has
- * passed through the security filter chain, the {@code reset} method will be called.
+ * The firewall supplies a {@link ServerHttpExchange} to the security filters.
+ * Before continuing with the original chain, {@code FilterChainProxy} calls
+ * {@link ServerHttpExchange#reset()} on that exchange.
  * <p>
  * Since this additional wrapping functionality is performed by the
  * {@code FilterChainProxy}, we don't recommend that you use multiple instances in the
@@ -92,11 +90,9 @@ import static infra.http.HttpMethod.GET;
  *
  * <h2>Filter Lifecycle</h2>
  * <p>
- * Note the {@code Filter} lifecycle mismatch between the web container and IoC
- * container. As described in the {@link DelegatingFilterProxy} Javadocs, we recommend you
- * allow the IoC container to manage the lifecycle instead of the web container.
- * {@code FilterChainProxy} does not invoke the standard filter lifecycle methods on any
- * filter beans that you add to the application context.
+ * The application context manages the lifecycle of filter beans.
+ * {@code FilterChainProxy} invokes the filters in the selected chain without
+ * initializing or destroying them.
  *
  * @author Carlos Sanchez
  * @author Ben Alex

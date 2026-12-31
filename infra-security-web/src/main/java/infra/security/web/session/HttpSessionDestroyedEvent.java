@@ -24,8 +24,7 @@ import infra.security.core.session.SessionDestroyedEvent;
 import infra.session.Session;
 
 /**
- * Published by the {@link SessionEventPublisher} when a Session is removed from
- * the container
+ * Published by {@link SessionEventPublisher} when the session manager destroys a {@link Session}.
  *
  * @author Ray Krueger
  * @author Luke Taylor

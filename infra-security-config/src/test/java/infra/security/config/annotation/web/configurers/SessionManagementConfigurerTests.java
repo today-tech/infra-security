@@ -36,7 +36,6 @@ import infra.security.core.session.SessionRegistry;
 import infra.security.core.userdetails.PasswordEncodedUser;
 import infra.security.core.userdetails.UserDetailsService;
 import infra.security.provisioning.InMemoryUserDetailsManager;
-import infra.security.web.DefaultSecurityFilterChain;
 import infra.security.web.SecurityFilterChain;
 import infra.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
 import infra.security.web.authentication.session.CompositeSessionAuthenticationStrategy;
@@ -718,22 +717,6 @@ public class SessionManagementConfigurerTests {
 
   @Configuration
   @EnableWebSecurity
-  static class DefaultUrlRewriteConfig {
-
-    @Bean
-    DefaultSecurityFilterChain configure(HttpSecurity http) throws Exception {
-      return http.build();
-    }
-
-    @Bean
-    EncodesUrls encodesUrls() {
-      return new EncodesUrls();
-    }
-
-  }
-
-  @Configuration
-  @EnableWebSecurity
   static class HttpBasicSessionCreationPolicyStatelessConfig {
 
     @Bean
@@ -754,18 +737,18 @@ public class SessionManagementConfigurerTests {
     }
 
     @Bean
-    EncodesUrls encodesUrls() {
-      return new EncodesUrls();
+    HomeController homeController() {
+      return new HomeController();
     }
 
   }
 
   @RestController
-  static class EncodesUrls {
+  static class HomeController {
 
     @RequestMapping("/")
-    String encoded() {
-      return "encoded";
+    String home() {
+      return "home";
     }
 
   }

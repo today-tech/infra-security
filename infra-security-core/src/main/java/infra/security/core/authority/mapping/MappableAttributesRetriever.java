@@ -19,9 +19,8 @@ package infra.security.core.authority.mapping;
 import java.util.Set;
 
 /**
- * Interface to be implemented by classes that can retrieve a list of mappable security
- * attribute strings (for example the list of all available J2EE roles in a web or EJB
- * application).
+ * Retrieves the security attributes that can be mapped to granted authorities,
+ * such as the roles defined by an application.
  *
  * @author Ruud Senden
  */

@@ -20,8 +20,7 @@ import infra.security.core.session.SessionCreationEvent;
 import infra.session.Session;
 
 /**
- * Published by the {@link SessionEventPublisher} when an {@code Session} is
- * created by the container
+ * Published by {@link SessionEventPublisher} when the session manager creates a {@link Session}.
  *
  * @author Ray Krueger
  * @author Luke Taylor

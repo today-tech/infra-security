@@ -41,10 +41,9 @@ public class SessionEventPublisher implements SessionListener {
   }
 
   /**
-   * Handles the Session by publishing a {@link HttpSessionCreatedEvent} to the
-   * application appContext.
+   * Publishes an {@link HttpSessionCreatedEvent}.
    *
-   * @param session Session passed in by the container
+   * @param session the newly created session
    */
   @Override
   public void sessionCreated(Session session) {
@@ -52,19 +51,15 @@ public class SessionEventPublisher implements SessionListener {
   }
 
   /**
-   * Handles the Session by publishing a {@link HttpSessionDestroyedEvent} to
-   * the application appContext.
+   * Publishes an {@link HttpSessionDestroyedEvent}.
    *
-   * @param event The Session pass in by the container
+   * @param event the destroyed session
    */
   @Override
   public void sessionDestroyed(Session event) {
     extracted(new HttpSessionDestroyedEvent(event));
   }
 
-  /**
-   * @inheritDoc
-   */
   @Override
   public void sessionIdChanged(Session session, String previousId) {
     extracted(new HttpSessionIdChangedEvent(session, previousId));

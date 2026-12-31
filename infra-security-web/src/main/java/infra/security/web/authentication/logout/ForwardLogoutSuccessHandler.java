@@ -24,8 +24,8 @@ import infra.security.web.util.UrlUtils;
 import infra.web.ServerHttpExchange;
 
 /**
- * {@link LogoutSuccessHandler} implementation that will perform a request dispatcher
- * "forward" to the specified target URL.
+ * Forwards the exchange to the configured target URL after logout using
+ * {@link ServerHttpExchange#forward(String)}.
  *
  * @author Vedran Pavic
  */

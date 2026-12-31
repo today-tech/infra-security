@@ -112,7 +112,7 @@ public class SimpleUrlAuthenticationFailureHandler implements AuthenticationFail
   /**
    * The URL which will be used as the failure destination.
    *
-   * @param defaultFailureUrl the failure URL, for example "/loginFailed.jsp".
+   * @param defaultFailureUrl the failure URL, for example {@code /login?error}
    */
   public void setDefaultFailureUrl(String defaultFailureUrl) {
     Assert.isTrue(UrlUtils.isValidRedirectUrl(defaultFailureUrl),

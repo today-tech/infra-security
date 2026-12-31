@@ -48,20 +48,15 @@ import infra.security.core.GrantedAuthority;
  * <p>
  * This implementation is backed by a
  * <a href="https://java.sun.com/j2se/1.5.0/docs/guide/security/jaas/JAASRefGuide.html" >
- * JAAS</a> configuration. The loginConfig property must be set to a given JAAS
- * configuration file. This setter accepts a Spring
- * {@link infra.core.io.Resource} instance. It should point to a JAAS
- * configuration file containing an index matching the
+ * JAAS</a> configuration. Set {@code loginConfig} to a {@link infra.core.io.Resource}
+ * that points to a JAAS configuration file with an entry matching the
  * {@link #setLoginContextName(java.lang.String) loginContextName} property.
  * </p>
  * <p>
- * For example: If this JaasAuthenticationProvider were configured in a Spring
- * ApplicationContext the xml to set the loginConfiguration could be as follows...
+ * For example, to load the JAAS configuration from the classpath:
  *
  * <pre>
- * &lt;property name="loginConfig"&gt;
- *   &lt;value&gt;/WEB-INF/login.conf&lt;/value&gt;
- * &lt;/property&gt;
+ * &lt;property name="loginConfig" value="classpath:login.conf" /&gt;
  * </pre>
  *
  * <p>

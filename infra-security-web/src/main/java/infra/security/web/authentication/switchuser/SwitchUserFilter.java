@@ -101,7 +101,7 @@ import static infra.security.web.util.matcher.PathPatternRequestMatcher.pathPatt
  *    &lt;property name="userDetailsService" ref="userDetailsService" /&gt;
  *    &lt;property name="switchUserUrl" value="/login/impersonate" /&gt;
  *    &lt;property name="exitUserUrl" value="/logout/impersonate" /&gt;
- *    &lt;property name="targetUrl" value="/index.jsp" /&gt;
+ *    &lt;property name="targetUrl" value="/" /&gt;
  * &lt;/bean&gt;
  * </pre>
  *

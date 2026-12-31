@@ -109,52 +109,23 @@ public final class FormLoginConfigurer<H extends HttpSecurityBuilder<H>> extends
    * {@link #passwordParameter(String)}</li>
    * </ul>
    *
-   * <h2>Example login.jsp</h2>
+   * <h2>Example login form</h2>
+   * This form uses the default processing URL and parameter names. When CSRF
+   * protection is enabled, render the hidden field using the parameter name and
+   * value of the current request's {@link infra.security.web.csrf.CsrfToken}.
    *
-   * Login pages can be rendered with any technology you choose so long as the rules
-   * above are followed. Below is an example login.jsp that can be used as a quick start
-   * when using JSP's or as a baseline to translate into another view technology.
+   * <pre>{@code
+   * <form action="/login" method="post">
+   *     <label>Username <input name="username" autocomplete="username"></label>
+   *     <label>Password <input type="password" name="password" autocomplete="current-password"></label>
+   *     <input type="hidden" name="_csrf" value="{{csrfToken}}">
+   *     <button type="submit">Log in</button>
+   * </form>
+   * }</pre>
    *
-   * <pre>
-   * <!-- loginProcessingUrl should correspond to FormLoginConfigurer#loginProcessingUrl. Don't forget to perform a POST -->
-   * &lt;c:url value="/login" var="loginProcessingUrl"/&gt;
-   * &lt;form action="${loginProcessingUrl}" method="post"&gt;
-   *    &lt;fieldset&gt;
-   *        &lt;legend&gt;Please Login&lt;/legend&gt;
-   *        &lt;!-- use param.error assuming FormLoginConfigurer#failureUrl contains the query parameter error --&gt;
-   *        &lt;c:if test="${param.error != null}"&gt;
-   *            &lt;div&gt;
-   *                Failed to login.
-   *                &lt;c:if test="${INFRA_SECURITY_LAST_EXCEPTION != null}"&gt;
-   *                  Reason: &lt;c:out value="${INFRA_SECURITY_LAST_EXCEPTION.message}" /&gt;
-   *                &lt;/c:if&gt;
-   *            &lt;/div&gt;
-   *        &lt;/c:if&gt;
-   *        &lt;!-- the configured LogoutConfigurer#logoutSuccessUrl is /login?logout and contains the query param logout --&gt;
-   *        &lt;c:if test="${param.logout != null}"&gt;
-   *            &lt;div&gt;
-   *                You have been logged out.
-   *            &lt;/div&gt;
-   *        &lt;/c:if&gt;
-   *        &lt;p&gt;
-   *        &lt;label for="username"&gt;Username&lt;/label&gt;
-   *        &lt;input type="text" id="username" name="username"/&gt;
-   *        &lt;/p&gt;
-   *        &lt;p&gt;
-   *        &lt;label for="password"&gt;Password&lt;/label&gt;
-   *        &lt;input type="password" id="password" name="password"/&gt;
-   *        &lt;/p&gt;
-   *        &lt;!-- if using RememberMeConfigurer make sure remember-me matches RememberMeConfigurer#rememberMeParameter --&gt;
-   *        &lt;p&gt;
-   *        &lt;label for="remember-me"&gt;Remember Me?&lt;/label&gt;
-   *        &lt;input type="checkbox" id="remember-me" name="remember-me"/&gt;
-   *        &lt;/p&gt;
-   *        &lt;div&gt;
-   *            &lt;button type="submit" class="btn"&gt;Log in&lt;/button&gt;
-   *        &lt;/div&gt;
-   *    &lt;/fieldset&gt;
-   * &lt;/form&gt;
-   * </pre>
+   * If remember-me authentication is enabled, add a checkbox named
+   * {@code remember-me} or use the name configured by
+   * {@link RememberMeConfigurer#rememberMeParameter(String)}.
    *
    * <h2>Impact on other defaults</h2>
    *

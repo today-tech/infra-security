@@ -29,13 +29,10 @@ import infra.web.ServerHttpExchange;
 /**
  * Base implementation of {@link AccessDeniedHandler}.
  * <p>
- * This implementation sends a 403 (SC_FORBIDDEN) HTTP error code. In addition, if an
- * {@link #errorPage} is defined, the implementation will perform a request dispatcher
- * "forward" to the specified error page view. Being a "forward", the
- * <code>SecurityContextHolder</code> will remain populated. This is of benefit if the
- * view (or a tag library or macro) wishes to access the
- * <code>SecurityContextHolder</code>. The request scope will also be populated with the
- * exception itself, available from the key {@link WebAttributes#ACCESS_DENIED_403}.
+ * Responds with HTTP 403 (Forbidden). If an error page is configured, the handler
+ * forwards the exchange to that page using {@link ServerHttpExchange#forward(String)}.
+ * The page can access the current security context and retrieve the exception from
+ * the {@link WebAttributes#ACCESS_DENIED_403} request attribute.
  *
  * @author Ben Alex
  */
@@ -71,7 +68,7 @@ public class AccessDeniedHandlerImpl implements AccessDeniedHandler {
    * The error page to use. Must begin with a "/" and is interpreted relative to the
    * current context root.
    *
-   * @param errorPage the dispatcher path to display
+   * @param errorPage the path to forward to
    * @throws IllegalArgumentException if the argument doesn't comply with the above
    * limitations
    */

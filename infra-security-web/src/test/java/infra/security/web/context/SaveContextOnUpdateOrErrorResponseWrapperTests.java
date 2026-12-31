@@ -53,7 +53,7 @@ public class SaveContextOnUpdateOrErrorResponseWrapperTests {
   public void setUp() {
     this.response = new MockResponse();
     httpContext = new MockServerHttpExchange(new MockRequest(), this.response);
-    this.wrappedResponse = new SaveContextOnUpdateOrErrorResponseWrapperStub(httpContext, true);
+    this.wrappedResponse = new SaveContextOnUpdateOrErrorResponseWrapperStub(httpContext);
     SecurityContextHolder.setContext(this.securityContext);
   }
 
@@ -166,7 +166,7 @@ public class SaveContextOnUpdateOrErrorResponseWrapperTests {
 
     private SecurityContext securityContext;
 
-    SaveContextOnUpdateOrErrorResponseWrapperStub(ServerHttpExchange response, boolean disableUrlRewriting) {
+    SaveContextOnUpdateOrErrorResponseWrapperStub(ServerHttpExchange response) {
       super(response);
     }
 

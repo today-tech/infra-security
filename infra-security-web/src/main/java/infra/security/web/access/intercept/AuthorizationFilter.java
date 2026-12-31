@@ -140,11 +140,9 @@ public class AuthorizationFilter extends GenericFilterBean {
   }
 
   /**
-   * Sets whether this filter apply only once per request. By default, this is
-   * <code>false</code>, meaning the filter will execute on every request. Sometimes
-   * users may wish it to execute more than once per request, such as when JSP forwards
-   * are being used and filter security is desired on each included fragment of the HTTP
-   * request.
+   * By default, the filter checks authorization each time the request enters the
+   * filter chain. Set this flag to {@code true} to skip nested authorization checks
+   * while the filter is already processing the same request.
    *
    * @param observeOncePerRequest whether the filter should only be applied once per
    * request
