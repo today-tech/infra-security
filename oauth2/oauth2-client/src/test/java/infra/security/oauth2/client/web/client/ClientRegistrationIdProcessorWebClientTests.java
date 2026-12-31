@@ -19,7 +19,7 @@ package infra.security.oauth2.client.web.client;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import infra.web.reactive.client.WebClient;
+import infra.webclient.WebClient;
 
 /**
  * Runs tests for {@link ClientRegistrationIdProcessor} with {@link WebClient} to ensure

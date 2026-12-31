@@ -35,7 +35,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * @author Rob Winch
  *
  */
-public class SessionManagementConfigServlet31Tests {
+public class SessionManagementConfigChangeSessionIdTests {
 
   // @formatter:off
 	private static final String XML_AUTHENTICATION_MANAGER = "<authentication-manager>"

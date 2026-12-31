@@ -35,6 +35,7 @@ import javax.crypto.spec.SecretKeySpec;
 
 import infra.core.conversion.Converter;
 import infra.http.HttpHeaders;
+import infra.http.codec.BodyExtractor;
 import infra.http.reactive.ReactiveHttpInputMessage;
 import infra.security.oauth2.client.MockResponses;
 import infra.security.oauth2.client.registration.ClientRegistration;
@@ -53,8 +54,7 @@ import infra.security.oauth2.jose.TestJwks;
 import infra.security.oauth2.jose.TestKeys;
 import infra.util.LinkedMultiValueMap;
 import infra.util.MultiValueMap;
-import infra.web.reactive.BodyExtractor;
-import infra.web.reactive.client.WebClient;
+import infra.webclient.WebClient;
 import okhttp3.mockwebserver.MockWebServer;
 import okhttp3.mockwebserver.RecordedRequest;
 import reactor.core.publisher.Mono;

@@ -23,9 +23,9 @@ import java.util.Map;
 
 import infra.security.oauth2.core.endpoint.OAuth2AuthorizationRequest;
 import infra.security.oauth2.core.endpoint.OAuth2ParameterNames;
-import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
 import infra.web.mock.MockResponse;
+import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockSession;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -42,7 +42,7 @@ public class HttpSessionOAuth2AuthorizationRequestRepositoryTests {
   private HttpSessionOAuth2AuthorizationRequestRepository authorizationRequestRepository = new HttpSessionOAuth2AuthorizationRequestRepository();
 
   @Test
-  public void loadAuthorizationRequestWhenHttpServletRequestIsNullThenThrowIllegalArgumentException() {
+  public void loadAuthorizationRequestWhenExchangeIsNullThenThrowIllegalArgumentException() {
     assertThatIllegalArgumentException()
             .isThrownBy(() -> this.authorizationRequestRepository.loadAuthorizationRequest(null));
   }
@@ -78,7 +78,7 @@ public class HttpSessionOAuth2AuthorizationRequestRepositoryTests {
   }
 
   @Test
-  public void saveAuthorizationRequestWhenHttpServletRequestIsNullThenThrowIllegalArgumentException() {
+  public void saveAuthorizationRequestWhenExchangeIsNullThenThrowIllegalArgumentException() {
     OAuth2AuthorizationRequest authorizationRequest = createAuthorizationRequest().build();
     assertThatIllegalArgumentException().isThrownBy(() -> this.authorizationRequestRepository
             .saveAuthorizationRequest(authorizationRequest, null));
@@ -147,7 +147,7 @@ public class HttpSessionOAuth2AuthorizationRequestRepositoryTests {
   }
 
   @Test
-  public void removeAuthorizationRequestWhenHttpServletRequestIsNullThenThrowIllegalArgumentException() {
+  public void removeAuthorizationRequestWhenExchangeIsNullThenThrowIllegalArgumentException() {
     assertThatIllegalArgumentException().isThrownBy(() -> this.authorizationRequestRepository
             .removeAuthorizationRequest(null));
   }

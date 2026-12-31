@@ -41,9 +41,9 @@ import infra.web.annotation.RequestMapping;
 import infra.web.annotation.RestController;
 import infra.web.config.annotation.EnableWebMvc;
 import infra.web.mock.MockFilterChain;
-import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
 import infra.web.mock.MockResponse;
+import infra.web.mock.MockServerHttpExchange;
 
 import static infra.security.config.Customizer.withDefaults;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -87,8 +87,8 @@ public class HttpSecuritySecurityMatchersTests {
   }
 
   @Test
-  public void securityMatchersMvcMatcherServletPath() throws Exception {
-    loadConfig(SecurityMatchersMvcMatcherServletPathConfig.class);
+  public void securityMatchersMvcMatcherBasePath() throws Exception {
+    loadConfig(SecurityMatchersMvcMatcherBasePathConfig.class);
     this.request.setRequestURI("/spring/path");
     this.infraSecurityFilterChain.doFilter(new MockServerHttpExchange(this.request, this.response), this.chain);
     assertThat(this.response.getStatus()).isEqualTo(401);
@@ -103,8 +103,8 @@ public class HttpSecuritySecurityMatchersTests {
   }
 
   @Test
-  public void securityMatchersWhensMvcMatcherServletPathInLambdaThenPathIsSecured() throws Exception {
-    loadConfig(SecurityMatchersMvcMatcherServletPathInLambdaConfig.class);
+  public void securityMatchersWhensMvcMatcherBasePathInLambdaThenPathIsSecured() throws Exception {
+    loadConfig(SecurityMatchersMvcMatcherBasePathInLambdaConfig.class);
     this.request.setRequestURI("/spring/path");
     this.infraSecurityFilterChain.doFilter(new MockServerHttpExchange(this.request, this.response), this.chain);
     assertThat(this.response.getStatus()).isEqualTo(401);
@@ -369,7 +369,7 @@ public class HttpSecuritySecurityMatchersTests {
   @Configuration
   @EnableWebMvc
   @Import(UsersConfig.class)
-  static class SecurityMatchersMvcMatcherServletPathConfig {
+  static class SecurityMatchersMvcMatcherBasePathConfig {
 
     @Bean
     PathPatternRequestMatcherBuilderFactoryBean requestMatcherBuilder() {
@@ -409,7 +409,7 @@ public class HttpSecuritySecurityMatchersTests {
   @Configuration
   @EnableWebMvc
   @Import(UsersConfig.class)
-  static class SecurityMatchersMvcMatcherServletPathInLambdaConfig {
+  static class SecurityMatchersMvcMatcherBasePathInLambdaConfig {
 
     @Bean
     PathPatternRequestMatcherBuilderFactoryBean requestMatcherBuilder() {

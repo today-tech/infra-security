@@ -20,15 +20,15 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import infra.http.MediaType;
+import infra.http.uri.InvalidUrlException;
 import infra.security.oauth2.server.authorization.context.AuthorizationServerContextHolder;
 import infra.security.oauth2.server.authorization.context.TestAuthorizationServerContext;
 import infra.security.oauth2.server.authorization.settings.AuthorizationServerSettings;
 import infra.web.FilterChain;
 import infra.web.ServerHttpExchange;
-import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
 import infra.web.mock.MockResponse;
-import infra.web.util.InvalidUrlException;
+import infra.web.mock.MockServerHttpExchange;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;

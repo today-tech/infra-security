@@ -448,7 +448,7 @@ class CookieCsrfTokenRepositoryTests {
   }
 
   @Test
-  void saveTokenWhenSameSiteAndServletVersion6OrHigherThenUsesAddCookie() {
+  void saveTokenWhenSameSiteIsStrictThenAddsCookie() {
     MockResponse response = mock(MockResponse.class);
     this.repository.setCookieCustomizer((builder) -> builder.sameSite("Strict"));
     CsrfToken token = this.repository.generateToken(new MockServerHttpExchange(request, response));

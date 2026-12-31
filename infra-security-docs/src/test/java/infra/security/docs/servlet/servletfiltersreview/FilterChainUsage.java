@@ -16,27 +16,23 @@
 
 package infra.security.docs.servlet.servletfiltersreview;
 
-import java.io.IOException;
-
 import infra.web.Filter;
 import infra.web.FilterChain;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.MockRequest;
-import jakarta.servlet.MockResponse;
+import infra.web.ServerHttpExchange;
 
 /**
  * Demos FilterChain Usage.
+ *
  * @author Rob Winch
  */
 public class FilterChainUsage implements Filter {
 
-	// tag::dofilter[]
-	@Override
-	public void doFilter(MockRequest request, MockResponse response,
-			FilterChain chain) throws Exception {
-		// do something before the rest of the application
-		chain.doFilter(request); // invoke the rest of the application
-		// do something after the rest of the application
-	}
-	// end::dofilter[]
+  // tag::dofilter[]
+  @Override
+  public void doFilter(ServerHttpExchange request, FilterChain chain) throws Exception {
+    // do something before the rest of the application
+    chain.doFilter(request); // invoke the rest of the application
+    // do something after the rest of the application
+  }
+  // end::dofilter[]
 }

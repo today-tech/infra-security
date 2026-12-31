@@ -22,8 +22,8 @@ import infra.core.conversion.Converter;
 import infra.http.HttpHeaders;
 import infra.http.HttpStatus;
 import infra.http.MediaType;
-import infra.web.reactive.client.ClientResponse;
-import infra.web.reactive.client.WebClient;
+import infra.webclient.ClientResponse;
+import infra.webclient.WebClient;
 
 import java.io.IOException;
 import java.time.Instant;

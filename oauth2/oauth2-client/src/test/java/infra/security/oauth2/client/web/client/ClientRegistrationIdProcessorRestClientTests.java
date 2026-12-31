@@ -23,9 +23,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import infra.http.service.support.RestClientAdapter;
+import infra.restclient.RestClient;
 import infra.security.oauth2.client.OAuth2AuthorizeRequest;
 import infra.security.oauth2.client.OAuth2AuthorizedClientManager;
-import infra.web.client.RestClient;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;

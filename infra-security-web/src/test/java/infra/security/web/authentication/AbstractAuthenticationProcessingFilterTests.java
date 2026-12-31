@@ -154,7 +154,7 @@ public class AbstractAuthenticationProcessingFilterTests {
   }
 
   @Test
-  public void testIgnoresAnyServletPathOtherThanFilterProcessesUrl() throws Exception {
+  public void testIgnoresAnyBasePathOtherThanFilterProcessesUrl() throws Exception {
     // Setup our HTTP request
     MockRequest request = withMockAuthenticationRequest()
             .requestUri("/mycontext", "/some.file.html", null)

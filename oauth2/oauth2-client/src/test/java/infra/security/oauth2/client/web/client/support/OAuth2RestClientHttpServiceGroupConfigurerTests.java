@@ -25,10 +25,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import infra.http.service.invoker.HttpServiceProxyFactory;
 import infra.http.service.registry.HttpServiceGroupConfigurer;
+import infra.restclient.RestClient;
 import infra.security.oauth2.client.OAuth2AuthorizedClientManager;
 import infra.security.oauth2.client.web.client.ClientRegistrationIdProcessor;
 import infra.security.oauth2.client.web.client.OAuth2ClientHttpRequestInterceptor;
-import infra.web.client.RestClient;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;

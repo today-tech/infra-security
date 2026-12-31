@@ -106,14 +106,14 @@ class HttpSessionSecurityContextRepositoryTests {
   }
 
   @Test
-  public void loadContextHttpServletRequestWhenNotSavedThenEmptyContextReturned() {
+  public void loadContextExchangeWhenNotSavedThenEmptyContextReturned() {
     HttpSessionSecurityContextRepository repo = new HttpSessionSecurityContextRepository();
     MockServerHttpExchange request = new MockServerHttpExchange();
     assertThat(repo.loadDeferredContext(request).get()).isEqualTo(SecurityContextHolder.createEmptyContext());
   }
 
   @Test
-  public void loadContextHttpServletRequestWhenSavedThenSavedContextReturned() {
+  public void loadContextExchangeWhenSavedThenSavedContextReturned() {
     SecurityContextImpl expectedContext = new SecurityContextImpl(this.testToken);
     MockRequest request = new MockRequest();
     MockResponse response = new MockResponse();
@@ -124,7 +124,7 @@ class HttpSessionSecurityContextRepositoryTests {
   }
 
   @Test
-  public void loadContextHttpServletRequestWhenNotAccessedThenHttpSessionNotAccessed() {
+  public void loadContextExchangeWhenNotAccessedThenHttpSessionNotAccessed() {
     Session session = mock(Session.class);
     HttpSessionSecurityContextRepository repo = new HttpSessionSecurityContextRepository();
     MockRequest request = new MockRequest();

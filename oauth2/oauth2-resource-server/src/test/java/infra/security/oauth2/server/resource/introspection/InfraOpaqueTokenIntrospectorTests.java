@@ -40,7 +40,7 @@ import infra.security.core.authority.AuthorityUtils;
 import infra.security.oauth2.core.OAuth2AuthenticatedPrincipal;
 import infra.security.oauth2.core.OAuth2TokenIntrospectionClaimAccessor;
 import infra.security.oauth2.core.OAuth2TokenIntrospectionClaimNames;
-import infra.web.client.RestOperations;
+import infra.restclient.RestOperations;
 import okhttp3.mockwebserver.Dispatcher;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;

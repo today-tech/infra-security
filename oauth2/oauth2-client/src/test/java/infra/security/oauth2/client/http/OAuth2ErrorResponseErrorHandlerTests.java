@@ -26,11 +26,11 @@ import infra.http.HttpMethod;
 import infra.http.HttpStatus;
 import infra.http.client.ClientHttpResponse;
 import infra.http.converter.HttpMessageConverter;
-import infra.mock.http.MockHttpInputMessage;
-import infra.mock.http.client.MockClientHttpRequest;
-import infra.mock.http.client.MockClientHttpResponse;
 import infra.security.oauth2.core.OAuth2AuthorizationException;
 import infra.security.oauth2.core.OAuth2Error;
+import infra.test.mock.http.MockHttpInputMessage;
+import infra.test.mock.http.client.MockClientHttpRequest;
+import infra.test.mock.http.client.MockClientHttpResponse;
 
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;

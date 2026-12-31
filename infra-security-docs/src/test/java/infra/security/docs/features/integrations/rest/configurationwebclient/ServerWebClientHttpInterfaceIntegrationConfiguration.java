@@ -16,54 +16,53 @@
 
 package infra.security.docs.features.integrations.rest.configurationwebclient;
 
-import okhttp3.mockwebserver.MockWebServer;
-
 import infra.context.annotation.Bean;
 import infra.context.annotation.Configuration;
+import infra.http.service.registry.HttpServiceGroup;
+import infra.http.service.registry.ImportHttpServices;
+import infra.http.service.support.WebClientHttpServiceGroupConfigurer;
 import infra.security.docs.features.integrations.rest.clientregistrationid.UserService;
 import infra.security.oauth2.client.ReactiveOAuth2AuthorizedClientManager;
 import infra.security.oauth2.client.web.client.support.OAuth2RestClientHttpServiceGroupConfigurer;
-import infra.security.oauth2.client.web.reactive.function.client.support.OAuth2WebClientHttpServiceGroupConfigurer;
-import infra.web.reactive.function.client.support.WebClientHttpServiceGroupConfigurer;
-import infra.web.service.registry.HttpServiceGroup;
-import infra.web.service.registry.ImportHttpServices;
+import okhttp3.mockwebserver.MockWebServer;
 
 import static org.mockito.Mockito.mock;
 
 /**
  * Documentation for {@link OAuth2RestClientHttpServiceGroupConfigurer}.
+ *
  * @author Rob Winch
  */
 @Configuration(proxyBeanMethods = false)
 @ImportHttpServices(types = UserService.class, clientType = HttpServiceGroup.ClientType.WEB_CLIENT)
 public class ServerWebClientHttpInterfaceIntegrationConfiguration {
 
-	// tag::config[]
-	@Bean
-	OAuth2WebClientHttpServiceGroupConfigurer securityConfigurer(
-			ReactiveOAuth2AuthorizedClientManager manager) {
-		return OAuth2WebClientHttpServiceGroupConfigurer.from(manager);
-	}
-	// end::config[]
+  // tag::config[]
+  @Bean
+  OAuth2WebClientHttpServiceGroupConfigurer securityConfigurer(
+          ReactiveOAuth2AuthorizedClientManager manager) {
+    return OAuth2WebClientHttpServiceGroupConfigurer.from(manager);
+  }
+  // end::config[]
 
-	@Bean
-	ReactiveOAuth2AuthorizedClientManager authorizedClientManager() {
-		return mock(ReactiveOAuth2AuthorizedClientManager.class);
-	}
+  @Bean
+  ReactiveOAuth2AuthorizedClientManager authorizedClientManager() {
+    return mock(ReactiveOAuth2AuthorizedClientManager.class);
+  }
 
-	@Bean
-	WebClientHttpServiceGroupConfigurer groupConfigurer(MockWebServer server) {
-		return groups -> {
-			String baseUrl = server.url("").toString();
-			groups
-				.forEachClient((group, builder) -> builder
-				.baseUrl(baseUrl)
-				.defaultHeader("Accept", "application/vnd.github.v3+json"));
-		};
-	}
+  @Bean
+  WebClientHttpServiceGroupConfigurer groupConfigurer(MockWebServer server) {
+    return groups -> {
+      String baseUrl = server.url("").toString();
+      groups
+              .forEachClient((group, builder) -> builder
+                      .baseUrl(baseUrl)
+                      .defaultHeader("Accept", "application/vnd.github.v3+json"));
+    };
+  }
 
-	@Bean
-	MockWebServer mockServer() {
-		return new MockWebServer();
-	}
+  @Bean
+  MockWebServer mockServer() {
+    return new MockWebServer();
+  }
 }

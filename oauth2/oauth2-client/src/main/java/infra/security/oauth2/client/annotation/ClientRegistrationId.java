@@ -16,13 +16,13 @@
 
 package infra.security.oauth2.client.annotation;
 
-import infra.core.annotation.AliasFor;
-
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+
+import infra.core.annotation.AliasFor;
 
 /**
  * This annotation can be added to the method of an interface based HTTP client created

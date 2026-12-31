@@ -15,11 +15,11 @@ dependencies {
   optional 'cn.infra-tech:infra-http-codec'
   optional 'cn.infra-tech:infra-http-reactive'
   optional 'cn.infra-tech:infra-http-client'
-  optional 'cn.infra-tech:infra-http-reactive'
 
   optional "io.projectreactor:reactor-core"
 	optional 'com.nimbusds:oauth2-oidc-sdk'
 
+  testImplementation 'cn.infra-tech:infra-http-reactive-client'
   testImplementation("tools.jackson.core:jackson-databind")
 	testImplementation "org.assertj:assertj-core"
 	testImplementation "org.junit.jupiter:junit-jupiter-api"

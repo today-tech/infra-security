@@ -27,6 +27,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import infra.http.uri.UriComponentsBuilder;
 import infra.security.authentication.TestingAuthenticationToken;
 import infra.security.core.authority.AuthorityUtils;
 import infra.security.oauth2.core.ClientAuthenticationMethod;
@@ -55,7 +56,6 @@ import infra.security.oauth2.server.authorization.oidc.OidcClientRegistration;
 import infra.security.oauth2.server.authorization.settings.AuthorizationServerSettings;
 import infra.security.oauth2.server.authorization.settings.ClientSettings;
 import infra.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
-import infra.web.util.UriComponentsBuilder;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;

@@ -88,7 +88,7 @@ class StrictHttpFirewallTests {
   }
 
   @Test
-  public void getFirewalledRequestWhenServletPathNotNormalizedThenThrowsRequestRejectedException() {
+  public void getFirewalledRequestWhenBuilderProvidesUnnormalizedPathThenThrowsRequestRejectedException() {
     for (String path : this.unnormalizedPaths) {
       this.request = get().requestUri(path).build();
       assertThatExceptionOfType(RequestRejectedException.class)
@@ -113,7 +113,7 @@ class StrictHttpFirewallTests {
   }
 
   @Test
-  public void getFirewalledRequestWhenSemicolonInServletPathThenThrowsRequestRejectedException() {
+  public void getFirewalledRequestWhenSemicolonInBasePathThenThrowsRequestRejectedException() {
     this.request.setRequestURI("/spring;/");
     assertThatExceptionOfType(RequestRejectedException.class)
             .isThrownBy(() -> this.firewall.getFirewalledContext(new MockServerHttpExchange(request)));
@@ -141,7 +141,7 @@ class StrictHttpFirewallTests {
   }
 
   @Test
-  public void getFirewalledRequestWhenLowercaseEncodedSemicolonInServletPathThenThrowsRequestRejectedException() {
+  public void getFirewalledRequestWhenLowercaseEncodedSemicolonInBasePathThenThrowsRequestRejectedException() {
     this.request.setRequestURI("/infra%3b/");
     assertThatExceptionOfType(RequestRejectedException.class)
             .isThrownBy(() -> this.firewall.getFirewalledContext(new MockServerHttpExchange(request)));
@@ -161,7 +161,8 @@ class StrictHttpFirewallTests {
   }
 
   @Test
-  public void getFirewalledRequestWhenSemicolonInServletPathAndAllowSemicolonThenNoException() {
+  public void getFirewalledRequestWhenSemicolonInBasePathAndAllowSemicolonThenNoException() {
+    this.request.setRequestURI("/api;/resource");
     this.firewall.setAllowSemicolon(true);
     this.firewall.getFirewalledContext(new MockServerHttpExchange(request));
   }
@@ -187,7 +188,8 @@ class StrictHttpFirewallTests {
   }
 
   @Test
-  public void getFirewalledRequestWhenEncodedSemicolonInServletPathAndAllowSemicolonThenNoException() {
+  public void getFirewalledRequestWhenEncodedSemicolonInBasePathAndAllowSemicolonThenNoException() {
+    this.request.setRequestURI("/api%3B/resource");
     this.firewall.setAllowUrlEncodedPercent(true);
     this.firewall.setAllowSemicolon(true);
     this.firewall.getFirewalledContext(new MockServerHttpExchange(request));
@@ -208,7 +210,8 @@ class StrictHttpFirewallTests {
   }
 
   @Test
-  public void getFirewalledRequestWhenLowercaseEncodedSemicolonInServletPathAndAllowSemicolonThenNoException() {
+  public void getFirewalledRequestWhenLowercaseEncodedSemicolonInBasePathAndAllowSemicolonThenNoException() {
+    this.request.setRequestURI("/api%3b/resource");
     this.firewall.setAllowUrlEncodedPercent(true);
     this.firewall.setAllowSemicolon(true);
     this.firewall.getFirewalledContext(new MockServerHttpExchange(request));
@@ -333,7 +336,8 @@ class StrictHttpFirewallTests {
   }
 
   @Test
-  public void getFirewalledRequestWhenServletPathContainsLineFeedAndAllowedThenNoException() {
+  public void getFirewalledRequestWhenPathContainsEncodedLineFeedAndAllowedThenNoException() {
+    this.request.setRequestURI("/api%0A/resource");
     this.firewall.setAllowUrlEncodedLineFeed(true);
     this.firewall.getFirewalledContext(new MockServerHttpExchange(request));
   }
@@ -349,19 +353,22 @@ class StrictHttpFirewallTests {
   }
 
   @Test
-  public void getFirewalledRequestWhenServletPathContainsCarriageReturnAndAllowedThenNoException() {
+  public void getFirewalledRequestWhenPathContainsEncodedCarriageReturnAndAllowedThenNoException() {
+    this.request.setRequestURI("/api%0D/resource");
     this.firewall.setAllowUrlEncodedCarriageReturn(true);
     this.firewall.getFirewalledContext(new MockServerHttpExchange(request));
   }
 
   @Test
-  public void getFirewalledRequestWhenServletPathContainsLineSeparatorAndAllowedThenNoException() {
+  public void getFirewalledRequestWhenPathContainsEncodedLineSeparatorAndAllowedThenNoException() {
+    this.request.setRequestURI("/api%E2%80%A8/resource");
     this.firewall.setAllowUrlEncodedLineSeparator(true);
     this.firewall.getFirewalledContext(new MockServerHttpExchange(request));
   }
 
   @Test
-  public void getFirewalledRequestWhenServletPathContainsParagraphSeparatorAndAllowedThenNoException() {
+  public void getFirewalledRequestWhenPathContainsEncodedParagraphSeparatorAndAllowedThenNoException() {
+    this.request.setRequestURI("/api%E2%80%A9/resource");
     this.firewall.setAllowUrlEncodedParagraphSeparator(true);
     this.firewall.getFirewalledContext(new MockServerHttpExchange(request));
   }

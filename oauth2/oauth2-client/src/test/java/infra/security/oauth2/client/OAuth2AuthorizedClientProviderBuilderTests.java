@@ -18,17 +18,15 @@ package infra.security.oauth2.client;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import infra.core.io.ClassPathResource;
-import infra.http.HttpHeaders;
-import infra.http.MediaType;
-import infra.http.converter.FormHttpMessageConverter;
-import infra.test.web.client.ExpectedCount;
-import infra.test.web.client.MockRestServiceServer;
-import infra.web.client.RestClient;
 
 import java.time.Duration;
 import java.time.Instant;
 
+import infra.core.io.ClassPathResource;
+import infra.http.HttpHeaders;
+import infra.http.MediaType;
+import infra.http.converter.FormHttpMessageConverter;
+import infra.restclient.RestClient;
 import infra.security.authentication.TestingAuthenticationToken;
 import infra.security.core.Authentication;
 import infra.security.oauth2.client.endpoint.RestClientClientCredentialsTokenResponseClient;
@@ -38,17 +36,19 @@ import infra.security.oauth2.client.registration.TestClientRegistrations;
 import infra.security.oauth2.core.OAuth2AccessToken;
 import infra.security.oauth2.core.TestOAuth2RefreshTokens;
 import infra.security.oauth2.core.http.converter.OAuth2AccessTokenResponseHttpMessageConverter;
+import infra.test.web.client.ExpectedCount;
+import infra.test.web.client.MockRestServiceServer;
 
+import static infra.test.web.client.ExpectedCount.once;
+import static infra.test.web.client.ExpectedCount.times;
+import static infra.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static infra.test.web.client.response.MockRestResponseCreators.withSuccess;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
-import static infra.test.web.client.ExpectedCount.once;
-import static infra.test.web.client.ExpectedCount.times;
-import static infra.test.web.client.match.MockRestRequestMatchers.requestTo;
-import static infra.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 /**
  * Tests for {@link OAuth2AuthorizedClientProviderBuilder}.

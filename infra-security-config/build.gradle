@@ -110,8 +110,7 @@ dependencies {
     exclude group: "org.slf4j", module: "jcl-over-slf4j"
   }
   testImplementation 'org.instancio:instancio-junit'
-  testImplementation 'org.eclipse.jetty:jetty-server'
-  testImplementation 'org.eclipse.jetty:jetty-servlet'
+  integrationTestImplementation 'cn.infra-tech:infra-web-netty-server'
 
   testRuntimeOnly 'org.hsqldb:hsqldb'
   testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

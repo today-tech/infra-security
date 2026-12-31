@@ -16,41 +16,42 @@
 
 package infra.security.docs.servlet.oauth2.resourceserver.opaquetokentimeoutsrestclient;
 
+import java.net.http.HttpClient;
 import java.time.Duration;
 
 import infra.context.annotation.Bean;
 import infra.context.annotation.Configuration;
-import infra.http.client.SimpleClientHttpRequestFactory;
+import infra.http.client.JdkClientHttpRequestFactory;
+import infra.restclient.RestClient;
 import infra.security.oauth2.server.resource.introspection.OpaqueTokenIntrospector;
 import infra.security.oauth2.server.resource.introspection.RestClientOpaqueTokenIntrospector;
-import infra.web.client.RestClient;
 
 @Configuration
 public class RestClientOpaqueTokenIntrospectorConfiguration {
 
-	// tag::restclient-simple[]
-	@Bean
-	public OpaqueTokenIntrospector introspector(String introspectionUri, String clientId, String clientSecret) {
-		return RestClientOpaqueTokenIntrospector.withIntrospectionUri(introspectionUri)
-				.clientId(clientId)
-				.clientSecret(clientSecret)
-				.build();
-	}
-	// end::restclient-simple[]
+  // tag::restclient-simple[]
+  @Bean
+  public OpaqueTokenIntrospector introspector(String introspectionUri, String clientId, String clientSecret) {
+    return RestClientOpaqueTokenIntrospector.withIntrospectionUri(introspectionUri)
+            .clientId(clientId)
+            .clientSecret(clientSecret)
+            .build();
+  }
+  // end::restclient-simple[]
 
-	// tag::restclient-timeouts[]
-	@Bean
-	public OpaqueTokenIntrospector introspectorWithTimeouts(String introspectionUri, String clientId,
-			String clientSecret) {
-		SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
-		requestFactory.setConnectTimeout(Duration.ofSeconds(60));
-		requestFactory.setReadTimeout(Duration.ofSeconds(60));
-		RestClient restClient = RestClient.builder()
-				.requestFactory(requestFactory)
-				.defaultHeaders((headers) -> headers.setBasicAuth(clientId, clientSecret))
-				.build();
-		return new RestClientOpaqueTokenIntrospector(introspectionUri, restClient);
-	}
-	// end::restclient-timeouts[]
+  // tag::restclient-timeouts[]
+  @Bean
+  public OpaqueTokenIntrospector introspectorWithTimeouts(String introspectionUri, String clientId,
+          String clientSecret) {
+    HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(60)).build();
+    JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(client);
+    requestFactory.setReadTimeout(Duration.ofSeconds(60));
+    RestClient restClient = RestClient.builder()
+            .requestFactory(requestFactory)
+            .defaultHeaders((headers) -> headers.setBasicAuth(clientId, clientSecret))
+            .build();
+    return new RestClientOpaqueTokenIntrospector(introspectionUri, restClient);
+  }
+  // end::restclient-timeouts[]
 
 }

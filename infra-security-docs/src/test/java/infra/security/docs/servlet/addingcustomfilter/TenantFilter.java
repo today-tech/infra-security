@@ -17,37 +17,29 @@
 package infra.security.docs.servlet.addingcustomfilter;
 
 // tag::snippet[]
-import java.io.IOException;
-
-import infra.web.Filter;
-import infra.web.FilterChain;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.MockRequest;
-import jakarta.servlet.MockResponse;
-import infra.web.ServerHttpExchange;
-import infra.web.mock.MockResponse;
 
 import infra.security.access.AccessDeniedException;
+import infra.web.Filter;
+import infra.web.FilterChain;
+import infra.web.ServerHttpExchange;
 
 public class TenantFilter implements Filter {
 
-	@Override
-	public void doFilter(MockRequest servletRequest, MockResponse servletResponse, FilterChain filterChain) throws Exception {
-		ServerHttpExchange request = (ServerHttpExchange) servletRequest;
-		MockResponse response = (MockResponse) servletResponse;
+  @Override
+  public void doFilter(ServerHttpExchange request, FilterChain filterChain) throws Exception {
 
-		String tenantId = request.getHeader("X-Tenant-Id"); // <1>
-		boolean hasAccess = isUserAllowed(tenantId); // <2>
-		if (hasAccess) {
-			filterChain.doFilter(request); // <3>
-			return;
-		}
-		throw new AccessDeniedException("Access denied"); // <4>
-	}
+    String tenantId = request.getHeader("X-Tenant-Id"); // <1>
+    boolean hasAccess = isUserAllowed(tenantId); // <2>
+    if (hasAccess) {
+      filterChain.doFilter(request); // <3>
+      return;
+    }
+    throw new AccessDeniedException("Access denied"); // <4>
+  }
 
-	private boolean isUserAllowed(String tenantId) {
-		return "some-tenant-id".equals(tenantId);
-	}
+  private boolean isUserAllowed(String tenantId) {
+    return "some-tenant-id".equals(tenantId);
+  }
 
 }
 // end::snippet[]

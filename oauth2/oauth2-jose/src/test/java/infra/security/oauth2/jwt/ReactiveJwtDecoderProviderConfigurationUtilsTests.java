@@ -27,9 +27,9 @@ import java.util.Optional;
 
 import infra.http.HttpHeaders;
 import infra.http.MediaType;
-import infra.web.reactive.client.WebClient;
-import infra.web.util.UriComponents;
-import infra.web.util.UriComponentsBuilder;
+import infra.webclient.WebClient;
+import infra.http.uri.UriComponents;
+import infra.http.uri.UriComponentsBuilder;
 import okhttp3.HttpUrl;
 import okhttp3.mockwebserver.Dispatcher;
 import okhttp3.mockwebserver.MockResponse;

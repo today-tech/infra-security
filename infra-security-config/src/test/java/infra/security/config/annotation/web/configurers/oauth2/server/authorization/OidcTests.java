@@ -45,12 +45,13 @@ import infra.context.annotation.Configuration;
 import infra.http.HttpHeaders;
 import infra.http.HttpStatus;
 import infra.http.converter.HttpMessageConverter;
+import infra.http.uri.UriComponents;
+import infra.http.uri.UriComponentsBuilder;
 import infra.jdbc.core.JdbcOperations;
 import infra.jdbc.core.JdbcTemplate;
 import infra.jdbc.datasource.embedded.EmbeddedDatabase;
 import infra.jdbc.datasource.embedded.EmbeddedDatabaseBuilder;
 import infra.jdbc.datasource.embedded.EmbeddedDatabaseType;
-import infra.mock.http.client.MockClientHttpResponse;
 import infra.security.config.Customizer;
 import infra.security.config.annotation.web.builders.HttpSecurity;
 import infra.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -98,6 +99,7 @@ import infra.security.oauth2.server.authorization.token.OAuth2TokenContext;
 import infra.security.oauth2.server.authorization.token.OAuth2TokenCustomizer;
 import infra.security.oauth2.server.authorization.token.OAuth2TokenGenerator;
 import infra.security.web.SecurityFilterChain;
+import infra.test.mock.http.client.MockClientHttpResponse;
 import infra.test.web.mock.MockMvc;
 import infra.test.web.mock.MvcResult;
 import infra.util.LinkedMultiValueMap;
@@ -105,8 +107,6 @@ import infra.util.MultiValueMap;
 import infra.util.StringUtils;
 import infra.web.mock.MockResponse;
 import infra.web.mock.MockSession;
-import infra.web.util.UriComponents;
-import infra.web.util.UriComponentsBuilder;
 
 import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.user;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
@@ -239,9 +239,9 @@ public class OidcTests {
             .andExpect(jsonPath("$.id_token").isNotEmpty())
             .andReturn();
 
-    MockResponse servletResponse = mvcResult.getResponse();
-    MockClientHttpResponse httpResponse = new MockClientHttpResponse(servletResponse.getContentAsByteArray(),
-            HttpStatus.valueOf(servletResponse.getStatus()));
+    MockResponse mvcResponse = mvcResult.getResponse();
+    MockClientHttpResponse httpResponse = new MockClientHttpResponse(mvcResponse.getContentAsByteArray(),
+            HttpStatus.valueOf(mvcResponse.getStatus()));
     OAuth2AccessTokenResponse accessTokenResponse = accessTokenHttpResponseConverter
             .read(OAuth2AccessTokenResponse.class, httpResponse);
 
@@ -292,9 +292,9 @@ public class OidcTests {
             .andExpect(status().isOk())
             .andReturn();
 
-    MockResponse servletResponse = mvcResult.getResponse();
-    MockClientHttpResponse httpResponse = new MockClientHttpResponse(servletResponse.getContentAsByteArray(),
-            HttpStatus.valueOf(servletResponse.getStatus()));
+    MockResponse mvcResponse = mvcResult.getResponse();
+    MockClientHttpResponse httpResponse = new MockClientHttpResponse(mvcResponse.getContentAsByteArray(),
+            HttpStatus.valueOf(mvcResponse.getStatus()));
     OAuth2AccessTokenResponse accessTokenResponse = accessTokenHttpResponseConverter
             .read(OAuth2AccessTokenResponse.class, httpResponse);
 
@@ -314,9 +314,9 @@ public class OidcTests {
             .andExpect(status().isOk())
             .andReturn();
 
-    servletResponse = mvcResult.getResponse();
-    httpResponse = new MockClientHttpResponse(servletResponse.getContentAsByteArray(),
-            HttpStatus.valueOf(servletResponse.getStatus()));
+    mvcResponse = mvcResult.getResponse();
+    httpResponse = new MockClientHttpResponse(mvcResponse.getContentAsByteArray(),
+            HttpStatus.valueOf(mvcResponse.getStatus()));
     accessTokenResponse = accessTokenHttpResponseConverter.read(OAuth2AccessTokenResponse.class, httpResponse);
 
     idToken = this.jwtDecoder
@@ -361,9 +361,9 @@ public class OidcTests {
             .andExpect(status().isOk())
             .andReturn();
 
-    MockResponse servletResponse = mvcResult.getResponse();
-    MockClientHttpResponse httpResponse = new MockClientHttpResponse(servletResponse.getContentAsByteArray(),
-            HttpStatus.valueOf(servletResponse.getStatus()));
+    MockResponse mvcResponse = mvcResult.getResponse();
+    MockClientHttpResponse httpResponse = new MockClientHttpResponse(mvcResponse.getContentAsByteArray(),
+            HttpStatus.valueOf(mvcResponse.getStatus()));
     OAuth2AccessTokenResponse accessTokenResponse = accessTokenHttpResponseConverter
             .read(OAuth2AccessTokenResponse.class, httpResponse);
 
@@ -415,9 +415,9 @@ public class OidcTests {
             .andExpect(status().isOk())
             .andReturn();
 
-    MockResponse servletResponse = mvcResult.getResponse();
-    MockClientHttpResponse httpResponse = new MockClientHttpResponse(servletResponse.getContentAsByteArray(),
-            HttpStatus.valueOf(servletResponse.getStatus()));
+    MockResponse mvcResponse = mvcResult.getResponse();
+    MockClientHttpResponse httpResponse = new MockClientHttpResponse(mvcResponse.getContentAsByteArray(),
+            HttpStatus.valueOf(mvcResponse.getStatus()));
     OAuth2AccessTokenResponse accessTokenResponse = accessTokenHttpResponseConverter
             .read(OAuth2AccessTokenResponse.class, httpResponse);
 
@@ -452,9 +452,9 @@ public class OidcTests {
             .andExpect(status().isOk())
             .andReturn();
 
-    servletResponse = mvcResult.getResponse();
-    httpResponse = new MockClientHttpResponse(servletResponse.getContentAsByteArray(),
-            HttpStatus.valueOf(servletResponse.getStatus()));
+    mvcResponse = mvcResult.getResponse();
+    httpResponse = new MockClientHttpResponse(mvcResponse.getContentAsByteArray(),
+            HttpStatus.valueOf(mvcResponse.getStatus()));
     accessTokenResponse = accessTokenHttpResponseConverter.read(OAuth2AccessTokenResponse.class, httpResponse);
 
     String user2IdToken = (String) accessTokenResponse.getAdditionalParameters().get(OidcParameterNames.ID_TOKEN);

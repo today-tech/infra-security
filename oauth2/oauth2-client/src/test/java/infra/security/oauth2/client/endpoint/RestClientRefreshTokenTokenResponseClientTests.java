@@ -33,6 +33,7 @@ import infra.http.HttpHeaders;
 import infra.http.HttpMethod;
 import infra.http.MediaType;
 import infra.http.converter.FormHttpMessageConverter;
+import infra.restclient.RestClient;
 import infra.security.oauth2.client.MockResponses;
 import infra.security.oauth2.client.registration.ClientRegistration;
 import infra.security.oauth2.client.registration.TestClientRegistrations;
@@ -50,7 +51,6 @@ import infra.security.oauth2.core.http.converter.OAuth2AccessTokenResponseHttpMe
 import infra.util.LinkedMultiValueMap;
 import infra.util.MultiValueMap;
 import infra.util.StringUtils;
-import infra.web.client.RestClient;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import okhttp3.mockwebserver.RecordedRequest;

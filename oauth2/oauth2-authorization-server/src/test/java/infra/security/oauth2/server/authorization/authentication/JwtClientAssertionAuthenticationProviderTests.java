@@ -24,7 +24,6 @@ import com.nimbusds.jose.proc.SecurityContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import infra.web.util.UriComponentsBuilder;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -36,6 +35,7 @@ import java.util.Map;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 
+import infra.http.uri.UriComponentsBuilder;
 import infra.security.oauth2.core.AuthorizationGrantType;
 import infra.security.oauth2.core.ClientAuthenticationMethod;
 import infra.security.oauth2.core.OAuth2AuthenticationException;

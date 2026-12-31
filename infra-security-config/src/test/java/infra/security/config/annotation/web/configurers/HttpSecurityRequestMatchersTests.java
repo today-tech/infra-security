@@ -37,11 +37,10 @@ import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.web.annotation.RequestMapping;
 import infra.web.annotation.RestController;
 import infra.web.config.annotation.EnableWebMvc;
-import infra.web.mock.DefaultMockContext;
 import infra.web.mock.MockFilterChain;
-import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
 import infra.web.mock.MockResponse;
+import infra.web.mock.MockServerHttpExchange;
 
 import static infra.security.config.Customizer.withDefaults;
 import static infra.security.web.TestMockHttpRequests.get;
@@ -82,7 +81,7 @@ public class HttpSecurityRequestMatchersTests {
   }
 
   @Test
-  public void requestMatchersMvcMatcherServletPath() throws Exception {
+  public void requestMatchersMvcMatcherBasePath() throws Exception {
     loadConfig(RequestMatchersMvcMatcherServeltPathConfig.class);
     MockRequest request = get().requestUri(null, "/spring", "/path").build();
     this.infraSecurityFilterChain.doFilter(new MockServerHttpExchange(request, response), this.chain);
@@ -98,8 +97,8 @@ public class HttpSecurityRequestMatchersTests {
   }
 
   @Test
-  public void requestMatcherWhensMvcMatcherServletPathInLambdaThenPathIsSecured() throws Exception {
-    loadConfig(RequestMatchersMvcMatcherServletPathInLambdaConfig.class);
+  public void requestMatcherWhensMvcMatcherBasePathInLambdaThenPathIsSecured() throws Exception {
+    loadConfig(RequestMatchersMvcMatcherBasePathInLambdaConfig.class);
     MockRequest request = get().requestUri(null, "/spring", "/path").build();
     this.infraSecurityFilterChain.doFilter(new MockServerHttpExchange(request, response), this.chain);
     assertThat(this.response.getStatus()).isEqualTo(401);
@@ -414,7 +413,7 @@ public class HttpSecurityRequestMatchersTests {
   @EnableWebSecurity
   @Configuration
   @EnableWebMvc
-  static class RequestMatchersMvcMatcherServletPathInLambdaConfig {
+  static class RequestMatchersMvcMatcherBasePathInLambdaConfig {
 
     @Bean
     PathPatternRequestMatcherBuilderFactoryBean requestMatcherBuilder() {

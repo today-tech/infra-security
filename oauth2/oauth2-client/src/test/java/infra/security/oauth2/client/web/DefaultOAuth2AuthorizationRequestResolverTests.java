@@ -24,6 +24,7 @@ import org.mockito.Mockito;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
+import infra.http.uri.InvalidUrlException;
 import infra.security.oauth2.client.registration.ClientRegistration;
 import infra.security.oauth2.client.registration.ClientRegistrationRepository;
 import infra.security.oauth2.client.registration.InMemoryClientRegistrationRepository;
@@ -37,9 +38,8 @@ import infra.security.oauth2.core.endpoint.PkceParameterNames;
 import infra.security.oauth2.core.oidc.OidcScopes;
 import infra.security.oauth2.core.oidc.endpoint.OidcParameterNames;
 import infra.web.ServerHttpExchange;
-import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
-import infra.web.util.InvalidUrlException;
+import infra.web.mock.MockServerHttpExchange;
 
 import static infra.security.web.TestMockHttpRequests.get;
 import static infra.security.web.TestMockHttpRequests.post;
@@ -146,7 +146,7 @@ public class DefaultOAuth2AuthorizationRequestResolverTests {
     verify(spyRequest, Mockito.never()).getParameter(ArgumentMatchers.anyString());
     verify(spyRequest, Mockito.never()).getParameters();
     verify(spyRequest, Mockito.never()).getParameterNames();
-    verify(spyRequest, Mockito.never()).getParameters(ArgumentMatchers.anyString());
+    verify(spyRequest, Mockito.never()).getParameterValues(ArgumentMatchers.anyString());
   }
 
   @Test

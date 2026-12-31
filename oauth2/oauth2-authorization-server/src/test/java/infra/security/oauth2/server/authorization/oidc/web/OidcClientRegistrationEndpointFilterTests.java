@@ -25,8 +25,7 @@ import java.util.Collections;
 
 import infra.http.HttpStatus;
 import infra.http.converter.HttpMessageConverter;
-import infra.mock.http.client.MockClientHttpRequest;
-import infra.mock.http.client.MockClientHttpResponse;
+import infra.http.uri.UriComponentsBuilder;
 import infra.security.authentication.AuthenticationManager;
 import infra.security.authentication.TestingAuthenticationToken;
 import infra.security.core.Authentication;
@@ -54,12 +53,13 @@ import infra.security.oauth2.server.resource.authentication.JwtAuthenticationTok
 import infra.security.web.authentication.AuthenticationConverter;
 import infra.security.web.authentication.AuthenticationFailureHandler;
 import infra.security.web.authentication.AuthenticationSuccessHandler;
+import infra.test.mock.http.client.MockClientHttpRequest;
+import infra.test.mock.http.client.MockClientHttpResponse;
 import infra.web.FilterChain;
 import infra.web.ServerHttpExchange;
-import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
 import infra.web.mock.MockResponse;
-import infra.web.util.UriComponentsBuilder;
+import infra.web.mock.MockServerHttpExchange;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;

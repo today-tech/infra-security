@@ -56,12 +56,14 @@ import infra.context.annotation.Import;
 import infra.http.HttpHeaders;
 import infra.http.HttpStatus;
 import infra.http.converter.HttpMessageConverter;
+import infra.http.uri.UriComponents;
+import infra.http.uri.UriComponentsBuilder;
+import infra.http.uri.UriUtils;
 import infra.jdbc.core.JdbcOperations;
 import infra.jdbc.core.JdbcTemplate;
 import infra.jdbc.datasource.embedded.EmbeddedDatabase;
 import infra.jdbc.datasource.embedded.EmbeddedDatabaseBuilder;
 import infra.jdbc.datasource.embedded.EmbeddedDatabaseType;
-import infra.mock.http.client.MockClientHttpResponse;
 import infra.security.authentication.AuthenticationProvider;
 import infra.security.authentication.TestingAuthenticationToken;
 import infra.security.authentication.UsernamePasswordAuthenticationToken;
@@ -133,15 +135,13 @@ import infra.security.web.authentication.AuthenticationFailureHandler;
 import infra.security.web.authentication.AuthenticationSuccessHandler;
 import infra.security.web.context.HttpSessionSecurityContextRepository;
 import infra.security.web.context.SecurityContextRepository;
+import infra.test.mock.http.client.MockClientHttpResponse;
 import infra.test.web.mock.MockMvc;
 import infra.test.web.mock.MvcResult;
 import infra.util.LinkedMultiValueMap;
 import infra.util.MultiValueMap;
 import infra.util.StringUtils;
 import infra.web.mock.MockResponse;
-import infra.web.util.UriComponents;
-import infra.web.util.UriComponentsBuilder;
-import infra.web.util.UriUtils;
 
 import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.user;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
@@ -418,9 +418,9 @@ public class OAuth2AuthorizationCodeGrantTests {
     assertThat(authorizationCodeToken.getMetadata().get(OAuth2Authorization.Token.INVALIDATED_METADATA_NAME))
             .isEqualTo(true);
 
-    MockResponse servletResponse = mvcResult.getResponse();
-    MockClientHttpResponse httpResponse = new MockClientHttpResponse(servletResponse.getContentAsByteArray(),
-            HttpStatus.valueOf(servletResponse.getStatus()));
+    MockResponse mvcResponse = mvcResult.getResponse();
+    MockClientHttpResponse httpResponse = new MockClientHttpResponse(mvcResponse.getContentAsByteArray(),
+            HttpStatus.valueOf(mvcResponse.getStatus()));
     return accessTokenHttpResponseConverter.read(OAuth2AccessTokenResponse.class, httpResponse);
   }
 
@@ -947,7 +947,7 @@ public class OAuth2AuthorizationCodeGrantTests {
             .andReturn();
 
     infra.security.core.context.SecurityContext securityContext = securityContextRepository
-            .loadDeferredContext(mvcResult.getContext())
+            .loadDeferredContext(mvcResult.getExchange())
             .get();
     assertThat(securityContext.getAuthentication()).isNull();
   }

@@ -46,7 +46,7 @@ public class HttpSessionLogoutRequestRepositoryTests {
   HttpSessionLogoutRequestRepository logoutRequestRepository = new HttpSessionLogoutRequestRepository();
 
   @Test
-  public void loadLogoutRequestWhenHttpServletRequestIsNullThenThrowIllegalArgumentException() {
+  public void loadLogoutRequestWhenExchangeIsNullThenThrowIllegalArgumentException() {
     assertThatIllegalArgumentException().isThrownBy(() -> this.logoutRequestRepository.loadLogoutRequest(null));
   }
 
@@ -113,7 +113,7 @@ public class HttpSessionLogoutRequestRepositoryTests {
   }
 
   @Test
-  public void saveLogoutRequestWhenHttpServletRequestIsNullThenThrowIllegalArgumentException() {
+  public void saveLogoutRequestWhenExchangeIsNullThenThrowIllegalArgumentException() {
     Saml2LogoutRequest logoutRequest = createLogoutRequest().build();
     assertThatIllegalArgumentException().isThrownBy(() -> this.logoutRequestRepository
             .saveLogoutRequest(logoutRequest, null));
@@ -174,7 +174,7 @@ public class HttpSessionLogoutRequestRepositoryTests {
   }
 
   @Test
-  public void removeLogoutRequestWhenHttpServletRequestIsNullThenThrowIllegalArgumentException() {
+  public void removeLogoutRequestWhenExchangeIsNullThenThrowIllegalArgumentException() {
     assertThatIllegalArgumentException()
             .isThrownBy(() -> this.logoutRequestRepository.removeLogoutRequest(null));
   }

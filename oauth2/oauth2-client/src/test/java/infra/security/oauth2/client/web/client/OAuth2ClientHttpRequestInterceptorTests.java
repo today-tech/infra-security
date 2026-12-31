@@ -33,6 +33,9 @@ import infra.http.HttpHeaders;
 import infra.http.HttpRequest;
 import infra.http.HttpStatus;
 import infra.http.MediaType;
+import infra.restclient.HttpClientErrorException;
+import infra.restclient.HttpServerErrorException;
+import infra.restclient.RestClient;
 import infra.security.authentication.AnonymousAuthenticationToken;
 import infra.security.core.Authentication;
 import infra.security.core.GrantedAuthority;
@@ -61,14 +64,11 @@ import infra.security.oauth2.core.user.OAuth2User;
 import infra.test.web.client.MockRestServiceServer;
 import infra.test.web.client.RequestMatcher;
 import infra.test.web.client.ResponseCreator;
+import infra.web.HttpExchangeHolder;
 import infra.web.ServerHttpExchange;
-import infra.web.HttpContextHolder;
-import infra.web.client.HttpClientErrorException;
-import infra.web.client.HttpServerErrorException;
-import infra.web.client.RestClient;
-import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
 import infra.web.mock.MockResponse;
+import infra.web.mock.MockServerHttpExchange;
 
 import static infra.test.web.client.match.MockRestRequestMatchers.header;
 import static infra.test.web.client.match.MockRestRequestMatchers.headerDoesNotExist;
@@ -156,7 +156,7 @@ public class OAuth2ClientHttpRequestInterceptorTests {
   @AfterEach
   public void tearDown() {
     SecurityContextHolder.clearContext();
-    HttpContextHolder.cleanup();
+    HttpExchangeHolder.cleanup();
   }
 
   @Test
@@ -325,7 +325,7 @@ public class OAuth2ClientHttpRequestInterceptorTests {
     MockRequest request = new MockRequest();
     MockResponse response = new MockResponse();
     MockServerHttpExchange httpContext = new MockServerHttpExchange(request, response);
-    HttpContextHolder.set(httpContext);
+    HttpExchangeHolder.set(httpContext);
     performRequest(withClientRegistrationId());
     this.server.verify();
     verify(this.authorizedClientManager).authorize(any(OAuth2AuthorizeRequest.class));
@@ -357,7 +357,7 @@ public class OAuth2ClientHttpRequestInterceptorTests {
     MockRequest request = new MockRequest();
     MockResponse response = new MockResponse();
     MockServerHttpExchange httpContext = new MockServerHttpExchange(request, response);
-    HttpContextHolder.set(httpContext);
+    HttpExchangeHolder.set(httpContext);
     performRequest(withClientRegistrationId());
     this.server.verify();
     verify(this.authorizedClientManager).authorize(any(OAuth2AuthorizeRequest.class));
@@ -388,7 +388,7 @@ public class OAuth2ClientHttpRequestInterceptorTests {
     MockRequest request = new MockRequest();
     MockResponse response = new MockResponse();
     MockServerHttpExchange httpContext = new MockServerHttpExchange(request, response);
-    HttpContextHolder.set(httpContext);
+    HttpExchangeHolder.set(httpContext);
     assertThatExceptionOfType(HttpClientErrorException.class)
             .isThrownBy(() -> performRequest(withClientRegistrationId()))
             .satisfies((ex) -> assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED));
@@ -421,7 +421,7 @@ public class OAuth2ClientHttpRequestInterceptorTests {
     MockRequest request = new MockRequest();
     MockResponse response = new MockResponse();
     MockServerHttpExchange httpContext = new MockServerHttpExchange(request, response);
-    HttpContextHolder.set(httpContext);
+    HttpExchangeHolder.set(httpContext);
     assertThatExceptionOfType(HttpClientErrorException.class)
             .isThrownBy(() -> performRequest(withClientRegistrationId()))
             .satisfies((ex) -> assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN));
@@ -455,7 +455,7 @@ public class OAuth2ClientHttpRequestInterceptorTests {
     MockRequest request = new MockRequest();
     MockResponse response = new MockResponse();
     MockServerHttpExchange httpContext = new MockServerHttpExchange(request, response);
-    HttpContextHolder.set(httpContext);
+    HttpExchangeHolder.set(httpContext);
     assertThatExceptionOfType(HttpClientErrorException.class)
             .isThrownBy(() -> performRequest(withClientRegistrationId()))
             .satisfies((ex) -> assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED));
@@ -488,7 +488,7 @@ public class OAuth2ClientHttpRequestInterceptorTests {
     MockRequest request = new MockRequest();
     MockResponse response = new MockResponse();
     MockServerHttpExchange httpContext = new MockServerHttpExchange(request, response);
-    HttpContextHolder.set(httpContext);
+    HttpExchangeHolder.set(httpContext);
     assertThatExceptionOfType(HttpClientErrorException.class)
             .isThrownBy(() -> performRequest(withClientRegistrationId()))
             .satisfies((ex) -> assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN));
@@ -542,7 +542,7 @@ public class OAuth2ClientHttpRequestInterceptorTests {
     MockRequest request = new MockRequest();
     MockResponse response = new MockResponse();
     MockServerHttpExchange httpContext = new MockServerHttpExchange(request, response);
-    HttpContextHolder.set(httpContext);
+    HttpExchangeHolder.set(httpContext);
     assertThatExceptionOfType(OAuth2AuthorizationException.class)
             .isThrownBy(() -> performRequest(withClientRegistrationId()))
             .isEqualTo(authorizationException);
@@ -574,7 +574,7 @@ public class OAuth2ClientHttpRequestInterceptorTests {
     SecurityContextHolder.setContext(securityContext);
     MockRequest request = new MockRequest();
     MockResponse response = new MockResponse();
-    HttpContextHolder.set(new MockServerHttpExchange(request, response));
+    HttpExchangeHolder.set(new MockServerHttpExchange(request, response));
     assertThatExceptionOfType(HttpClientErrorException.class)
             .isThrownBy(() -> performRequest(withClientRegistrationId()))
             .satisfies((ex) -> assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED));
@@ -601,7 +601,7 @@ public class OAuth2ClientHttpRequestInterceptorTests {
     SecurityContextHolder.setContext(securityContext);
     MockRequest request = new MockRequest();
     MockResponse response = new MockResponse();
-    HttpContextHolder.set(new MockServerHttpExchange(request, response));
+    HttpExchangeHolder.set(new MockServerHttpExchange(request, response));
     assertThatExceptionOfType(HttpClientErrorException.class)
             .isThrownBy(() -> performRequest(withClientRegistrationId()))
             .satisfies((ex) -> assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED));

@@ -81,7 +81,7 @@ class AuthorizationManagerWebInvocationPrivilegeEvaluatorTests {
   }
 
   @Test
-  void isAllowedWhenServletContextExistsThenFilterInvocationHasServletContext() {
+  void isAllowedPassesExchangeToAuthorizationManager() {
     this.privilegeEvaluator.isAllowed("/test", TestAuthentication.authenticatedUser());
     ArgumentCaptor<ServerHttpExchange> captor = ArgumentCaptor.forClass(ServerHttpExchange.class);
     verify(this.authorizationManager).authorize(any(), captor.capture());

@@ -33,6 +33,7 @@ import java.util.function.Consumer;
 
 import infra.http.HttpStatus;
 import infra.http.MediaType;
+import infra.http.uri.UriComponentsBuilder;
 import infra.security.authentication.AuthenticationDetailsSource;
 import infra.security.authentication.AuthenticationManager;
 import infra.security.authentication.TestingAuthenticationToken;
@@ -61,10 +62,9 @@ import infra.security.web.authentication.session.SessionAuthenticationStrategy;
 import infra.util.StringUtils;
 import infra.web.FilterChain;
 import infra.web.ServerHttpExchange;
-import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
 import infra.web.mock.MockResponse;
-import infra.web.util.UriComponentsBuilder;
+import infra.web.mock.MockServerHttpExchange;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;

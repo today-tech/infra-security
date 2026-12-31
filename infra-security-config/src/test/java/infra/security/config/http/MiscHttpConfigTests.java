@@ -418,7 +418,7 @@ public class MiscHttpConfigTests {
     MvcResult result = this.mvc.perform(post("/logout").with(csrf())).andReturn();
     List<String> values = result.getResponse().getHeaders("Set-Cookie");
     assertThat(values).hasSize(2);
-    assertThat(values).extracting((value) -> value.split("=")[0]).contains("JSESSIONID", "mycookie");
+    assertThat(values).extracting((value) -> value.split("=")[0]).contains("SESSION", "mycookie");
   }
 
   @Test

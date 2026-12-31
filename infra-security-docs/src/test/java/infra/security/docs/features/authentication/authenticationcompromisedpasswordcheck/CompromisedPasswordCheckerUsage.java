@@ -16,10 +16,6 @@
 
 package infra.security.docs.features.authentication.authenticationcompromisedpasswordcheck;
 
-import jakarta.servlet.ServletException;
-import infra.web.ServerHttpExchange;
-import infra.web.mock.MockResponse;
-import java.io.IOException;
 import infra.context.annotation.Bean;
 import infra.security.authentication.password.CompromisedPasswordChecker;
 import infra.security.authentication.password.CompromisedPasswordException;
@@ -31,43 +27,41 @@ import infra.security.web.SecurityFilterChain;
 import infra.security.web.authentication.AuthenticationFailureHandler;
 import infra.security.web.authentication.SimpleUrlAuthenticationFailureHandler;
 import infra.security.web.authentication.password.HaveIBeenPwnedRestApiPasswordChecker;
+import infra.web.ServerHttpExchange;
 
 public class CompromisedPasswordCheckerUsage {
-	// tag::configuration[]
-	@Bean
-	public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-		http
-			.authorizeHttpRequests(authorize -> authorize
-				.anyRequest().authenticated()
-			)
-			.formLogin((login) -> login
-				.failureHandler(new CompromisedPasswordAuthenticationFailureHandler())
-			);
-		return http.build();
-	}
+  // tag::configuration[]
+  @Bean
+  public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    http.authorizeHttpRequests(authorize ->
+                    authorize.anyRequest().authenticated())
+            .formLogin((login) ->
+                    login.failureHandler(new CompromisedPasswordAuthenticationFailureHandler()));
+    return http.build();
+  }
 
-	@Bean
-	public CompromisedPasswordChecker compromisedPasswordChecker() {
-		return new HaveIBeenPwnedRestApiPasswordChecker();
-	}
+  @Bean
+  public CompromisedPasswordChecker compromisedPasswordChecker() {
+    return new HaveIBeenPwnedRestApiPasswordChecker();
+  }
 
-	static class CompromisedPasswordAuthenticationFailureHandler implements AuthenticationFailureHandler {
+  static class CompromisedPasswordAuthenticationFailureHandler implements AuthenticationFailureHandler {
 
-		private final SimpleUrlAuthenticationFailureHandler defaultFailureHandler = new SimpleUrlAuthenticationFailureHandler(
-				"/login?error");
+    private final SimpleUrlAuthenticationFailureHandler defaultFailureHandler = new SimpleUrlAuthenticationFailureHandler(
+            "/login?error");
 
-		private final RedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
+    private final RedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
 
-		@Override
-		public void onAuthenticationFailure(ServerHttpExchange request,
-				AuthenticationException exception) throws Exception {
-			if (exception instanceof CompromisedPasswordException) {
-				this.redirectStrategy.sendRedirect(request, response, "/reset-password");
-				return;
-			}
-			this.defaultFailureHandler.onAuthenticationFailure(request,  exception);
-		}
+    @Override
+    public void onAuthenticationFailure(ServerHttpExchange request,
+            AuthenticationException exception) throws Exception {
+      if (exception instanceof CompromisedPasswordException) {
+        this.redirectStrategy.sendRedirect(request, "/reset-password");
+        return;
+      }
+      this.defaultFailureHandler.onAuthenticationFailure(request, exception);
+    }
 
-	}
-	// end::configuration[]
+  }
+  // end::configuration[]
 }

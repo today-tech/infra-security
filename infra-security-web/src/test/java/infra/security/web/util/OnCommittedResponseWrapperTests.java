@@ -346,7 +346,6 @@ public class OnCommittedResponseWrapperTests {
     verify(this.writer).append(x);
   }
 
-  // servletoutputstream
   @Test
   public void outputStreamHashCode() throws Exception {
     givenGetOutputStreamThenReturn();

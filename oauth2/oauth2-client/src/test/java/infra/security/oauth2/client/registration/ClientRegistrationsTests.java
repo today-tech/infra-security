@@ -19,14 +19,14 @@ package infra.security.oauth2.client.registration;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import infra.http.HttpHeaders;
-import infra.http.MediaType;
-import infra.web.util.UriComponents;
 
 import java.net.URI;
 import java.util.Arrays;
 import java.util.Map;
 
+import infra.http.HttpHeaders;
+import infra.http.MediaType;
+import infra.http.uri.UriComponents;
 import infra.security.oauth2.core.AuthorizationGrantType;
 import infra.security.oauth2.core.ClientAuthenticationMethod;
 import okhttp3.mockwebserver.Dispatcher;

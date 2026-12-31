@@ -16,6 +16,16 @@
 
 package infra.security.config.annotation.web.configurers.oauth2.server.authorization;
 
+import com.nimbusds.jose.jwk.JWKSet;
+import com.nimbusds.jose.jwk.source.JWKSource;
+import com.nimbusds.jose.proc.SecurityContext;
+
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+
 import java.security.Principal;
 import java.time.Instant;
 import java.util.HashMap;
@@ -24,15 +34,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
-
-import com.nimbusds.jose.jwk.JWKSet;
-import com.nimbusds.jose.jwk.source.JWKSource;
-import com.nimbusds.jose.proc.SecurityContext;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import infra.beans.factory.annotation.Autowired;
 import infra.context.annotation.Bean;
@@ -45,8 +46,6 @@ import infra.jdbc.core.JdbcTemplate;
 import infra.jdbc.datasource.embedded.EmbeddedDatabase;
 import infra.jdbc.datasource.embedded.EmbeddedDatabaseBuilder;
 import infra.jdbc.datasource.embedded.EmbeddedDatabaseType;
-import infra.mock.http.client.MockClientHttpResponse;
-import infra.web.mock.MockResponse;
 import infra.security.authentication.UsernamePasswordAuthenticationToken;
 import infra.security.config.annotation.web.configuration.EnableWebSecurity;
 import infra.security.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration;
@@ -83,16 +82,18 @@ import infra.security.oauth2.server.authorization.client.RegisteredClient;
 import infra.security.oauth2.server.authorization.client.RegisteredClientRepository;
 import infra.security.oauth2.server.authorization.client.TestRegisteredClients;
 import infra.security.oauth2.server.authorization.token.OAuth2TokenClaimNames;
+import infra.test.mock.http.client.MockClientHttpResponse;
 import infra.test.web.mock.MockMvc;
 import infra.test.web.mock.MvcResult;
 import infra.util.LinkedMultiValueMap;
 import infra.util.MultiValueMap;
 import infra.util.StringUtils;
+import infra.web.mock.MockResponse;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.post;
 import static infra.test.web.mock.result.MockMvcResultMatchers.jsonPath;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Integration tests for OAuth 2.0 Token Exchange Grant.
@@ -102,46 +103,46 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 @ExtendWith(InfraTestContextExtension.class)
 public class OAuth2TokenExchangeGrantTests {
 
-	private static final String DEFAULT_TOKEN_ENDPOINT_URI = "/oauth2/token";
+  private static final String DEFAULT_TOKEN_ENDPOINT_URI = "/oauth2/token";
 
-	private static final String RESOURCE = "https://mydomain.com/resource";
+  private static final String RESOURCE = "https://mydomain.com/resource";
 
-	private static final String AUDIENCE = "audience";
+  private static final String AUDIENCE = "audience";
 
-	private static final String SUBJECT_TOKEN = "EfYu_0jEL";
+  private static final String SUBJECT_TOKEN = "EfYu_0jEL";
 
-	private static final String ACTOR_TOKEN = "JlNE_xR1f";
+  private static final String ACTOR_TOKEN = "JlNE_xR1f";
 
-	private static final String ACCESS_TOKEN_TYPE_VALUE = "urn:ietf:params:oauth:token-type:access_token";
+  private static final String ACCESS_TOKEN_TYPE_VALUE = "urn:ietf:params:oauth:token-type:access_token";
 
-	private static final String JWT_TOKEN_TYPE_VALUE = "urn:ietf:params:oauth:token-type:jwt";
+  private static final String JWT_TOKEN_TYPE_VALUE = "urn:ietf:params:oauth:token-type:jwt";
 
-	private static NimbusJwtEncoder dPoPProofJwtEncoder;
+  private static NimbusJwtEncoder dPoPProofJwtEncoder;
 
-	public final InfraTestContext infra = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this);
 
-	private final HttpMessageConverter<OAuth2AccessTokenResponse> accessTokenResponseHttpMessageConverter = new OAuth2AccessTokenResponseHttpMessageConverter();
+  private final HttpMessageConverter<OAuth2AccessTokenResponse> accessTokenResponseHttpMessageConverter = new OAuth2AccessTokenResponseHttpMessageConverter();
 
-	@Autowired
-	private MockMvc mvc;
+  @Autowired
+  private MockMvc mvc;
 
-	@Autowired
-	private JdbcOperations jdbcOperations;
+  @Autowired
+  private JdbcOperations jdbcOperations;
 
-	@Autowired
-	private RegisteredClientRepository registeredClientRepository;
+  @Autowired
+  private RegisteredClientRepository registeredClientRepository;
 
-	@Autowired
-	private OAuth2AuthorizationService authorizationService;
+  @Autowired
+  private OAuth2AuthorizationService authorizationService;
 
-	@BeforeAll
-	public static void init() {
-		JWKSet jwkSet = new JWKSet(TestJwks.DEFAULT_RSA_JWK);
-		AuthorizationServerConfiguration.JWK_SOURCE = (jwkSelector, securityContext) -> jwkSelector.select(jwkSet);
-		JWKSet clientJwkSet = new JWKSet(TestJwks.DEFAULT_EC_JWK);
-		JWKSource<SecurityContext> clientJwkSource = (jwkSelector, securityContext) -> jwkSelector.select(clientJwkSet);
-		dPoPProofJwtEncoder = new NimbusJwtEncoder(clientJwkSource);
-		// @formatter:off
+  @BeforeAll
+  public static void init() {
+    JWKSet jwkSet = new JWKSet(TestJwks.DEFAULT_RSA_JWK);
+    AuthorizationServerConfiguration.JWK_SOURCE = (jwkSelector, securityContext) -> jwkSelector.select(jwkSet);
+    JWKSet clientJwkSet = new JWKSet(TestJwks.DEFAULT_EC_JWK);
+    JWKSource<SecurityContext> clientJwkSource = (jwkSelector, securityContext) -> jwkSelector.select(clientJwkSet);
+    dPoPProofJwtEncoder = new NimbusJwtEncoder(clientJwkSource);
+    // @formatter:off
 		AuthorizationServerConfiguration.DB = new EmbeddedDatabaseBuilder()
 				.generateUniqueName(true)
 				.setType(EmbeddedDatabaseType.HSQL)
@@ -151,70 +152,70 @@ public class OAuth2TokenExchangeGrantTests {
 				.addScript("infra/security/oauth2/server/authorization/client/oauth2-registered-client-schema.sql")
 				.build();
 		// @formatter:on
-	}
+  }
 
-	@AfterEach
-	public void tearDown() {
-		this.jdbcOperations.update("truncate table oauth2_authorization");
-		this.jdbcOperations.update("truncate table oauth2_authorization_consent");
-		this.jdbcOperations.update("truncate table oauth2_registered_client");
-	}
+  @AfterEach
+  public void tearDown() {
+    this.jdbcOperations.update("truncate table oauth2_authorization");
+    this.jdbcOperations.update("truncate table oauth2_authorization_consent");
+    this.jdbcOperations.update("truncate table oauth2_registered_client");
+  }
 
-	@AfterAll
-	public static void destroy() {
-		AuthorizationServerConfiguration.DB.shutdown();
-	}
+  @AfterAll
+  public static void destroy() {
+    AuthorizationServerConfiguration.DB.shutdown();
+  }
 
-	@Test
-	public void requestWhenAccessTokenRequestNotAuthenticatedThenUnauthorized() throws Exception {
-		this.infra.register(AuthorizationServerConfiguration.class).autowire();
+  @Test
+  public void requestWhenAccessTokenRequestNotAuthenticatedThenUnauthorized() throws Exception {
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
-		RegisteredClient registeredClient = TestRegisteredClients.registeredClient()
-			.authorizationGrantType(AuthorizationGrantType.TOKEN_EXCHANGE)
-			.build();
-		this.registeredClientRepository.save(registeredClient);
+    RegisteredClient registeredClient = TestRegisteredClients.registeredClient()
+            .authorizationGrantType(AuthorizationGrantType.TOKEN_EXCHANGE)
+            .build();
+    this.registeredClientRepository.save(registeredClient);
 
-		MultiValueMap<String, String> parameters = new LinkedMultiValueMap<>();
-		parameters.set(OAuth2ParameterNames.GRANT_TYPE, AuthorizationGrantType.TOKEN_EXCHANGE.getValue());
-		parameters.set(OAuth2ParameterNames.CLIENT_ID, registeredClient.getClientId());
-		parameters.set(OAuth2ParameterNames.SCOPE,
-				StringUtils.collectionToDelimitedString(registeredClient.getScopes(), " "));
+    MultiValueMap<String, String> parameters = new LinkedMultiValueMap<>();
+    parameters.set(OAuth2ParameterNames.GRANT_TYPE, AuthorizationGrantType.TOKEN_EXCHANGE.getValue());
+    parameters.set(OAuth2ParameterNames.CLIENT_ID, registeredClient.getClientId());
+    parameters.set(OAuth2ParameterNames.SCOPE,
+            StringUtils.collectionToDelimitedString(registeredClient.getScopes(), " "));
 
-		// @formatter:off
+    // @formatter:off
 		this.mvc.perform(post(DEFAULT_TOKEN_ENDPOINT_URI).params(parameters))
 				.andExpect(status().isUnauthorized());
 		// @formatter:on
-	}
+  }
 
-	@Test
-	public void requestWhenAccessTokenRequestValidAndNoActorTokenThenReturnAccessTokenResponseForImpersonation()
-			throws Exception {
-		this.infra.register(AuthorizationServerConfiguration.class).autowire();
+  @Test
+  public void requestWhenAccessTokenRequestValidAndNoActorTokenThenReturnAccessTokenResponseForImpersonation()
+          throws Exception {
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
-		RegisteredClient registeredClient = TestRegisteredClients.registeredClient()
-			.authorizationGrantType(AuthorizationGrantType.TOKEN_EXCHANGE)
-			.build();
-		this.registeredClientRepository.save(registeredClient);
+    RegisteredClient registeredClient = TestRegisteredClients.registeredClient()
+            .authorizationGrantType(AuthorizationGrantType.TOKEN_EXCHANGE)
+            .build();
+    this.registeredClientRepository.save(registeredClient);
 
-		UsernamePasswordAuthenticationToken userPrincipal = createUserPrincipal("user");
-		OAuth2Authorization subjectAuthorization = TestOAuth2Authorizations.authorization(registeredClient)
-			.attribute(Principal.class.getName(), userPrincipal)
-			.build();
-		this.authorizationService.save(subjectAuthorization);
+    UsernamePasswordAuthenticationToken userPrincipal = createUserPrincipal("user");
+    OAuth2Authorization subjectAuthorization = TestOAuth2Authorizations.authorization(registeredClient)
+            .attribute(Principal.class.getName(), userPrincipal)
+            .build();
+    this.authorizationService.save(subjectAuthorization);
 
-		MultiValueMap<String, String> parameters = new LinkedMultiValueMap<>();
-		parameters.set(OAuth2ParameterNames.GRANT_TYPE, AuthorizationGrantType.TOKEN_EXCHANGE.getValue());
-		parameters.set(OAuth2ParameterNames.CLIENT_ID, registeredClient.getClientId());
-		parameters.set(OAuth2ParameterNames.REQUESTED_TOKEN_TYPE, JWT_TOKEN_TYPE_VALUE);
-		parameters.set(OAuth2ParameterNames.SUBJECT_TOKEN,
-				subjectAuthorization.getAccessToken().getToken().getTokenValue());
-		parameters.set(OAuth2ParameterNames.SUBJECT_TOKEN_TYPE, JWT_TOKEN_TYPE_VALUE);
-		parameters.set(OAuth2ParameterNames.RESOURCE, RESOURCE);
-		parameters.set(OAuth2ParameterNames.AUDIENCE, AUDIENCE);
-		parameters.set(OAuth2ParameterNames.SCOPE,
-				StringUtils.collectionToDelimitedString(registeredClient.getScopes(), " "));
+    MultiValueMap<String, String> parameters = new LinkedMultiValueMap<>();
+    parameters.set(OAuth2ParameterNames.GRANT_TYPE, AuthorizationGrantType.TOKEN_EXCHANGE.getValue());
+    parameters.set(OAuth2ParameterNames.CLIENT_ID, registeredClient.getClientId());
+    parameters.set(OAuth2ParameterNames.REQUESTED_TOKEN_TYPE, JWT_TOKEN_TYPE_VALUE);
+    parameters.set(OAuth2ParameterNames.SUBJECT_TOKEN,
+            subjectAuthorization.getAccessToken().getToken().getTokenValue());
+    parameters.set(OAuth2ParameterNames.SUBJECT_TOKEN_TYPE, JWT_TOKEN_TYPE_VALUE);
+    parameters.set(OAuth2ParameterNames.RESOURCE, RESOURCE);
+    parameters.set(OAuth2ParameterNames.AUDIENCE, AUDIENCE);
+    parameters.set(OAuth2ParameterNames.SCOPE,
+            StringUtils.collectionToDelimitedString(registeredClient.getScopes(), " "));
 
-		// @formatter:off
+    // @formatter:off
 		MvcResult mvcResult = this.mvc.perform(post(DEFAULT_TOKEN_ENDPOINT_URI)
 				.params(parameters)
 				.headers(withClientAuth(registeredClient)))
@@ -228,48 +229,48 @@ public class OAuth2TokenExchangeGrantTests {
 				.andReturn();
 		// @formatter:on
 
-		MockResponse servletResponse = mvcResult.getResponse();
-		MockClientHttpResponse httpResponse = new MockClientHttpResponse(servletResponse.getContentAsByteArray(),
-				HttpStatus.OK);
-		OAuth2AccessTokenResponse accessTokenResponse = this.accessTokenResponseHttpMessageConverter
-			.read(OAuth2AccessTokenResponse.class, httpResponse);
+    MockResponse mvcResponse = mvcResult.getResponse();
+    MockClientHttpResponse httpResponse = new MockClientHttpResponse(mvcResponse.getContentAsByteArray(),
+            HttpStatus.OK);
+    OAuth2AccessTokenResponse accessTokenResponse = this.accessTokenResponseHttpMessageConverter
+            .read(OAuth2AccessTokenResponse.class, httpResponse);
 
-		String accessToken = accessTokenResponse.getAccessToken().getTokenValue();
-		OAuth2Authorization authorization = this.authorizationService.findByToken(accessToken,
-				OAuth2TokenType.ACCESS_TOKEN);
-		assertThat(authorization).isNotNull();
-		assertThat(authorization.getAccessToken()).isNotNull();
-		assertThat(authorization.getAccessToken().getClaims()).isNotNull();
-		// We do not populate claims (e.g. `aud`) based on the resource or audience
-		// parameters
-		assertThat(authorization.getAccessToken().getClaims().get(OAuth2TokenClaimNames.AUD))
-			.isEqualTo(List.of(registeredClient.getClientId()));
-		assertThat(authorization.getRefreshToken()).isNull();
-		assertThat(authorization.<Authentication>getAttribute(Principal.class.getName())).isEqualTo(userPrincipal);
-	}
+    String accessToken = accessTokenResponse.getAccessToken().getTokenValue();
+    OAuth2Authorization authorization = this.authorizationService.findByToken(accessToken,
+            OAuth2TokenType.ACCESS_TOKEN);
+    assertThat(authorization).isNotNull();
+    assertThat(authorization.getAccessToken()).isNotNull();
+    assertThat(authorization.getAccessToken().getClaims()).isNotNull();
+    // We do not populate claims (e.g. `aud`) based on the resource or audience
+    // parameters
+    assertThat(authorization.getAccessToken().getClaims().get(OAuth2TokenClaimNames.AUD))
+            .isEqualTo(List.of(registeredClient.getClientId()));
+    assertThat(authorization.getRefreshToken()).isNull();
+    assertThat(authorization.<Authentication>getAttribute(Principal.class.getName())).isEqualTo(userPrincipal);
+  }
 
-	@Test
-	public void requestWhenAccessTokenRequestValidAndActorTokenThenReturnAccessTokenResponseForDelegation()
-			throws Exception {
-		this.infra.register(AuthorizationServerConfiguration.class).autowire();
+  @Test
+  public void requestWhenAccessTokenRequestValidAndActorTokenThenReturnAccessTokenResponseForDelegation()
+          throws Exception {
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
-		RegisteredClient registeredClient = TestRegisteredClients.registeredClient()
-			.authorizationGrantType(AuthorizationGrantType.TOKEN_EXCHANGE)
-			.build();
-		this.registeredClientRepository.save(registeredClient);
+    RegisteredClient registeredClient = TestRegisteredClients.registeredClient()
+            .authorizationGrantType(AuthorizationGrantType.TOKEN_EXCHANGE)
+            .build();
+    this.registeredClientRepository.save(registeredClient);
 
-		UsernamePasswordAuthenticationToken userPrincipal = createUserPrincipal("user");
-		UsernamePasswordAuthenticationToken adminPrincipal = createUserPrincipal("admin");
-		Map<String, Object> actorTokenClaims = new HashMap<>();
-		actorTokenClaims.put(OAuth2TokenClaimNames.ISS, "issuer2");
-		actorTokenClaims.put(OAuth2TokenClaimNames.SUB, "admin");
-		Map<String, Object> subjectTokenClaims = new HashMap<>();
-		subjectTokenClaims.put(OAuth2TokenClaimNames.ISS, "issuer1");
-		subjectTokenClaims.put(OAuth2TokenClaimNames.SUB, "user");
-		subjectTokenClaims.put("may_act", actorTokenClaims);
-		OAuth2AccessToken subjectToken = createAccessToken(SUBJECT_TOKEN);
-		OAuth2AccessToken actorToken = createAccessToken(ACTOR_TOKEN);
-		// @formatter:off
+    UsernamePasswordAuthenticationToken userPrincipal = createUserPrincipal("user");
+    UsernamePasswordAuthenticationToken adminPrincipal = createUserPrincipal("admin");
+    Map<String, Object> actorTokenClaims = new HashMap<>();
+    actorTokenClaims.put(OAuth2TokenClaimNames.ISS, "issuer2");
+    actorTokenClaims.put(OAuth2TokenClaimNames.SUB, "admin");
+    Map<String, Object> subjectTokenClaims = new HashMap<>();
+    subjectTokenClaims.put(OAuth2TokenClaimNames.ISS, "issuer1");
+    subjectTokenClaims.put(OAuth2TokenClaimNames.SUB, "user");
+    subjectTokenClaims.put("may_act", actorTokenClaims);
+    OAuth2AccessToken subjectToken = createAccessToken(SUBJECT_TOKEN);
+    OAuth2AccessToken actorToken = createAccessToken(ACTOR_TOKEN);
+    // @formatter:off
 		OAuth2Authorization subjectAuthorization = TestOAuth2Authorizations.authorization(registeredClient, subjectToken, subjectTokenClaims)
 				.id(UUID.randomUUID().toString())
 				.attribute(Principal.class.getName(), userPrincipal)
@@ -279,21 +280,21 @@ public class OAuth2TokenExchangeGrantTests {
 				.attribute(Principal.class.getName(), adminPrincipal)
 				.build();
 		// @formatter:on
-		this.authorizationService.save(subjectAuthorization);
-		this.authorizationService.save(actorAuthorization);
+    this.authorizationService.save(subjectAuthorization);
+    this.authorizationService.save(actorAuthorization);
 
-		MultiValueMap<String, String> parameters = new LinkedMultiValueMap<>();
-		parameters.set(OAuth2ParameterNames.GRANT_TYPE, AuthorizationGrantType.TOKEN_EXCHANGE.getValue());
-		parameters.set(OAuth2ParameterNames.CLIENT_ID, registeredClient.getClientId());
-		parameters.set(OAuth2ParameterNames.REQUESTED_TOKEN_TYPE, JWT_TOKEN_TYPE_VALUE);
-		parameters.set(OAuth2ParameterNames.SUBJECT_TOKEN, SUBJECT_TOKEN);
-		parameters.set(OAuth2ParameterNames.SUBJECT_TOKEN_TYPE, JWT_TOKEN_TYPE_VALUE);
-		parameters.set(OAuth2ParameterNames.ACTOR_TOKEN, ACTOR_TOKEN);
-		parameters.set(OAuth2ParameterNames.ACTOR_TOKEN_TYPE, ACCESS_TOKEN_TYPE_VALUE);
-		parameters.set(OAuth2ParameterNames.SCOPE,
-				StringUtils.collectionToDelimitedString(registeredClient.getScopes(), " "));
+    MultiValueMap<String, String> parameters = new LinkedMultiValueMap<>();
+    parameters.set(OAuth2ParameterNames.GRANT_TYPE, AuthorizationGrantType.TOKEN_EXCHANGE.getValue());
+    parameters.set(OAuth2ParameterNames.CLIENT_ID, registeredClient.getClientId());
+    parameters.set(OAuth2ParameterNames.REQUESTED_TOKEN_TYPE, JWT_TOKEN_TYPE_VALUE);
+    parameters.set(OAuth2ParameterNames.SUBJECT_TOKEN, SUBJECT_TOKEN);
+    parameters.set(OAuth2ParameterNames.SUBJECT_TOKEN_TYPE, JWT_TOKEN_TYPE_VALUE);
+    parameters.set(OAuth2ParameterNames.ACTOR_TOKEN, ACTOR_TOKEN);
+    parameters.set(OAuth2ParameterNames.ACTOR_TOKEN_TYPE, ACCESS_TOKEN_TYPE_VALUE);
+    parameters.set(OAuth2ParameterNames.SCOPE,
+            StringUtils.collectionToDelimitedString(registeredClient.getScopes(), " "));
 
-		// @formatter:off
+    // @formatter:off
 		MvcResult mvcResult = this.mvc.perform(post(DEFAULT_TOKEN_ENDPOINT_URI)
 				.params(parameters)
 				.headers(withClientAuth(registeredClient)))
@@ -307,45 +308,45 @@ public class OAuth2TokenExchangeGrantTests {
 				.andReturn();
 		// @formatter:on
 
-		MockResponse servletResponse = mvcResult.getResponse();
-		MockClientHttpResponse httpResponse = new MockClientHttpResponse(servletResponse.getContentAsByteArray(),
-				HttpStatus.OK);
-		OAuth2AccessTokenResponse accessTokenResponse = this.accessTokenResponseHttpMessageConverter
-			.read(OAuth2AccessTokenResponse.class, httpResponse);
+    MockResponse mvcResponse = mvcResult.getResponse();
+    MockClientHttpResponse httpResponse = new MockClientHttpResponse(mvcResponse.getContentAsByteArray(),
+            HttpStatus.OK);
+    OAuth2AccessTokenResponse accessTokenResponse = this.accessTokenResponseHttpMessageConverter
+            .read(OAuth2AccessTokenResponse.class, httpResponse);
 
-		String accessToken = accessTokenResponse.getAccessToken().getTokenValue();
-		OAuth2Authorization authorization = this.authorizationService.findByToken(accessToken,
-				OAuth2TokenType.ACCESS_TOKEN);
-		assertThat(authorization).isNotNull();
-		assertThat(authorization.getAccessToken()).isNotNull();
-		assertThat(authorization.getAccessToken().getClaims()).isNotNull();
-		assertThat(authorization.getAccessToken().getClaims().get("act")).isNotNull();
-		assertThat(authorization.getRefreshToken()).isNull();
-		assertThat(authorization.<Authentication>getAttribute(Principal.class.getName()))
-			.isInstanceOf(OAuth2TokenExchangeCompositeAuthenticationToken.class);
-	}
+    String accessToken = accessTokenResponse.getAccessToken().getTokenValue();
+    OAuth2Authorization authorization = this.authorizationService.findByToken(accessToken,
+            OAuth2TokenType.ACCESS_TOKEN);
+    assertThat(authorization).isNotNull();
+    assertThat(authorization.getAccessToken()).isNotNull();
+    assertThat(authorization.getAccessToken().getClaims()).isNotNull();
+    assertThat(authorization.getAccessToken().getClaims().get("act")).isNotNull();
+    assertThat(authorization.getRefreshToken()).isNull();
+    assertThat(authorization.<Authentication>getAttribute(Principal.class.getName()))
+            .isInstanceOf(OAuth2TokenExchangeCompositeAuthenticationToken.class);
+  }
 
-	@Test
-	public void requestWhenAccessTokenRequestWithDPoPProofThenReturnDPoPBoundAccessToken() throws Exception {
-		this.infra.register(AuthorizationServerConfiguration.class).autowire();
+  @Test
+  public void requestWhenAccessTokenRequestWithDPoPProofThenReturnDPoPBoundAccessToken() throws Exception {
+    this.infra.register(AuthorizationServerConfiguration.class).autowire();
 
-		RegisteredClient registeredClient = TestRegisteredClients.registeredClient()
-			.authorizationGrantType(AuthorizationGrantType.TOKEN_EXCHANGE)
-			.build();
-		this.registeredClientRepository.save(registeredClient);
+    RegisteredClient registeredClient = TestRegisteredClients.registeredClient()
+            .authorizationGrantType(AuthorizationGrantType.TOKEN_EXCHANGE)
+            .build();
+    this.registeredClientRepository.save(registeredClient);
 
-		UsernamePasswordAuthenticationToken userPrincipal = createUserPrincipal("user");
-		UsernamePasswordAuthenticationToken adminPrincipal = createUserPrincipal("admin");
-		Map<String, Object> actorTokenClaims = new HashMap<>();
-		actorTokenClaims.put(OAuth2TokenClaimNames.ISS, "issuer2");
-		actorTokenClaims.put(OAuth2TokenClaimNames.SUB, "admin");
-		Map<String, Object> subjectTokenClaims = new HashMap<>();
-		subjectTokenClaims.put(OAuth2TokenClaimNames.ISS, "issuer1");
-		subjectTokenClaims.put(OAuth2TokenClaimNames.SUB, "user");
-		subjectTokenClaims.put("may_act", actorTokenClaims);
-		OAuth2AccessToken subjectToken = createAccessToken(SUBJECT_TOKEN);
-		OAuth2AccessToken actorToken = createAccessToken(ACTOR_TOKEN);
-		// @formatter:off
+    UsernamePasswordAuthenticationToken userPrincipal = createUserPrincipal("user");
+    UsernamePasswordAuthenticationToken adminPrincipal = createUserPrincipal("admin");
+    Map<String, Object> actorTokenClaims = new HashMap<>();
+    actorTokenClaims.put(OAuth2TokenClaimNames.ISS, "issuer2");
+    actorTokenClaims.put(OAuth2TokenClaimNames.SUB, "admin");
+    Map<String, Object> subjectTokenClaims = new HashMap<>();
+    subjectTokenClaims.put(OAuth2TokenClaimNames.ISS, "issuer1");
+    subjectTokenClaims.put(OAuth2TokenClaimNames.SUB, "user");
+    subjectTokenClaims.put("may_act", actorTokenClaims);
+    OAuth2AccessToken subjectToken = createAccessToken(SUBJECT_TOKEN);
+    OAuth2AccessToken actorToken = createAccessToken(ACTOR_TOKEN);
+    // @formatter:off
 		OAuth2Authorization subjectAuthorization = TestOAuth2Authorizations.authorization(registeredClient, subjectToken, subjectTokenClaims)
 				.id(UUID.randomUUID().toString())
 				.attribute(Principal.class.getName(), userPrincipal)
@@ -355,24 +356,24 @@ public class OAuth2TokenExchangeGrantTests {
 				.attribute(Principal.class.getName(), adminPrincipal)
 				.build();
 		// @formatter:on
-		this.authorizationService.save(subjectAuthorization);
-		this.authorizationService.save(actorAuthorization);
+    this.authorizationService.save(subjectAuthorization);
+    this.authorizationService.save(actorAuthorization);
 
-		MultiValueMap<String, String> parameters = new LinkedMultiValueMap<>();
-		parameters.set(OAuth2ParameterNames.GRANT_TYPE, AuthorizationGrantType.TOKEN_EXCHANGE.getValue());
-		parameters.set(OAuth2ParameterNames.CLIENT_ID, registeredClient.getClientId());
-		parameters.set(OAuth2ParameterNames.REQUESTED_TOKEN_TYPE, JWT_TOKEN_TYPE_VALUE);
-		parameters.set(OAuth2ParameterNames.SUBJECT_TOKEN, SUBJECT_TOKEN);
-		parameters.set(OAuth2ParameterNames.SUBJECT_TOKEN_TYPE, JWT_TOKEN_TYPE_VALUE);
-		parameters.set(OAuth2ParameterNames.ACTOR_TOKEN, ACTOR_TOKEN);
-		parameters.set(OAuth2ParameterNames.ACTOR_TOKEN_TYPE, ACCESS_TOKEN_TYPE_VALUE);
-		parameters.set(OAuth2ParameterNames.SCOPE,
-				StringUtils.collectionToDelimitedString(registeredClient.getScopes(), " "));
+    MultiValueMap<String, String> parameters = new LinkedMultiValueMap<>();
+    parameters.set(OAuth2ParameterNames.GRANT_TYPE, AuthorizationGrantType.TOKEN_EXCHANGE.getValue());
+    parameters.set(OAuth2ParameterNames.CLIENT_ID, registeredClient.getClientId());
+    parameters.set(OAuth2ParameterNames.REQUESTED_TOKEN_TYPE, JWT_TOKEN_TYPE_VALUE);
+    parameters.set(OAuth2ParameterNames.SUBJECT_TOKEN, SUBJECT_TOKEN);
+    parameters.set(OAuth2ParameterNames.SUBJECT_TOKEN_TYPE, JWT_TOKEN_TYPE_VALUE);
+    parameters.set(OAuth2ParameterNames.ACTOR_TOKEN, ACTOR_TOKEN);
+    parameters.set(OAuth2ParameterNames.ACTOR_TOKEN_TYPE, ACCESS_TOKEN_TYPE_VALUE);
+    parameters.set(OAuth2ParameterNames.SCOPE,
+            StringUtils.collectionToDelimitedString(registeredClient.getScopes(), " "));
 
-		String tokenEndpointUri = "http://localhost" + DEFAULT_TOKEN_ENDPOINT_URI;
-		String dPoPProof = generateDPoPProof(tokenEndpointUri);
+    String tokenEndpointUri = "http://localhost" + DEFAULT_TOKEN_ENDPOINT_URI;
+    String dPoPProof = generateDPoPProof(tokenEndpointUri);
 
-		// @formatter:off
+    // @formatter:off
 		this.mvc.perform(post(DEFAULT_TOKEN_ENDPOINT_URI)
 						.params(parameters)
 						.headers(withClientAuth(registeredClient))
@@ -380,35 +381,35 @@ public class OAuth2TokenExchangeGrantTests {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.token_type").value(OAuth2AccessToken.TokenType.DPOP.getValue()));
 		// @formatter:on
-	}
+  }
 
-	private static OAuth2AccessToken createAccessToken(String tokenValue) {
-		Instant issuedAt = Instant.now();
-		Instant expiresAt = issuedAt.plusSeconds(300);
-		return new OAuth2AccessToken(OAuth2AccessToken.TokenType.BEARER, tokenValue, issuedAt, expiresAt);
-	}
+  private static OAuth2AccessToken createAccessToken(String tokenValue) {
+    Instant issuedAt = Instant.now();
+    Instant expiresAt = issuedAt.plusSeconds(300);
+    return new OAuth2AccessToken(OAuth2AccessToken.TokenType.BEARER, tokenValue, issuedAt, expiresAt);
+  }
 
-	private static UsernamePasswordAuthenticationToken createUserPrincipal(String username) {
-		User user = new User(username, "", AuthorityUtils.createAuthorityList("ROLE_USER"));
-		return UsernamePasswordAuthenticationToken.authenticated(user, null, user.getAuthorities());
-	}
+  private static UsernamePasswordAuthenticationToken createUserPrincipal(String username) {
+    User user = new User(username, "", AuthorityUtils.createAuthorityList("ROLE_USER"));
+    return UsernamePasswordAuthenticationToken.authenticated(user, null, user.getAuthorities());
+  }
 
-	private static HttpHeaders withClientAuth(RegisteredClient registeredClient) {
-		HttpHeaders headers = HttpHeaders.forWritable();
-		headers.setBasicAuth(registeredClient.getClientId(), registeredClient.getClientSecret());
-		return headers;
-	}
+  private static HttpHeaders withClientAuth(RegisteredClient registeredClient) {
+    HttpHeaders headers = HttpHeaders.forWritable();
+    headers.setBasicAuth(registeredClient.getClientId(), registeredClient.getClientSecret());
+    return headers;
+  }
 
-	private static Consumer<Map<String, Object>> withInvalidated() {
-		return (metadata) -> metadata.put(OAuth2Authorization.Token.INVALIDATED_METADATA_NAME, true);
-	}
+  private static Consumer<Map<String, Object>> withInvalidated() {
+    return (metadata) -> metadata.put(OAuth2Authorization.Token.INVALIDATED_METADATA_NAME, true);
+  }
 
-	private static Function<OAuth2Authorization.Token<? extends OAuth2Token>, Boolean> isInvalidated() {
-		return (token) -> token.getMetadata(OAuth2Authorization.Token.INVALIDATED_METADATA_NAME);
-	}
+  private static Function<OAuth2Authorization.Token<? extends OAuth2Token>, Boolean> isInvalidated() {
+    return (token) -> token.getMetadata(OAuth2Authorization.Token.INVALIDATED_METADATA_NAME);
+  }
 
-	private static String generateDPoPProof(String tokenEndpointUri) {
-		// @formatter:off
+  private static String generateDPoPProof(String tokenEndpointUri) {
+    // @formatter:off
 		Map<String, Object> publicJwk = TestJwks.DEFAULT_EC_JWK
 				.toPublicJWK()
 				.toJSONObject();
@@ -423,50 +424,50 @@ public class OAuth2TokenExchangeGrantTests {
 				.id(UUID.randomUUID().toString())
 				.build();
 		// @formatter:on
-		Jwt jwt = dPoPProofJwtEncoder.encode(JwtEncoderParameters.from(jwsHeader, claims));
-		return jwt.getTokenValue();
-	}
+    Jwt jwt = dPoPProofJwtEncoder.encode(JwtEncoderParameters.from(jwsHeader, claims));
+    return jwt.getTokenValue();
+  }
 
-	@EnableWebSecurity
-	@Import(OAuth2AuthorizationServerConfiguration.class)
-	static class AuthorizationServerConfiguration {
+  @EnableWebSecurity
+  @Import(OAuth2AuthorizationServerConfiguration.class)
+  static class AuthorizationServerConfiguration {
 
-		static JWKSource<SecurityContext> JWK_SOURCE;
+    static JWKSource<SecurityContext> JWK_SOURCE;
 
-		static EmbeddedDatabase DB;
+    static EmbeddedDatabase DB;
 
-		@Bean
-		RegisteredClientRepository registeredClientRepository(JdbcOperations jdbcOperations) {
-			return new JdbcRegisteredClientRepository(jdbcOperations);
-		}
+    @Bean
+    RegisteredClientRepository registeredClientRepository(JdbcOperations jdbcOperations) {
+      return new JdbcRegisteredClientRepository(jdbcOperations);
+    }
 
-		@Bean
-		OAuth2AuthorizationService authorizationService(JdbcOperations jdbcOperations,
-				RegisteredClientRepository registeredClientRepository) {
-			return new JdbcOAuth2AuthorizationService(jdbcOperations, registeredClientRepository);
-		}
+    @Bean
+    OAuth2AuthorizationService authorizationService(JdbcOperations jdbcOperations,
+            RegisteredClientRepository registeredClientRepository) {
+      return new JdbcOAuth2AuthorizationService(jdbcOperations, registeredClientRepository);
+    }
 
-		@Bean
-		OAuth2AuthorizationConsentService authorizationConsentService(JdbcOperations jdbcOperations,
-				RegisteredClientRepository registeredClientRepository) {
-			return new JdbcOAuth2AuthorizationConsentService(jdbcOperations, registeredClientRepository);
-		}
+    @Bean
+    OAuth2AuthorizationConsentService authorizationConsentService(JdbcOperations jdbcOperations,
+            RegisteredClientRepository registeredClientRepository) {
+      return new JdbcOAuth2AuthorizationConsentService(jdbcOperations, registeredClientRepository);
+    }
 
-		@Bean
-		JdbcOperations jdbcOperations() {
-			return new JdbcTemplate(DB);
-		}
+    @Bean
+    JdbcOperations jdbcOperations() {
+      return new JdbcTemplate(DB);
+    }
 
-		@Bean
-		JWKSource<SecurityContext> jwkSource() {
-			return JWK_SOURCE;
-		}
+    @Bean
+    JWKSource<SecurityContext> jwkSource() {
+      return JWK_SOURCE;
+    }
 
-		@Bean
-		PasswordEncoder passwordEncoder() {
-			return NoOpPasswordEncoder.getInstance();
-		}
+    @Bean
+    PasswordEncoder passwordEncoder() {
+      return NoOpPasswordEncoder.getInstance();
+    }
 
-	}
+  }
 
 }

@@ -65,7 +65,7 @@ public class AuthorizationManagerWebInvocationPrivilegeEvaluatorConfigTests {
   static class TransformerConfig {
 
     @Bean
-    HttpContextTransformer httpServletRequestTransformer() {
+    HttpContextTransformer httpExchangeTransformer() {
       return mock(HttpContextTransformer.class);
     }
 

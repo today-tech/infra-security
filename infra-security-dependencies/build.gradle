@@ -17,7 +17,6 @@ dependencies {
 
   constraints {
     def bouncyCastleVersion = '1.84'
-    def jettyVersion = '11.0.26'
     def mavenResolverVersion = '1.9.27'
     def openSamlVersion = '5.2.2'
 
@@ -42,8 +41,6 @@ dependencies {
     api 'org.apereo.cas.client:cas-client-core:4.1.1'
     api "org.bouncycastle:bcpkix-jdk18on:$bouncyCastleVersion"
     api "org.bouncycastle:bcprov-jdk18on:$bouncyCastleVersion"
-    api "org.eclipse.jetty:jetty-server:$jettyVersion"
-    api "org.eclipse.jetty:jetty-servlet:$jettyVersion"
     api 'org.hsqldb:hsqldb:2.7.4'
     api 'org.instancio:instancio-junit:3.7.1'
     api "org.opensaml:opensaml-saml-api:$openSamlVersion"

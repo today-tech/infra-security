@@ -14,13 +14,12 @@
  * limitations under the License.
  */
 
-package infra.security.saml2.provider.service.servlet;
+package infra.security.saml2.provider.service.web;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import infra.security.saml2.provider.service.authentication.AbstractSaml2AuthenticationRequest;
-import infra.security.saml2.provider.service.web.HttpSessionSaml2AuthenticationRequestRepository;
 import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
 import infra.web.mock.MockResponse;

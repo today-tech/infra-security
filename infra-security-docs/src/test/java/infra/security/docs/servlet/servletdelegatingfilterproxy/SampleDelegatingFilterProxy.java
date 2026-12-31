@@ -16,38 +16,33 @@
 
 package infra.security.docs.servlet.servletdelegatingfilterproxy;
 
+import infra.context.ApplicationContext;
 import infra.web.Filter;
 import infra.web.FilterChain;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.MockRequest;
-import jakarta.servlet.MockResponse;
-
-import infra.web.context.support.StaticWebApplicationContext;
+import infra.web.ServerHttpExchange;
 import infra.web.filter.GenericFilterBean;
-
-import java.io.IOException;
 
 /**
  * A very simple implementation of a DelegatingFilterProxy.
  */
 public class SampleDelegatingFilterProxy extends GenericFilterBean {
 
-	private StaticWebApplicationContext wac;
-	private final String someBeanName;
+  private final ApplicationContext wac;
+  private final String someBeanName;
 
-	public SampleDelegatingFilterProxy(String someBeanName, StaticWebApplicationContext webApplicationContext) {
-		this.wac = webApplicationContext;
-		this.someBeanName = someBeanName;
-	}
+  public SampleDelegatingFilterProxy(String someBeanName, ApplicationContext webApplicationContext) {
+    this.wac = webApplicationContext;
+    this.someBeanName = someBeanName;
+  }
 
-	// tag::dofilter[]
-	public void doFilter(MockRequest request, MockResponse response, FilterChain chain) throws Exception {
-		Filter delegate = getFilterBean(someBeanName); // <1>
-		delegate.doFilter(request, response, chain); // <2>
-	}
-	// end::dofilter[]
+  // tag::dofilter[]
+  public void doFilter(ServerHttpExchange request, FilterChain chain) throws Exception {
+    Filter delegate = getFilterBean(someBeanName); // <1>
+    delegate.doFilter(request, chain); // <2>
+  }
+  // end::dofilter[]
 
-	private Filter getFilterBean(String someBeanName) {
-		return this.wac.getBean(someBeanName, Filter.class);
-	}
+  private Filter getFilterBean(String someBeanName) {
+    return this.wac.getBean(someBeanName, Filter.class);
+  }
 }

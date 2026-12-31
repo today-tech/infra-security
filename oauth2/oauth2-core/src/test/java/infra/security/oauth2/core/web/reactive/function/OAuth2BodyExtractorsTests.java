@@ -23,19 +23,17 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import infra.http.HttpStatus;
 import infra.http.MediaType;
+import infra.http.codec.BodyExtractor;
 import infra.http.codec.ClientCodecConfigurer;
 import infra.http.codec.HttpMessageReader;
 import infra.http.reactive.ReactiveHttpInputMessage;
-import infra.http.reactive.server.ServerHttpResponse;
-import infra.mock.http.client.reactive.MockClientHttpResponse;
 import infra.security.oauth2.core.OAuth2AccessToken;
 import infra.security.oauth2.core.OAuth2AuthorizationException;
 import infra.security.oauth2.core.endpoint.OAuth2AccessTokenResponse;
-import infra.web.reactive.BodyExtractor;
+import infra.test.mock.http.client.reactive.MockClientHttpResponse;
 import reactor.core.publisher.Mono;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -58,11 +56,6 @@ public class OAuth2BodyExtractorsTests {
       @Override
       public List<HttpMessageReader<?>> messageReaders() {
         return messageReaders;
-      }
-
-      @Override
-      public Optional<ServerHttpResponse> serverResponse() {
-        return Optional.empty();
       }
 
       @Override

@@ -23,24 +23,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import infra.beans.factory.annotation.Autowired;
-import infra.context.annotation.Bean;
-import infra.context.annotation.Configuration;
-import infra.context.annotation.Import;
-import infra.http.HttpHeaders;
-import infra.http.HttpStatus;
-import infra.http.converter.HttpMessageConverter;
-import infra.jdbc.core.JdbcOperations;
-import infra.jdbc.core.JdbcTemplate;
-import infra.jdbc.datasource.embedded.EmbeddedDatabase;
-import infra.jdbc.datasource.embedded.EmbeddedDatabaseBuilder;
-import infra.jdbc.datasource.embedded.EmbeddedDatabaseType;
-import infra.mock.http.client.MockClientHttpResponse;
-import infra.web.mock.MockResponse;
-import infra.test.web.mock.MockMvc;
-import infra.test.web.mock.MvcResult;
-import infra.util.LinkedMultiValueMap;
-import infra.util.MultiValueMap;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -54,6 +36,18 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.function.Consumer;
 
+import infra.beans.factory.annotation.Autowired;
+import infra.context.annotation.Bean;
+import infra.context.annotation.Configuration;
+import infra.context.annotation.Import;
+import infra.http.HttpHeaders;
+import infra.http.HttpStatus;
+import infra.http.converter.HttpMessageConverter;
+import infra.jdbc.core.JdbcOperations;
+import infra.jdbc.core.JdbcTemplate;
+import infra.jdbc.datasource.embedded.EmbeddedDatabase;
+import infra.jdbc.datasource.embedded.EmbeddedDatabaseBuilder;
+import infra.jdbc.datasource.embedded.EmbeddedDatabaseType;
 import infra.security.authentication.AuthenticationProvider;
 import infra.security.config.annotation.web.builders.HttpSecurity;
 import infra.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -102,7 +96,15 @@ import infra.security.web.SecurityFilterChain;
 import infra.security.web.authentication.AuthenticationConverter;
 import infra.security.web.authentication.AuthenticationFailureHandler;
 import infra.security.web.authentication.AuthenticationSuccessHandler;
+import infra.test.mock.http.client.MockClientHttpResponse;
+import infra.test.web.mock.MockMvc;
+import infra.test.web.mock.MvcResult;
+import infra.util.LinkedMultiValueMap;
+import infra.util.MultiValueMap;
+import infra.web.mock.MockResponse;
 
+import static infra.test.web.mock.request.MockMvcRequestBuilders.post;
+import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -110,8 +112,6 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
-import static infra.test.web.mock.request.MockMvcRequestBuilders.post;
-import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 
 /**
  * Integration tests for the OAuth 2.0 Token Introspection endpoint.
@@ -465,9 +465,9 @@ public class OAuth2TokenIntrospectionTests {
   }
 
   private static OAuth2TokenIntrospection readTokenIntrospectionResponse(MvcResult mvcResult) throws Exception {
-    MockResponse servletResponse = mvcResult.getResponse();
-    MockClientHttpResponse httpResponse = new MockClientHttpResponse(servletResponse.getContentAsByteArray(),
-            HttpStatus.valueOf(servletResponse.getStatus()));
+    MockResponse mvcResponse = mvcResult.getResponse();
+    MockClientHttpResponse httpResponse = new MockClientHttpResponse(mvcResponse.getContentAsByteArray(),
+            HttpStatus.valueOf(mvcResponse.getStatus()));
     return tokenIntrospectionHttpResponseConverter.read(OAuth2TokenIntrospection.class, httpResponse);
   }
 
@@ -482,9 +482,9 @@ public class OAuth2TokenIntrospectionTests {
   }
 
   private static OAuth2AccessTokenResponse readAccessTokenResponse(MvcResult mvcResult) throws Exception {
-    MockResponse servletResponse = mvcResult.getResponse();
-    MockClientHttpResponse httpResponse = new MockClientHttpResponse(servletResponse.getContentAsByteArray(),
-            HttpStatus.valueOf(servletResponse.getStatus()));
+    MockResponse mvcResponse = mvcResult.getResponse();
+    MockClientHttpResponse httpResponse = new MockClientHttpResponse(mvcResponse.getContentAsByteArray(),
+            HttpStatus.valueOf(mvcResponse.getStatus()));
     return accessTokenHttpResponseConverter.read(OAuth2AccessTokenResponse.class, httpResponse);
   }
 

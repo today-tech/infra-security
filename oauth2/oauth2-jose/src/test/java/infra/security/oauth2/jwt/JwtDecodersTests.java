@@ -21,7 +21,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import infra.http.HttpHeaders;
 import infra.http.MediaType;
-import infra.web.util.UriComponentsBuilder;
+import infra.http.uri.UriComponentsBuilder;
 
 import java.net.URI;
 import java.util.HashMap;

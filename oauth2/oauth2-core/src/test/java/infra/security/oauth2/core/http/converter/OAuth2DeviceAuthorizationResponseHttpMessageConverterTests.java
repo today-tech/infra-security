@@ -27,9 +27,9 @@ import infra.core.conversion.Converter;
 import infra.http.HttpStatus;
 import infra.http.converter.HttpMessageNotReadableException;
 import infra.http.converter.HttpMessageNotWritableException;
-import infra.mock.http.MockHttpOutputMessage;
-import infra.mock.http.client.MockClientHttpResponse;
 import infra.security.oauth2.core.endpoint.OAuth2DeviceAuthorizationResponse;
+import infra.test.mock.http.MockHttpOutputMessage;
+import infra.test.mock.http.client.MockClientHttpResponse;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;

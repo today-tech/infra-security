@@ -45,7 +45,7 @@ import infra.util.StreamUtils;
 import infra.web.ServerHttpExchange;
 import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
-import infra.web.util.UriUtils;
+import infra.http.uri.UriUtils;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;

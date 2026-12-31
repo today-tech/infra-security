@@ -23,6 +23,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Map;
 
 import infra.http.HttpMethod;
+import infra.http.uri.UriComponentsBuilder;
 import infra.security.authentication.AnonymousAuthenticationToken;
 import infra.security.authentication.TestingAuthenticationToken;
 import infra.security.core.Authentication;
@@ -33,9 +34,8 @@ import infra.security.oauth2.core.OAuth2Error;
 import infra.security.oauth2.core.OAuth2ErrorCodes;
 import infra.security.oauth2.core.endpoint.OAuth2ParameterNames;
 import infra.security.oauth2.server.authorization.authentication.OAuth2DeviceVerificationAuthenticationToken;
-import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
-import infra.web.util.UriComponentsBuilder;
+import infra.web.mock.MockServerHttpExchange;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;

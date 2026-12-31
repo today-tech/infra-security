@@ -16,21 +16,22 @@
 
 package infra.security.docs.features.integrations.rest.clientregistrationid;
 
+import infra.http.service.annotation.GetExchange;
+import infra.http.service.annotation.HttpExchange;
 import infra.security.oauth2.client.annotation.ClientRegistrationId;
-import infra.web.service.annotation.GetExchange;
-import infra.web.service.annotation.HttpExchange;
 
 /**
  * Demonstrates a service for {@link ClientRegistrationId} and HTTP Service clients.
+ *
  * @author Rob Winch
  */
 @HttpExchange
 public interface UserService {
 
-	// tag::getAuthenticatedUser[]
-	@GetExchange("/user")
-	@ClientRegistrationId("github")
-	User getAuthenticatedUser();
-	// end::getAuthenticatedUser[]
+  // tag::getAuthenticatedUser[]
+  @GetExchange("/user")
+  @ClientRegistrationId("github")
+  User getAuthenticatedUser();
+  // end::getAuthenticatedUser[]
 
 }

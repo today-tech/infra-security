@@ -16,14 +16,15 @@
 
 package infra.security.docs.features.integrations.rest.type;
 
+import infra.http.service.annotation.GetExchange;
+import infra.http.service.annotation.HttpExchange;
 import infra.security.docs.features.integrations.rest.clientregistrationid.User;
 import infra.security.oauth2.client.annotation.ClientRegistrationId;
 import infra.web.annotation.PathVariable;
-import infra.web.service.annotation.GetExchange;
-import infra.web.service.annotation.HttpExchange;
 
 /**
  * Demonstrates a service for {@link ClientRegistrationId} at the type level.
+ *
  * @author Rob Winch
  */
 // tag::type[]
@@ -31,11 +32,11 @@ import infra.web.service.annotation.HttpExchange;
 @ClientRegistrationId("github")
 public interface UserService {
 
-	@GetExchange("/user")
-	User getAuthenticatedUser();
+  @GetExchange("/user")
+  User getAuthenticatedUser();
 
-	@GetExchange("/users/{username}/hovercard")
-	Hovercard getHovercard(@PathVariable String username);
+  @GetExchange("/users/{username}/hovercard")
+  Hovercard getHovercard(@PathVariable String username);
 
 }
 // end::type[]

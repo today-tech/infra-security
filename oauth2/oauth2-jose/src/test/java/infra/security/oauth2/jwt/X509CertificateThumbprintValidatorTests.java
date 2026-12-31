@@ -23,7 +23,7 @@ import java.util.Collections;
 
 import infra.security.oauth2.core.OAuth2ErrorCodes;
 import infra.security.oauth2.jose.TestX509Certificates;
-import infra.web.HttpContextHolder;
+import infra.web.HttpExchangeHolder;
 import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
 
@@ -40,7 +40,7 @@ class X509CertificateThumbprintValidatorTests {
 
   @AfterEach
   void cleanup() {
-    HttpContextHolder.cleanup();
+    HttpExchangeHolder.cleanup();
   }
 
   @Test
@@ -93,7 +93,7 @@ class X509CertificateThumbprintValidatorTests {
     MockRequest request = new MockRequest();
     request.setAttribute("web.request.X509Certificate",
             TestX509Certificates.DEFAULT_SELF_SIGNED_CERTIFICATE);
-    HttpContextHolder.set(new MockServerHttpExchange(request));
+    HttpExchangeHolder.set(new MockServerHttpExchange(request));
 
     String sha256Thumbprint = X509CertificateThumbprintValidator
             .computeSHA256Thumbprint(TestX509Certificates.DEFAULT_PKI_CERTIFICATE[0]);
@@ -118,7 +118,7 @@ class X509CertificateThumbprintValidatorTests {
   void validateWhenX509CertificateThumbprintValidThenSuccess() throws Exception {
     MockRequest request = new MockRequest();
     request.setAttribute("web.request.X509Certificate", TestX509Certificates.DEFAULT_PKI_CERTIFICATE);
-    HttpContextHolder.set(new MockServerHttpExchange(request));
+    HttpExchangeHolder.set(new MockServerHttpExchange(request));
 
     String sha256Thumbprint = X509CertificateThumbprintValidator
             .computeSHA256Thumbprint(TestX509Certificates.DEFAULT_PKI_CERTIFICATE[0]);

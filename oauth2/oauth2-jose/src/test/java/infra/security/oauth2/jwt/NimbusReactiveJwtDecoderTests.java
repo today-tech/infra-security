@@ -66,7 +66,7 @@ import infra.security.oauth2.core.OAuth2TokenValidatorResult;
 import infra.security.oauth2.jose.TestKeys;
 import infra.security.oauth2.jose.jws.MacAlgorithm;
 import infra.security.oauth2.jose.jws.SignatureAlgorithm;
-import infra.web.reactive.client.WebClient;
+import infra.webclient.WebClient;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import reactor.core.publisher.Flux;

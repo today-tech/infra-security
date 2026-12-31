@@ -26,7 +26,7 @@
 
 	<http auto-config="true">
 		<intercept-url pattern="/**" access="authenticated"/>
-		<logout delete-cookies="JSESSIONID, mycookie"/>
+		<logout delete-cookies="SESSION, mycookie"/>
 	</http>
 
 	<b:import resource="userservice.xml"/>

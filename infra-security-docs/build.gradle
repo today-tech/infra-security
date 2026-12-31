@@ -49,6 +49,9 @@ dependencies {
 	testImplementation 'com.webauthn4j:webauthn4j-core'
 	testImplementation 'cn.infra-tech:infra-core'
 	testImplementation 'cn.infra-tech:infra-test'
+	testImplementation 'cn.infra-tech:infra-http-client'
+	testImplementation 'cn.infra-tech:infra-http-service'
+	testImplementation 'cn.infra-tech:infra-restclient'
 	testImplementation 'cn.infra-tech:infra-websocket'
 
 	testImplementation 'cn.infra-tech:infra-webmvc'

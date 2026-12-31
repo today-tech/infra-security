@@ -39,9 +39,9 @@ import infra.web.annotation.RequestMapping;
 import infra.web.annotation.RestController;
 import infra.web.config.annotation.EnableWebMvc;
 import infra.web.mock.MockFilterChain;
-import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
 import infra.web.mock.MockResponse;
+import infra.web.mock.MockServerHttpExchange;
 import io.micrometer.observation.ObservationRegistry;
 import io.micrometer.observation.ObservationTextPublisher;
 
@@ -168,7 +168,7 @@ public class WebSecurityTests {
   @EnableWebSecurity
   @Configuration
   @EnableWebMvc
-  static class MvcMatcherServletPathConfig {
+  static class MvcMatcherBasePathConfig {
 
     @Bean
     WebSecurityCustomizer webSecurityCustomizer(PathPatternRequestMatcher.Builder builder) {

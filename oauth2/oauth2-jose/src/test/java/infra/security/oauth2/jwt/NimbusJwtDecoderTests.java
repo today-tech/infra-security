@@ -47,8 +47,8 @@ import infra.http.HttpStatus;
 import infra.http.MediaType;
 import infra.http.RequestEntity;
 import infra.http.ResponseEntity;
-import infra.web.client.RestClientException;
-import infra.web.client.RestOperations;
+import infra.restclient.RestClientException;
+import infra.restclient.RestOperations;
 
 import java.security.KeyFactory;
 import java.security.NoSuchAlgorithmException;

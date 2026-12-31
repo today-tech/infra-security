@@ -42,9 +42,9 @@ import infra.security.oauth2.core.TestOAuth2AccessTokens;
 import infra.security.oauth2.core.TestOAuth2RefreshTokens;
 import infra.security.oauth2.core.endpoint.OAuth2ParameterNames;
 import infra.web.ServerHttpExchange;
-import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
 import infra.web.mock.MockResponse;
+import infra.web.mock.MockServerHttpExchange;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
@@ -178,7 +178,7 @@ public class DefaultOAuth2AuthorizedClientManagerTests {
   }
 
   @Test
-  public void authorizeWhenHttpServletRequestIsNullThenThrowIllegalArgumentException() {
+  public void authorizeWhenExchangeIsNullThenThrowIllegalArgumentException() {
     OAuth2AuthorizeRequest authorizeRequest = OAuth2AuthorizeRequest
             .withClientRegistrationId(this.clientRegistration.getRegistrationId())
             .principal(this.principal)

@@ -416,8 +416,8 @@ public class AuthorizeHttpRequestsConfigurerTests {
   }
 
   @Test
-  public void getWhenServletPathRoleAdminConfiguredAndRoleIsUserThenRespondsWithForbidden() throws Exception {
-    this.infra.register(ServletPathConfig.class, BasicController.class).autowire();
+  public void getWhenBasePathRoleAdminConfiguredAndRoleIsUserThenRespondsWithForbidden() throws Exception {
+    this.infra.register(BasePathConfig.class, BasicController.class).autowire();
     MockHttpRequestBuilder requestWithUser = get("/spring/")
             .with(user("user")
                     .roles("USER"));
@@ -425,9 +425,9 @@ public class AuthorizeHttpRequestsConfigurerTests {
   }
 
   @Test
-  public void getWhenServletPathRoleAdminConfiguredAndRoleIsUserAndWithoutServletPathThenRespondsWithForbidden()
+  public void getWhenBasePathRoleAdminConfiguredAndRoleIsUserAndWithoutBasePathThenRespondsWithForbidden()
           throws Exception {
-    this.infra.register(ServletPathConfig.class, BasicController.class).autowire();
+    this.infra.register(BasePathConfig.class, BasicController.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder requestWithUser = get("/")
 				.with(user("user")
@@ -437,8 +437,8 @@ public class AuthorizeHttpRequestsConfigurerTests {
   }
 
   @Test
-  public void getWhenServletPathRoleAdminConfiguredAndRoleIsAdminThenRespondsWithOk() throws Exception {
-    this.infra.register(ServletPathConfig.class, BasicController.class).autowire();
+  public void getWhenBasePathRoleAdminConfiguredAndRoleIsAdminThenRespondsWithOk() throws Exception {
+    this.infra.register(BasePathConfig.class, BasicController.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder requestWithAdmin = get("/spring/")
 				.with(user("user")
@@ -449,7 +449,7 @@ public class AuthorizeHttpRequestsConfigurerTests {
 
   @Test
   public void requestMatchersWhenBuilderBeanWithBasePathAndRawStringThenHonorsBasePath() throws Exception {
-    this.infra.register(RequestMatchersRawStringServletPathConfig.class, BasicController.class).autowire();
+    this.infra.register(RequestMatchersRawStringBasePathConfig.class, BasicController.class).autowire();
     // @formatter:off
 		MockHttpRequestBuilder matchedByBasePath = get("/spring/path")
 				.with(user("user").roles("USER"));
@@ -1329,7 +1329,7 @@ public class AuthorizeHttpRequestsConfigurerTests {
   @Configuration
   @EnableWebMvc
   @EnableWebSecurity
-  static class ServletPathConfig {
+  static class BasePathConfig {
 
     @Bean
     PathPatternRequestMatcherBuilderFactoryBean requestMatcherBuilder() {
@@ -1354,7 +1354,7 @@ public class AuthorizeHttpRequestsConfigurerTests {
   @Configuration
   @EnableWebMvc
   @EnableWebSecurity
-  static class RequestMatchersRawStringServletPathConfig {
+  static class RequestMatchersRawStringBasePathConfig {
 
     @Bean
     PathPatternRequestMatcherBuilderFactoryBean requestMatcherBuilder() {

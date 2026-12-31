@@ -16,12 +16,6 @@
 
 package infra.security.docs.servlet.authentication.obtainingmoreauthorization;
 
-import java.io.IOException;
-
-import jakarta.servlet.ServletException;
-import infra.web.ServerHttpExchange;
-import infra.web.mock.MockResponse;
-
 import infra.context.annotation.Bean;
 import infra.context.annotation.Configuration;
 import infra.security.authorization.AuthorizationManagerFactories;
@@ -37,15 +31,16 @@ import infra.security.oauth2.client.registration.TestClientRegistrations;
 import infra.security.web.AuthenticationEntryPoint;
 import infra.security.web.SecurityFilterChain;
 import infra.stereotype.Component;
+import infra.web.ServerHttpExchange;
 
 @EnableWebSecurity
 @Configuration(proxyBeanMethods = false)
 class MissingAuthorityConfiguration {
 
-	// tag::httpSecurity[]
-	@Bean
-	SecurityFilterChain securityFilterChain(HttpSecurity http, ScopeRetrievingAuthenticationEntryPoint oauth2) throws Exception {
-		// @formatter:off
+  // tag::httpSecurity[]
+  @Bean
+  SecurityFilterChain securityFilterChain(HttpSecurity http, ScopeRetrievingAuthenticationEntryPoint oauth2) throws Exception {
+    // @formatter:off
 		http
 			.authorizeHttpRequests((authorize) -> authorize
 				.requestMatchers("/profile/**").hasAuthority("SCOPE_profile:read")
@@ -57,32 +52,32 @@ class MissingAuthorityConfiguration {
 				.defaultDeniedHandlerForMissingAuthority(oauth2, "SCOPE_profile:read")
 			);
 		// @formatter:on
-		return http.build();
-	}
-	// end::httpSecurity[]
+    return http.build();
+  }
+  // end::httpSecurity[]
 
-	// tag::authorizationManagerFactoryBean[]
-	@Bean
-	AuthorizationManagerFactory<Object> authz() {
-		return AuthorizationManagerFactories.multiFactor()
-				.requireFactors(FactorGrantedAuthority.X509_AUTHORITY, FactorGrantedAuthority.AUTHORIZATION_CODE_AUTHORITY)
-				.build();
-	}
-	// end::authorizationManagerFactoryBean[]
+  // tag::authorizationManagerFactoryBean[]
+  @Bean
+  AuthorizationManagerFactory<Object> authz() {
+    return AuthorizationManagerFactories.multiFactor()
+            .requireFactors(FactorGrantedAuthority.X509_AUTHORITY, FactorGrantedAuthority.AUTHORIZATION_CODE_AUTHORITY)
+            .build();
+  }
+  // end::authorizationManagerFactoryBean[]
 
-	// tag::authenticationEntryPoint[]
-	@Component
-	class ScopeRetrievingAuthenticationEntryPoint implements AuthenticationEntryPoint {
-		@Override
-		public void commence(ServerHttpExchange context, AuthenticationException authException)
-				throws Exception {
-			response.sendRedirect("https://authz.example.org/authorize?scope=profile:read");
-		}
-	}
-	// end::authenticationEntryPoint[]
+  // tag::authenticationEntryPoint[]
+  @Component
+  class ScopeRetrievingAuthenticationEntryPoint implements AuthenticationEntryPoint {
+    @Override
+    public void commence(ServerHttpExchange context, AuthenticationException authException)
+            throws Exception {
+      context.sendRedirect("https://authz.example.org/authorize?scope=profile:read");
+    }
+  }
+  // end::authenticationEntryPoint[]
 
-	@Bean
-	ClientRegistrationRepository clients() {
-		return new InMemoryClientRegistrationRepository(TestClientRegistrations.clientRegistration().build());
-	}
+  @Bean
+  ClientRegistrationRepository clients() {
+    return new InMemoryClientRegistrationRepository(TestClientRegistrations.clientRegistration().build());
+  }
 }

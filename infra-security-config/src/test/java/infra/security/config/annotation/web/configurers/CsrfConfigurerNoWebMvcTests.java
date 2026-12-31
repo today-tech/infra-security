@@ -45,13 +45,13 @@ public class CsrfConfigurerNoWebMvcTests {
   }
 
   @Test
-  public void missingDispatcherServletPreventsCsrfRequestDataValueProcessor() {
+  public void requestDataValueProcessorIsRegisteredWithoutEnableWebMvc() {
     loadContext(EnableWebConfig.class);
     assertThat(this.context.containsBeanDefinition("requestDataValueProcessor")).isTrue();
   }
 
   @Test
-  public void findDispatcherServletPreventsCsrfRequestDataValueProcessor() {
+  public void requestDataValueProcessorIsRegisteredWithEnableWebMvc() {
     loadContext(EnableWebMvcConfig.class);
     assertThat(this.context.containsBeanDefinition("requestDataValueProcessor")).isTrue();
   }

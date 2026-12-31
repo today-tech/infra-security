@@ -24,7 +24,7 @@ import infra.core.io.ClassPathResource;
 import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
 import infra.util.StreamUtils;
-import infra.web.util.UriUtils;
+import infra.http.uri.UriUtils;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

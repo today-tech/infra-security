@@ -17,18 +17,14 @@
 package infra.security.oauth2.server.authorization.web.authentication;
 
 import org.junit.jupiter.api.Test;
-import infra.http.HttpStatus;
-import infra.http.converter.HttpMessageConverter;
-import infra.mock.http.client.MockClientHttpResponse;
-import infra.web.mock.MockServerHttpExchange;
-import infra.web.mock.MockRequest;
-import infra.web.mock.MockResponse;
 
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 
+import infra.http.HttpStatus;
+import infra.http.converter.HttpMessageConverter;
 import infra.security.authentication.TestingAuthenticationToken;
 import infra.security.core.Authentication;
 import infra.security.oauth2.core.ClientAuthenticationMethod;
@@ -45,6 +41,10 @@ import infra.security.oauth2.server.authorization.authentication.OAuth2AccessTok
 import infra.security.oauth2.server.authorization.authentication.OAuth2ClientAuthenticationToken;
 import infra.security.oauth2.server.authorization.client.RegisteredClient;
 import infra.security.oauth2.server.authorization.client.TestRegisteredClients;
+import infra.test.mock.http.client.MockClientHttpResponse;
+import infra.web.mock.MockRequest;
+import infra.web.mock.MockResponse;
+import infra.web.mock.MockServerHttpExchange;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;

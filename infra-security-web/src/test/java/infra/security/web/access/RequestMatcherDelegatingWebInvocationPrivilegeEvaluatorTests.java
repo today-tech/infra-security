@@ -146,7 +146,7 @@ class RequestMatcherDelegatingWebInvocationPrivilegeEvaluatorTests {
   }
 
   @Test
-  void isAllowedWhenServletContextIsSetThenPassedFilterInvocationHttpServletRequestHasServletContext() {
+  void isAllowedPassesExchangeToRequestMatcher() {
     Authentication token = new TestingAuthenticationToken("test", "Password", "MOCK_INDEX");
     ArgumentCaptor<ServerHttpExchange> argumentCaptor = ArgumentCaptor.forClass(ServerHttpExchange.class);
     RequestMatcher requestMatcher = mock(RequestMatcher.class);

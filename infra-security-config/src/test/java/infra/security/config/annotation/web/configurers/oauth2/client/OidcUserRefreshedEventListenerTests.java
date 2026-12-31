@@ -30,10 +30,10 @@ import infra.security.oauth2.core.endpoint.TestOAuth2AccessTokenResponses;
 import infra.security.oauth2.core.oidc.user.OidcUser;
 import infra.security.oauth2.core.oidc.user.TestOidcUsers;
 import infra.security.web.context.SecurityContextRepository;
-import infra.web.HttpContextHolder;
-import infra.web.mock.MockServerHttpExchange;
+import infra.web.HttpExchangeHolder;
 import infra.web.mock.MockRequest;
 import infra.web.mock.MockResponse;
+import infra.web.mock.MockServerHttpExchange;
 
 import static infra.security.web.TestMockHttpRequests.get;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -76,7 +76,7 @@ public class OidcUserRefreshedEventListenerTests {
   @AfterEach
   public void cleanUp() {
     SecurityContextHolder.clearContext();
-    HttpContextHolder.cleanup();
+    HttpExchangeHolder.cleanup();
   }
 
   @Test
@@ -93,7 +93,7 @@ public class OidcUserRefreshedEventListenerTests {
 
   @Test
   public void onApplicationEventWhenRequestAttributesSetThenSecurityContextSaved() {
-    HttpContextHolder.set(new MockServerHttpExchange(this.request, this.response));
+    HttpExchangeHolder.set(new MockServerHttpExchange(this.request, this.response));
 
     OAuth2AccessTokenResponse accessTokenResponse = TestOAuth2AccessTokenResponses.oidcAccessTokenResponse()
             .build();

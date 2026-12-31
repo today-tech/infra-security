@@ -19,7 +19,7 @@ package infra.security.saml2.provider.service.registration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import infra.http.HttpStatus;
-import infra.mock.http.client.MockClientHttpResponse;
+import infra.test.mock.http.client.MockClientHttpResponse;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;

@@ -28,12 +28,12 @@ import com.nimbusds.jose.proc.SecurityContext;
 import com.nimbusds.jose.util.Base64URL;
 
 import org.junit.jupiter.api.Test;
-import infra.web.util.UriComponents;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Set;
 
+import infra.http.uri.UriComponents;
 import infra.security.oauth2.jose.TestKeys;
 import infra.security.oauth2.jose.jws.JwsAlgorithms;
 import infra.security.oauth2.jose.jws.SignatureAlgorithm;

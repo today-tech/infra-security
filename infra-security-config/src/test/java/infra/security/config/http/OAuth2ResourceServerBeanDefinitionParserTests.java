@@ -65,6 +65,7 @@ import infra.http.HttpStatus;
 import infra.http.MediaType;
 import infra.http.RequestEntity;
 import infra.http.ResponseEntity;
+import infra.restclient.RestOperations;
 import infra.security.authentication.AuthenticationManagerResolver;
 import infra.security.authentication.AuthenticationServiceException;
 import infra.security.authentication.TestingAuthenticationToken;
@@ -99,7 +100,6 @@ import infra.test.web.mock.request.MockHttpRequestBuilder;
 import infra.util.LinkedMultiValueMap;
 import infra.util.MultiValueMap;
 import infra.web.ServerHttpExchange;
-import infra.web.client.RestOperations;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 

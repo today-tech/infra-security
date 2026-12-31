@@ -23,7 +23,7 @@ import infra.http.HttpHeaders;
 import infra.http.HttpStatus;
 import infra.http.MediaType;
 import infra.http.ResponseEntity;
-import infra.web.client.RestClient;
+import infra.restclient.RestClient;
 
 import java.io.IOException;
 import java.time.Instant;

@@ -665,7 +665,7 @@ public class FormLoginConfigurerTests {
 				.logout((logout) -> logout
 					.logoutSuccessUrl("/login")
 					.logoutUrl("/logout")
-					.deleteCookies("JSESSIONID"));
+					.deleteCookies("SESSION"));
 			// @formatter:on
       return http.build();
     }
@@ -697,7 +697,7 @@ public class FormLoginConfigurerTests {
 				.logout((logout) -> logout
 						.logoutSuccessUrl("/login")
 						.logoutUrl("/logout")
-						.deleteCookies("JSESSIONID")
+						.deleteCookies("SESSION")
 				);
 			// @formatter:on
       return http.build();

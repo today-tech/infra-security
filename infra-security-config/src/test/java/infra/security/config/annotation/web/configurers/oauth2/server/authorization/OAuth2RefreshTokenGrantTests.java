@@ -53,7 +53,6 @@ import infra.jdbc.core.JdbcTemplate;
 import infra.jdbc.datasource.embedded.EmbeddedDatabase;
 import infra.jdbc.datasource.embedded.EmbeddedDatabaseBuilder;
 import infra.jdbc.datasource.embedded.EmbeddedDatabaseType;
-import infra.mock.http.client.MockClientHttpResponse;
 import infra.security.authentication.AuthenticationProvider;
 import infra.security.config.annotation.web.builders.HttpSecurity;
 import infra.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -100,6 +99,7 @@ import infra.security.oauth2.server.authorization.token.JwtEncodingContext;
 import infra.security.oauth2.server.authorization.token.OAuth2TokenCustomizer;
 import infra.security.web.SecurityFilterChain;
 import infra.security.web.authentication.AuthenticationConverter;
+import infra.test.mock.http.client.MockClientHttpResponse;
 import infra.test.web.mock.MockMvc;
 import infra.test.web.mock.MvcResult;
 import infra.util.Assert;
@@ -206,9 +206,9 @@ public class OAuth2RefreshTokenGrantTests {
             .andExpect(jsonPath("$.scope").isNotEmpty())
             .andReturn();
 
-    MockResponse servletResponse = mvcResult.getResponse();
-    MockClientHttpResponse httpResponse = new MockClientHttpResponse(servletResponse.getContentAsByteArray(),
-            HttpStatus.valueOf(servletResponse.getStatus()));
+    MockResponse mvcResponse = mvcResult.getResponse();
+    MockClientHttpResponse httpResponse = new MockClientHttpResponse(mvcResponse.getContentAsByteArray(),
+            HttpStatus.valueOf(mvcResponse.getStatus()));
     OAuth2AccessTokenResponse accessTokenResponse = accessTokenHttpResponseConverter
             .read(OAuth2AccessTokenResponse.class, httpResponse);
 

@@ -48,7 +48,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * @author Rob Winch
  */
-public class SessionManagementConfigurerServlet31Tests {
+public class SessionManagementConfigurerChangeSessionIdTests {
 
   MockResponse response;
 
@@ -84,7 +84,7 @@ public class SessionManagementConfigurerServlet31Tests {
     CsrfToken token = (CsrfToken) request.getAttribute(CsrfToken.class.getName());
     request.setParameter(token.getParameterName(), token.getToken());
     request.getSession().setAttribute("attribute1", "value1");
-    loadConfig(SessionManagementDefaultSessionFixationServlet31Config.class);
+    loadConfig(SessionManagementDefaultSessionFixationChangeSessionIdConfig.class);
     this.infraSecurityFilterChain.doFilter(context1, this.chain);
     assertThat(request.getSession().getId()).isNotEqualTo(id);
     assertThat(request.getSession().getAttribute("attribute1")).isEqualTo("value1");
@@ -100,7 +100,7 @@ public class SessionManagementConfigurerServlet31Tests {
 
   @Configuration
   @EnableWebSecurity
-  static class SessionManagementDefaultSessionFixationServlet31Config {
+  static class SessionManagementDefaultSessionFixationChangeSessionIdConfig {
 
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {

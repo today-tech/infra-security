@@ -74,11 +74,11 @@ import infra.security.oauth2.jwt.JwtDecoderFactory;
 import infra.security.oauth2.jwt.TestJwts;
 import infra.security.web.SecurityFilterChain;
 import infra.security.web.context.SecurityContextRepository;
+import infra.web.HttpExchangeHolder;
 import infra.web.ServerHttpExchange;
-import infra.web.HttpContextHolder;
-import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
 import infra.web.mock.MockResponse;
+import infra.web.mock.MockServerHttpExchange;
 
 import static infra.security.web.TestMockHttpRequests.get;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -153,13 +153,13 @@ public class OidcUserRefreshedEventListenerConfigurationTests {
     this.request = get("/").build();
     this.response = new MockResponse();
     context = new MockServerHttpExchange(request, response);
-    HttpContextHolder.set(context);
+    HttpExchangeHolder.set(context);
   }
 
   @AfterEach
   public void cleanUp() {
     SecurityContextHolder.clearContext();
-    HttpContextHolder.cleanup();
+    HttpExchangeHolder.cleanup();
   }
 
   @Test

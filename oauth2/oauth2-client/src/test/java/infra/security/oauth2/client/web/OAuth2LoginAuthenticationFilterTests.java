@@ -24,6 +24,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
+import infra.http.uri.UriComponentsBuilder;
 import infra.security.authentication.AuthenticationDetailsSource;
 import infra.security.authentication.AuthenticationManager;
 import infra.security.core.Authentication;
@@ -55,10 +56,9 @@ import infra.security.web.authentication.WebAuthenticationDetails;
 import infra.security.web.util.UrlUtils;
 import infra.web.FilterChain;
 import infra.web.ServerHttpExchange;
-import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
 import infra.web.mock.MockResponse;
-import infra.web.util.UriComponentsBuilder;
+import infra.web.mock.MockServerHttpExchange;
 
 import static infra.security.web.TestMockHttpRequests.get;
 import static org.assertj.core.api.Assertions.assertThat;

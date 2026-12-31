@@ -32,7 +32,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.Supplier;
 
-import infra.web.reactive.client.WebClientResponseException;
+import infra.webclient.WebClientResponseException;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import reactor.core.publisher.Mono;
