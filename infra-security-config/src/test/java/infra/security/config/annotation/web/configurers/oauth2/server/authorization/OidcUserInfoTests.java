@@ -319,7 +319,7 @@ public class OidcUserInfoTests {
 		// @formatter:on
 
     infra.security.core.context.SecurityContext securityContext = securityContextRepository
-            .loadDeferredContext(mvcResult.getContext())
+            .loadDeferredContext(mvcResult.getExchange())
             .get();
     assertThat(securityContext.getAuthentication()).isNull();
   }

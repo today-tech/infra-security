@@ -20,6 +20,7 @@ import infra.context.ApplicationContext;
 import infra.context.annotation.Configuration;
 import infra.messaging.Message;
 import infra.messaging.handler.invocation.HandlerMethodArgumentResolver;
+import infra.messaging.simp.config.AbstractMessageBrokerConfiguration;
 import infra.messaging.simp.config.ChannelRegistration;
 import infra.security.authorization.AuthorizationEventPublisher;
 import infra.security.authorization.AuthorizationManager;
@@ -27,13 +28,12 @@ import infra.security.authorization.InfraAuthorizationEventPublisher;
 import infra.security.messaging.access.intercept.AuthorizationChannelInterceptor;
 import infra.security.messaging.context.AuthenticationPrincipalArgumentResolver;
 import infra.security.messaging.context.SecurityContextChannelInterceptor;
-import infra.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
 
 import java.util.List;
 
 // tag::snippet[]
 @Configuration
-public class WebSocketSecurityConfig implements WebSocketMessageBrokerConfigurer {
+public abstract class WebSocketSecurityConfig extends AbstractMessageBrokerConfiguration {
 
 	private final ApplicationContext applicationContext;
 

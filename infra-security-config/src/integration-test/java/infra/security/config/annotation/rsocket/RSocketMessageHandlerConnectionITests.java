@@ -91,7 +91,7 @@ public class RSocketMessageHandlerConnectionITests {
 
 	@AfterEach
 	public void dispose() {
-		this.requester.rsocket().dispose();
+		this.requester.dispose();
 		this.server.dispose();
 		this.controller.payloads.clear();
 	}
@@ -101,8 +101,7 @@ public class RSocketMessageHandlerConnectionITests {
 		UsernamePasswordMetadata credentials = new UsernamePasswordMetadata("user", "password");
 		// @formatter:off
 		this.requester = requester().setupMetadata(credentials, UsernamePasswordMetadata.BASIC_AUTHENTICATION_MIME_TYPE)
-			.connectTcp(this.server.address().getHostName(), this.server.address().getPort())
-			.block();
+			.tcp(this.server.address().getHostName(), this.server.address().getPort());
 		String hiRob = this.requester.route("secure.retrieve-mono")
 			.data("rob")
 			.retrieveMono(String.class)
@@ -116,8 +115,7 @@ public class RSocketMessageHandlerConnectionITests {
 		UsernamePasswordMetadata credentials = new UsernamePasswordMetadata("user", "password");
 		// @formatter:off
 		this.requester = requester().setupMetadata(credentials, UsernamePasswordMetadata.BASIC_AUTHENTICATION_MIME_TYPE)
-			.connectTcp(this.server.address().getHostName(), this.server.address().getPort())
-			.block();
+			.tcp(this.server.address().getHostName(), this.server.address().getPort());
 		assertThatExceptionOfType(ApplicationErrorException.class).isThrownBy(() -> this.requester
 				.route("secure.admin.retrieve-mono")
 				.data("data")
@@ -132,8 +130,7 @@ public class RSocketMessageHandlerConnectionITests {
 		UsernamePasswordMetadata connectCredentials = new UsernamePasswordMetadata("user", "password");
 		// @formatter:off
 		this.requester = requester().setupMetadata(connectCredentials, UsernamePasswordMetadata.BASIC_AUTHENTICATION_MIME_TYPE)
-			.connectTcp(this.server.address().getHostName(), this.server.address().getPort())
-			.block();
+			.tcp(this.server.address().getHostName(), this.server.address().getPort());
 		String hiRob = this.requester.route("secure.admin.retrieve-mono")
 			.metadata(new UsernamePasswordMetadata("admin", "password"),
 					UsernamePasswordMetadata.BASIC_AUTHENTICATION_MIME_TYPE)
@@ -149,8 +146,7 @@ public class RSocketMessageHandlerConnectionITests {
 		UsernamePasswordMetadata connectCredentials = new UsernamePasswordMetadata("user", "password");
 		// @formatter:off
 		this.requester = requester().setupMetadata(connectCredentials, UsernamePasswordMetadata.BASIC_AUTHENTICATION_MIME_TYPE)
-			.connectTcp(this.server.address().getHostName(), this.server.address().getPort())
-			.block();
+			.tcp(this.server.address().getHostName(), this.server.address().getPort());
 		String hiUser = this.requester.route("secure.authority.retrieve-mono")
 			.metadata(new UsernamePasswordMetadata("admin", "password"),
 					UsernamePasswordMetadata.BASIC_AUTHENTICATION_MIME_TYPE)
@@ -164,8 +160,7 @@ public class RSocketMessageHandlerConnectionITests {
 	@Test
 	public void connectWhenNotAuthenticated() {
 		// @formatter:off
-		this.requester = requester().connectTcp(this.server.address().getHostName(), this.server.address().getPort())
-				.block();
+		this.requester = requester().tcp(this.server.address().getHostName(), this.server.address().getPort());
 		assertThatExceptionOfType(Exception.class)
 				.isThrownBy(() -> this.requester.route("retrieve-mono")
 						.data("data")
@@ -183,8 +178,7 @@ public class RSocketMessageHandlerConnectionITests {
 		UsernamePasswordMetadata credentials = new UsernamePasswordMetadata("evil", "password");
 		// @formatter:off
 		this.requester = requester().setupMetadata(credentials, UsernamePasswordMetadata.BASIC_AUTHENTICATION_MIME_TYPE)
-				.connectTcp(this.server.address().getHostName(), this.server.address().getPort())
-				.block();
+				.tcp(this.server.address().getHostName(), this.server.address().getPort());
 		assertThatExceptionOfType(Exception.class)
 				.isThrownBy(() -> this.requester.route("retrieve-mono")
 						.data("data")
@@ -202,8 +196,7 @@ public class RSocketMessageHandlerConnectionITests {
 		UsernamePasswordMetadata credentials = new UsernamePasswordMetadata("user", "password");
 		// @formatter:off
 		this.requester = requester().setupMetadata(credentials, UsernamePasswordMetadata.BASIC_AUTHENTICATION_MIME_TYPE)
-				.connectTcp(this.server.address().getHostName(), this.server.address().getPort())
-				.block();
+				.tcp(this.server.address().getHostName(), this.server.address().getPort());
 		assertThatExceptionOfType(ApplicationErrorException.class)
 				.isThrownBy(() -> this.requester.route("prohibit")
 						.data("data")
@@ -218,8 +211,7 @@ public class RSocketMessageHandlerConnectionITests {
 		UsernamePasswordMetadata credentials = new UsernamePasswordMetadata("user", "password");
 		// @formatter:off
 		this.requester = requester().setupMetadata(credentials, UsernamePasswordMetadata.BASIC_AUTHENTICATION_MIME_TYPE)
-				.connectTcp(this.server.address().getHostName(), this.server.address().getPort())
-				.block();
+				.tcp(this.server.address().getHostName(), this.server.address().getPort());
 		String hiRob = this.requester.route("anyroute")
 				.data("rob")
 				.retrieveMono(String.class)
@@ -233,8 +225,7 @@ public class RSocketMessageHandlerConnectionITests {
 		UsernamePasswordMetadata credentials = new UsernamePasswordMetadata("admin", "password");
 		// @formatter:off
 		this.requester = requester().setupMetadata(credentials, UsernamePasswordMetadata.BASIC_AUTHENTICATION_MIME_TYPE)
-				.connectTcp(this.server.address().getHostName(), this.server.address().getPort())
-				.block();
+				.tcp(this.server.address().getHostName(), this.server.address().getPort());
 		String hiEbert = this.requester.route("management.users")
 				.data("admin")
 				.retrieveMono(String.class)

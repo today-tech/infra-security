@@ -25,15 +25,16 @@ import infra.beans.factory.annotation.Autowired;
 import infra.security.config.test.InfraTestContext;
 import infra.security.config.test.InfraTestContextExtension;
 import infra.test.web.mock.MockMvc;
-import infra.test.web.mock.resultMatcher;
+import infra.test.web.mock.ResultMatcher;
 
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.user;
 import static org.assertj.core.api.Assertions.assertThat;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.header;
 
 @ExtendWith(InfraTestContextExtension.class)
 public class HttpSecurityCustomizerBeanTests {
-	public final InfraTestContext infra = new InfraTestContext(this);
+	public final InfraTestContext infra = new InfraTestContext(this).mockMvcAfterInfraSecurityOk();
 
 	@Autowired
 	private MockMvc mockMvc;
@@ -46,7 +47,7 @@ public class HttpSecurityCustomizerBeanTests {
 			.perform(get("/"))
 			.andExpect(redirectsToHttps());
 		// headers are not sent back as a part of the redirect to https, so a separate request is necessary
-		this.mockMvc.perform(get("https://localhost/"))
+		this.mockMvc.perform(get("https://localhost/").with(user("user")))
 			.andExpect(cspIsObjectSrcNone());
 		// @formatter:on
 	}

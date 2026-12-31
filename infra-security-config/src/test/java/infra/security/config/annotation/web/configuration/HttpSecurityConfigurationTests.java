@@ -229,7 +229,7 @@ public class HttpSecurityConfigurationTests {
     this.infra.register(SecurityEnabledConfig.class, UserDetailsConfig.class).autowire();
 		MvcResult mvcResult = this.mockMvc.perform(get("/messages"))
 				.andReturn();
-		ServerHttpExchange request = mvcResult.getContext();
+		ServerHttpExchange request = mvcResult.getExchange();
 		MockResponse response = mvcResult.getResponse();
 		MockSession session = (MockSession) mvcResult
 				.getRequest()

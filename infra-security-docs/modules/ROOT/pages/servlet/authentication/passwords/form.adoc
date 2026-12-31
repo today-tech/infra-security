@@ -131,10 +131,10 @@ XML::
 [NOTE]
 ====
 The URI passed to `loginPage` (and to `loginProcessingUrl`, if set separately) is matched and redirected to literally.
-If your custom login page is served by an application servlet mapped under a base path, include that prefix in the URI you pass to the DSL.
+If your login page is under a common path prefix, include the prefix in both the login page and login processing URLs.
 For example, if your dispatcher is at `/api/*`:
 
-include-code::./FormLoginServletPathConfiguration[tag=loginPage,indent=0]
+include-code::./FormLoginBasePathConfiguration[tag=loginPage,indent=0]
 ====
 
 [[servlet-authentication-form-custom-html]]

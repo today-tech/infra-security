@@ -88,14 +88,13 @@ public class RSocketMessageHandlerITests {
 				// .rsocketFactory((factory) ->
 				// factory.addRequesterPlugin(payloadInterceptor))
 				.rsocketStrategies(this.handler.getRSocketStrategies())
-				.connectTcp("localhost", this.server.address().getPort())
-				.block();
+				.tcp("localhost", this.server.address().getPort());
 		// @formatter:on
 	}
 
 	@AfterEach
 	public void dispose() {
-		this.requester.rsocket().dispose();
+		this.requester.dispose();
 		this.server.dispose();
 		this.controller.payloads.clear();
 	}

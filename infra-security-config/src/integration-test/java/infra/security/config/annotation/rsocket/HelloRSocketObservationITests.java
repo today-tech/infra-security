@@ -97,7 +97,7 @@ public class HelloRSocketObservationITests {
 
 	@AfterEach
 	public void dispose() {
-		this.requester.rsocket().dispose();
+		this.requester.dispose();
 		this.server.dispose();
 		this.controller.payloads.clear();
 	}
@@ -109,8 +109,7 @@ public class HelloRSocketObservationITests {
 		this.requester = RSocketRequester.builder()
 				.setupMetadata(credentials, MimeTypeUtils.parseMimeType(WellKnownMimeType.MESSAGE_RSOCKET_AUTHENTICATION.getString()))
 				.rsocketStrategies(this.handler.getRSocketStrategies())
-				.connectTcp("localhost", this.server.address().getPort())
-				.block();
+				.tcp("localhost", this.server.address().getPort());
 		// @formatter:on
 		String data = "rob";
 		// @formatter:off

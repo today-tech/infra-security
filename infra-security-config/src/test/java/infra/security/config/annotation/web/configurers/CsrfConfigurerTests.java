@@ -202,7 +202,7 @@ public class CsrfConfigurerTests {
     this.infra.register(DisableCsrfEnablesRequestCacheConfig.class).autowire();
     MvcResult mvcResult = this.mvc.perform(post("/to-save")).andReturn();
     RequestCache requestCache = new HttpSessionRequestCache();
-    String redirectUrl = requestCache.getRequest(mvcResult.getContext()).getRedirectUrl();
+    String redirectUrl = requestCache.getRequest(mvcResult.getExchange()).getRedirectUrl();
     this.mvc
             .perform(post("/login").param("username", "user")
                     .param("password", "password")
@@ -239,7 +239,7 @@ public class CsrfConfigurerTests {
     this.infra.register(CsrfDisablesPostRequestFromRequestCacheConfig.class).autowire();
     MvcResult mvcResult = this.mvc.perform(get("/some-url")).andReturn();
     RequestCache requestCache = new HttpSessionRequestCache();
-    String redirectUrl = requestCache.getRequest(mvcResult.getContext()).getRedirectUrl();
+    String redirectUrl = requestCache.getRequest(mvcResult.getExchange()).getRedirectUrl();
     this.mvc
             .perform(post("/login").param("username", "user")
                     .param("password", "password")

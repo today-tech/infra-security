@@ -22,14 +22,17 @@ import infra.http.service.registry.HttpServiceGroup;
 import infra.http.service.registry.ImportHttpServices;
 import infra.http.service.support.WebClientHttpServiceGroupConfigurer;
 import infra.security.docs.features.integrations.rest.clientregistrationid.UserService;
+import infra.security.oauth2.client.OAuth2AuthorizeRequest;
 import infra.security.oauth2.client.ReactiveOAuth2AuthorizedClientManager;
-import infra.security.oauth2.client.web.client.support.OAuth2RestClientHttpServiceGroupConfigurer;
+import infra.security.oauth2.client.web.ClientAttributes;
+import infra.security.oauth2.client.web.client.ClientRegistrationIdProcessor;
+import infra.webclient.ClientRequest;
 import okhttp3.mockwebserver.MockWebServer;
 
 import static org.mockito.Mockito.mock;
 
 /**
- * Documentation for {@link OAuth2RestClientHttpServiceGroupConfigurer}.
+ * Adds OAuth2 authorization to HTTP service methods backed by WebClient.
  *
  * @author Rob Winch
  */
@@ -39,9 +42,24 @@ public class ServerWebClientHttpInterfaceIntegrationConfiguration {
 
   // tag::config[]
   @Bean
-  OAuth2WebClientHttpServiceGroupConfigurer securityConfigurer(
-          ReactiveOAuth2AuthorizedClientManager manager) {
-    return OAuth2WebClientHttpServiceGroupConfigurer.from(manager);
+  WebClientHttpServiceGroupConfigurer securityConfigurer(ReactiveOAuth2AuthorizedClientManager manager) {
+    return groups -> {
+      groups.forEachProxyFactory((group, factory) ->
+              factory.httpRequestValuesProcessor(ClientRegistrationIdProcessor.DEFAULT_INSTANCE));
+      groups.forEachClient((group, builder) -> builder.filter((request, next) -> {
+        String registrationId = ClientAttributes.resolveClientRegistrationId(request.attributes());
+        if (registrationId == null) {
+          return next.exchange(request);
+        }
+        OAuth2AuthorizeRequest authorization = OAuth2AuthorizeRequest.withClientRegistrationId(registrationId)
+                .principal("user-service").build();
+        return manager.authorize(authorization)
+                .map(client -> ClientRequest.from(request)
+                        .headers(headers -> headers.setBearerAuth(client.getAccessToken().getTokenValue())).build())
+                .defaultIfEmpty(request)
+                .flatMap(next::exchange);
+      }));
+    };
   }
   // end::config[]
 
@@ -56,7 +74,7 @@ public class ServerWebClientHttpInterfaceIntegrationConfiguration {
       String baseUrl = server.url("").toString();
       groups
               .forEachClient((group, builder) -> builder
-                      .baseUrl(baseUrl)
+                      .baseURI(baseUrl)
                       .defaultHeader("Accept", "application/vnd.github.v3+json"));
     };
   }

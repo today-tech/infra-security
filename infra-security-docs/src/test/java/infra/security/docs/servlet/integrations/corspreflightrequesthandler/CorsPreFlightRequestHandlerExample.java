@@ -29,7 +29,7 @@ class CorsPreFlightRequestHandlerExample {
 
 	@Bean
 	PreFlightRequestHandler preFlightRequestHandler() {
-		return (request, response) -> {
+		return exchange -> {
 			// custom preflight handling (for example, write CORS headers or complete the response)
 		};
 	}

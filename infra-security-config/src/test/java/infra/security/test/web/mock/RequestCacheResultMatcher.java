@@ -39,7 +39,7 @@ public final class RequestCacheResultMatcher {
     return (mvcResult) -> {
       RequestCache requestCache = new HttpSessionRequestCache();
       MockResponse response = mvcResult.getResponse();
-      SavedRequest savedRequest = requestCache.getRequest(mvcResult.getContext());
+      SavedRequest savedRequest = requestCache.getRequest(mvcResult.getExchange());
       assertThat(savedRequest).describedAs("savedRequest is required").isNotNull();
       String cachedRedirectUrl = savedRequest.getRedirectUrl();
       assertThat(response.getRedirectedUrl()).isEqualTo(cachedRedirectUrl);

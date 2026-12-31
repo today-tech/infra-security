@@ -315,8 +315,8 @@ public class CsrfConfigTests {
 				.andReturn();
 		MockRequest request = mvcResult.getRequest();
 		MockSession session = (MockSession) request.getSession();
-		CsrfTokenRepository repository = WebTestUtils.getCsrfTokenRepository(mvcResult.getContext());
-		CsrfToken csrfToken = repository.loadToken(mvcResult.getContext());
+		CsrfTokenRepository repository = WebTestUtils.getCsrfTokenRepository(mvcResult.getExchange());
+		CsrfToken csrfToken = repository.loadToken(mvcResult.getExchange());
 		MockHttpRequestBuilder ok = post("/ok")
 				.header(csrfToken.getHeaderName(), csrfToken.getToken())
 				.session(session);
@@ -336,7 +336,7 @@ public class CsrfConfigTests {
 		// @formatter:on
     MockRequest request1 = mvcResult1.getRequest();
     MockSession session = (MockSession) request1.getSession();
-    CsrfTokenRepository repository = WebTestUtils.getCsrfTokenRepository(mvcResult1.getContext());
+    CsrfTokenRepository repository = WebTestUtils.getCsrfTokenRepository(mvcResult1.getExchange());
     // @formatter:off
 		MockHttpRequestBuilder login = post("/login")
 			.param("username", "user")
@@ -347,14 +347,14 @@ public class CsrfConfigTests {
 			.andExpect(status().is3xxRedirection())
 			.andExpect(redirectedUrl("/"));
 		// @formatter:on
-    assertThat(repository.loadToken(mvcResult1.getContext())).isNull();
+    assertThat(repository.loadToken(mvcResult1.getExchange())).isNull();
     // @formatter:off
 		MvcResult mvcResult2 = this.mvc.perform(get("/csrf").session(session))
 			.andExpect(status().isOk())
 			.andReturn();
 		// @formatter:on
     MockRequest request2 = mvcResult2.getRequest();
-    CsrfToken csrfToken = repository.loadToken(mvcResult1.getContext());
+    CsrfToken csrfToken = repository.loadToken(mvcResult1.getExchange());
     CsrfToken csrfTokenAttribute = (CsrfToken) request2.getAttribute(CsrfToken.class.getName());
     assertThat(csrfTokenAttribute).isNotNull();
     assertThat(csrfTokenAttribute.getToken()).isNotBlank();
@@ -605,7 +605,7 @@ public class CsrfConfigTests {
 
     @Override
     public void match(MvcResult result) {
-      CsrfToken token = WebTestUtils.getCsrfTokenRepository(result.getContext()).loadToken(result.getContext());
+      CsrfToken token = WebTestUtils.getCsrfTokenRepository(result.getExchange()).loadToken(result.getExchange());
       assertThat(token).isNotNull();
     }
 

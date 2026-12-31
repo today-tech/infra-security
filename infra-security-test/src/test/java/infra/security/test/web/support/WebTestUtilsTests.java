@@ -41,7 +41,7 @@ import infra.security.web.csrf.CsrfFilter;
 import infra.security.web.csrf.CsrfTokenRepository;
 import infra.security.web.csrf.HttpSessionCsrfTokenRepository;
 import infra.security.web.util.matcher.AnyRequestMatcher;
-import infra.web.mock.MockRequest;
+import infra.web.mock.MockServerHttpExchange;
 
 import static infra.security.web.util.matcher.PathPatternRequestMatcher.pathPattern;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -56,13 +56,13 @@ public class WebTestUtilsTests {
   @Mock
   private CsrfTokenRepository csrfRepo;
 
-  private MockRequest request;
+  private MockServerHttpExchange request;
 
   private ConfigurableApplicationContext context;
 
   @BeforeEach
   public void setup() {
-    this.request = new MockRequest();
+    this.request = new MockServerHttpExchange();
   }
 
   @AfterEach
@@ -166,6 +166,7 @@ public class WebTestUtilsTests {
     context.register(config);
     context.refresh();
     this.context = context;
+    this.request = new MockServerHttpExchange(context);
   }
 
   @Configuration

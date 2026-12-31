@@ -89,7 +89,7 @@ public class SimpleAuthenticationITests {
 
 	@AfterEach
 	public void dispose() {
-		this.requester.rsocket().dispose();
+		this.requester.dispose();
 		this.server.dispose();
 		this.controller.payloads.clear();
 	}
@@ -99,8 +99,7 @@ public class SimpleAuthenticationITests {
 		// @formatter:off
 		this.requester = RSocketRequester.builder()
 			.rsocketStrategies(this.handler.getRSocketStrategies())
-			.connectTcp("localhost", this.server.address().getPort())
-			.block();
+			.tcp("localhost", this.server.address().getPort());
 		// @formatter:on
 		String data = "rob";
 		// @formatter:off
@@ -122,8 +121,7 @@ public class SimpleAuthenticationITests {
 		this.requester = RSocketRequester.builder()
 			.setupMetadata(credentials, authenticationMimeType)
 			.rsocketStrategies(this.handler.getRSocketStrategies())
-			.connectTcp("localhost", this.server.address().getPort())
-			.block();
+			.tcp("localhost", this.server.address().getPort());
 		// @formatter:on
 		String data = "rob";
 		// @formatter:off

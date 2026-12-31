@@ -350,7 +350,7 @@ public class AuthenticationPrincipalArgumentResolverTests {
     }
 
     public void showUserSpelCopy(@AuthenticationPrincipal(
-            expression = "new context.infra.security.messaging.AuthenticationPrincipalArgumentResolverTests$CopyUserPrincipal(#this)") CopyUserPrincipal user) {
+            expression = "new infra.security.messaging.context.AuthenticationPrincipalArgumentResolverTests$CopyUserPrincipal(#this)") CopyUserPrincipal user) {
     }
 
     public void showUserSpelPrimitive(@AuthenticationPrincipal(expression = "id") int id) {

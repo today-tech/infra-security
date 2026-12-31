@@ -34,8 +34,13 @@ import infra.test.web.mock.MockMvc;
 import infra.test.web.mock.setup.MockMvcBuilders;
 import infra.context.ApplicationContext;
 
-import static infra.test.web.mock.request.MockMvcRequestBuilders.*;
-import static infra.test.web.mock.result.MockMvcResultMatchers.*;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.csrf;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.httpBasic;
+import static infra.security.test.web.mock.response.SecurityMockMvcResultMatchers.authenticated;
+import static infra.security.test.web.mock.setup.SecurityMockMvcConfigurers.infraSecurity;
+import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
+import static infra.test.web.mock.request.MockMvcRequestBuilders.post;
+import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 
 @ExtendWith(InfraExtension.class)
 @ContextConfiguration(classes = { SampleSecurityConfigTests.UserDetailsConfig.class, SecurityConfig.class })
@@ -50,8 +55,6 @@ public class SampleSecurityConfigTests {
 	@BeforeEach
 	public void setup() {
 		this.mvc = MockMvcBuilders.webAppContextSetup(this.context)
-				.defaultRequest(get("/api").with(user("user")))
-				.defaultRequest(post("/api").with(csrf()))
 				.apply(infraSecurity())
 				.build();
 	}

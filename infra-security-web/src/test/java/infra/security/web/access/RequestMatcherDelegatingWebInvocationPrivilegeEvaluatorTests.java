@@ -155,7 +155,7 @@ class RequestMatcherDelegatingWebInvocationPrivilegeEvaluatorTests {
     RequestMatcherDelegatingWebInvocationPrivilegeEvaluator requestMatcherWipe = evaluator(delegate);
     requestMatcherWipe.isAllowed("/foo/index.jsp", token);
     verify(requestMatcher).matches(argumentCaptor.capture());
-    assertThat(argumentCaptor.getValue()).isNotNull();
+    assertThat(argumentCaptor.getValue().getRequestURI()).isEqualTo("/foo/index.jsp");
   }
 
   @Test

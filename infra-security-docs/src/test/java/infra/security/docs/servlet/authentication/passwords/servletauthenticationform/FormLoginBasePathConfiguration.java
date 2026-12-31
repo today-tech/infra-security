@@ -24,7 +24,7 @@ import infra.security.web.SecurityFilterChain;
 
 @EnableWebSecurity
 @Configuration(proxyBeanMethods = false)
-public class FormLoginServletPathConfiguration {
+public class FormLoginBasePathConfiguration {
 
 	// tag::loginPage[]
 	@Bean

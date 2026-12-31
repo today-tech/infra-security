@@ -16,6 +16,8 @@
 
 package infra.security.web.webauthn.registration;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -29,6 +31,8 @@ import java.util.List;
 
 import infra.http.HttpStatus;
 import infra.http.MediaType;
+import infra.security.authentication.TestingAuthenticationToken;
+import infra.security.core.context.SecurityContextHolder;
 import infra.security.web.csrf.CsrfToken;
 import infra.security.web.csrf.DefaultCsrfToken;
 import infra.security.web.webauthn.api.ImmutableCredentialRecord;
@@ -63,6 +67,23 @@ class DefaultWebAuthnRegistrationPageGeneratingFilterTests {
   @Mock
   private UserCredentialRepository userCredentials;
 
+  @BeforeEach
+  void authenticate() {
+    SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken("user", "password", "ROLE_USER"));
+  }
+
+  @AfterEach
+  void clearContext() {
+    SecurityContextHolder.clearContext();
+  }
+
+  @Test
+  void unauthenticatedRequestsDoNotLookUpCredentials() throws Exception {
+    SecurityContextHolder.clearContext();
+    assertThat(bodyAsString(matchingRequest())).contains("No Passkeys");
+    verifyNoInteractions(this.userEntities, this.userCredentials);
+  }
+
   @Test
   void constructorWhenNullUserEntities() {
     assertThatIllegalArgumentException()
@@ -92,7 +113,7 @@ class DefaultWebAuthnRegistrationPageGeneratingFilterTests {
             .id(TestBytes.get())
             .displayName("User")
             .build();
-    given(this.userEntities.findByUsername(any())).willReturn(userEntity);
+    given(this.userEntities.findByUsername("user")).willReturn(userEntity);
     given(this.userCredentials.findByUserId(userEntity.getId()))
             .willReturn(List.of(TestCredentialRecords.userCredential().build()));
     String body = bodyAsString(matchingRequest());
@@ -119,7 +140,7 @@ class DefaultWebAuthnRegistrationPageGeneratingFilterTests {
             .id(TestBytes.get())
             .displayName("User")
             .build();
-    given(this.userEntities.findByUsername(any())).willReturn(userEntity);
+    given(this.userEntities.findByUsername("user")).willReturn(userEntity);
     given(this.userCredentials.findByUserId(userEntity.getId())).willReturn(Collections.emptyList());
     String body = bodyAsString(matchingRequest());
     assertThat(body).contains("No Passkeys");
@@ -138,7 +159,7 @@ class DefaultWebAuthnRegistrationPageGeneratingFilterTests {
             .created(LocalDateTime.of(2024, 9, 17, 10, 10, 42, 999_999_999).toInstant(ZoneOffset.UTC))
             .lastUsed(LocalDateTime.of(2024, 9, 18, 11, 11, 42, 999_999_999).toInstant(ZoneOffset.UTC))
             .build();
-    given(this.userEntities.findByUsername(any())).willReturn(userEntity);
+    given(this.userEntities.findByUsername("user")).willReturn(userEntity);
     given(this.userCredentials.findByUserId(userEntity.getId())).willReturn(Arrays.asList(credential));
     String body = bodyAsString(matchingRequest());
     assertThat(body).isEqualTo(
@@ -230,7 +251,7 @@ class DefaultWebAuthnRegistrationPageGeneratingFilterTests {
             .displayName("User")
             .build();
     ImmutableCredentialRecord credential = TestCredentialRecords.userCredential().label(label).build();
-    given(this.userEntities.findByUsername(any())).willReturn(userEntity);
+    given(this.userEntities.findByUsername("user")).willReturn(userEntity);
     given(this.userCredentials.findByUserId(userEntity.getId())).willReturn(Arrays.asList(credential));
     String body = bodyAsString(matchingRequest());
     assertThat(body).doesNotContain(credential.getLabel());
@@ -245,7 +266,7 @@ class DefaultWebAuthnRegistrationPageGeneratingFilterTests {
             .displayName("User")
             .build();
     ImmutableCredentialRecord credential = TestCredentialRecords.userCredential().build();
-    given(this.userEntities.findByUsername(any())).willReturn(userEntity);
+    given(this.userEntities.findByUsername("user")).willReturn(userEntity);
     given(this.userCredentials.findByUserId(userEntity.getId())).willReturn(Arrays.asList(credential));
     String body = bodyAsString(matchingRequest());
     assertThat(body).contains("<script type=\"text/javascript\" src=\"/login/webauthn.js\"></script>");

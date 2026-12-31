@@ -52,6 +52,8 @@ dependencies {
 	testImplementation 'cn.infra-tech:infra-http-client'
 	testImplementation 'cn.infra-tech:infra-http-service'
 	testImplementation 'cn.infra-tech:infra-restclient'
+	testImplementation 'cn.infra-tech:infra-webclient'
+	testImplementation 'cn.infra-tech:infra-webmvc-mock'
 	testImplementation 'cn.infra-tech:infra-websocket'
 
 	testImplementation 'cn.infra-tech:infra-webmvc'

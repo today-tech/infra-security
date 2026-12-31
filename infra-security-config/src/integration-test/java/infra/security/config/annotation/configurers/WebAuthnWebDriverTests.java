@@ -16,50 +16,54 @@
 
 package infra.security.config.annotation.configurers;
 
+import java.net.InetAddress;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.function.Supplier;
 
 import org.assertj.core.api.AbstractAssert;
 import org.assertj.core.api.AbstractStringAssert;
-import org.eclipse.jetty.server.Server;
-import org.eclipse.jetty.server.ServerConnector;
-import org.eclipse.jetty.servlet.FilterHolder;
-import org.eclipse.jetty.servlet.ServletContextHandler;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriverException;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.chrome.ChromeDriverService;
+import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.chromium.HasCdp;
 import org.openqa.selenium.devtools.HasDevTools;
-import org.openqa.selenium.remote.Augmenter;
-import org.openqa.selenium.remote.RemoteWebDriver;
 import org.openqa.selenium.support.ui.FluentWait;
 
+import infra.context.annotation.AnnotationConfigApplicationContext;
 import infra.context.annotation.Bean;
 import infra.context.annotation.Configuration;
-import infra.core.env.Environment;
-import infra.mock.env.MockPropertySource;
 import infra.security.config.Customizer;
 import infra.security.config.annotation.web.builders.HttpSecurity;
 import infra.security.config.annotation.web.configuration.EnableWebSecurity;
 import infra.security.core.userdetails.User;
 import infra.security.core.userdetails.UserDetailsService;
 import infra.security.provisioning.InMemoryUserDetailsManager;
-import infra.security.web.FilterChainProxy;
 import infra.security.web.SecurityFilterChain;
+import infra.session.config.EnableSession;
 import infra.util.StringUtils;
-import infra.context.annotation.AnnotationConfigApplicationContext;
-import infra.web.filter.DelegatingFilterProxy;
+import infra.web.DispatcherHandler;
 import infra.web.config.annotation.EnableWebMvc;
+import infra.web.multipart.parsing.DefaultMultipartParser;
+import infra.web.server.SimpleHttpRequestExecutor;
+import infra.web.server.WebServer;
+import infra.web.server.netty.HttpTrafficHandler;
+import infra.web.server.netty.NettyRequestConfig;
+import infra.web.server.netty.NettyWebServerFactory;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -69,16 +73,17 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * @author Daniel Garnier-Moiroux
  */
-@Disabled
 class WebAuthnWebDriverTests {
 
 	private String baseUrl;
 
-	private static ChromeDriverService driverService;
+	private final AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext();
 
-	private Server server;
+	private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
 
-	private RemoteWebDriver driver;
+	private WebServer server;
+
+	private ChromeDriver driver;
 
 	private static final String USERNAME = "user";
 
@@ -86,75 +91,72 @@ class WebAuthnWebDriverTests {
 
 	private String authenticatorId = null;
 
-	@BeforeAll
-	static void startChromeDriverService() throws Exception {
-		driverService = new ChromeDriverService.Builder().usingAnyFreePort().build();
-		driverService.start();
-	}
-
-	@AfterAll
-	static void stopChromeDriverService() {
-		driverService.stop();
-	}
-
 	@BeforeEach
-	void startServer() throws Exception {
-		// Create the server on port 8080
-		this.server = new Server(0);
-
-		// Set up the ServletContextHandler
-		ServletContextHandler contextHandler = new ServletContextHandler(ServletContextHandler.SESSIONS);
-		contextHandler.setContextPath("/");
-		this.server.setHandler(contextHandler);
+	void startServer() {
+		DispatcherHandler dispatcher = new DispatcherHandler(this.context);
+		NettyRequestConfig requests = NettyRequestConfig.forBuilder(false)
+				.multipartParser(new DefaultMultipartParser())
+				.sendErrorHandler((exchange, message) -> exchange.flush())
+				.build();
+		NettyWebServerFactory factory = new NettyWebServerFactory();
+		factory.setAddress(InetAddress.getLoopbackAddress());
+		factory.setPort(0);
+		factory.setWorkerThreadCount(2);
+		factory.setHttpTrafficHandler(new HttpTrafficHandler(requests, this.context, dispatcher,
+				new SimpleHttpRequestExecutor(this.executor)));
+		this.server = factory.createWebServer();
 		this.server.start();
-		int serverPort = ((ServerConnector) this.server.getConnectors()[0]).getLocalPort();
-		this.baseUrl = "http://localhost:" + serverPort;
-
-		// Set up application context
-		AnnotationConfigApplicationContext applicationContext = new AnnotationConfigApplicationContext();
-		applicationContext.register(WebAuthnConfiguration.class);
-		applicationContext.setServletContext(contextHandler.getServletContext());
-
-		// Add the server port
-		MockPropertySource propertySource = new MockPropertySource().withProperty("server.port", serverPort);
-		applicationContext.getEnvironment().getPropertySources().addFirst(propertySource);
-
-		// Register the filter chain
-		DelegatingFilterProxy filterProxy = new DelegatingFilterProxy("securityFilterChain", applicationContext);
-		FilterHolder filterHolder = new FilterHolder(filterProxy);
-		contextHandler.addFilter(filterHolder, "/*", null);
+		this.baseUrl = "http://localhost:" + this.server.getPort();
+		this.context.registerBean(WebServer.class, () -> this.server);
+		this.context.registerBean(DispatcherHandler.class, () -> dispatcher);
+		this.context.register(WebAuthnConfiguration.class);
+		this.context.refresh();
 	}
 
 	@AfterEach
-	void stopServer() throws Exception {
-		this.server.stop();
-	}
-
-	@BeforeEach
-	void setupDriver() {
-		ChromeOptions options = new ChromeOptions();
-		options.addArguments("--headless=new");
-		RemoteWebDriver baseDriver = new RemoteWebDriver(driverService.getUrl(), options);
-		// Enable dev tools
-		this.driver = (RemoteWebDriver) new Augmenter().augment(baseDriver);
-		this.driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(1));
-	}
-
-	@AfterEach
-	void cleanupDriver() {
-		this.driver.quit();
+	void stopServer() {
+		try (this.context; this.executor) {
+			if (this.driver != null) {
+				this.driver.quit();
+			}
+		}
+		finally {
+			if (this.server != null) {
+				this.server.stop();
+			}
+		}
 	}
 
 	@Test
+	void loginPageOffersPasskeyAuthentication() throws Exception {
+		try (HttpClient client = HttpClient.newHttpClient()) {
+			HttpRequest request = HttpRequest.newBuilder(URI.create(this.baseUrl + "/login"))
+					.timeout(Duration.ofSeconds(10)).build();
+			HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+			assertThat(response.statusCode()).isEqualTo(200);
+			assertThat(response.body()).contains("id=\"passkey-signin\"", "/login/webauthn.js");
+		}
+	}
+
+	private void setupDriver() {
+		ChromeOptions options = new ChromeOptions();
+		options.addArguments("--headless=new");
+		this.driver = new ChromeDriver(options);
+		this.driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(1));
+	}
+
+	@BrowserTest
 	void loginWhenNoValidAuthenticatorCredentialsThenRejects() {
+		setupDriver();
 		createVirtualAuthenticator(true);
 		this.getAndWait("/", "/login");
 		this.driver.findElement(signinWithPasskeyButton()).click();
 		await(() -> assertThat(this.driver.getCurrentUrl()).endsWith("/login?error"));
 	}
 
-	@Test
+	@BrowserTest
 	void registerWhenNoLabelThenRejects() {
+		setupDriver();
 		login();
 
 		this.getAndWait("/webauthn/register");
@@ -163,8 +165,9 @@ class WebAuthnWebDriverTests {
 		assertHasAlertStartingWith("error", "Error: Passkey Label is required");
 	}
 
-	@Test
+	@BrowserTest
 	void registerWhenAuthenticatorNoUserVerificationThenRejects() {
+		setupDriver();
 		createVirtualAuthenticator(false);
 		login();
 		this.getAndWait("/webauthn/register");
@@ -186,8 +189,9 @@ class WebAuthnWebDriverTests {
 	 * <li>Step 5: Log in again with the same authenticator (with allowCredentials)</li>
 	 * </ul>
 	 */
-	@Test
+	@BrowserTest
 	void loginWhenAuthenticatorRegisteredThenSuccess() {
+		setupDriver();
 		// Setup
 		createVirtualAuthenticator(true);
 
@@ -229,8 +233,9 @@ class WebAuthnWebDriverTests {
 		await(() -> assertThat(this.driver.getCurrentUrl()).endsWith("/"));
 	}
 
-	@Test
+	@BrowserTest
 	void registerWhenAuthenticatorAlreadyRegisteredThenRejects() {
+		setupDriver();
 		createVirtualAuthenticator(true);
 		login();
 		registerAuthenticator("Virtual authenticator");
@@ -243,8 +248,9 @@ class WebAuthnWebDriverTests {
 		await(() -> assertHasAlertStartingWith("error", "Registration failed"));
 	}
 
-	@Test
+	@BrowserTest
 	void registerSecondAuthenticatorThenSucceeds() {
+		setupDriver();
 		createVirtualAuthenticator(true);
 		login();
 
@@ -412,12 +418,16 @@ class WebAuthnWebDriverTests {
 		return new By.ByCssSelector("table > tbody > tr > button");
 	}
 
-	/**
-	 * The configuration for WebAuthN tests. It accesses the Server's current port, so we
-	 * can configurer WebAuthnConfigurer#allowedOrigin
-	 */
+	@java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.RUNTIME)
+	@Tag("browser")
+	@Test
+	@EnabledIfEnvironmentVariable(named = "WEBAUTHN_BROWSER_TESTS", matches = "true")
+	private @interface BrowserTest {
+	}
+
 	@Configuration
 	@EnableWebMvc
+	@EnableSession
 	@EnableWebSecurity
 	static class WebAuthnConfiguration {
 
@@ -428,15 +438,14 @@ class WebAuthnWebDriverTests {
 		}
 
 		@Bean
-		FilterChainProxy securityFilterChain(HttpSecurity http, Environment environment) throws Exception {
-			SecurityFilterChain securityFilterChain = http
+		SecurityFilterChain securityFilterChain(HttpSecurity http, WebServer server) throws Exception {
+			return http
 				.authorizeHttpRequests((auth) -> auth.anyRequest().authenticated())
 				.formLogin(Customizer.withDefaults())
 				.webAuthn((passkeys) -> passkeys.rpId("localhost")
 					.rpName("INFRA Security WebAuthN tests")
-					.allowedOrigins("http://localhost:" + environment.getProperty("server.port")))
+					.allowedOrigins("http://localhost:" + server.getPort()))
 				.build();
-			return new FilterChainProxy(securityFilterChain);
 		}
 
 	}

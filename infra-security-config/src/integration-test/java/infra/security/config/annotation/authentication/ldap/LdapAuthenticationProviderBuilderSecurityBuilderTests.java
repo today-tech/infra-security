@@ -74,7 +74,7 @@ public class LdapAuthenticationProviderBuilderSecurityBuilderTests {
 		assertThat(authoritiesPopulator).hasFieldOrPropertyWithValue("groupSearchFilter", "(uniqueMember={0})");
 		assertThat(authoritiesPopulator).extracting("searchControls")
 			.hasFieldOrPropertyWithValue("searchScope", SearchControls.ONELEVEL_SCOPE);
-		assertThat(ReflectionTestUtils.getField(getAuthoritiesMapper(provider), "prefix")).isEqualTo("ROLE_");
+		assertThat(ReflectionTestUtils.<String>getField(getAuthoritiesMapper(provider), "prefix")).isEqualTo("ROLE_");
 	}
 
 	@Test
@@ -82,7 +82,7 @@ public class LdapAuthenticationProviderBuilderSecurityBuilderTests {
 		this.context.register(GroupRolesConfig.class).autowire();
 		LdapAuthenticationProvider provider = ldapProvider();
 
-		assertThat(ReflectionTestUtils.getField(getAuthoritiesPopulator(provider), "groupRoleAttribute"))
+		assertThat(ReflectionTestUtils.<String>getField(getAuthoritiesPopulator(provider), "groupRoleAttribute"))
 			.isEqualTo("group");
 	}
 
@@ -91,7 +91,7 @@ public class LdapAuthenticationProviderBuilderSecurityBuilderTests {
 		this.context.register(GroupSearchConfig.class).autowire();
 		LdapAuthenticationProvider provider = ldapProvider();
 
-		assertThat(ReflectionTestUtils.getField(getAuthoritiesPopulator(provider), "groupSearchFilter"))
+		assertThat(ReflectionTestUtils.<String>getField(getAuthoritiesPopulator(provider), "groupSearchFilter"))
 			.isEqualTo("ou=groupName");
 	}
 
@@ -100,7 +100,7 @@ public class LdapAuthenticationProviderBuilderSecurityBuilderTests {
 		this.context.register(GroupSubtreeSearchConfig.class).autowire();
 		LdapAuthenticationProvider provider = ldapProvider();
 
-		assertThat(ReflectionTestUtils.getField(getAuthoritiesPopulator(provider), "searchControls"))
+		assertThat(ReflectionTestUtils.<SearchControls>getField(getAuthoritiesPopulator(provider), "searchControls"))
 			.extracting("searchScope")
 			.isEqualTo(SearchControls.SUBTREE_SCOPE);
 	}
@@ -110,7 +110,7 @@ public class LdapAuthenticationProviderBuilderSecurityBuilderTests {
 		this.context.register(RolePrefixConfig.class).autowire();
 		LdapAuthenticationProvider provider = ldapProvider();
 
-		assertThat(ReflectionTestUtils.getField(getAuthoritiesMapper(provider), "prefix")).isEqualTo("role_");
+		assertThat(ReflectionTestUtils.<String>getField(getAuthoritiesMapper(provider), "prefix")).isEqualTo("role_");
 	}
 
 	@Test

@@ -23,7 +23,6 @@ import infra.beans.factory.annotation.Autowired;
 import infra.security.config.test.InfraTestContext;
 import infra.security.config.test.InfraTestContextExtension;
 import infra.security.core.authority.FactorGrantedAuthority;
-import infra.security.docs.servlet.authentication.servletx509config.CustomX509Configuration;
 import infra.security.test.context.support.WithMockUser;
 import infra.security.test.context.support.WithSecurityContextTestExecutionListener;
 import infra.test.context.TestExecutionListeners;
@@ -54,18 +53,18 @@ public class RequiredAuthoritiesAuthorizationManagerConfigurationTests {
 	@Test
 	@WithMockUser(username = "admin")
 	void getWhenAdminThenRedirectsToOtt() throws Exception {
-		this.infra.register(AdminMfaAuthorizationManagerConfiguration.class, Http200Controller.class).autowire();
+		this.infra.register(RequiredAuthoritiesAuthorizationManagerConfiguration.class, Http200Controller.class).autowire();
 		// @formatter:off
 		this.mockMvc.perform(get("/"))
 			.andExpect(status().is3xxRedirection())
-			.andExpect(redirectedUrl("/login?factor.type=ott&factor.type=password&factor.reason=missing&factor.reason=missing"));
+			.andExpect(redirectedUrl("/login?factor.type=password&factor.type=ott&factor.reason=missing&factor.reason=missing"));
 		// @formatter:on
 	}
 
 	@Test
 	@WithMockUser
 	void getWhenNotAdminThenAllows() throws Exception {
-		this.infra.register(AdminMfaAuthorizationManagerConfiguration.class, Http200Controller.class).autowire();
+		this.infra.register(RequiredAuthoritiesAuthorizationManagerConfiguration.class, Http200Controller.class).autowire();
 		// @formatter:off
 		this.mockMvc.perform(get("/"))
 			.andExpect(status().isOk())
@@ -76,7 +75,7 @@ public class RequiredAuthoritiesAuthorizationManagerConfigurationTests {
 	@Test
 	@WithMockUser(username = "admin", authorities = { FactorGrantedAuthority.OTT_AUTHORITY, FactorGrantedAuthority.PASSWORD_AUTHORITY })
 	void getWhenAdminAndHasFactorThenAllows() throws Exception {
-		this.infra.register(AdminMfaAuthorizationManagerConfiguration.class, Http200Controller.class).autowire();
+		this.infra.register(RequiredAuthoritiesAuthorizationManagerConfiguration.class, Http200Controller.class).autowire();
 		// @formatter:off
 		this.mockMvc.perform(get("/"))
 			.andExpect(status().isOk())

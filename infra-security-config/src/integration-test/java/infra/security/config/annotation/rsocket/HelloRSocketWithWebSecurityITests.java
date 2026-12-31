@@ -36,7 +36,7 @@ import infra.messaging.handler.annotation.MessageMapping;
 import infra.messaging.rsocket.RSocketRequester;
 import infra.messaging.rsocket.RSocketStrategies;
 import infra.messaging.rsocket.annotation.support.RSocketMessageHandler;
-import infra.security.config.annotation.web.reactive.EnableWebFluxSecurity;
+import infra.security.config.annotation.web.configuration.EnableWebSecurity;
 import infra.security.core.userdetails.MapReactiveUserDetailsService;
 import infra.security.core.userdetails.User;
 import infra.security.core.userdetails.UserDetails;
@@ -54,7 +54,7 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
  */
 @ContextConfiguration
 @ExtendWith(InfraExtension.class)
-public class HelloRSocketWithWebFluxITests {
+public class HelloRSocketWithWebSecurityITests {
 
 	@Autowired
 	RSocketMessageHandler handler;
@@ -84,7 +84,7 @@ public class HelloRSocketWithWebFluxITests {
 
 	@AfterEach
 	public void dispose() {
-		this.requester.rsocket().dispose();
+		this.requester.dispose();
 		this.server.dispose();
 		this.controller.payloads.clear();
 	}
@@ -95,8 +95,7 @@ public class HelloRSocketWithWebFluxITests {
 		// @formatter:off
 		this.requester = RSocketRequester.builder()
 			.rsocketStrategies(this.handler.getRSocketStrategies())
-			.connectTcp("localhost", this.server.address().getPort())
-			.block();
+			.tcp("localhost", this.server.address().getPort());
 		// @formatter:on
 		String data = "rob";
 		// @formatter:off
@@ -114,7 +113,7 @@ public class HelloRSocketWithWebFluxITests {
 
 	@Configuration
 	@EnableRSocketSecurity
-	@EnableWebFluxSecurity
+	@EnableWebSecurity
 	static class Config {
 
 		@Bean

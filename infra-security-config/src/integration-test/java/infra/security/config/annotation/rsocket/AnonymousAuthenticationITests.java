@@ -84,7 +84,7 @@ public class AnonymousAuthenticationITests {
 
 	@AfterEach
 	public void dispose() {
-		this.requester.rsocket().dispose();
+		this.requester.dispose();
 		this.server.dispose();
 		this.controller.payloads.clear();
 	}
@@ -93,8 +93,7 @@ public class AnonymousAuthenticationITests {
 	public void requestWhenAnonymousDisabledThenRespondsWithForbidden() {
 		this.requester = RSocketRequester.builder()
 			.rsocketStrategies(this.handler.getRSocketStrategies())
-			.connectTcp("localhost", this.server.address().getPort())
-			.block();
+			.tcp("localhost", this.server.address().getPort());
 		String data = "andrew";
 		assertThatExceptionOfType(RejectedSetupException.class).isThrownBy(
 				() -> this.requester.route("secure.retrieve-mono").data(data).retrieveMono(String.class).block());

@@ -30,6 +30,10 @@ import java.util.stream.Collectors;
 import infra.http.HttpMethod;
 import infra.http.HttpStatus;
 import infra.http.MediaType;
+import infra.security.authentication.AuthenticationTrustResolver;
+import infra.security.authentication.AuthenticationTrustResolverImpl;
+import infra.security.core.Authentication;
+import infra.security.core.context.SecurityContextHolder;
 import infra.security.web.csrf.CsrfToken;
 import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.matcher.RequestMatcher;
@@ -38,11 +42,9 @@ import infra.security.web.webauthn.api.PublicKeyCredentialUserEntity;
 import infra.security.web.webauthn.management.PublicKeyCredentialUserEntityRepository;
 import infra.security.web.webauthn.management.UserCredentialRepository;
 import infra.util.Assert;
-import infra.web.AuthHttpExchange;
 import infra.web.Filter;
 import infra.web.FilterChain;
 import infra.web.ServerHttpExchange;
-import infra.web.util.WebUtils;
 
 /**
  * A {@link infra.web.Filter} that renders a default WebAuthn registration page.
@@ -58,6 +60,8 @@ public class DefaultWebAuthnRegistrationPageGeneratingFilter implements Filter {
   private final PublicKeyCredentialUserEntityRepository userEntities;
 
   private final UserCredentialRepository userCredentials;
+
+  private final AuthenticationTrustResolver trustResolver = new AuthenticationTrustResolverImpl();
 
   /**
    * Creates a new instance.
@@ -83,19 +87,20 @@ public class DefaultWebAuthnRegistrationPageGeneratingFilter implements Filter {
     request.setContentType(MediaType.TEXT_HTML_VALUE);
     request.setStatus(HttpStatus.OK);
 
-    AuthHttpExchange authContext = WebUtils.findExchange(request, AuthHttpExchange.class);
+    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
     String processedTemplate = HtmlTemplates.fromTemplate(HTML_TEMPLATE)
             .withValue("contextPath", "")
             .withRawHtml("csrfHeaders", renderCsrfHeader(csrfToken))
-            .withRawHtml("passkeys", passkeyRows(authContext != null ? authContext.getUsername() : null, csrfToken))
+            .withRawHtml("passkeys", passkeyRows(authentication, csrfToken))
             .render();
 
     request.getWriter().write(processedTemplate);
   }
 
-  private String passkeyRows(@Nullable String username, CsrfToken csrfToken) {
-    PublicKeyCredentialUserEntity userEntity = this.userEntities.findByUsername(username);
+  private String passkeyRows(@Nullable Authentication authentication, CsrfToken csrfToken) {
+    PublicKeyCredentialUserEntity userEntity = this.trustResolver.isAuthenticated(authentication)
+            ? this.userEntities.findByUsername(authentication.getName()) : null;
     List<CredentialRecord> credentials = (userEntity != null)
             ? this.userCredentials.findByUserId(userEntity.getId()) : Collections.emptyList();
     if (credentials.isEmpty()) {

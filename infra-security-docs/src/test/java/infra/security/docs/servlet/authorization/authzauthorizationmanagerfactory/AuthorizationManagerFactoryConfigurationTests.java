@@ -23,6 +23,7 @@ import infra.beans.factory.annotation.Autowired;
 import infra.context.annotation.Bean;
 import infra.context.annotation.Configuration;
 import infra.http.HttpStatus;
+import infra.security.access.AccessDeniedException;
 import infra.security.access.prepost.PreAuthorize;
 import infra.security.authentication.TestingAuthenticationToken;
 import infra.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -35,6 +36,7 @@ import infra.security.docs.servlet.authorization.authzauthorizationmanagerfactor
 import infra.security.docs.servlet.authorization.authzauthorizationmanagerfactory.AuthorizationManagerFactoryConfiguration.RememberMe;
 import infra.security.web.SecurityFilterChain;
 import infra.test.web.mock.MockMvc;
+import infra.web.annotation.ExceptionHandler;
 import infra.web.annotation.GetMapping;
 import infra.web.annotation.ResponseStatus;
 import infra.web.annotation.RestController;
@@ -191,6 +193,11 @@ public class AuthorizationManagerFactoryConfigurationTests {
 
 	@RestController
 	static class TestController {
+
+		@ExceptionHandler(AccessDeniedException.class)
+		@ResponseStatus(HttpStatus.FORBIDDEN)
+		void accessDenied() {
+		}
 
 		@GetMapping({ "/anonymous", "/rememberMe", "/user" })
 		@ResponseStatus(HttpStatus.OK)

@@ -85,6 +85,7 @@ class AuthorizationManagerWebInvocationPrivilegeEvaluatorTests {
     this.privilegeEvaluator.isAllowed("/test", TestAuthentication.authenticatedUser());
     ArgumentCaptor<ServerHttpExchange> captor = ArgumentCaptor.forClass(ServerHttpExchange.class);
     verify(this.authorizationManager).authorize(any(), captor.capture());
+    assertThat(captor.getValue().getRequestURI()).isEqualTo("/test");
   }
 
   @Test

@@ -25,6 +25,7 @@ import infra.beans.factory.annotation.Autowired;
 import infra.context.annotation.Bean;
 import infra.context.annotation.Configuration;
 import infra.http.HttpStatus;
+import infra.security.access.AccessDeniedException;
 import infra.security.access.prepost.PreAuthorize;
 import infra.security.authentication.TestingAuthenticationToken;
 import infra.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -35,6 +36,7 @@ import infra.security.config.test.InfraTestContextExtension;
 import infra.security.core.Authentication;
 import infra.security.web.SecurityFilterChain;
 import infra.test.web.mock.MockMvc;
+import infra.web.annotation.ExceptionHandler;
 import infra.web.annotation.GetMapping;
 import infra.web.annotation.ResponseStatus;
 import infra.web.annotation.RestController;
@@ -173,6 +175,11 @@ public class CustomMethodInvocationAuthorizationManagerFactoryTests {
 
 	@RestController
 	static class TestController {
+
+		@ExceptionHandler(AccessDeniedException.class)
+		@ResponseStatus(HttpStatus.FORBIDDEN)
+		void accessDenied() {
+		}
 
 		@GetMapping("/user")
 		@ResponseStatus(HttpStatus.OK)

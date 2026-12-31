@@ -338,6 +338,7 @@ class StrictHttpFirewallTests {
   @Test
   public void getFirewalledRequestWhenPathContainsEncodedLineFeedAndAllowedThenNoException() {
     this.request.setRequestURI("/api%0A/resource");
+    this.firewall.setAllowUrlEncodedPercent(true);
     this.firewall.setAllowUrlEncodedLineFeed(true);
     this.firewall.getFirewalledContext(new MockServerHttpExchange(request));
   }
@@ -355,6 +356,7 @@ class StrictHttpFirewallTests {
   @Test
   public void getFirewalledRequestWhenPathContainsEncodedCarriageReturnAndAllowedThenNoException() {
     this.request.setRequestURI("/api%0D/resource");
+    this.firewall.setAllowUrlEncodedPercent(true);
     this.firewall.setAllowUrlEncodedCarriageReturn(true);
     this.firewall.getFirewalledContext(new MockServerHttpExchange(request));
   }
@@ -362,6 +364,7 @@ class StrictHttpFirewallTests {
   @Test
   public void getFirewalledRequestWhenPathContainsEncodedLineSeparatorAndAllowedThenNoException() {
     this.request.setRequestURI("/api%E2%80%A8/resource");
+    this.firewall.setAllowUrlEncodedPercent(true);
     this.firewall.setAllowUrlEncodedLineSeparator(true);
     this.firewall.getFirewalledContext(new MockServerHttpExchange(request));
   }
@@ -369,6 +372,7 @@ class StrictHttpFirewallTests {
   @Test
   public void getFirewalledRequestWhenPathContainsEncodedParagraphSeparatorAndAllowedThenNoException() {
     this.request.setRequestURI("/api%E2%80%A9/resource");
+    this.firewall.setAllowUrlEncodedPercent(true);
     this.firewall.setAllowUrlEncodedParagraphSeparator(true);
     this.firewall.getFirewalledContext(new MockServerHttpExchange(request));
   }
