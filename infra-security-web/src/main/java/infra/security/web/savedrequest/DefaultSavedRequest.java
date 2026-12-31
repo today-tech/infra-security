@@ -37,7 +37,6 @@ import infra.http.uri.UriComponentsBuilder;
 import infra.logging.Logger;
 import infra.logging.LoggerFactory;
 import infra.security.web.access.ExceptionTranslationFilter;
-import infra.security.web.authentication.AbstractAuthenticationProcessingFilter;
 import infra.security.web.util.UrlUtils;
 import infra.util.Assert;
 import infra.util.MultiValueMap;
@@ -46,14 +45,12 @@ import infra.util.StringUtils;
 import infra.web.ServerHttpExchange;
 
 /**
- * Represents central information from a {@code ServerHttpExchange}.
+ * Stores information from a {@link ServerHttpExchange} for replay after authentication.
  * <p>
- * This class is used by
- * {@link AbstractAuthenticationProcessingFilter}
- * and {@link SavedRequestAwareWrapper} to
- * reproduce the request after successful authentication. An instance of this class is
- * stored at the time of an authentication exception by
- * {@link ExceptionTranslationFilter}.
+ * When authentication is required, {@link ExceptionTranslationFilter} asks the
+ * {@link RequestCache} to save the request. After authentication,
+ * {@link RequestCacheAwareFilter} restores the saved request if it matches the
+ * current request.
  * <p>
  * <em>IMPLEMENTATION NOTE</em>: It is assumed that this object is accessed only from the
  * context of a single thread, so no synchronization around internal collection classes is

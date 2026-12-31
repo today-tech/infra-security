@@ -16,7 +16,6 @@
 
 package infra.security.oauth2.jwt;
 
-import com.nimbusds.jose.RemoteKeySourceException;
 import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.JWKMatcher;
 import com.nimbusds.jose.jwk.JWKSelector;
@@ -103,8 +102,7 @@ class ReactiveRemoteJWKSource implements ReactiveJWKSource {
   /**
    * Updates the cached JWK set from the configured URL.
    *
-   * @return The updated JWK set.
-   * @throws RemoteKeySourceException If JWK retrieval failed.
+   * @return a {@link Mono} that emits the updated JWK set or signals a retrieval error
    */
   private Mono<JWKSet> getJWKSet() {
     // @formatter:off

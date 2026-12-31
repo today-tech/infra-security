@@ -174,7 +174,6 @@ public class LdapAuthenticationProviderConfigurer<B extends ProviderManagerBuild
    * {@link SimpleAuthorityMapper}.
    *
    * @return the {@link GrantedAuthoritiesMapper}
-   * @throws Exception if errors in {@link SimpleAuthorityMapper#afterPropertiesSet()}
    */
   protected GrantedAuthoritiesMapper getAuthoritiesMapper() {
     if (this.authoritiesMapper != null) {

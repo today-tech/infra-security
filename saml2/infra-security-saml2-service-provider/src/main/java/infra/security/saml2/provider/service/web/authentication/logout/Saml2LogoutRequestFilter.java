@@ -92,8 +92,8 @@ public final class Saml2LogoutRequestFilter extends GenericFilterBean {
   }
 
   /**
-   * Constructs a {@link Saml2LogoutResponseFilter} for accepting SAML 2.0 Logout
-   * Requests from the asserting party
+   * Constructs a {@link Saml2LogoutRequestFilter} for accepting SAML 2.0 Logout
+   * Requests from the asserting party.
    *
    * @param relyingPartyRegistrationResolver the strategy for resolving a
    * {@link RelyingPartyRegistration}

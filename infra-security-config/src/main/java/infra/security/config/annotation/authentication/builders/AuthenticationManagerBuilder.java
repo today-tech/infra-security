@@ -128,7 +128,6 @@ public class AuthenticationManagerBuilder
    *
    * @return a {@link InMemoryUserDetailsManagerConfigurer} to allow customization of
    * the in memory authentication
-   * @throws Exception if an error occurs when adding the in memory authentication
    */
   public InMemoryUserDetailsManagerConfigurer<AuthenticationManagerBuilder> inMemoryAuthentication() {
     return apply(new InMemoryUserDetailsManagerConfigurer<>());
@@ -156,7 +155,6 @@ public class AuthenticationManagerBuilder
    *
    * @return a {@link JdbcUserDetailsManagerConfigurer} to allow customization of the
    * JDBC authentication
-   * @throws Exception if an error occurs when adding the JDBC authentication
    */
   public JdbcUserDetailsManagerConfigurer<AuthenticationManagerBuilder> jdbcAuthentication() {
     return apply(new JdbcUserDetailsManagerConfigurer<>());
@@ -174,10 +172,8 @@ public class AuthenticationManagerBuilder
    * default.
    * </p>
    *
-   * @return a {@link DaoAuthenticationConfigurer} to allow customization of the DAO
-   * authentication
-   * @throws Exception if an error occurs when adding the {@link UserDetailsService}
-   * based authentication
+   * @param userDetailsService the {@link UserDetailsService} used to load users
+   * @return a {@link DaoAuthenticationConfigurer} to customize DAO authentication
    */
   public <T extends UserDetailsService> DaoAuthenticationConfigurer<AuthenticationManagerBuilder, T> userDetailsService(
           T userDetailsService) {
@@ -282,7 +278,6 @@ public class AuthenticationManagerBuilder
    * @param configurer the {@link UserDetailsAwareConfigurer} to capture the
    * {@link UserDetailsService} from.
    * @return the {@link UserDetailsAwareConfigurer} for further customizations
-   * @throws Exception if an error occurs
    */
   private <C extends UserDetailsAwareConfigurer<AuthenticationManagerBuilder, ? extends UserDetailsService>> C apply(
           C configurer) {

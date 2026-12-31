@@ -24,7 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 /**
- * Tests for {@link OidcUserInfo}
+ * Tests for {@link OidcIdToken.Builder}.
  */
 public class OidcIdTokenBuilderTests {
 

@@ -33,26 +33,27 @@ import infra.security.saml2.core.OpenSamlInitializationService;
 /**
  * An {@link HttpMessageConverter} that takes an {@code IDPSSODescriptor} in an HTTP
  * response and converts it into a {@link RelyingPartyRegistration.Builder}.
+ * <p>
+ * The converter delegates to {@link RelyingPartyRegistrations#fromMetadata(java.io.InputStream)}.
+ * To build a {@link RelyingPartyRegistration} from an identity provider's metadata
+ * endpoint, register the converter with a {@code RestClient} from {@code infra-restclient}:
  *
- * The primary use case for this is constructing a {@link RelyingPartyRegistration} for
- * inclusion in a {@link RelyingPartyRegistrationRepository}. To do so, you can include an
- * instance of this converter in a {@link infra.restclient.RestOperations}
- * like so:
+ * <pre>{@code
+ * RestClient rest = RestClient.builder()
+ *     .configureMessageConverters(converters -> converters.addCustomConverter(
+ *         new OpenSamlRelyingPartyRegistrationBuilderHttpMessageConverter()))
+ *     .build();
+ * RelyingPartyRegistration registration = rest.get()
+ *     .uri("https://idp.example.org/metadata")
+ *     .retrieve()
+ *     .requiredBody(RelyingPartyRegistration.Builder.class)
+ *     .registrationId("registration-id")
+ *     .build();
+ * }</pre>
  *
- * <pre>
- * 		RestOperations rest = new RestTemplate(Collections.singletonList(
- *     			new RelyingPartyRegistrationsBuilderHttpMessageConverter()));
- * 		RelyingPartyRegistration.Builder builder = rest.getForObject
- * 				("https://idp.example.org/metadata", RelyingPartyRegistration.Builder.class);
- * 		RelyingPartyRegistration registration = builder.registrationId("registration-id").build();
- * </pre>
- *
- * Note that this will only configure the asserting party (IDP) half of the
- * {@link RelyingPartyRegistration}, meaning where and how to send AuthnRequests, how to
- * verify Assertions, etc.
- *
- * To further configure the {@link RelyingPartyRegistration} with relying party (SP)
- * information, you may invoke the appropriate methods on the builder.
+ * The metadata configures the asserting party (IdP). Use the builder to supply
+ * relying party (SP) settings before adding the registration to a
+ * {@link RelyingPartyRegistrationRepository}.
  *
  * @author Josh Cummings
  */

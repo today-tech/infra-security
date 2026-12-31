@@ -25,12 +25,11 @@ import java.lang.annotation.Target;
 import infra.security.core.Authentication;
 
 /**
- * Annotation that is used to resolve {@link Authentication#getPrincipal()} to a method
- * argument.
+ * Resolves {@link Authentication#getPrincipal()} as a method argument.
+ * In web applications, {@code AuthenticationPrincipalArgumentResolver} from
+ * {@code infra-security-web} handles this annotation.
  *
  * @author Rob Winch
- * @see <a href="{@docRoot}/infra/security/web/method/annotation/AuthenticationPrincipalArgumentResolver.html">
- * AuthenticationPrincipalArgumentResolver </a>
  */
 @Target({ ElementType.PARAMETER, ElementType.ANNOTATION_TYPE })
 @Retention(RetentionPolicy.RUNTIME)

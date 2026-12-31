@@ -120,7 +120,8 @@ public abstract class AbstractOAuth2TokenAuthenticationToken<T extends OAuth2Tok
   /**
    * A builder for {@link AbstractOAuth2TokenAuthenticationToken} implementations
    *
-   * @param <B>
+   * @param <T> the type of {@link OAuth2Token} used for authentication
+   * @param <B> the concrete builder type returned by fluent methods
    */
   public abstract static class AbstractOAuth2TokenAuthenticationBuilder<T extends OAuth2Token, B extends AbstractOAuth2TokenAuthenticationBuilder<T, B>>
           extends AbstractAuthenticationBuilder<B> {

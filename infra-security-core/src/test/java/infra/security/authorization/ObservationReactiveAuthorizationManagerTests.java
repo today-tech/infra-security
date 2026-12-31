@@ -36,7 +36,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
 /**
- * Tests for {@link ObservationAuthorizationManager}
+ * Tests for {@link ObservationReactiveAuthorizationManager}.
  */
 public class ObservationReactiveAuthorizationManagerTests {
 

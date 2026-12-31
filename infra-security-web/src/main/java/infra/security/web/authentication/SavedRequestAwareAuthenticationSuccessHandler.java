@@ -44,14 +44,10 @@ import infra.web.ServerHttpExchange;
  * {@code DefaultSavedRequest} stored in the session will be removed.</li>
  * <li>If the {@code targetUrlParameter} has been set on the request, the value will be
  * used as the destination. Any {@code DefaultSavedRequest} will again be removed.</li>
- * <li>If a {@link SavedRequest} is found in
- * the {@code RequestCache} (as set by the {@link ExceptionTranslationFilter} to record
- * the original destination before the authentication process commenced), a redirect will
- * be performed to the Url of that original destination. The {@code SavedRequest} object
- * will remain cached and be picked up when the redirected request is received (See
- * <a href="
- * {@docRoot}/infra/security/web/savedrequest/SavedRequestAwareWrapper.html">SavedRequestAwareWrapper</a>).
- * </li>
+ * <li>If the {@link RequestCache} contains a {@link SavedRequest}, the user is
+ * redirected to its original URL. The request remains cached so that
+ * {@link RequestCache#getMatchingRequest(ServerHttpExchange)} can restore it
+ * after the redirect.</li>
  * <li>If no {@link SavedRequest} is found,
  * it will delegate to the base class.</li>
  * </ul>

@@ -35,7 +35,7 @@ import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 
 /**
- * Tests {@link CustomX509Configuration}.
+ * Tests {@link DefaultX509Configuration} and {@link CustomX509Configuration}.
  *
  * @author Rob Winch
  */

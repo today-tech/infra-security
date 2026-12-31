@@ -20,7 +20,6 @@ import org.junit.jupiter.api.Test;
 
 import infra.security.web.webauthn.api.PublicKeyCredentialCreationOptions;
 import infra.security.web.webauthn.api.TestPublicKeyCredentialCreationOptions;
-import infra.security.web.webauthn.authentication.HttpSessionPublicKeyCredentialRequestOptionsRepository;
 import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
 import infra.web.mock.MockResponse;
@@ -28,8 +27,7 @@ import infra.web.mock.MockResponse;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Tests for
- * {@link HttpSessionPublicKeyCredentialRequestOptionsRepository}.
+ * Tests for {@link HttpSessionPublicKeyCredentialCreationOptionsRepository}.
  *
  * @author Rob Winch
  */

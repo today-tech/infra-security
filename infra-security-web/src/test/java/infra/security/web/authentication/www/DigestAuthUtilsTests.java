@@ -25,7 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 /**
- * Tests {@link infra.security.util.StringSplitUtils}.
+ * Tests {@link DigestAuthUtils}.
  *
  * @author Ben Alex
  */

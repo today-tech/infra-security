@@ -151,8 +151,7 @@ public interface HttpSecurityBuilder<H extends HttpSecurityBuilder<H>> extends S
    * <li>{@link Saml2WebSsoAuthenticationRequestFilter}</li>
    * <li>{@link X509AuthenticationFilter}</li>
    * <li>{@link AbstractPreAuthenticatedProcessingFilter}</li>
-   * <li><a href="
-   * {@docRoot}/infra/security/cas/web/CasAuthenticationFilter.html">CasAuthenticationFilter</a></li>
+   * <li>{@code CasAuthenticationFilter} (from {@code infra-security-cas})</li>
    * <li>{@link infra.security.oauth2.client.web.OAuth2LoginAuthenticationFilter}</li>
    * <li>{@link Saml2WebSsoAuthenticationFilter}</li>
    * <li>{@link UsernamePasswordAuthenticationFilter}</li>

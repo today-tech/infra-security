@@ -23,7 +23,6 @@ import infra.beans.factory.annotation.Autowired;
 import infra.security.config.test.InfraTestContext;
 import infra.security.config.test.InfraTestContextExtension;
 import infra.security.core.authority.FactorGrantedAuthority;
-import infra.security.docs.servlet.authentication.servletx509config.CustomX509Configuration;
 import infra.security.test.context.support.WithMockUser;
 import infra.security.test.context.support.WithSecurityContextTestExecutionListener;
 import infra.test.context.TestExecutionListeners;
@@ -39,7 +38,7 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.redirectedUrlPatt
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 
 /**
- * Tests {@link CustomX509Configuration}.
+ * Tests {@link SelectiveMfaConfiguration}.
  *
  * @author Rob Winch
  */

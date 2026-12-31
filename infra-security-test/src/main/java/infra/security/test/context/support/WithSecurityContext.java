@@ -30,21 +30,18 @@ import infra.test.context.TestContext;
 
 /**
  * <p>
- * An annotation to determine what {@link SecurityContext} to use. The {@link #factory()}
- * attribute must be provided with an instance of
- * {@link WithUserDetailsSecurityContextFactory}.
+ * Specifies the {@link WithSecurityContextFactory} that creates the
+ * {@link SecurityContext} for a test.
  * </p>
  *
  * <p>
- * Typically this annotation will be used as an meta-annotation as done with
- * {@link WithMockUser} and {@link WithUserDetails}.
+ * Typically used as a meta-annotation, as in {@link WithMockUser} and
+ * {@link WithUserDetails}.
  * </p>
  *
  * <p>
- * If you would like to create your own implementation of
- * {@link WithSecurityContextFactory} you can do so by implementing the interface. You can
- * also use {@link Autowired} and other Spring semantics on the
- * {@link WithSecurityContextFactory} implementation.
+ * To customize the security context, implement {@link WithSecurityContextFactory}
+ * and specify the implementation class in {@link #factory()}.
  * </p>
  *
  * @author Rob Winch
@@ -56,10 +53,10 @@ import infra.test.context.TestContext;
 public @interface WithSecurityContext {
 
 	/**
-	 * The {@link WithUserDetailsSecurityContextFactory} to use to create the
-	 * {@link SecurityContext}. It can contain {@link Autowired} and other Spring
-	 * annotations.
-	 * @return
+	 * The {@link WithSecurityContextFactory} that creates the {@link SecurityContext}.
+	 * The factory can use {@link Autowired} to inject dependencies.
+	 *
+	 * @return the factory class
 	 */
 	Class<? extends WithSecurityContextFactory<? extends Annotation>> factory();
 

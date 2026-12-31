@@ -28,7 +28,6 @@ import infra.security.config.test.InfraTestContext;
 import infra.security.config.test.InfraTestContextExtension;
 import infra.security.core.authority.FactorGrantedAuthority;
 import infra.security.core.authority.SimpleGrantedAuthority;
-import infra.security.docs.servlet.authentication.servletx509config.CustomX509Configuration;
 import infra.security.test.context.support.WithSecurityContextTestExecutionListener;
 import infra.test.context.TestExecutionListeners;
 import infra.test.context.junit.jupiter.InfraExtension;
@@ -43,7 +42,7 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.redirectedUrlPatt
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 
 /**
- * Tests {@link CustomX509Configuration}.
+ * Tests {@link ValidDurationConfiguration}.
  *
  * @author Rob Winch
  */

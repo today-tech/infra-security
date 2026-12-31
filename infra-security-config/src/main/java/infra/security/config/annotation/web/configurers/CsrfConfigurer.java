@@ -268,10 +268,12 @@ public final class CsrfConfigurer<H extends HttpSecurityBuilder<H>>
   }
 
   /**
-   * Gets the final {@link RequestMatcher} to use by combining the
-   * {@link #requireCsrfProtectionMatcher(RequestMatcher)} and any {@link #ignore()}.
+   * Matches requests that require CSRF protection according to
+   * {@link #requireCsrfProtectionMatcher(RequestMatcher)}, excluding those specified
+   * by {@link #ignoringRequestMatchers(RequestMatcher...)} or
+   * {@link #ignoringRequestMatchers(String...)}.
    *
-   * @return the {@link RequestMatcher} to use
+   * @return the combined {@link RequestMatcher}
    */
   private RequestMatcher getRequireCsrfProtectionMatcher() {
     if (this.ignoredCsrfProtectionMatchers.isEmpty()) {

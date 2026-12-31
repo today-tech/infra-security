@@ -24,7 +24,8 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 public class TextEscapeUtilsTests {
 
   /**
-   * &amp;, &lt;, &gt;, &#34;, &#39 and&#32;(space) escaping
+   * Verifies that {@link TextEscapeUtils#escapeEntities(String)} escapes ampersands,
+   * angle brackets, quotes, and spaces.
    */
   @Test
   public void charactersAreEscapedCorrectly() {

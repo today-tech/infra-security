@@ -28,7 +28,7 @@ import infra.security.core.context.SecurityContext;
 
 /**
  * Tests using an explicit {@link SecurityContext} on
- * {@link DelegatingSecurityContextExecutor}
+ * {@link DelegatingSecurityContextTaskExecutor}.
  *
  * @author Rob Winch
  *

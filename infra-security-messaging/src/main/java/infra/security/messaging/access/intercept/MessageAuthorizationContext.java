@@ -22,7 +22,7 @@ import java.util.Map;
 import infra.messaging.Message;
 
 /**
- * An {@link Message} authorization context.
+ * Authorization context for a {@link Message}.
  *
  * @author Josh Cummings
  */
@@ -33,20 +33,19 @@ public final class MessageAuthorizationContext<T> {
   private final Map<String, String> variables;
 
   /**
-   * Creates an instance.
+   * Creates a context without extracted variables.
    *
-   * @param message the {@link infra.web.ServerHttpExchange} to use
+   * @param message the {@link Message} to authorize
    */
   public MessageAuthorizationContext(Message<T> message) {
     this(message, Collections.emptyMap());
   }
 
   /**
-   * Creates an instance.
+   * Creates a context with the variables extracted from the message.
    *
-   * @param message the {@link infra.web.ServerHttpExchange} to use
-   * @param variables a map containing key-value pairs representing extracted variable
-   * names and variable values
+   * @param message the {@link Message} to authorize
+   * @param variables the extracted variable names and values
    */
   public MessageAuthorizationContext(Message<T> message, Map<String, String> variables) {
     this.message = message;
@@ -54,9 +53,9 @@ public final class MessageAuthorizationContext<T> {
   }
 
   /**
-   * Returns the {@link infra.web.ServerHttpExchange}.
+   * Returns the {@link Message} being authorized.
    *
-   * @return the {@link infra.web.ServerHttpExchange} to use
+   * @return the message to authorize
    */
   public Message<T> getMessage() {
     return this.message;

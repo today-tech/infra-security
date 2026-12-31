@@ -32,10 +32,10 @@ public class Saml2LogoutResponseValidatorParameters {
   private final RelyingPartyRegistration registration;
 
   /**
-   * Construct a {@link Saml2LogoutRequestValidatorParameters}
+   * Constructs a {@link Saml2LogoutResponseValidatorParameters} instance.
    *
    * @param response the SAML 2.0 Logout Response received from the asserting party
-   * @param request the SAML 2.0 Logout Request send by this application
+   * @param request the SAML 2.0 Logout Request sent by this application
    * @param registration the associated {@link RelyingPartyRegistration}
    */
   public Saml2LogoutResponseValidatorParameters(Saml2LogoutResponse response, Saml2LogoutRequest request,

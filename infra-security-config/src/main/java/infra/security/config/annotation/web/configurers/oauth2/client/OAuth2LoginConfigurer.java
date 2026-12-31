@@ -277,7 +277,6 @@ public final class OAuth2LoginConfigurer<B extends HttpSecurityBuilder<B>>
    * @param tokenEndpointCustomizer the {@link Customizer} to provide more options for
    * the {@link TokenEndpointConfig}
    * @return the {@link OAuth2LoginConfigurer} for further customizations
-   * @throws Exception
    */
   public OAuth2LoginConfigurer<B> tokenEndpoint(Customizer<TokenEndpointConfig> tokenEndpointCustomizer) {
     tokenEndpointCustomizer.customize(this.tokenEndpointConfig);

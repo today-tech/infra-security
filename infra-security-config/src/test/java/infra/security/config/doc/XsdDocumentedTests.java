@@ -140,7 +140,6 @@ public class XsdDocumentedTests {
 	 * ensure that we are validating against the current xsd document. If this test fails,
 	 * all that is needed is to update the schemaDocument and the expected size for this
 	 * test.
-	 * @return
 	 */
 	@Test
 	public void sizeWhenReadingFilesystemThenIsCorrectNumberOfSchemaFiles() throws IOException {
@@ -159,7 +158,6 @@ public class XsdDocumentedTests {
 	 * This uses a naming convention for the ids of the appendix to ensure that the entire
 	 * appendix is documented. The naming convention for the ids is documented in
 	 * {@link Element#getIds()}.
-	 * @return
 	 */
 	@Test
 	public void countReferencesWhenReviewingDocumentationThenEntireSchemaIsIncluded() throws IOException {
@@ -183,7 +181,6 @@ public class XsdDocumentedTests {
 	/**
 	 * This test ensures that any element that has children or parents contains a section
 	 * that has links pointing to that documentation.
-	 * @return
 	 */
 	@Test
 	public void countLinksWhenReviewingDocumentationThenParentsAndChildrenAreCorrectlyLinked() throws IOException {
@@ -278,7 +275,6 @@ public class XsdDocumentedTests {
 
 	/**
 	 * This test checks each xsd element and ensures there is documentation for it.
-	 * @return
 	 */
 	@Test
 	public void countWhenReviewingDocumentationThenAllElementsDocumented() throws IOException {

@@ -37,7 +37,7 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.redirectedUrl;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 
 /**
- * Tests {@link CustomX509Configuration}.
+ * Tests {@link RequiredAuthoritiesAuthorizationManagerConfiguration}.
  *
  * @author Rob Winch
  */

@@ -21,8 +21,8 @@ import infra.aot.hint.RuntimeHints;
 import infra.aot.hint.RuntimeHintsRegistrar;
 
 /**
- * {@link RuntimeHintsRegistrar} for
- * {@link infra.security.config.web.server.ServerHttpSecurity}
+ * A {@link RuntimeHintsRegistrar} that enables reflective invocation of public
+ * methods on {@link infra.security.oauth2.jwt.JwtDecoder} when it is present.
  *
  * @author Marcus Da Coregio
  */

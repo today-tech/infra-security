@@ -52,8 +52,6 @@ public class UserDetailsManagerConfigurer<B extends ProviderManagerBuilder<B>, C
 
   /**
    * Populates the users that have been added.
-   *
-   * @throws Exception
    */
   @Override
   protected void initUserDetailsService() {

@@ -36,8 +36,7 @@ public interface SecurityConfigurer<O, B extends SecurityBuilder<O>> {
    * the object. This ensures that the {@link #configure(SecurityBuilder)} method uses
    * the correct shared objects when building. Configurers should be applied here.
    *
-   * @param builder
-   * @throws Exception
+   * @param builder the builder to initialize
    */
   void init(B builder);
 
@@ -45,8 +44,7 @@ public interface SecurityConfigurer<O, B extends SecurityBuilder<O>> {
    * Configure the {@link SecurityBuilder} by setting the necessary properties on the
    * {@link SecurityBuilder}.
    *
-   * @param builder
-   * @throws Exception
+   * @param builder the builder to configure
    */
   void configure(B builder);
 

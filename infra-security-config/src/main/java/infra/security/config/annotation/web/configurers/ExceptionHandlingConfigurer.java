@@ -60,8 +60,8 @@ import infra.security.web.util.matcher.RequestMatcher;
  * The following shared objects are used:
  *
  * <ul>
- * <li>If no explicit {@link RequestCache}, is provided a {@link RequestCache} shared
- * object is used to replay the request after authentication is successful</li>
+ * <li>{@link RequestCache} saves the original request for replay after successful
+ * authentication. See {@link RequestCacheConfigurer#requestCache(RequestCache)}.</li>
  * <li>{@link AuthenticationEntryPoint} - see
  * {@link #authenticationEntryPoint(AuthenticationEntryPoint)}</li>
  * </ul>
@@ -308,12 +308,11 @@ public final class ExceptionHandlingConfigurer<H extends HttpSecurityBuilder<H>>
   }
 
   /**
-   * Gets the {@link RequestCache} to use. If one is defined using
-   * {@link #requestCache(RequestCache)},
-   * then it is used. Otherwise, an attempt to find a {@link RequestCache} shared object
-   * is made. If that fails, an {@link HttpSessionRequestCache} is used
+   * Returns the shared {@link RequestCache} configured via
+   * {@link RequestCacheConfigurer#requestCache(RequestCache)} or a new
+   * {@link HttpSessionRequestCache} if no cache is shared.
    *
-   * @param http the {@link HttpSecurity} to attempt to fined the shared object
+   * @param http the builder holding the shared objects
    * @return the {@link RequestCache} to use
    */
   private RequestCache getRequestCache(H http) {
