@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication.www;
 
 import org.jspecify.annotations.Nullable;
@@ -60,8 +62,9 @@ public class BasicAuthenticationEntryPoint implements AuthenticationEntryPoint, 
     if (this.charset != null) {
       header += ", charset=\"" + this.charset.name() + "\"";
     }
+    // sendError resets the response, including the authentication challenge, on Netty.
+    context.setStatus(HttpStatus.UNAUTHORIZED.value());
     context.setHeader("WWW-Authenticate", header);
-    context.sendError(HttpStatus.UNAUTHORIZED.value(), HttpStatus.UNAUTHORIZED.getReasonPhrase());
   }
 
   public @Nullable String getRealmName() {

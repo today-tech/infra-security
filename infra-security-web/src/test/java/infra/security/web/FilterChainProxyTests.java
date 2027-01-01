@@ -14,11 +14,15 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 
 import java.util.Collections;
@@ -138,6 +142,18 @@ public class FilterChainProxyTests {
     verify(this.chain).doFilter(any(ServerHttpExchange.class));
   }
 
+  @ParameterizedTest
+  @ValueSource(booleans = { true, false })
+  void doFilterPreservesResponseWhenContinuingWithOriginalChain(boolean matches) throws Exception {
+    given(this.matcher.matches(any())).willReturn(matches);
+    this.requestContext.addCookie("theme", "dark");
+    this.requestContext.setHeader("X-Request-Id", "123");
+    this.fcp.doFilter(this.requestContext, this.chain);
+    verify(this.chain).doFilter(any());
+    assertThat(this.response.getCookie("theme")).isNotNull();
+    assertThat(this.requestContext.responseHeaders().getFirst("X-Request-Id")).isEqualTo("123");
+  }
+
   @Test
   public void requestIsWrappedForMatchingAndFilteringWhenMatchIsFound() throws Exception {
     given(this.matcher.matches(any())).willReturn(true);
@@ -165,7 +181,7 @@ public class FilterChainProxyTests {
     given(fw.getFirewalledContext(this.requestContext)).willReturn(fwr);
     given(this.matcher.matches(any(ServerHttpExchange.class))).willReturn(false);
     this.fcp.doFilter(requestContext, this.chain);
-    verify(fwr).reset();
+    verify(fwr).resetRequest();
   }
 
   // SEC-1639
@@ -185,8 +201,8 @@ public class FilterChainProxyTests {
     given(firstFwr.delegate()).willReturn(this.requestContext);
     given(this.matcher.matches(any())).willReturn(true);
     firstFcp.doFilter(requestContext, this.chain);
-    verify(firstFwr).reset();
-    verify(fwr).reset();
+    verify(firstFwr).resetRequest();
+    verify(fwr).resetRequest();
   }
 
   @Test
@@ -269,7 +285,7 @@ public class FilterChainProxyTests {
   public void requestRejectedHandlerIsCalledIfFirewallThrowsWrappedRequestRejectedException() throws Exception {
     HttpFirewall fw = mock(HttpFirewall.class);
     RequestRejectedHandler rjh = mock(RequestRejectedHandler.class);
-    given(fw.getFirewalledContext(requestContext)).willReturn(new MockFirewalledRequest(requestContext));
+    given(fw.getFirewalledContext(requestContext)).willReturn(new FirewalledHttpContext(requestContext));
 
     this.fcp.setFirewall(fw);
     this.fcp.setRequestRejectedHandler(rjh);
@@ -505,18 +521,6 @@ public class FilterChainProxyTests {
       return null;
     }).given(filter).doFilter(any(), any());
     return filter;
-  }
-
-  private static class MockFirewalledRequest extends FirewalledHttpContext {
-
-    MockFirewalledRequest(ServerHttpExchange request) {
-      super(request);
-    }
-
-    @Override
-    public void reset() {
-    }
-
   }
 
   private static class MockFilter implements Filter {

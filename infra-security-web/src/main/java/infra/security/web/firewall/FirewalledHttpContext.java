@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.firewall;
 
 import org.jspecify.annotations.Nullable;
@@ -24,11 +26,8 @@ import infra.web.DelegatingServerHttpExchange;
 import infra.web.ServerHttpExchange;
 
 /**
- * Request wrapper which is returned by the {@code HttpFirewall} interface.
- * <p>
- * The only difference is the {@code reset} method which allows some or all of the state
- * to be reset by the {@code FilterChainProxy} when the request leaves the security filter
- * chain.
+ * Exchange wrapper returned by an {@link HttpFirewall}. Subclasses can restore
+ * request values used for security matching in {@link #resetRequest()}.
  *
  * @author Luke Taylor
  */
@@ -43,6 +42,14 @@ public class FirewalledHttpContext extends DelegatingServerHttpExchange {
    */
   public FirewalledHttpContext(ServerHttpExchange delegate) {
     super(delegate);
+  }
+
+  /**
+   * Restore any request values changed by the firewall before continuing with the
+   * original filter chain. The default implementation leaves the request unchanged.
+   * This is separate from {@link ServerHttpExchange#reset()}, which clears the response.
+   */
+  public void resetRequest() {
   }
 
   @Override

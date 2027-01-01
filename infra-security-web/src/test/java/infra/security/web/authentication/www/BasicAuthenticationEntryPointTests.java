@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication.www;
 
 import org.junit.jupiter.api.Test;
@@ -65,8 +67,8 @@ public class BasicAuthenticationEntryPointTests {
     MockServerHttpExchange context = new MockServerHttpExchange(request, response);
     ep.commence(context, new DisabledException("These are the jokes kid"));
     context.flush();
-    assertThat(response.getStatus()).isEqualTo(401);
-    assertThat(response.getErrorMessage()).isEqualTo(HttpStatus.UNAUTHORIZED.getReasonPhrase());
+    assertThat(response.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED.value());
+    assertThat(response.getErrorMessage()).isNull();
     assertThat(response.getHeader("WWW-Authenticate")).isEqualTo("Basic realm=\"hello\", charset=\"UTF-8\"");
   }
 

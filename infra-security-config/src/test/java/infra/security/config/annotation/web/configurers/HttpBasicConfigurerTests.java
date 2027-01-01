@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers;
 
 import org.junit.jupiter.api.Test;
@@ -85,7 +87,7 @@ import static org.mockito.Mockito.verify;
 @ExtendWith(InfraTestContextExtension.class)
 public class HttpBasicConfigurerTests {
 
-  public final InfraTestContext infra = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this).mockMvcWithDispatcherFilters();
 
   @Autowired
   MockMvc mvc;
@@ -140,7 +142,7 @@ public class HttpBasicConfigurerTests {
     this.infra.register(BasicUsesRememberMeConfig.class, Home.class).autowire();
     MockHttpRequestBuilder rememberMeRequest = get("/").with(httpBasic("user", "password"))
             .param("remember-me", "true");
-    this.mvc.perform(rememberMeRequest).andExpect(cookie().exists("remember-me"));
+    this.mvc.perform(rememberMeRequest).andExpect(status().isOk()).andExpect(cookie().exists("remember-me"));
   }
 
   @Test

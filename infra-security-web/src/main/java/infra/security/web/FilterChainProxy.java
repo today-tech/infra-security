@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web;
 
 import org.jspecify.annotations.Nullable;
@@ -26,6 +28,7 @@ import infra.logging.Logger;
 import infra.logging.LoggerFactory;
 import infra.security.core.context.SecurityContextHolder;
 import infra.security.core.context.SecurityContextHolderStrategy;
+import infra.security.web.firewall.FirewalledHttpContext;
 import infra.security.web.firewall.HttpFirewall;
 import infra.security.web.firewall.HttpStatusRequestRejectedHandler;
 import infra.security.web.firewall.RequestRejectedException;
@@ -81,7 +84,8 @@ import static infra.http.HttpMethod.GET;
  * <p>
  * The firewall supplies a {@link ServerHttpExchange} to the security filters.
  * Before continuing with the original chain, {@code FilterChainProxy} calls
- * {@link ServerHttpExchange#reset()} on that exchange.
+ * {@link FirewalledHttpContext#resetRequest()} on firewall wrappers to restore request
+ * values while preserving the response.
  * <p>
  * Since this additional wrapping functionality is performed by the
  * {@code FilterChainProxy}, we don't recommend that you use multiple instances in the
@@ -169,7 +173,7 @@ public class FilterChainProxy implements Filter, InitializingBean {
       if (logger.isTraceEnabled()) {
         logger.trace("No security for {}", requestLine(firewallRequest));
       }
-      firewallRequest.reset();
+      resetFirewallRequest(firewallRequest);
       this.filterChainDecorator.decorate(chain).doFilter(firewallRequest);
       return;
     }
@@ -180,12 +184,17 @@ public class FilterChainProxy implements Filter, InitializingBean {
       if (logger.isDebugEnabled()) {
         logger.debug("Secured {}", requestLine(firewallRequest));
       }
-      // Deactivate path stripping as we exit the security filter chain
-      firewallRequest.reset();
+      resetFirewallRequest(firewallRequest);
       chain.doFilter(req);
     };
     this.filterChainDecorator.decorate(reset, filters)
             .doFilter(firewallRequest);
+  }
+
+  private static void resetFirewallRequest(ServerHttpExchange exchange) {
+    if (exchange instanceof FirewalledHttpContext firewalled) {
+      firewalled.resetRequest();
+    }
   }
 
   /**

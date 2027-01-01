@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers;
 
 import infra.web.ServerHttpExchange;
@@ -53,7 +55,7 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 @ExtendWith(InfraTestContextExtension.class)
 public class NamespaceHttpBasicTests {
 
-	public final InfraTestContext infra = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this).mockMvcWithDispatcherFilters();
 
 	@Autowired
 	MockMvc mvc;
