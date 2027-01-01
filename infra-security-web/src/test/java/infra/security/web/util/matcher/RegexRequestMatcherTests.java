@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.util.matcher;
 
 import org.junit.jupiter.api.Test;
@@ -121,6 +123,13 @@ public class RegexRequestMatcherTests {
     RegexRequestMatcher matcher = regexMatcher(".*\\?param=value");
     MockRequest request = new MockRequest("GET", "/something/anything");
     assertThat(matcher.matches(new MockServerHttpExchange(request))).isFalse();
+  }
+
+  @Test
+  void matchesFullMvcPathAndQueryWhenPrefixIsDeclared() {
+    var request = get("/app/items?id=1").buildContext("/app");
+    assertThat(regexMatcher("/app/items\\?id=1").matches(request)).isTrue();
+    assertThat(regexMatcher("/items\\?id=1").matches(request)).isFalse();
   }
 
   @Test

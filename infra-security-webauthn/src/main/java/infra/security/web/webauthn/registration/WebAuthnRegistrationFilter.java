@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.webauthn.registration;
 
 import org.jspecify.annotations.Nullable;
@@ -98,10 +100,10 @@ public class WebAuthnRegistrationFilter implements Filter {
   private PublicKeyCredentialCreationOptionsRepository creationOptionsRepository = new HttpSessionPublicKeyCredentialCreationOptionsRepository();
 
   private RequestMatcher registerCredentialMatcher = PathPatternRequestMatcher.withDefaults()
-          .matcher(HttpMethod.POST, DEFAULT_REGISTER_CREDENTIAL_URL);
+          .matcher(HttpMethod.POST, DEFAULT_REGISTER_CREDENTIAL_URL).withinApplication();
 
   private RequestMatcher removeCredentialMatcher = PathPatternRequestMatcher.withDefaults()
-          .matcher(HttpMethod.DELETE, "/webauthn/register/{id}");
+          .matcher(HttpMethod.DELETE, "/webauthn/register/{id}").withinApplication();
 
   private AuthorizationManager<Bytes> deleteCredentialAuthorizationManager = SingleResultAuthorizationManager
           .denyAll();

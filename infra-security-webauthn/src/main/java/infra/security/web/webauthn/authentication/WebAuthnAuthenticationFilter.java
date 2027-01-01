@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.webauthn.authentication;
 
 import infra.core.ResolvableType;
@@ -70,7 +72,7 @@ public class WebAuthnAuthenticationFilter extends AbstractAuthenticationProcessi
   private PublicKeyCredentialRequestOptionsRepository requestOptionsRepository = new HttpSessionPublicKeyCredentialRequestOptionsRepository();
 
   public WebAuthnAuthenticationFilter() {
-    super(pathPattern(HttpMethod.POST, "/login/webauthn"));
+    super(pathPattern(HttpMethod.POST, "/login/webauthn").withinApplication());
     setSecurityContextRepository(new HttpSessionSecurityContextRepository());
     setAuthenticationFailureHandler(
             new AuthenticationEntryPointFailureHandler(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)));

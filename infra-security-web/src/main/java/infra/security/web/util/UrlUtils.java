@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.util;
 
 import org.jspecify.annotations.Nullable;
@@ -37,6 +39,23 @@ public final class UrlUtils {
   private static final Pattern ABSOLUTE_URL = Pattern.compile("\\A[a-z0-9.+-]+://.*", Pattern.CASE_INSENSITIVE);
 
   private UrlUtils() {
+  }
+
+  /**
+   * Prefix application paths such as {@code /login} with the exchange's context
+   * path, leaving absolute URLs, network-path references and relative links intact.
+   */
+  public static String withContextPath(String contextPath, String url) {
+    return (url.startsWith("/") && !url.startsWith("//")) ? contextPath + url : url;
+  }
+
+  /**
+   * Use the application's context path as the default path for security cookies.
+   * A cookie at the application root needs an explicit {@code /}.
+   */
+  public static String getCookiePath(ServerHttpExchange request) {
+    String path = request.getRequestPath().contextPath().value();
+    return path.isEmpty() ? "/" : path;
   }
 
   public static String buildFullRequestUrl(ServerHttpExchange r) {

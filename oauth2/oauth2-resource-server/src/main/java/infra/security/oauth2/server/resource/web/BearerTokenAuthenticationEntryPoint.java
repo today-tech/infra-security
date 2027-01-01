@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.server.resource.web;
 
 import org.jspecify.annotations.Nullable;
@@ -114,7 +116,7 @@ public final class BearerTokenAuthenticationEntryPoint implements Authentication
   private static String getResourceMetadataParameter(ServerHttpExchange request) {
     String path = OAuth2ProtectedResourceMetadataFilter.DEFAULT_OAUTH2_PROTECTED_RESOURCE_METADATA_ENDPOINT_URI;
     return UriComponentsBuilder.forURIString(UrlUtils.buildFullRequestUrl(request))
-            .replacePath(path)
+            .replacePath(request.getRequestPath().contextPath().value() + path)
             .replaceQuery(null)
             .fragment(null)
             .build()

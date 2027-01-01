@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication.rememberme;
 
 import org.jspecify.annotations.NonNull;
@@ -38,6 +40,7 @@ import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockResponse;
 import infra.web.mock.api.Cookie;
 
+import static infra.security.web.TestMockHttpRequests.get;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
@@ -307,6 +310,18 @@ public class AbstractRememberMeServicesTests {
     services.setAlwaysRemember(true);
     services.loginSuccess(new MockServerHttpExchange(request, response), auth);
     assertThat(services.loginSuccessCalled).isTrue();
+  }
+
+  @Test
+  void issueAndCancelCookieUseTheSameApplicationPath() {
+    MockRememberMeServices services = new MockRememberMeServices(this.uds);
+    services.setCookieName("remember");
+    MockServerHttpExchange login = get("/app/login").buildContext("/app");
+    services.setCookie(new String[] { "value" }, 1000, login);
+    assertThat(login.getResponse().getCookie("remember").getPath()).isEqualTo("/app");
+    MockServerHttpExchange logout = get("/app/logout").buildContext("/app");
+    services.cancelCookie(logout);
+    assertThat(logout.getResponse().getCookie("remember").getPath()).isEqualTo("/app");
   }
 
   @Test

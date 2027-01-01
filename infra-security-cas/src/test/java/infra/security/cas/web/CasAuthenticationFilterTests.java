@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.cas.web;
 
 import org.apereo.cas.client.proxy.ProxyGrantingTicketStorage;
@@ -97,6 +99,15 @@ public class CasAuthenticationFilterTests {
   }
 
   @Test
+  void serviceAndProxyCallbacksMatchWithinApplication() {
+    CasAuthenticationFilter filter = new CasAuthenticationFilter();
+    assertThat(filter.requiresAuthentication(get("/app/login/cas").buildContext("/app"))).isTrue();
+    filter.setProxyReceptorUrl("/pgtCallback");
+    filter.setProxyGrantingTicketStorage(mock(ProxyGrantingTicketStorage.class));
+    assertThat(filter.requiresAuthentication(get("/app/pgtCallback").buildContext("/app"))).isTrue();
+  }
+
+  @Test
   public void testRequiresAuthenticationFilterProcessUrl() {
     String url = "/login/cas";
     CasAuthenticationFilter filter = new CasAuthenticationFilter();
@@ -108,14 +119,13 @@ public class CasAuthenticationFilterTests {
   @Test
   public void testRequiresAuthenticationProxyRequest() {
     CasAuthenticationFilter filter = new CasAuthenticationFilter();
-    MockRequest request = get("/pgtCallback").build();
-    MockResponse response = new MockResponse();
-    assertThat(filter.requiresAuthentication(new MockServerHttpExchange(request, response))).isFalse();
-    assertThat(filter.requiresAuthentication(new MockServerHttpExchange(request, response))).isFalse();
+    MockServerHttpExchange callback = get("/pgtCallback").buildContext();
+    assertThat(filter.requiresAuthentication(callback)).isFalse();
+    filter.setProxyReceptorUrl("/pgtCallback");
+    assertThat(filter.requiresAuthentication(callback)).isFalse();
     filter.setProxyGrantingTicketStorage(mock(ProxyGrantingTicketStorage.class));
-    assertThat(filter.requiresAuthentication(new MockServerHttpExchange(request, response))).isTrue();
-    request = get("/other").build();
-    assertThat(filter.requiresAuthentication(new MockServerHttpExchange(request, response))).isFalse();
+    assertThat(filter.requiresAuthentication(callback)).isTrue();
+    assertThat(filter.requiresAuthentication(get("/other").buildContext())).isFalse();
   }
 
   @Test
@@ -147,10 +157,9 @@ public class CasAuthenticationFilterTests {
   @Test
   public void testAuthenticateProxyUrl() throws Exception {
     CasAuthenticationFilter filter = new CasAuthenticationFilter();
-    MockRequest request = get("/pgtCallback").build();
-    MockResponse response = new MockResponse();
+    filter.setProxyReceptorUrl("/pgtCallback");
     filter.setProxyGrantingTicketStorage(mock(ProxyGrantingTicketStorage.class));
-    assertThat(filter.attemptAuthentication(new MockServerHttpExchange(request, response))).isNull();
+    assertThat(filter.attemptAuthentication(get("/pgtCallback").buildContext())).isNull();
   }
 
   @Test
@@ -161,8 +170,7 @@ public class CasAuthenticationFilterTests {
     given(manager.authenticate(any(Authentication.class))).willReturn(authentication);
     ServiceProperties serviceProperties = new ServiceProperties();
     serviceProperties.setAuthenticateAllArtifacts(true);
-    MockRequest request = post("/authenticate").param("ticket", "ST-1-123").build();
-    MockResponse response = new MockResponse();
+    MockServerHttpExchange proxy = post("/authenticate").param("ticket", "ST-1-123").buildContext();
     FilterChain chain = mock(FilterChain.class);
     CasAuthenticationFilter filter = new CasAuthenticationFilter();
     filter.setServiceProperties(serviceProperties);
@@ -170,27 +178,25 @@ public class CasAuthenticationFilterTests {
     filter.setProxyGrantingTicketStorage(mock(ProxyGrantingTicketStorage.class));
     filter.setAuthenticationManager(manager);
     filter.afterPropertiesSet();
-    filter.doFilter(new MockServerHttpExchange(request, response), chain);
-    assertThat(SecurityContextHolder.getContext().getAuthentication()).isNotNull()
-            .withFailMessage("Authentication is required");
-    verify(chain).doFilter(new MockServerHttpExchange(request, response));
+    filter.doFilter(proxy, chain);
+    assertThat(SecurityContextHolder.getContext().getAuthentication()).isSameAs(authentication);
+    verify(chain).doFilter(proxy);
     verifyNoInteractions(successHandler);
-    // validate for when the filterProcessUrl matches
     SecurityContextHolder.clearContext();
-    filter.doFilter(new MockServerHttpExchange(request, response), chain);
+    MockServerHttpExchange login = post("/app/login/cas").param("ticket", "ST-1-456").buildContext("/app");
+    filter.doFilter(login, chain);
     verifyNoMoreInteractions(chain);
-    verify(successHandler).onAuthenticationSuccess(new MockServerHttpExchange(request, response), authentication);
+    verify(successHandler).onAuthenticationSuccess(login, authentication);
   }
 
   // SEC-1592
   @Test
   public void testChainNotInvokedForProxyReceptor() throws Exception {
     CasAuthenticationFilter filter = new CasAuthenticationFilter();
-    MockRequest request = get("/pgtCallback").build();
-    MockResponse response = new MockResponse();
+    filter.setProxyReceptorUrl("/pgtCallback");
     FilterChain chain = mock(FilterChain.class);
     filter.setProxyGrantingTicketStorage(mock(ProxyGrantingTicketStorage.class));
-    filter.doFilter(new MockServerHttpExchange(request, response), chain);
+    filter.doFilter(get("/app/pgtCallback").buildContext("/app"), chain);
     verifyNoInteractions(chain);
   }
 
@@ -255,14 +261,12 @@ public class CasAuthenticationFilterTests {
   @Test
   public void requiresAuthenticationWhenProxyRequestMatcherThenMatches() {
     CasAuthenticationFilter filter = new CasAuthenticationFilter();
-    MockRequest request = get("/pgtCallback").build();
-    MockResponse response = new MockResponse();
-    assertThat(filter.requiresAuthentication(new MockServerHttpExchange(request, response))).isFalse();
-    assertThat(filter.requiresAuthentication(new MockServerHttpExchange(request, response))).isFalse();
+    MockServerHttpExchange callback = get("/app/pgtCallback").buildContext("/app");
     filter.setProxyGrantingTicketStorage(mock(ProxyGrantingTicketStorage.class));
-    assertThat(filter.requiresAuthentication(new MockServerHttpExchange(request, response))).isTrue();
-    request = get("/other").build();
-    assertThat(filter.requiresAuthentication(new MockServerHttpExchange(request, response))).isFalse();
+    assertThat(filter.requiresAuthentication(callback)).isFalse();
+    filter.setProxyReceptorMatcher(request -> "/app/pgtCallback".equals(request.getRequestURI()));
+    assertThat(filter.requiresAuthentication(callback)).isTrue();
+    assertThat(filter.requiresAuthentication(get("/pgtCallback").buildContext())).isFalse();
   }
 
 }

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers;
 
 import infra.http.HttpMethod;
@@ -386,7 +388,7 @@ public final class LogoutConfigurer<H extends HttpSecurityBuilder<H>>
   }
 
   private RequestMatcher createLogoutRequestMatcher(String httpMethod) {
-    return getRequestMatcherBuilder().matcher(HttpMethod.valueOf(httpMethod), this.logoutUrl);
+    return getRequestMatcherBuilder().matcher(HttpMethod.valueOf(httpMethod), this.logoutUrl).withinApplication();
   }
 
 }

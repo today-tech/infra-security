@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.webauthn.registration;
 
 import org.junit.jupiter.api.AfterEach;
@@ -47,6 +49,7 @@ import infra.test.web.mock.MvcResult;
 import infra.test.web.mock.RequestBuilder;
 import infra.test.web.mock.request.MockHttpRequestBuilder;
 import infra.test.web.mock.setup.MockMvcBuilders;
+import infra.web.filter.ForwardedHeaderFilter;
 import infra.web.mock.MockResponse;
 import infra.web.util.HtmlUtils;
 
@@ -259,7 +262,7 @@ class DefaultWebAuthnRegistrationPageGeneratingFilterTests {
   }
 
   @Test
-  void doFilterWhenContextEmptyThenUrlsEmptyPrefix() throws Exception {
+  void doFilterWithAndWithoutForwardedPrefix() throws Exception {
     PublicKeyCredentialUserEntity userEntity = ImmutablePublicKeyCredentialUserEntity.builder()
             .name("user")
             .id(TestBytes.get())
@@ -272,6 +275,10 @@ class DefaultWebAuthnRegistrationPageGeneratingFilterTests {
     assertThat(body).contains("<script type=\"text/javascript\" src=\"/login/webauthn.js\"></script>");
     assertThat(body).contains(
             "document.addEventListener(\"DOMContentLoaded\",() => setupRegistration({\"X-CSRF-TOKEN\" : \"CSRF_TOKEN\"}, \"\",");
+    String prefixed = bodyAsString(matchingRequest().header("X-Forwarded-Prefix", "/app"));
+    assertThat(prefixed).contains("src=\"/app/login/webauthn.js\"", "href=\"/app/default-ui.css\"",
+            "setupRegistration({\"X-CSRF-TOKEN\" : \"CSRF_TOKEN\"}, \"/app\",",
+            "action=\"/app/webauthn/register/" + credential.getCredentialId().toBase64UrlString() + "\"");
   }
 
   private String bodyAsString(RequestBuilder request) throws Exception {
@@ -294,7 +301,10 @@ class DefaultWebAuthnRegistrationPageGeneratingFilterTests {
   }
 
   private MockMvc mockMvc() {
+    ForwardedHeaderFilter forwarded = new ForwardedHeaderFilter(false);
+    forwarded.setUseForwardedPrefix(true);
     return MockMvcBuilders.standaloneSetup(new Object())
+            .addFilter(forwarded)
             .addFilter(new DefaultWebAuthnRegistrationPageGeneratingFilter(this.userEntities, this.userCredentials))
             .build();
   }

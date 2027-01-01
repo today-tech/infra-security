@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.access;
 
 import org.junit.jupiter.api.Test;
@@ -23,6 +25,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import infra.http.HttpMethod;
 import infra.security.authentication.TestAuthentication;
 import infra.security.authorization.AuthorizationDecision;
 import infra.security.authorization.AuthorizationManager;
@@ -78,6 +81,22 @@ class AuthorizationManagerWebInvocationPrivilegeEvaluatorTests {
     given(this.authorizationManager.authorize(any(), any())).willReturn(null);
     boolean allowed = this.privilegeEvaluator.isAllowed("/test", TestAuthentication.authenticatedUser());
     assertThat(allowed).isTrue();
+  }
+
+  @Test
+  void isAllowedExposesContextPathAndMatchesTheFullMvcPath() {
+    RequestMatcherDelegatingAuthorizationManager manager = RequestMatcherDelegatingAuthorizationManager.builder()
+            .add(pathPattern(HttpMethod.GET, "/app/admin/{id}"), (authentication, context) -> {
+              ServerHttpExchange exchange = context.getRequest();
+              assertThat(exchange.getRequestURI()).isEqualTo("/app/admin/1");
+              assertThat(exchange.getRequestPath().contextPath().value()).isEqualTo("/app");
+              assertThat(exchange.getRequestPath().pathWithinApplication().value()).isEqualTo("/admin/1");
+              assertThat(context.getVariables()).containsEntry("id", "1");
+              return new AuthorizationDecision(true);
+            }).build();
+    var evaluator = new AuthorizationManagerWebInvocationPrivilegeEvaluator(manager);
+    assertThat(evaluator.isAllowed("/app", "/admin/1", HttpMethod.GET, TestAuthentication.authenticatedUser())).isTrue();
+    assertThat(evaluator.isAllowed("/app", "/admin/1", HttpMethod.POST, TestAuthentication.authenticatedUser())).isFalse();
   }
 
   @Test

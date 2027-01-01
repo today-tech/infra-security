@@ -14,13 +14,17 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.method.configuration;
 
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import infra.beans.factory.InitializationBeanPostProcessor;
 import infra.beans.factory.config.BeanDefinition;
 import infra.context.annotation.Bean;
 import infra.context.annotation.Configuration;
@@ -30,16 +34,19 @@ import infra.http.HttpEntity;
 import infra.http.ResponseEntity;
 import infra.security.access.AccessDeniedException;
 import infra.security.authorization.method.AuthorizationAdvisorProxyFactory;
+import infra.security.web.WebAttributes;
+import infra.security.web.access.AccessDeniedHandler;
 import infra.security.web.util.ThrowableAnalyzer;
 import infra.web.HandlerExceptionHandler;
 import infra.web.ServerHttpExchange;
-import infra.web.config.annotation.WebMvcConfigurer;
+import infra.web.handler.CompositeHandlerExceptionHandler;
 import infra.web.handler.SimpleHandlerExceptionHandler;
+import infra.web.util.WebUtils;
 import infra.web.view.ModelAndView;
 import infra.web.view.View;
 
 @Configuration
-class AuthorizationProxyWebConfiguration implements WebMvcConfigurer {
+class AuthorizationProxyWebConfiguration {
 
   @Bean
   @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
@@ -47,16 +54,37 @@ class AuthorizationProxyWebConfiguration implements WebMvcConfigurer {
     return new WebTargetVisitor();
   }
 
-  @Override
-  public void extendExceptionHandlers(List<HandlerExceptionHandler> handlers) {
+  // @EnableWebMvc does not delegate extendExceptionHandlers. Insert the resolver
+  // after application exception handlers and before MVC's default error responses.
+  @Bean
+  @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
+  static InitializationBeanPostProcessor methodSecurityExceptionHandlerPostProcessor() {
+    return new InitializationBeanPostProcessor() {
+      @Override
+      public Object postProcessAfterInitialization(Object bean, String beanName) {
+        if (HandlerExceptionHandler.BEAN_NAME.equals(beanName) && bean instanceof CompositeHandlerExceptionHandler handlers) {
+          return withAccessDeniedResolver(handlers);
+        }
+        return bean;
+      }
+    };
+  }
+
+  private static CompositeHandlerExceptionHandler withAccessDeniedResolver(CompositeHandlerExceptionHandler composite) {
+    List<HandlerExceptionHandler> handlers = composite.getExceptionHandlers();
+    if (handlers == null) {
+      return composite;
+    }
     for (int i = 0; i < handlers.size(); i++) {
-      var resolver = handlers.get(i);
-      if (resolver instanceof SimpleHandlerExceptionHandler) {
-        handlers.add(i, new AccessDeniedExceptionResolver());
-        return;
+      if (handlers.get(i) instanceof SimpleHandlerExceptionHandler) {
+        var delegates = new ArrayList<>(handlers);
+        delegates.add(i, new AccessDeniedExceptionResolver());
+        var result = new CompositeHandlerExceptionHandler(delegates);
+        result.setOrder(composite.getOrder());
+        return result;
       }
     }
-    handlers.add(new AccessDeniedExceptionResolver());
+    return composite;
   }
 
   static class WebTargetVisitor implements AuthorizationAdvisorProxyFactory.TargetVisitor, Ordered {
@@ -96,13 +124,19 @@ class AuthorizationProxyWebConfiguration implements WebMvcConfigurer {
     final ThrowableAnalyzer throwableAnalyzer = new ThrowableAnalyzer();
 
     @Override
-    public @Nullable Object handleException(ServerHttpExchange context, Throwable exception, @Nullable Object handler) {
-      Throwable[] causeChain = this.throwableAnalyzer.determineCauseChain(exception);
-      Throwable accessDeniedException = this.throwableAnalyzer.getFirstThrowableOfType(AccessDeniedException.class, causeChain);
-      if (accessDeniedException != null) {
-        throw (AccessDeniedException) accessDeniedException;
+    public @Nullable Object handleException(ServerHttpExchange context, Throwable exception, @Nullable Object handler)
+            throws Exception {
+      if (context.isCommitted() || !(context.getAttribute(WebAttributes.ACCESS_DENIED_HANDLER) instanceof AccessDeniedHandler delegate)) {
+        return null;
       }
-      return null;
+      Throwable[] causeChain = this.throwableAnalyzer.determineCauseChain(exception);
+      Throwable denied = this.throwableAnalyzer.getFirstThrowableOfType(AccessDeniedException.class, causeChain);
+      if (!(denied instanceof AccessDeniedException accessDenied)) {
+        return null;
+      }
+      context.removeAttribute(WebUtils.ERROR_EXCEPTION_ATTRIBUTE);
+      delegate.handle(context, accessDenied);
+      return NONE_RETURN_VALUE;
     }
 
   }

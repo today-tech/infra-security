@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.webauthn.registration;
 
 import org.jspecify.annotations.Nullable;
@@ -55,7 +57,7 @@ import infra.web.ServerHttpExchange;
 public class DefaultWebAuthnRegistrationPageGeneratingFilter implements Filter {
 
   private final RequestMatcher matcher = PathPatternRequestMatcher.withDefaults()
-          .matcher(HttpMethod.GET, "/webauthn/register");
+          .matcher(HttpMethod.GET, "/webauthn/register").withinApplication();
 
   private final PublicKeyCredentialUserEntityRepository userEntities;
 
@@ -89,16 +91,17 @@ public class DefaultWebAuthnRegistrationPageGeneratingFilter implements Filter {
 
     Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
+    String contextPath = request.getRequestPath().contextPath().value();
     String processedTemplate = HtmlTemplates.fromTemplate(HTML_TEMPLATE)
-            .withValue("contextPath", "")
+            .withValue("contextPath", contextPath)
             .withRawHtml("csrfHeaders", renderCsrfHeader(csrfToken))
-            .withRawHtml("passkeys", passkeyRows(authentication, csrfToken))
+            .withRawHtml("passkeys", passkeyRows(authentication, csrfToken, contextPath))
             .render();
 
     request.getWriter().write(processedTemplate);
   }
 
-  private String passkeyRows(@Nullable Authentication authentication, CsrfToken csrfToken) {
+  private String passkeyRows(@Nullable Authentication authentication, CsrfToken csrfToken, String contextPath) {
     PublicKeyCredentialUserEntity userEntity = this.trustResolver.isAuthenticated(authentication)
             ? this.userEntities.findByUsername(authentication.getName()) : null;
     List<CredentialRecord> credentials = (userEntity != null)
@@ -109,7 +112,7 @@ public class DefaultWebAuthnRegistrationPageGeneratingFilter implements Filter {
               """;
     }
     return credentials.stream()
-            .map((credentialRecord) -> renderPasskeyRow(credentialRecord, "", csrfToken))
+            .map((credentialRecord) -> renderPasskeyRow(credentialRecord, contextPath, csrfToken))
             .collect(Collectors.joining("\n"));
   }
 

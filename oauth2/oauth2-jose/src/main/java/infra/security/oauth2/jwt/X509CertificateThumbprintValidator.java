@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.jwt;
 
 import org.jspecify.annotations.Nullable;
@@ -31,6 +33,7 @@ import infra.security.oauth2.core.OAuth2Error;
 import infra.security.oauth2.core.OAuth2ErrorCodes;
 import infra.security.oauth2.core.OAuth2TokenValidator;
 import infra.security.oauth2.core.OAuth2TokenValidatorResult;
+import infra.security.util.X509ClientCertificates;
 import infra.util.CollectionUtils;
 import infra.web.HttpExchangeHolder;
 
@@ -119,13 +122,7 @@ final class X509CertificateThumbprintValidator implements OAuth2TokenValidator<J
     @Override
     public @Nullable X509Certificate get() {
       var current = HttpExchangeHolder.current();
-      if (current == null) {
-        return null;
-      }
-
-      X509Certificate[] clientCertificateChain = (X509Certificate[]) current.getAttribute("web.request.X509Certificate");
-      return (clientCertificateChain != null && clientCertificateChain.length > 0) ? clientCertificateChain[0]
-              : null;
+      return (current != null) ? X509ClientCertificates.getClientCertificate(current) : null;
     }
 
   }

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication.logout;
 
 import infra.util.Assert;
@@ -127,7 +129,7 @@ public class LogoutFilter extends GenericFilterBean {
   }
 
   public void setFilterProcessesUrl(String filterProcessesUrl) {
-    this.logoutRequestMatcher = pathPattern(filterProcessesUrl);
+    this.logoutRequestMatcher = pathPattern(filterProcessesUrl).withinApplication();
   }
 
 }

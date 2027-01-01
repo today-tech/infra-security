@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.saml2.provider.service.web.authentication;
 
 import org.jspecify.annotations.Nullable;
@@ -88,7 +90,7 @@ class BaseOpenSamlAuthenticationRequestResolver implements Saml2AuthenticationRe
 
   private RequestMatcher requestMatcher = RequestMatchers.anyOf(
           PathPatternRequestMatcher.withDefaults()
-                  .matcher(Saml2AuthenticationRequestResolver.DEFAULT_AUTHENTICATION_REQUEST_URI),
+                  .matcher(Saml2AuthenticationRequestResolver.DEFAULT_AUTHENTICATION_REQUEST_URI).withinApplication(),
           new PathPatternQueryRequestMatcher("/saml2/authenticate", "registrationId={registrationId}"));
 
   private Clock clock = Clock.systemUTC();
@@ -228,7 +230,7 @@ class BaseOpenSamlAuthenticationRequestResolver implements Saml2AuthenticationRe
 
     PathPatternQueryRequestMatcher(String path, String... params) {
       List<RequestMatcher> matchers = new ArrayList<>();
-      matchers.add(pathPattern(path));
+      matchers.add(pathPattern(path).withinApplication());
       for (String param : params) {
         String[] parts = param.split("=");
         if (parts.length == 1) {

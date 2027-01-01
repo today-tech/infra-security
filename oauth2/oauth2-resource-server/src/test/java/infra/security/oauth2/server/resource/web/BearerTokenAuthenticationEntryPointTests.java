@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.server.resource.web;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -24,6 +26,7 @@ import infra.security.authentication.BadCredentialsException;
 import infra.security.oauth2.core.OAuth2AuthenticationException;
 import infra.security.oauth2.server.resource.BearerTokenError;
 import infra.security.oauth2.server.resource.BearerTokenErrorCodes;
+import infra.web.filter.ForwardedHeaderFilter;
 import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
 import infra.web.mock.MockResponse;
@@ -72,15 +75,18 @@ public class BearerTokenAuthenticationEntryPointTests {
   }
 
   @Test
-  public void commenceWhenNoBearerTokenErrorAndContextPathSetThenStatus401AndAuthHeaderWithContextPath() {
-    MockRequest request = new MockRequest();
+  public void commenceWhenNoBearerTokenErrorAndContextPathSetThenStatus401AndAuthHeaderWithContextPath() throws Exception {
+    MockRequest request = new MockRequest("GET", "/private");
+    request.addHeader("X-Forwarded-Prefix", "/app");
     MockResponse response = new MockResponse();
     MockServerHttpExchange context = new MockServerHttpExchange(request, response);
-    this.authenticationEntryPoint.commence(context, new BadCredentialsException("test"));
+    ForwardedHeaderFilter forwarded = new ForwardedHeaderFilter(false);
+    forwarded.setUseForwardedPrefix(true);
+    forwarded.doFilter(context, exchange -> this.authenticationEntryPoint.commence(exchange, new BadCredentialsException("test")));
     context.flush();
     assertThat(response.getStatus()).isEqualTo(401);
     assertThat(response.getHeader("WWW-Authenticate"))
-            .isEqualTo("Bearer resource_metadata=\"http://localhost/.well-known/oauth-protected-resource\"");
+            .isEqualTo("Bearer resource_metadata=\"http://localhost/app/.well-known/oauth-protected-resource\"");
 
   }
 

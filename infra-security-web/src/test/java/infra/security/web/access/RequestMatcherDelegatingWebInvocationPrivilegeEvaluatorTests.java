@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.access;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -143,6 +145,15 @@ class RequestMatcherDelegatingWebInvocationPrivilegeEvaluatorTests {
     verify(spyDeny).isAllowed(any(), any());
     verify(spyDeny).isAllowed(any(), any(), any(), any());
     verifyNoMoreInteractions(spyDeny);
+  }
+
+  @Test
+  void isAllowedSelectsDelegateWithTheSuppliedContextPath() {
+    RequestMatcher matcher = request -> "/cp".equals(request.getRequestPath().contextPath().value())
+            && "/cp/test".equals(request.getRequestURI());
+    var delegating = evaluator(entry(matcher, TestWebInvocationPrivilegeEvaluators.alwaysDeny()));
+    assertThat(delegating.isAllowed("/cp", "/test", HttpMethod.GET, this.authentication)).isFalse();
+    assertThat(delegating.isAllowed("/test", this.authentication)).isTrue();
   }
 
   @Test

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.test;
 
 import org.jspecify.annotations.Nullable;
@@ -38,7 +40,9 @@ import infra.web.ServerHttpExchange;
 import infra.web.filter.GenericFilterBean;
 import infra.web.mock.api.MockContext;
 
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.testSecurityContext;
 import static infra.security.test.web.mock.setup.SecurityMockMvcConfigurers.infraSecurity;
+import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 
 /**
  * @author Rob Winch
@@ -52,6 +56,8 @@ public class InfraTestContext implements Closeable {
   private List<Filter> filters = new ArrayList<>();
 
   private DeferAddFilter deferAddFilter = new DeferAddFilter();
+
+  private boolean useDispatcherFilters;
 
   private List<Consumer<ConfigurableApplicationContext>> postProcessors = new ArrayList<>();
 
@@ -89,6 +95,15 @@ public class InfraTestContext implements Closeable {
     return this;
   }
 
+  /**
+   * Let the dispatcher run the security filter bean once and complete the response,
+   * including requests that end before they reach a controller.
+   */
+  public InfraTestContext mockMvcWithDispatcherFilters() {
+    this.useDispatcherFilters = true;
+    return this;
+  }
+
   public InfraTestContext mockMvcAfterInfraSecurityOk() {
     this.deferAddFilter.addFilter(new GenericFilterBean() {
       @Override
@@ -117,11 +132,15 @@ public class InfraTestContext implements Closeable {
     }
     this.context.refresh();
     if (this.context.containsBean(WebSecurityConfiguration.DEFAULT_FILTER_NAME)) {
-      MockMvc mockMvc = MockMvcBuilders.webAppContextSetup(this.context)
-              .addFilters(this.filters.toArray(new Filter[0]))
-              .apply(infraSecurity())
-              .apply(this.deferAddFilter)
-              .build();
+      var builder = MockMvcBuilders.webAppContextSetup(this.context);
+      builder.addFilters(this.filters.toArray(new Filter[0]));
+      if (this.useDispatcherFilters) {
+        builder.defaultRequest(get("/").with(testSecurityContext()));
+      }
+      else {
+        builder.apply(infraSecurity());
+      }
+      MockMvc mockMvc = builder.apply(this.deferAddFilter).build();
       this.context.getBeanFactory().registerResolvableDependency(MockMvc.class, mockMvc);
     }
     AutowiredAnnotationBeanPostProcessor bpp = new AutowiredAnnotationBeanPostProcessor();

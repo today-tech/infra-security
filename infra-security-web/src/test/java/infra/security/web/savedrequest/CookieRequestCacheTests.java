@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.savedrequest;
 
 import org.junit.jupiter.api.Test;
@@ -30,6 +32,7 @@ import infra.web.mock.MockRequest;
 import infra.web.mock.MockResponse;
 import infra.web.mock.api.Cookie;
 
+import static infra.security.web.TestMockHttpRequests.get;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
@@ -39,6 +42,19 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 public class CookieRequestCacheTests {
 
   private static final String DEFAULT_COOKIE_NAME = "REDIRECT_URI";
+
+  @Test
+  void saveAndRemoveUseApplicationPathAndKeepFullRedirectUrl() {
+    CookieRequestCache cache = new CookieRequestCache();
+    MockServerHttpExchange exchange = get("/app/orders?id=1").buildContext("/app");
+    cache.saveRequest(exchange);
+    Cookie cookie = exchange.getResponse().getCookie(DEFAULT_COOKIE_NAME);
+    assertThat(cookie.getPath()).isEqualTo("/app");
+    assertThat(decodeCookie(cookie.getValue())).isEqualTo("http://localhost/app/orders?id=1");
+    MockServerHttpExchange next = get("/app/login").buildContext("/app");
+    cache.removeRequest(next);
+    assertThat(next.getResponse().getCookie(DEFAULT_COOKIE_NAME).getPath()).isEqualTo("/app");
+  }
 
   @Test
   public void saveRequestWhenMatchesThenSavedRequestInACookieOnResponse() {

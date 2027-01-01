@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers.saml2;
 
 import org.opensaml.core.Version;
@@ -233,7 +235,7 @@ public final class Saml2LoginConfigurer<B extends HttpSecurityBuilder<B>>
     this.authenticationRequestParams = new String[parts.length - 1];
     System.arraycopy(parts, 1, this.authenticationRequestParams, 0, parts.length - 1);
     this.authenticationRequestMatcher = new PathQueryRequestMatcher(
-            getRequestMatcherBuilder().matcher(this.authenticationRequestUri), this.authenticationRequestParams);
+            getRequestMatcherBuilder().matcher(this.authenticationRequestUri).withinApplication(), this.authenticationRequestParams);
     return this;
   }
 
@@ -251,13 +253,13 @@ public final class Saml2LoginConfigurer<B extends HttpSecurityBuilder<B>>
   @Override
   public Saml2LoginConfigurer<B> loginProcessingUrl(String loginProcessingUrl) {
     Assert.hasText(loginProcessingUrl, "loginProcessingUrl cannot be empty");
-    this.loginProcessingUrl = getRequestMatcherBuilder().matcher(loginProcessingUrl);
+    this.loginProcessingUrl = createLoginProcessingUrlMatcher(loginProcessingUrl);
     return this;
   }
 
   @Override
   protected RequestMatcher createLoginProcessingUrlMatcher(String loginProcessingUrl) {
-    return getRequestMatcherBuilder().matcher(loginProcessingUrl);
+    return getRequestMatcherBuilder().matcher(loginProcessingUrl).withinApplication();
   }
 
   /**
@@ -395,8 +397,8 @@ public final class Saml2LoginConfigurer<B extends HttpSecurityBuilder<B>>
     if (this.authenticationRequestMatcher == null) {
       this.authenticationRequestMatcher = RequestMatchers.anyOf(
               getRequestMatcherBuilder()
-                      .matcher(Saml2AuthenticationRequestResolver.DEFAULT_AUTHENTICATION_REQUEST_URI),
-              new PathQueryRequestMatcher(getRequestMatcherBuilder().matcher(this.authenticationRequestUri),
+                      .matcher(Saml2AuthenticationRequestResolver.DEFAULT_AUTHENTICATION_REQUEST_URI).withinApplication(),
+              new PathQueryRequestMatcher(getRequestMatcherBuilder().matcher(this.authenticationRequestUri).withinApplication(),
                       this.authenticationRequestParams));
     }
     return this.authenticationRequestMatcher;
@@ -405,8 +407,8 @@ public final class Saml2LoginConfigurer<B extends HttpSecurityBuilder<B>>
   private RequestMatcher getLoginProcessingEndpoint() {
     if (this.loginProcessingUrl == null) {
       this.loginProcessingUrl = RequestMatchers.anyOf(
-              getRequestMatcherBuilder().matcher(Saml2WebSsoAuthenticationFilter.DEFAULT_FILTER_PROCESSES_URI),
-              getRequestMatcherBuilder().matcher("/login/saml2/sso"));
+              createLoginProcessingUrlMatcher(Saml2WebSsoAuthenticationFilter.DEFAULT_FILTER_PROCESSES_URI),
+              createLoginProcessingUrlMatcher("/login/saml2/sso"));
     }
 
     return this.loginProcessingUrl;

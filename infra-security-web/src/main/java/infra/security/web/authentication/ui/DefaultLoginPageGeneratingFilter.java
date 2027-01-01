@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication.ui;
 
 import org.jspecify.annotations.Nullable;
@@ -32,7 +34,9 @@ import infra.security.core.Authentication;
 import infra.security.core.context.SecurityContextHolder;
 import infra.security.core.context.SecurityContextHolderStrategy;
 import infra.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import infra.security.web.authentication.ott.GenerateOneTimeTokenFilter;
 import infra.security.web.authentication.rememberme.AbstractRememberMeServices;
+import infra.security.web.util.UrlUtils;
 import infra.util.Assert;
 import infra.util.StringUtils;
 import infra.web.FilterChain;
@@ -70,9 +74,9 @@ public class DefaultLoginPageGeneratingFilter extends GenericFilterBean {
 
   private boolean oneTimeTokenEnabled;
 
-  private @Nullable String authenticationUrl;
+  private String authenticationUrl = DEFAULT_LOGIN_PAGE_URL;
 
-  private @Nullable String generateOneTimeTokenUrl;
+  private String generateOneTimeTokenUrl = GenerateOneTimeTokenFilter.DEFAULT_GENERATE_URL;
 
   private @Nullable String usernameParameter;
 
@@ -237,10 +241,10 @@ public class DefaultLoginPageGeneratingFilter extends GenericFilterBean {
 
   private String generateLoginPageHtml(ServerHttpExchange request, boolean loginError, boolean logoutSuccess) {
     String errorMsg = "Invalid credentials";
-    String contextPath = "";
+    String contextPath = request.getRequestPath().contextPath().value();
 
     HtmlTemplates.Builder builder = HtmlTemplates.fromTemplate(LOGIN_PAGE_TEMPLATE)
-            .withRawHtml("contextPath", contextPath)
+            .withValue("contextPath", contextPath)
             .withRawHtml("javaScript", "")
             .withRawHtml("formLogin", "")
             .withRawHtml("oneTimeTokenLogin", "")
@@ -328,7 +332,7 @@ public class DefaultLoginPageGeneratingFilter extends GenericFilterBean {
             .collect(Collectors.joining("\n"));
 
     return HtmlTemplates.fromTemplate(LOGIN_FORM_TEMPLATE)
-            .withValue("loginUrl", contextPath + this.authenticationUrl)
+            .withValue("loginUrl", UrlUtils.withContextPath(contextPath, this.authenticationUrl))
             .withRawHtml("errorMessage", renderError(loginError, errorMsg))
             .withRawHtml("logoutMessage", renderSuccess(logoutSuccess))
             .withRawHtml("usernameInput", usernameInput)
@@ -358,7 +362,7 @@ public class DefaultLoginPageGeneratingFilter extends GenericFilterBean {
     String buttonAutofocus = (username != null) ? " autofocus" : "";
 
     return HtmlTemplates.fromTemplate(ONE_TIME_TEMPLATE)
-            .withValue("generateOneTimeTokenUrl", contextPath + this.generateOneTimeTokenUrl)
+            .withValue("generateOneTimeTokenUrl", UrlUtils.withContextPath(contextPath, this.generateOneTimeTokenUrl))
             .withRawHtml("errorMessage", renderError(loginError, errorMsg))
             .withRawHtml("logoutMessage", renderSuccess(logoutSuccess))
             .withRawHtml("hiddenInputs", hiddenInputs)
@@ -386,7 +390,7 @@ public class DefaultLoginPageGeneratingFilter extends GenericFilterBean {
 
   private static String renderOAuth2Row(String contextPath, String url, String clientName) {
     return HtmlTemplates.fromTemplate(OAUTH2_ROW_TEMPLATE)
-            .withValue("url", contextPath + url)
+            .withValue("url", UrlUtils.withContextPath(contextPath, url))
             .withValue("clientName", clientName)
             .render();
   }
@@ -410,7 +414,7 @@ public class DefaultLoginPageGeneratingFilter extends GenericFilterBean {
 
   private static String renderSaml2Row(String contextPath, String url, String clientName) {
     return HtmlTemplates.fromTemplate(SAML_ROW_TEMPLATE)
-            .withValue("url", contextPath + url)
+            .withValue("url", UrlUtils.withContextPath(contextPath, url))
             .withValue("clientName", clientName)
             .render();
   }
@@ -470,7 +474,7 @@ public class DefaultLoginPageGeneratingFilter extends GenericFilterBean {
     if (HttpMethod.GET != request.getMethod() || url == null) {
       return false;
     }
-    String uri = request.getRequestURI();
+    String uri = request.getRequestPath().pathWithinApplication().value();
     int pathParamIndex = uri.indexOf(';');
     if (pathParamIndex > 0) {
       // strip everything after the first semi-colon

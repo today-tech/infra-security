@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.client.web;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -23,6 +25,7 @@ import org.mockito.Mockito;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 import infra.http.uri.InvalidUrlException;
 import infra.security.oauth2.client.registration.ClientRegistration;
@@ -524,6 +527,17 @@ public class DefaultOAuth2AuthorizationRequestResolverTests {
     OAuth2AuthorizationRequest authorizationRequest = resolver.resolve(new MockServerHttpExchange(request));
     assertThat(authorizationRequest.getRedirectUri())
             .isEqualTo("http://localhost/login/oauth2/code/" + this.registration2.getRegistrationId());
+  }
+
+  @Test
+  public void redirectUriUsesTheApplicationPathForBothTemplateStyles() {
+    for (ClientRegistration client : List.of(this.pkceClientRegistration, this.fineRedirectUriTemplateRegistration)) {
+      String id = client.getRegistrationId();
+      MockServerHttpExchange exchange = get("/app" + this.authorizationRequestBaseUri + "/" + id).buildContext("/app");
+      OAuth2AuthorizationRequest authorizationRequest = this.resolver.resolve(exchange);
+      assertThat(authorizationRequest).isNotNull();
+      assertThat(authorizationRequest.getRedirectUri()).isEqualTo("http://localhost/app/login/oauth2/code/" + id);
+    }
   }
 
   @Test

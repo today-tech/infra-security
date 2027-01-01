@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.server.authorization.web.authentication;
 
 import org.junit.jupiter.api.Test;
@@ -53,11 +55,30 @@ public class X509ClientCertificateAuthenticationConverterTests {
   }
 
   @Test
+  void malformedCertificateChainDoesNotProduceClientAuthentication() {
+    MockServerHttpExchange exchange = new MockServerHttpExchange();
+    exchange.addParameter(OAuth2ParameterNames.CLIENT_ID, "client-1");
+    exchange.setAttribute("web.request.X509Certificate", "CN=client-1");
+    assertThat(this.converter.convert(exchange)).isNull();
+    exchange.setAttribute("web.request.X509Certificate", new X509Certificate[] {
+            TestX509Certificates.DEMO_CLIENT_PKI_CERTIFICATE[0], null });
+    assertThat(this.converter.convert(exchange)).isNull();
+  }
+
+  @Test
   public void convertWhenEmptyX509CertificateThenReturnNull() {
     MockRequest request = new MockRequest();
     request.setAttribute("web.request.X509Certificate", new X509Certificate[0]);
     Authentication authentication = this.converter.convert(new MockServerHttpExchange(request));
     assertThat(authentication).isNull();
+  }
+
+  @Test
+  void convertWhenLeafCertificateMissingThenReturnNull() {
+    MockRequest request = new MockRequest();
+    request.addParameter(OAuth2ParameterNames.CLIENT_ID, "client-1");
+    request.setAttribute("web.request.X509Certificate", new X509Certificate[] { null });
+    assertThat(this.converter.convert(new MockServerHttpExchange(request))).isNull();
   }
 
   @Test

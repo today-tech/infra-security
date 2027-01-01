@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.client.oidc.web.logout;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -36,6 +38,7 @@ import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
 import infra.web.mock.MockResponse;
 
+import static infra.security.web.TestMockHttpRequests.get;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.mockito.Mockito.mock;
@@ -107,6 +110,16 @@ public class OidcClientInitiatedLogoutSuccessHandlerTests {
     handler.setDefaultTargetUrl("https://default");
     handler.onLogoutSuccess(new MockServerHttpExchange(request, response), token);
     assertThat(this.response.getRedirectedUrl()).isEqualTo("https://default");
+  }
+
+  @Test
+  public void postLogoutBaseUrlContainsContextButNotLogoutEndpoint() throws Exception {
+    OAuth2AuthenticationToken token = new OAuth2AuthenticationToken(TestOidcUsers.create(),
+            AuthorityUtils.NO_AUTHORITIES, this.registration.getRegistrationId());
+    this.handler.setPostLogoutRedirectUri("{baseUrl}");
+    MockServerHttpExchange exchange = get("/app/logout").buildContext("/app");
+    this.handler.onLogoutSuccess(exchange, token);
+    assertThat(exchange.getResponse().getRedirectedUrl()).endsWith("post_logout_redirect_uri=http://localhost/app");
   }
 
   @Test

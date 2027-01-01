@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web;
 
 import java.util.LinkedHashMap;
@@ -24,6 +26,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import infra.http.HttpMethod;
+import infra.http.server.RequestPath;
 import infra.http.uri.UriComponentsBuilder;
 import infra.web.mock.MockRequest;
 import infra.web.mock.MockServerHttpExchange;
@@ -134,6 +137,18 @@ public final class TestMockHttpRequests {
 
     public MockServerHttpExchange buildContext() {
       return new MockServerHttpExchange(build());
+    }
+
+    /**
+     * Build an exchange whose full request URI already includes the supplied context path.
+     */
+    public MockServerHttpExchange buildContext(String contextPath) {
+      return new MockServerHttpExchange(build()) {
+        @Override
+        protected RequestPath readRequestPath() {
+          return RequestPath.parse(getRequestURI(), contextPath);
+        }
+      };
     }
 
     public MockRequest build() {

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.access;
 
 import org.jspecify.annotations.Nullable;
@@ -52,7 +54,7 @@ public final class AuthorizationManagerWebInvocationPrivilegeEvaluator implement
 
   @Override
   public boolean isAllowed(@Nullable String contextPath, String uri, @Nullable HttpMethod method, @Nullable Authentication authentication) {
-    FilterInvocation filterInvocation = new FilterInvocation(uri, method);
+    FilterInvocation filterInvocation = new FilterInvocation(contextPath, uri, null, method);
     ServerHttpExchange httpRequest = this.requestTransformer.transform(filterInvocation.context());
     AuthorizationResult result = this.authorizationManager.authorize(() -> authentication, httpRequest);
     return result == null || result.isGranted();

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication.ui;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -68,6 +70,15 @@ class DefaultOneTimeTokenSubmitPageGeneratingFilterTests {
   void setLoginProcessingUrlWhenNullOrEmptyThenException() {
     assertThatIllegalArgumentException().isThrownBy(() -> this.filter.setLoginProcessingUrl(null));
     assertThatIllegalArgumentException().isThrownBy(() -> this.filter.setLoginProcessingUrl(""));
+  }
+
+  @Test
+  void submitFormAndStylesheetUseContextPath() throws Exception {
+    this.filter.setLoginProcessingUrl("/login/another");
+    MockServerHttpExchange exchange = get("/app/login/ott").buildContext("/app");
+    this.filter.doFilter(exchange, this.filterChain);
+    assertThat(exchange.getResponse().getContentAsString()).contains("action=\"/app/login/another\"",
+            "href=\"/app/default-ui.css\"");
   }
 
   @Test

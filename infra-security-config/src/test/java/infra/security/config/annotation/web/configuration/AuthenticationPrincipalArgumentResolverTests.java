@@ -14,9 +14,10 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configuration;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -24,11 +25,8 @@ import infra.beans.factory.annotation.Autowired;
 import infra.context.ApplicationContext;
 import infra.context.annotation.Bean;
 import infra.context.annotation.Configuration;
-import infra.security.authentication.UsernamePasswordAuthenticationToken;
 import infra.security.core.annotation.AuthenticationPrincipal;
 import infra.security.core.authority.AuthorityUtils;
-import infra.security.core.context.SecurityContext;
-import infra.security.core.context.SecurityContextHolder;
 import infra.security.core.userdetails.PasswordEncodedUser;
 import infra.security.core.userdetails.User;
 import infra.security.core.userdetails.UserDetailsService;
@@ -42,6 +40,7 @@ import infra.web.annotation.GetMapping;
 import infra.web.annotation.RestController;
 import infra.web.config.annotation.EnableWebMvc;
 
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.user;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.content;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
@@ -58,24 +57,13 @@ public class AuthenticationPrincipalArgumentResolverTests {
   @Autowired
   ApplicationContext wac;
 
-  @AfterEach
-  public void cleanup() {
-    SecurityContextHolder.clearContext();
-  }
-
   @Test
   public void authenticationPrincipalExpressionWhenBeanExpressionSuppliedThenBeanUsed() throws Exception {
-    User user = new User("user", "password", AuthorityUtils.createAuthorityList("ROLE_USER"));
-    SecurityContext context = SecurityContextHolder.createEmptyContext();
-    context.setAuthentication(
-            UsernamePasswordAuthenticationToken.authenticated(user, user.getPassword(), user.getAuthorities()));
-    SecurityContextHolder.setContext(context);
+    User principal = new User("user", "password", AuthorityUtils.createAuthorityList("ROLE_USER"));
     MockMvc mockMvc = MockMvcBuilders.webAppContextSetup(this.wac).build();
-    // @formatter:off
-		mockMvc.perform(get("/users/self"))
-				.andExpect(status().isOk())
-				.andExpect(content().string("extracted-user"));
-		// @formatter:on
+    mockMvc.perform(get("/users/self").with(user(principal)))
+            .andExpect(status().isOk())
+            .andExpect(content().string("extracted-user"));
   }
 
   @Configuration

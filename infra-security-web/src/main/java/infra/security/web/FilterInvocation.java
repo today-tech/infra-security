@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web;
 
 import org.jspecify.annotations.Nullable;
@@ -26,6 +28,7 @@ import java.net.SocketAddress;
 import infra.http.HttpCookie;
 import infra.http.HttpHeaders;
 import infra.http.HttpMethod;
+import infra.http.server.RequestPath;
 import infra.security.web.util.UrlUtils;
 import infra.util.Assert;
 import infra.util.MultiValueMap;
@@ -71,8 +74,21 @@ public class FilterInvocation {
   }
 
   public FilterInvocation(String path, @Nullable String query, @Nullable HttpMethod method) {
+    this(null, path, query, method);
+  }
+
+  /**
+   * Create an invocation for a path within the given application. The path must
+   * exclude the context path, which is included in the resulting request URI.
+   */
+  public FilterInvocation(@Nullable String contextPath, String path, @Nullable String query, @Nullable HttpMethod method) {
     DummyRequest request = new DummyRequest();
-    request.setRequestURI(path);
+    if (StringUtils.hasText(contextPath) && !"/".equals(contextPath)) {
+      request.setRequestPath(RequestPath.parse(contextPath + path, contextPath));
+    }
+    else {
+      request.setRequestURI(path);
+    }
     request.setQueryString(query);
     request.setMethod(method);
     this.request = request;
@@ -133,6 +149,11 @@ public class FilterInvocation {
     @Override
     public @Nullable Object getAttribute(String attributeName) {
       return null;
+    }
+
+    void setRequestPath(RequestPath path) {
+      this.requestPath = path;
+      this.requestURI = path.value();
     }
 
     void setRequestURI(String requestURI) {

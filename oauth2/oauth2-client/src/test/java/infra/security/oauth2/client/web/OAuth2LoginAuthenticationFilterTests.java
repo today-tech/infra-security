@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.client.web;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -301,6 +303,24 @@ public class OAuth2LoginAuthenticationFilterTests {
     this.filter.doFilter(new MockServerHttpExchange(request, response), filterChain);
     verifyNoMoreInteractions(filterChain);
     verify(this.filter).attemptAuthentication(any(ServerHttpExchange.class));
+  }
+
+  @Test
+  void callbackWithinApplicationKeepsTheFullRedirectUri() throws Exception {
+    String path = "/app/login/oauth2/code/" + this.registration2.getRegistrationId();
+    MockServerHttpExchange exchange = get(path).param(OAuth2ParameterNames.CODE, "code")
+            .param(OAuth2ParameterNames.STATE, "state").buildContext("/app");
+    setUpAuthorizationRequest(exchange, this.registration2, "state");
+    setUpAuthenticationResult(this.registration2);
+    FilterChain chain = mock(FilterChain.class);
+    this.filter.doFilter(exchange, chain);
+    ArgumentCaptor<OAuth2LoginAuthenticationToken> token = ArgumentCaptor.forClass(OAuth2LoginAuthenticationToken.class);
+    verify(this.authenticationManager).authenticate(token.capture());
+    var authorization = token.getValue().getAuthorizationExchange();
+    assertThat(authorization.getAuthorizationRequest().getRedirectUri()).isEqualTo("http://localhost" + path);
+    assertThat(authorization.getAuthorizationResponse().getRedirectUri()).isEqualTo("http://localhost" + path);
+    assertThat(exchange.getResponse().getRedirectedUrl()).isEqualTo("/app/");
+    verifyNoMoreInteractions(chain);
   }
 
   @Test

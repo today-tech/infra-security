@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web;
 
 import java.io.IOException;
@@ -52,6 +54,9 @@ public class DefaultRedirectStrategy implements RedirectStrategy {
   @Override
   public void sendRedirect(ServerHttpExchange http, String url) throws IOException {
     String redirectUrl = calculateRedirectUrl(url);
+    if (!isContextRelative()) {
+      redirectUrl = UrlUtils.withContextPath(http.getRequestPath().contextPath().value(), redirectUrl);
+    }
     if (this.logger.isDebugEnabled()) {
       this.logger.debug("Redirecting to {}", redirectUrl);
     }
@@ -66,18 +71,10 @@ public class DefaultRedirectStrategy implements RedirectStrategy {
   }
 
   protected String calculateRedirectUrl(String url) {
-    if (!UrlUtils.isAbsoluteUrl(url)) {
-      if (isContextRelative()) {
-        return url;
-      }
+    if (!isContextRelative() || !UrlUtils.isAbsoluteUrl(url)) {
       return url;
     }
-    // Full URL, including http(s)://
-    if (!isContextRelative()) {
-      return url;
-    }
-    // Calculate the relative URL from the fully qualified URL, minus the last
-    // occurrence of the scheme and base context.
+    // Strip the scheme for a context-relative redirect.
     url = url.substring(url.lastIndexOf("://") + 3);
     if (url.length() > 1 && url.charAt(0) == '/') {
       url = url.substring(1);

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers.ott;
 
 import infra.context.ApplicationContext;
@@ -173,7 +175,7 @@ public final class OneTimeTokenLoginConfigurer<H extends HttpSecurityBuilder<H>>
   private void configureOttGenerateFilter(H http) {
     GenerateOneTimeTokenFilter generateFilter = new GenerateOneTimeTokenFilter(getOneTimeTokenService(),
             getOneTimeTokenGenerationSuccessHandler());
-    generateFilter.setRequestMatcher(getRequestMatcherBuilder().matcher(HttpMethod.POST, this.tokenGeneratingUrl));
+    generateFilter.setRequestMatcher(getRequestMatcherBuilder().matcher(HttpMethod.POST, this.tokenGeneratingUrl).withinApplication());
     generateFilter.setRequestResolver(getGenerateRequestResolver());
     http.addFilter(postProcess(generateFilter));
     http.addFilter(DefaultResourcesFilter.css());
@@ -200,7 +202,7 @@ public final class OneTimeTokenLoginConfigurer<H extends HttpSecurityBuilder<H>>
     }
     DefaultOneTimeTokenSubmitPageGeneratingFilter submitPage = new DefaultOneTimeTokenSubmitPageGeneratingFilter();
     submitPage.setResolveHiddenInputs(this::hiddenInputs);
-    submitPage.setRequestMatcher(getRequestMatcherBuilder().matcher(HttpMethod.GET, this.defaultSubmitPageUrl));
+    submitPage.setRequestMatcher(getRequestMatcherBuilder().matcher(HttpMethod.GET, this.defaultSubmitPageUrl).withinApplication());
     submitPage.setLoginProcessingUrl(this.getLoginProcessingUrl());
     http.addFilter(postProcess(submitPage));
   }
@@ -217,7 +219,7 @@ public final class OneTimeTokenLoginConfigurer<H extends HttpSecurityBuilder<H>>
 
   @Override
   protected RequestMatcher createLoginProcessingUrlMatcher(String loginProcessingUrl) {
-    return getRequestMatcherBuilder().matcher(HttpMethod.POST, loginProcessingUrl);
+    return getRequestMatcherBuilder().matcher(HttpMethod.POST, loginProcessingUrl).withinApplication();
   }
 
   /**

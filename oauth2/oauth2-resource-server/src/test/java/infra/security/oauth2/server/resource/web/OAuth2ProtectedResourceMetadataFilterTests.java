@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.server.resource.web;
 
 import org.junit.jupiter.api.Test;
@@ -21,6 +23,7 @@ import org.junit.jupiter.api.Test;
 import infra.http.MediaType;
 import infra.web.FilterChain;
 import infra.web.ServerHttpExchange;
+import infra.web.filter.ForwardedHeaderFilter;
 import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
 import infra.web.mock.MockResponse;
@@ -72,6 +75,19 @@ public class OAuth2ProtectedResourceMetadataFilterTests {
     this.filter.doFilter(new MockServerHttpExchange(request, response), filterChain);
 
     verify(filterChain).doFilter(any(ServerHttpExchange.class));
+  }
+
+  @Test
+  void metadataRequestBehindForwardedPrefixIdentifiesThePrefixedResource() throws Exception {
+    MockRequest request = new MockRequest("GET", DEFAULT_OAUTH2_PROTECTED_RESOURCE_METADATA_ENDPOINT_URI + "/api");
+    request.addHeader("X-Forwarded-Prefix", "/app");
+    MockServerHttpExchange exchange = new MockServerHttpExchange(request);
+    ForwardedHeaderFilter forwarded = new ForwardedHeaderFilter(false);
+    forwarded.setUseForwardedPrefix(true);
+    FilterChain chain = mock(FilterChain.class);
+    forwarded.doFilter(exchange, current -> this.filter.doFilter(current, chain));
+    verifyNoInteractions(chain);
+    assertThat(exchange.getResponse().getContentAsString()).contains("\"resource\":\"http://localhost/app/api\"");
   }
 
   @Test

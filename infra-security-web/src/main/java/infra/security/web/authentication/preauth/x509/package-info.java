@@ -14,9 +14,12 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 /**
- * X.509 client certificate authentication using the certificate chain stored in
- * the {@code web.request.X509Certificate} exchange attribute.
+ * X.509 authentication requires a trusted transport to supply the verified client
+ * certificate chain as the {@link infra.security.util.X509ClientCertificates#ATTRIBUTE}
+ * exchange attribute. Enabling TLS alone does not populate the attribute.
  */
 @NullMarked
 package infra.security.web.authentication.preauth.x509;

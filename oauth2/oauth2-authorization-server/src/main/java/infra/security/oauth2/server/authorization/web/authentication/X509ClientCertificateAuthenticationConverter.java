@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.server.authorization.web.authentication;
 
 import org.jspecify.annotations.Nullable;
@@ -29,6 +31,7 @@ import infra.security.oauth2.core.OAuth2ErrorCodes;
 import infra.security.oauth2.core.endpoint.OAuth2ParameterNames;
 import infra.security.oauth2.server.authorization.authentication.OAuth2ClientAuthenticationToken;
 import infra.security.oauth2.server.authorization.web.OAuth2ClientAuthenticationFilter;
+import infra.security.util.X509ClientCertificates;
 import infra.security.web.authentication.AuthenticationConverter;
 import infra.util.MultiValueMap;
 import infra.util.StringUtils;
@@ -49,9 +52,8 @@ public final class X509ClientCertificateAuthenticationConverter implements Authe
 
   @Override
   public @Nullable Authentication convert(ServerHttpExchange request) {
-    X509Certificate[] clientCertificateChain = (X509Certificate[]) request
-            .getAttribute("web.request.X509Certificate");
-    if (clientCertificateChain == null || clientCertificateChain.length == 0) {
+    X509Certificate[] clientCertificateChain = X509ClientCertificates.getChain(request);
+    if (clientCertificateChain == null) {
       return null;
     }
 

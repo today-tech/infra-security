@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers.oauth2.server.resource;
 
 import com.nimbusds.jose.JWSAlgorithm;
@@ -95,6 +97,7 @@ import infra.security.config.test.InfraTestContext;
 import infra.security.config.test.InfraTestContextExtension;
 import infra.security.core.Authentication;
 import infra.security.core.GrantedAuthority;
+import infra.security.core.annotation.CurrentSecurityContext;
 import infra.security.core.authority.SimpleGrantedAuthority;
 import infra.security.core.context.SecurityContextChangedListener;
 import infra.security.core.context.SecurityContextHolderStrategy;
@@ -218,7 +221,7 @@ public class OAuth2ResourceServerConfigurerTests {
   @Autowired(required = false)
   MockWebServer web;
 
-  public final InfraTestContext infra = new InfraTestContext(this);
+  public final InfraTestContext infra = new InfraTestContext(this).mockMvcWithDispatcherFilters();
 
   @Test
   public void getWhenUsingDefaultsWithValidBearerTokenThenAcceptsRequest() throws Exception {
@@ -317,10 +320,9 @@ public class OAuth2ResourceServerConfigurerTests {
     this.infra.register(RestOperationsConfig.class, DefaultConfig.class).autowire();
     mockRestOperations("malformed");
     String token = this.token("ValidNoScopes");
-    // @formatter:off
-		assertThatExceptionOfType(AuthenticationServiceException.class)
-				.isThrownBy(() -> this.mvc.perform(get("/").with(bearerToken(token))));
-		// @formatter:on
+    this.mvc.perform(get("/").with(bearerToken(token)))
+            .andExpect(status().isInternalServerError())
+            .andExpect(result -> assertThat(result.getUnresolvedException()).isInstanceOf(AuthenticationServiceException.class));
   }
 
   @Test
@@ -328,10 +330,9 @@ public class OAuth2ResourceServerConfigurerTests {
     this.infra.register(WebServerConfig.class, JwkSetUriConfig.class).autowire();
     this.web.shutdown();
     String token = this.token("ValidNoScopes");
-    // @formatter:off
-		assertThatExceptionOfType(AuthenticationServiceException.class)
-				.isThrownBy(() -> this.mvc.perform(get("/").with(bearerToken(token))));
-		// @formatter:on
+    this.mvc.perform(get("/").with(bearerToken(token)))
+            .andExpect(status().isInternalServerError())
+            .andExpect(result -> assertThat(result.getUnresolvedException()).isInstanceOf(AuthenticationServiceException.class));
   }
 
   @Test
@@ -471,7 +472,8 @@ public class OAuth2ResourceServerConfigurerTests {
 
   @Test
   public void getWhenUsingDefaultsWithInsufficientScpThenInsufficientScopeError() throws Exception {
-    this.infra.register(RestOperationsConfig.class, DefaultConfig.class, BasicController.class).autowire();
+    this.infra.register(RestOperationsConfig.class, DefaultConfig.class, BasicController.class,
+            SecurityContextChangedListenerConfig.class).autowire();
     mockJwksRestOperations(jwks("Default"));
     String token = this.token("ValidMessageWriteScp");
     // @formatter:off
@@ -2661,6 +2663,7 @@ public class OAuth2ResourceServerConfigurerTests {
   }
 
   @RestController
+  @EnableWebMvc
   static class BasicController {
 
     @GetMapping("/")
@@ -2674,12 +2677,12 @@ public class OAuth2ResourceServerConfigurerTests {
     }
 
     @RequestMapping(value = "/authenticated", method = { HttpMethod.GET, HttpMethod.POST })
-    String authenticated(Authentication authentication) {
+    String authenticated(@CurrentSecurityContext(expression = "authentication") Authentication authentication) {
       return authentication.getName();
     }
 
     @GetMapping("/requires-read-scope")
-    String requiresReadScope(JwtAuthenticationToken token) {
+    String requiresReadScope(@CurrentSecurityContext(expression = "authentication") JwtAuthenticationToken token) {
       return token.getAuthorities()
               .stream()
               .filter((ga) -> ga.getAuthority().startsWith("SCOPE_"))
@@ -2690,7 +2693,7 @@ public class OAuth2ResourceServerConfigurerTests {
 
     @GetMapping("/ms-requires-read-scope")
     @PreAuthorize("hasAuthority('SCOPE_message:read')")
-    String msRequiresReadScope(JwtAuthenticationToken token) {
+    String msRequiresReadScope(@CurrentSecurityContext(expression = "authentication") JwtAuthenticationToken token) {
       return requiresReadScope(token);
     }
 

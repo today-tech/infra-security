@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication;
 
 import org.jspecify.annotations.Nullable;
@@ -53,7 +55,7 @@ public class UsernamePasswordAuthenticationFilter extends AbstractAuthentication
   public static final String INFRA_SECURITY_FORM_PASSWORD_KEY = "password";
 
   private static final RequestMatcher DEFAULT_PATH_REQUEST_MATCHER = PathPatternRequestMatcher.withDefaults()
-          .matcher(POST, "/login");
+          .matcher(POST, "/login").withinApplication();
 
   private String usernameParameter = INFRA_SECURITY_FORM_USERNAME_KEY;
 

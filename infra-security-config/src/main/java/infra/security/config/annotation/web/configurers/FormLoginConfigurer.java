@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers;
 
 import infra.http.HttpMethod;
@@ -221,7 +223,7 @@ public final class FormLoginConfigurer<H extends HttpSecurityBuilder<H>> extends
 
   @Override
   protected RequestMatcher createLoginProcessingUrlMatcher(String loginProcessingUrl) {
-    return getRequestMatcherBuilder().matcher(HttpMethod.POST, loginProcessingUrl);
+    return getRequestMatcherBuilder().matcher(HttpMethod.POST, loginProcessingUrl).withinApplication();
   }
 
   /**

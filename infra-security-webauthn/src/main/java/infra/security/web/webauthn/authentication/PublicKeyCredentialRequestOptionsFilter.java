@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.webauthn.authentication;
 
 import infra.http.HttpHeaders;
@@ -47,7 +49,7 @@ import tools.jackson.databind.json.JsonMapper;
 public class PublicKeyCredentialRequestOptionsFilter implements Filter {
 
   private RequestMatcher matcher = PathPatternRequestMatcher.withDefaults()
-          .matcher(HttpMethod.POST, "/webauthn/authenticate/options");
+          .matcher(HttpMethod.POST, "/webauthn/authenticate/options").withinApplication();
 
   private SecurityContextHolderStrategy securityContextHolderStrategy = SecurityContextHolder
           .getContextHolderStrategy();

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers.saml2;
 
 import org.instancio.internal.util.ReflectionUtils;
@@ -228,6 +230,20 @@ public class Saml2LoginConfigurerTests {
     SecurityContextChangedListener listener = this.infra.getContext()
             .getBean(SecurityContextChangedListener.class);
     verify(listener, times(2)).securityContextChanged(setAuthentication(Saml2Authentication.class));
+  }
+
+  @Test
+  void authenticationRequestAndResponseMatchWithinApplication() throws Exception {
+    this.infra.register(Saml2LoginConfigWithCustomAuthenticationManager.class).autowire();
+    MockServerHttpExchange login = TestMockHttpRequests.get("/app/saml2/authenticate")
+            .param("registrationId", "registration-id").buildContext("/app");
+    this.infraSecurityFilterChain.doFilter(login, new MockFilterChain());
+    assertThat(login.getResponse().getRedirectedUrl()).contains("SAMLRequest");
+    MockServerHttpExchange callback = TestMockHttpRequests.post("/app/login/saml2/sso/registration-id")
+            .param("SAMLResponse", SIGNED_RESPONSE).buildContext("/app");
+    this.infraSecurityFilterChain.doFilter(callback, new MockFilterChain());
+    assertThat(callback.getResponse().getRedirectedUrl()).isEqualTo("/app/");
+    assertThat(this.securityContextRepository.loadContext(callback).getAuthentication()).isInstanceOf(Saml2Authentication.class);
   }
 
   @Test

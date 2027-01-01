@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication.ui;
 
 import java.nio.charset.StandardCharsets;
@@ -23,10 +25,11 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import infra.http.HttpMethod;
-import infra.util.Assert;
 import infra.security.web.authentication.ott.OneTimeTokenAuthenticationFilter;
+import infra.security.web.util.UrlUtils;
 import infra.security.web.util.matcher.PathPatternRequestMatcher;
 import infra.security.web.util.matcher.RequestMatcher;
+import infra.util.Assert;
 import infra.util.StringUtils;
 import infra.web.Filter;
 import infra.web.FilterChain;
@@ -43,7 +46,7 @@ public final class DefaultOneTimeTokenSubmitPageGeneratingFilter implements Filt
   public static final String DEFAULT_SUBMIT_PAGE_URL = "/login/ott";
 
   private RequestMatcher requestMatcher = PathPatternRequestMatcher.withDefaults()
-          .matcher(HttpMethod.GET, DEFAULT_SUBMIT_PAGE_URL);
+          .matcher(HttpMethod.GET, DEFAULT_SUBMIT_PAGE_URL).withinApplication();
 
   private Function<ServerHttpExchange, Map<String, String>> resolveHiddenInputs = (request) -> Collections.emptyMap();
 
@@ -72,10 +75,11 @@ public final class DefaultOneTimeTokenSubmitPageGeneratingFilter implements Filt
             .map((inputKeyValue) -> renderHiddenInput(inputKeyValue.getKey(), inputKeyValue.getValue()))
             .collect(Collectors.joining("\n"));
 
+    String contextPath = request.getRequestPath().contextPath().value();
     return HtmlTemplates.fromTemplate(ONE_TIME_TOKEN_SUBMIT_PAGE_TEMPLATE)
-            .withValue("contextPath", "")
+            .withValue("contextPath", contextPath)
             .withValue("tokenValue", tokenValue)
-            .withValue("loginProcessingUrl", this.loginProcessingUrl)
+            .withValue("loginProcessingUrl", UrlUtils.withContextPath(contextPath, this.loginProcessingUrl))
             .withRawHtml("hiddenInputs", hiddenInputs)
             .render();
   }

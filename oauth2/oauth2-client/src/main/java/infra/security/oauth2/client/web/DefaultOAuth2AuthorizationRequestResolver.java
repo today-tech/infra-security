@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.client.web;
 
 import org.jspecify.annotations.Nullable;
@@ -117,7 +119,7 @@ public final class DefaultOAuth2AuthorizationRequestResolver implements OAuth2Au
     Assert.hasText(authorizationRequestBaseUri, "authorizationRequestBaseUri cannot be empty");
     this.clientRegistrationRepository = clientRegistrationRepository;
     this.authorizationRequestMatcher = PathPatternRequestMatcher.withDefaults()
-            .matcher(authorizationRequestBaseUri + "/{" + REGISTRATION_ID_URI_VARIABLE_NAME + "}");
+            .matcher(authorizationRequestBaseUri + "/{" + REGISTRATION_ID_URI_VARIABLE_NAME + "}").withinApplication();
   }
 
   @Override
@@ -246,7 +248,7 @@ public final class DefaultOAuth2AuthorizationRequestResolver implements OAuth2Au
     Map<String, String> uriVariables = new HashMap<>();
     uriVariables.put("registrationId", clientRegistration.getRegistrationId());
     UriComponents uriComponents = UriComponentsBuilder.forURIString(UrlUtils.buildFullRequestUrl(request))
-            .replacePath("")
+            .replacePath(request.getRequestPath().contextPath().value())
             .replaceQuery(null)
             .fragment(null)
             .build();

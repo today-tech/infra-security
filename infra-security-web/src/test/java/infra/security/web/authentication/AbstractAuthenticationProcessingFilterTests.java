@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication;
 
 import org.jspecify.annotations.Nullable;
@@ -102,6 +104,16 @@ public class AbstractAuthenticationProcessingFilterTests {
   @AfterEach
   public void tearDown() {
     SecurityContextHolder.clearContext();
+  }
+
+  @Test
+  void processingUrlIsApplicationRelativeButExplicitMatcherUsesItsOwnPath() {
+    MockAuthenticationFilter filter = new MockAuthenticationFilter();
+    var exchange = post("/app/login").buildContext("/app");
+    filter.setFilterProcessesUrl("/login");
+    assertThat(filter.requiresAuthentication(exchange)).isTrue();
+    filter.setRequiresAuthenticationRequestMatcher(pathPattern("/login"));
+    assertThat(filter.requiresAuthentication(exchange)).isFalse();
   }
 
   @Test

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.test.web.mock.request;
 
 import org.jspecify.annotations.Nullable;
@@ -89,6 +91,7 @@ import infra.security.test.context.TestSecurityContextHolder;
 import infra.security.test.context.TestSecurityContextHolderStrategyAdapter;
 import infra.security.test.web.mock.setup.SecurityMockMvcConfigurers;
 import infra.security.test.web.support.WebTestUtils;
+import infra.security.util.X509ClientCertificates;
 import infra.security.web.context.SecurityContextHolderFilter;
 import infra.security.web.context.SecurityContextRepository;
 import infra.security.web.csrf.CsrfFilter;
@@ -495,7 +498,7 @@ public final class SecurityMockMvcRequestCustomizers {
 
     @Override
     public void customize(MockRequest request, MockServerHttpExchange context) {
-      request.setAttribute("web.request.X509Certificate", this.certificates);
+      context.setAttribute(X509ClientCertificates.ATTRIBUTE, this.certificates);
     }
 
   }

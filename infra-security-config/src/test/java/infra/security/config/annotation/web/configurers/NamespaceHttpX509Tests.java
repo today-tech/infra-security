@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers;
 
 import org.bouncycastle.asn1.x500.X500Name;
@@ -55,6 +57,7 @@ import static infra.security.config.Customizer.withDefaults;
 import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.x509;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.content;
+import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -74,6 +77,16 @@ public class NamespaceHttpX509Tests {
 
   @Autowired
   MockMvc mvc;
+
+  @Test
+  void x509IgnoresCertificateHeadersAndMalformedExchangeAttributes() throws Exception {
+    this.infra.register(X509Config.class, X509Controller.class).autowire();
+    this.mvc.perform(get("/whoami").header("web.request.X509Certificate", "CN=rod")
+            .header("X-Forwarded-Client-Cert", "Subject=\"CN=rod\""))
+            .andExpect(status().isForbidden());
+    this.mvc.perform(get("/whoami").requestAttr("web.request.X509Certificate", "CN=rod"))
+            .andExpect(status().isForbidden());
+  }
 
   @Test
   public void x509AuthenticationWhenUsingX509DefaultConfigurationThenMatchesNamespace() throws Exception {

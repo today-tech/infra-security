@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication.logout;
 
 import org.jspecify.annotations.Nullable;
@@ -25,6 +27,7 @@ import java.util.function.Function;
 import infra.http.ResponseCookie;
 import infra.util.Assert;
 import infra.security.core.Authentication;
+import infra.security.web.util.UrlUtils;
 import infra.web.ServerHttpExchange;
 
 /**
@@ -43,7 +46,7 @@ public final class CookieClearingLogoutHandler implements LogoutHandler {
     List<Function<ServerHttpExchange, ResponseCookie>> cookieList = new ArrayList<>();
     for (String cookieName : cookiesToClear) {
       cookieList.add((request) -> ResponseCookie.builder(cookieName, null)
-          .path("/")
+          .path(UrlUtils.getCookiePath(request))
           .maxAge(0)
           .secure(request.isSecure())
           .build());

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.webauthn.registration;
 
 import java.util.function.Supplier;
@@ -59,7 +61,7 @@ public class PublicKeyCredentialCreationOptionsFilter implements Filter {
           .getContextHolderStrategy();
 
   private RequestMatcher matcher = PathPatternRequestMatcher.withDefaults()
-          .matcher(HttpMethod.POST, "/webauthn/register/options");
+          .matcher(HttpMethod.POST, "/webauthn/register/options").withinApplication();
 
   private AuthorizationManager<ServerHttpExchange> authorization = AuthenticatedAuthorizationManager.authenticated();
 

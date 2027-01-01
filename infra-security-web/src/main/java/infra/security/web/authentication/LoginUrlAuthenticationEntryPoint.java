@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication;
 
 import org.jspecify.annotations.Nullable;
@@ -190,7 +192,6 @@ public class LoginUrlAuthenticationEntryPoint implements AuthenticationEntryPoin
     RedirectUrlBuilder builder = absoluteUri(request, path);
     builder.setScheme("https");
     builder.setPort(httpsPort);
-    builder.setPath(path);
     return builder.getUrl();
   }
 
@@ -199,7 +200,7 @@ public class LoginUrlAuthenticationEntryPoint implements AuthenticationEntryPoin
     urlBuilder.setScheme(request.getScheme());
     urlBuilder.setServerName(request.getServerName());
     urlBuilder.setPort(getServerPort(request));
-    urlBuilder.setPath(path);
+    urlBuilder.setPath(request.getRequestPath().contextPath().value() + path);
     return urlBuilder;
   }
 

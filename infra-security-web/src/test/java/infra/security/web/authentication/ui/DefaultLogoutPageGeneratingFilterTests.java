@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication.ui;
 
 import org.junit.jupiter.api.Test;
@@ -22,10 +24,11 @@ import java.util.Collections;
 
 import infra.test.web.mock.MockMvc;
 import infra.test.web.mock.setup.MockMvcBuilders;
+import infra.web.filter.ForwardedHeaderFilter;
 
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.content;
-import static org.hamcrest.CoreMatchers.containsString;
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * @author Rob Winch
@@ -38,7 +41,7 @@ public class DefaultLogoutPageGeneratingFilterTests {
   public void doFilterWhenNoHiddenInputsThenPageRendered() throws Exception {
     MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new Object()).addFilter(this.filter).build();
     mockMvc.perform(get("/logout"))
-            .andExpect(content().string(containsString("Are you sure you want to log out?")))
+            .andExpect(result -> assertThat(result.getResponse().getContentAsString()).contains("Are you sure you want to log out?"))
             .andExpect(content().contentType("text/html;charset=UTF-8"));
   }
 
@@ -47,15 +50,18 @@ public class DefaultLogoutPageGeneratingFilterTests {
     this.filter.setResolveHiddenInputs((r) -> Collections.singletonMap("_csrf", "csrf-token-1"));
     MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new Object()).addFilters(this.filter).build();
     mockMvc.perform(get("/logout"))
-            .andExpect(content()
-                    .string(containsString("<input name=\"_csrf\" type=\"hidden\" value=\"csrf-token-1\" />")));
+            .andExpect(result -> assertThat(result.getResponse().getContentAsString())
+                    .contains("<input name=\"_csrf\" type=\"hidden\" value=\"csrf-token-1\" />"));
   }
 
   @Test
   public void doFilterWhenHttpContextThenActionContainsHttpContext() throws Exception {
-    MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new Object()).addFilters(this.filter).build();
-    mockMvc.perform(get("/logout"))
-            .andExpect(content().string(containsString("action=\"/logout\"")));
+    ForwardedHeaderFilter forwarded = new ForwardedHeaderFilter(false);
+    forwarded.setUseForwardedPrefix(true);
+    MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new Object()).addFilters(forwarded, this.filter).build();
+    mockMvc.perform(get("/logout").header("X-Forwarded-Prefix", "/app"))
+            .andExpect(result -> assertThat(result.getResponse().getContentAsString())
+                    .contains("action=\"/app/logout\"", "href=\"/app/default-ui.css\""));
   }
 
   @Test

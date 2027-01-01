@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication.ott;
 
 import infra.http.HttpMethod;
@@ -42,7 +44,7 @@ public final class GenerateOneTimeTokenFilter extends GenericFilterBean {
   private final OneTimeTokenGenerationSuccessHandler tokenGenerationSuccessHandler;
 
   private RequestMatcher requestMatcher = PathPatternRequestMatcher.withDefaults()
-          .matcher(HttpMethod.POST, DEFAULT_GENERATE_URL);
+          .matcher(HttpMethod.POST, DEFAULT_GENERATE_URL).withinApplication();
 
   private GenerateOneTimeTokenRequestResolver requestResolver = new DefaultGenerateOneTimeTokenRequestResolver();
 

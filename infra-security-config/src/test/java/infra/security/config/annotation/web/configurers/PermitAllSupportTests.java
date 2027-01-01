@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers;
 
 import org.junit.jupiter.api.Test;
@@ -23,18 +25,31 @@ import infra.beans.factory.BeanCreationException;
 import infra.beans.factory.annotation.Autowired;
 import infra.context.annotation.Bean;
 import infra.context.annotation.Configuration;
+import infra.core.Ordered;
+import infra.core.annotation.Order;
+import infra.security.config.Customizer;
 import infra.security.config.annotation.web.builders.HttpSecurity;
 import infra.security.config.annotation.web.configuration.EnableWebSecurity;
 import infra.security.config.test.InfraTestContext;
 import infra.security.config.test.InfraTestContextExtension;
+import infra.security.core.userdetails.PasswordEncodedUser;
+import infra.security.core.userdetails.UserDetailsService;
+import infra.security.provisioning.InMemoryUserDetailsManager;
 import infra.security.web.SecurityFilterChain;
 import infra.test.web.mock.MockMvc;
-import infra.test.web.mock.request.MockHttpRequestBuilder;
+import infra.web.annotation.GetMapping;
+import infra.web.annotation.RestController;
+import infra.web.config.annotation.EnableWebMvc;
+import infra.web.filter.ForwardedHeaderFilter;
 
 import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.csrf;
+import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.user;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.post;
+import static infra.test.web.mock.result.MockMvcResultMatchers.content;
+import static infra.test.web.mock.result.MockMvcResultMatchers.redirectedUrl;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 /**
@@ -53,27 +68,60 @@ public class PermitAllSupportTests {
   @Test
   public void performWhenUsingPermitAllExactUrlRequestMatcherThenMatchesExactUrl() throws Exception {
     this.infra.register(PermitAllConfig.class).autowire();
-    MockHttpRequestBuilder request = get("/app/xyz");
-    this.mvc.perform(request).andExpect(status().isNotFound());
-    MockHttpRequestBuilder getWithQuery = get("/app/xyz?def");
-    this.mvc.perform(getWithQuery).andExpect(status().isFound());
-    MockHttpRequestBuilder postWithQueryAndCsrf = post("/app/abc?def").with(csrf());
-    this.mvc.perform(postWithQueryAndCsrf).andExpect(status().isNotFound());
-    MockHttpRequestBuilder getWithCsrf = get("/app/abc").with(csrf());
-    this.mvc.perform(getWithCsrf).andExpect(status().isFound());
+    this.mvc.perform(get("/xyz")).andExpect(status().isNotFound());
+    this.mvc.perform(get("/xyz?def")).andExpect(status().isFound());
+    this.mvc.perform(post("/abc?def").with(csrf())).andExpect(status().isNotFound());
+    this.mvc.perform(get("/abc").with(csrf())).andExpect(status().isFound());
+    this.mvc.perform(get("/app/xyz")).andExpect(status().isFound());
   }
 
   @Test
-  public void performWhenUsingPermitAllExactUrlRequestMatcherThenMatchesExactUrlWithAuthorizeHttp() throws Exception {
-    this.infra.register(PermitAllConfigAuthorizeHttpRequests.class).autowire();
-    MockHttpRequestBuilder request = get("/app/xyz");
-    this.mvc.perform(request).andExpect(status().isNotFound());
-    MockHttpRequestBuilder getWithQuery = get("/app/xyz?def");
-    this.mvc.perform(getWithQuery).andExpect(status().isFound());
-    MockHttpRequestBuilder postWithQueryAndCsrf = post("/app/abc?def").with(csrf());
-    this.mvc.perform(postWithQueryAndCsrf).andExpect(status().isNotFound());
-    MockHttpRequestBuilder getWithCsrf = get("/app/abc").with(csrf());
-    this.mvc.perform(getWithCsrf).andExpect(status().isFound());
+  void defaultLoginAndLogoutUseForwardedApplicationPath() throws Exception {
+    this.infra.register(DefaultLoginConfig.class, PrefixFilter.class).mockMvcWithDispatcherFilters().autowire();
+    this.mvc.perform(get("/private").header("X-Forwarded-Prefix", "/app"))
+            .andExpect(redirectedUrl("http://localhost/app/login"));
+    this.mvc.perform(get("/login").header("X-Forwarded-Prefix", "/app"))
+            .andExpect(status().isOk())
+            .andExpect(result -> assertThat(result.getResponse().getContentAsString()).contains("action=\"/app/login\""));
+    this.mvc.perform(get("/default-ui.css").header("X-Forwarded-Prefix", "/app")).andExpect(status().isOk());
+    this.mvc.perform(post("/login").header("X-Forwarded-Prefix", "/app")
+                    .param("username", "user").param("password", "password").with(csrf()))
+            .andExpect(redirectedUrl("http://localhost/app/"));
+    this.mvc.perform(post("/logout").header("X-Forwarded-Prefix", "/app").with(user("user")).with(csrf()))
+            .andExpect(redirectedUrl("http://localhost/app/login?logout"));
+  }
+
+  @Test
+  void permitAllDoesNotExposeAnotherMvcControllerUnderForwardedPrefix() throws Exception {
+    this.infra.register(PermitAllConfig.class, TestController.class, PrefixFilter.class)
+            .mockMvcWithDispatcherFilters().autowire();
+    this.mvc.perform(get("/xyz"))
+            .andExpect(status().isOk()).andExpect(content().string("application"));
+    this.mvc.perform(get("/xyz").header("X-Forwarded-Prefix", "/app")).andExpect(status().isFound());
+    this.mvc.perform(get("/xyz").header("X-Forwarded-Prefix", "/app").with(user("user")))
+            .andExpect(status().isOk()).andExpect(content().string("full"));
+  }
+
+  @Order(Ordered.HIGHEST_PRECEDENCE)
+  static class PrefixFilter extends ForwardedHeaderFilter {
+    PrefixFilter() {
+      super(false);
+      setUseForwardedPrefix(true);
+    }
+  }
+
+  @EnableWebMvc
+  @RestController
+  static class TestController {
+    @GetMapping("/xyz")
+    String application() {
+      return "application";
+    }
+
+    @GetMapping("/app/xyz")
+    String full() {
+      return "full";
+    }
   }
 
   @Test
@@ -86,6 +134,23 @@ public class PermitAllSupportTests {
 
   @Configuration
   @EnableWebSecurity
+  static class DefaultLoginConfig {
+
+    @Bean
+    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+      return http.authorizeHttpRequests(requests -> requests.anyRequest().authenticated())
+              .formLogin(Customizer.withDefaults()).build();
+    }
+
+    @Bean
+    UserDetailsService users() {
+      return new InMemoryUserDetailsManager(PasswordEncodedUser.user());
+    }
+
+  }
+
+  @Configuration
+  @EnableWebSecurity
   static class PermitAllConfig {
 
     @Bean
@@ -93,25 +158,6 @@ public class PermitAllSupportTests {
       // @formatter:off
 			http
 				.authorizeHttpRequests((requests) -> requests
-					.anyRequest().authenticated())
-				.formLogin((login) -> login
-					.loginPage("/xyz").permitAll()
-					.loginProcessingUrl("/abc?def").permitAll());
-			return http.build();
-			// @formatter:on
-    }
-
-  }
-
-  @Configuration
-  @EnableWebSecurity
-  static class PermitAllConfigAuthorizeHttpRequests {
-
-    @Bean
-    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-      // @formatter:off
-			http
-				.authorizeHttpRequests((authorize) -> authorize
 					.anyRequest().authenticated())
 				.formLogin((login) -> login
 					.loginPage("/xyz").permitAll()

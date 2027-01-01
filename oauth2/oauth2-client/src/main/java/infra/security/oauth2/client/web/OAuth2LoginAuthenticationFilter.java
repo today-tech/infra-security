@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.client.web;
 
 import infra.core.conversion.Converter;
@@ -38,12 +40,9 @@ import infra.security.oauth2.core.endpoint.OAuth2ParameterNames;
 import infra.security.web.authentication.AbstractAuthenticationProcessingFilter;
 import infra.security.web.context.SecurityContextRepository;
 import infra.security.web.util.UrlUtils;
-import infra.security.web.util.matcher.RequestMatcher;
 import infra.util.Assert;
 import infra.util.MultiValueMap;
 import infra.web.ServerHttpExchange;
-
-import static infra.security.web.util.matcher.PathPatternRequestMatcher.pathPattern;
 
 /**
  * An implementation of an {@link AbstractAuthenticationProcessingFilter} for OAuth 2.0
@@ -124,8 +123,6 @@ public class OAuth2LoginAuthenticationFilter extends AbstractAuthenticationProce
   public OAuth2LoginAuthenticationFilter(ClientRegistrationRepository clientRegistrationRepository,
           OAuth2AuthorizedClientService authorizedClientService) {
     this(clientRegistrationRepository, authorizedClientService, DEFAULT_FILTER_PROCESSES_URI);
-    RequestMatcher processUri = pathPattern(DEFAULT_FILTER_PROCESSES_URI);
-    setRequiresAuthenticationRequestMatcher(processUri);
   }
 
   /**

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.util.matcher;
 
 import org.jspecify.annotations.Nullable;
@@ -31,8 +33,9 @@ import infra.web.util.pattern.PathPatternParser;
 
 /**
  * A {@link RequestMatcher} that uses {@link PathPattern}s to match against each
- * {@link ServerHttpExchange}. The provided path should be relative to the context path
- * (that is, it should exclude any context path).
+ * {@link ServerHttpExchange}. By default the pattern matches the full request path,
+ * just like annotated MVC controllers. Use {@link #withinApplication()} for endpoints
+ * whose paths are relative to the application's context path.
  *
  * <p>
  * Use {@link PathPatternRequestMatcher.Builder#basePath} to share a path prefix
@@ -54,17 +57,20 @@ public final class PathPatternRequestMatcher implements RequestMatcher {
 
   private final RequestMatcher method;
 
-  /**
-   * Creates a {@link PathPatternRequestMatcher} that uses the provided {@code pattern}.
-   * <p>
-   * The {@code pattern} should be relative to the context path
-   * </p>
-   *
-   * @param pattern the pattern used to match
-   */
-  private PathPatternRequestMatcher(PathPattern pattern, RequestMatcher method) {
+  private final boolean withinApplication;
+
+  private PathPatternRequestMatcher(PathPattern pattern, RequestMatcher method, boolean withinApplication) {
     this.pattern = pattern;
     this.method = method;
+    this.withinApplication = withinApplication;
+  }
+
+  /**
+   * Return a matcher for the same pattern and method, excluding the context path
+   * declared by the exchange. Intended for endpoints served by filters.
+   */
+  public PathPatternRequestMatcher withinApplication() {
+    return new PathPatternRequestMatcher(this.pattern, this.method, true);
   }
 
   /**
@@ -104,7 +110,7 @@ public final class PathPatternRequestMatcher implements RequestMatcher {
   /**
    * Use {@link PathPatternParser#defaultInstance} to parse path patterns.
    *
-   * @return a {@link Builder} that treats URIs as relative to the context path, if any
+   * @return a {@link Builder} that matches the full request path
    */
   public static Builder withDefaults() {
     return new Builder();
@@ -137,7 +143,7 @@ public final class PathPatternRequestMatcher implements RequestMatcher {
     if (!this.method.matches(request)) {
       return MatchResult.notMatch();
     }
-    PathContainer path = request.getRequestPath();
+    PathContainer path = this.withinApplication ? request.getRequestPath().pathWithinApplication() : request.getRequestPath();
     PathMatchInfo info = this.pattern.matchAndExtract(path);
     return (info != null) ? MatchResult.match(info.getUriVariables()) : MatchResult.notMatch();
   }
@@ -150,7 +156,9 @@ public final class PathPatternRequestMatcher implements RequestMatcher {
     if (!(o instanceof PathPatternRequestMatcher that)) {
       return false;
     }
-    return Objects.equals(this.pattern, that.pattern) && Objects.equals(this.method, that.method);
+    return this.withinApplication == that.withinApplication
+            && Objects.equals(this.pattern, that.pattern)
+            && Objects.equals(this.method, that.method);
   }
 
   /**
@@ -158,7 +166,7 @@ public final class PathPatternRequestMatcher implements RequestMatcher {
    */
   @Override
   public int hashCode() {
-    return Objects.hash(this.pattern, this.method);
+    return Objects.hash(this.pattern, this.method, this.withinApplication);
   }
 
   /**
@@ -245,7 +253,7 @@ public final class PathPatternRequestMatcher implements RequestMatcher {
      * also be followed by {@code /**} to signify all URIs under a given path.
      *
      * <p>
-     * These must be specified relative to any context path prefix. A
+     * Patterns apply to the full request path by default. A
      * {@link #basePath} may be specified to reuse a common prefix such as {@code /api}.
      *
      * <p>
@@ -280,7 +288,7 @@ public final class PathPatternRequestMatcher implements RequestMatcher {
      * also be followed by {@code /**} to signify all URIs under a given path.
      *
      * <p>
-     * These must be specified relative to any context path prefix. A
+     * Patterns apply to the full request path by default. A
      * {@link #basePath} may be specified to reuse a common prefix such as {@code /api}.
      *
      * <p>
@@ -306,7 +314,7 @@ public final class PathPatternRequestMatcher implements RequestMatcher {
       String prefix = ("/".equals(this.basePath)) ? "" : this.basePath;
       PathPattern pathPattern = this.parser.parse(prefix + path);
       return new PathPatternRequestMatcher(pathPattern,
-              (method != null) ? new HttpMethodRequestMatcher(method) : AnyRequestMatcher.INSTANCE);
+              method != null ? new HttpMethodRequestMatcher(method) : AnyRequestMatcher.INSTANCE, false);
     }
 
   }

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication.ui;
 
 import java.nio.charset.StandardCharsets;
@@ -78,7 +80,7 @@ public final class DefaultResourcesFilter extends GenericFilterBean {
    * @return -
    */
   public static DefaultResourcesFilter css() {
-    return new DefaultResourcesFilter(pathPattern(HttpMethod.GET, "/default-ui.css"),
+    return new DefaultResourcesFilter(pathPattern(HttpMethod.GET, "/default-ui.css").withinApplication(),
             new ClassPathResource("infra/security/default-ui.css"),
             new MediaType("text", "css", StandardCharsets.UTF_8));
   }
@@ -96,7 +98,7 @@ public final class DefaultResourcesFilter extends GenericFilterBean {
    * @return -
    */
   public static DefaultResourcesFilter webauthn() {
-    return new DefaultResourcesFilter(pathPattern(HttpMethod.GET, "/login/webauthn.js"),
+    return new DefaultResourcesFilter(pathPattern(HttpMethod.GET, "/login/webauthn.js").withinApplication(),
             new ClassPathResource("infra/security/infra-security-webauthn.js"),
             new MediaType("text", "javascript", StandardCharsets.UTF_8));
   }

@@ -14,12 +14,15 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication.preauth.x509;
 
 import org.jspecify.annotations.Nullable;
 
 import java.security.cert.X509Certificate;
 
+import infra.security.util.X509ClientCertificates;
 import infra.security.web.authentication.preauth.AbstractPreAuthenticatedProcessingFilter;
 import infra.web.ServerHttpExchange;
 
@@ -42,13 +45,11 @@ public class X509AuthenticationFilter extends AbstractPreAuthenticatedProcessing
   }
 
   private @Nullable X509Certificate extractClientCertificate(ServerHttpExchange request) {
-    X509Certificate[] certs = (X509Certificate[]) request.getAttribute("web.request.X509Certificate");
-    if (certs != null && certs.length > 0) {
-      this.logger.debug("X.509 client authentication certificate:{}", certs[0]);
-      return certs[0];
+    X509Certificate certificate = X509ClientCertificates.getClientCertificate(request);
+    if (certificate == null) {
+      this.logger.debug("No client certificate found in request.");
     }
-    this.logger.debug("No client certificate found in request.");
-    return null;
+    return certificate;
   }
 
   public void setPrincipalExtractor(X509PrincipalExtractor principalExtractor) {

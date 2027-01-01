@@ -14,7 +14,11 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers.oauth2.server.resource;
+
+import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -193,9 +197,7 @@ public final class OAuth2ResourceServerConfigurer<H extends HttpSecurityBuilder<
 
   private final ProtectedResourceMetadataConfigurer protectedResourceMetadataConfigurer = new ProtectedResourceMetadataConfigurer();
 
-  private AccessDeniedHandler accessDeniedHandler = new DelegatingAccessDeniedHandler(
-          new LinkedHashMap<>(Map.of(CsrfException.class, new AccessDeniedHandlerImpl())),
-          new BearerTokenAccessDeniedHandler());
+  private @Nullable AccessDeniedHandler accessDeniedHandler;
 
   private AuthenticationEntryPoint authenticationEntryPoint = new BearerTokenAuthenticationEntryPoint();
 
@@ -362,7 +364,14 @@ public final class OAuth2ResourceServerConfigurer<H extends HttpSecurityBuilder<
   private void registerDefaultAccessDeniedHandler(H http) {
     ExceptionHandlingConfigurer<H> exceptionHandling = http.getConfigurer(ExceptionHandlingConfigurer.class);
     if (exceptionHandling != null) {
-      exceptionHandling.defaultAccessDeniedHandlerFor(this.accessDeniedHandler, this.requestMatcher);
+      AccessDeniedHandler handler = this.accessDeniedHandler;
+      if (handler == null) {
+        BearerTokenAccessDeniedHandler bearer = new BearerTokenAccessDeniedHandler();
+        bearer.setSecurityContextHolderStrategy(getSecurityContextHolderStrategy());
+        handler = new DelegatingAccessDeniedHandler(
+                new LinkedHashMap<>(Map.of(CsrfException.class, new AccessDeniedHandlerImpl())), bearer);
+      }
+      exceptionHandling.defaultAccessDeniedHandlerFor(handler, this.requestMatcher);
     }
   }
 

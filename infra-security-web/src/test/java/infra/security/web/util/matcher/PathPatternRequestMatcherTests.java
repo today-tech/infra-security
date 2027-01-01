@@ -14,11 +14,14 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.util.matcher;
 
 import org.junit.jupiter.api.Test;
 
 import infra.http.HttpMethod;
+import infra.security.web.TestMockHttpRequests;
 import infra.web.mock.MockRequest;
 import infra.web.mock.MockServerHttpExchange;
 
@@ -30,6 +33,18 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
  * Tests for {@link PathPatternRequestMatcher}
  */
 public class PathPatternRequestMatcherTests {
+
+  @Test
+  void applicationMatcherExcludesOnlyTheDeclaredPrefixAndRetainsVariablesAndMethod() {
+    var full = pathPattern(HttpMethod.GET, "/items/{id}");
+    var endpoint = full.withinApplication();
+    var exchange = TestMockHttpRequests.get("/app/items/42").buildContext("/app");
+    assertThat(full.matches(exchange)).isFalse();
+    assertThat(endpoint).isNotEqualTo(full);
+    assertThat(endpoint.matcher(exchange).getVariables()).containsEntry("id", "42");
+    assertThat(endpoint.matches(request("/app/items/42"))).isFalse();
+    assertThat(endpoint.matches(TestMockHttpRequests.post("/app/items/42").buildContext("/app"))).isFalse();
+  }
 
   @Test
   void matcherWhenPatternMatchesRequestThenMatchResult() {

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web;
 
 import org.junit.jupiter.api.Test;
@@ -23,6 +25,7 @@ import infra.web.mock.MockRequest;
 import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockResponse;
 
+import static infra.security.web.TestMockHttpRequests.get;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -30,6 +33,25 @@ import static org.assertj.core.api.Assertions.assertThat;
  * @author Mark Chesney
  */
 public class DefaultRedirectStrategyTests {
+
+  @Test
+  void redirectsWithinApplicationAndPreservesQueryAndFragment() throws Exception {
+    MockServerHttpExchange exchange = get("/edge%20app/secure").buildContext("/edge%20app");
+    new DefaultRedirectStrategy().sendRedirect(exchange, "/login?next=%2Forders#form");
+    assertThat(exchange.getResponse().getRedirectedUrl()).isEqualTo("/edge%20app/login?next=%2Forders#form");
+  }
+
+  @Test
+  void absoluteAndContextRelativeTargetsDoNotGainAnotherPrefix() throws Exception {
+    DefaultRedirectStrategy strategy = new DefaultRedirectStrategy();
+    MockServerHttpExchange exchange = get("/app/secure").buildContext("/app");
+    strategy.sendRedirect(exchange, "https://example.org/app/login");
+    assertThat(exchange.getResponse().getRedirectedUrl()).isEqualTo("https://example.org/app/login");
+    strategy.setContextRelative(true);
+    exchange = get("/app/secure").buildContext("/app");
+    strategy.sendRedirect(exchange, "/login");
+    assertThat(exchange.getResponse().getRedirectedUrl()).isEqualTo("/login");
+  }
 
   @Test
   public void contextRelativeUrlWithContextNameInHostnameIsHandledCorrectly() throws Exception {

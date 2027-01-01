@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.client.oidc.web.logout;
 
 import org.jspecify.annotations.Nullable;
@@ -101,6 +103,7 @@ public class OidcClientInitiatedLogoutSuccessHandler extends SimpleUrlLogoutSucc
     }
     UriComponents uriComponents = UriComponentsBuilder
             .forURIString(UrlUtils.buildFullRequestUrl(request))
+            .replacePath(request.getRequestPath().contextPath().value())
             .replaceQuery(null)
             .fragment(null)
             .build();

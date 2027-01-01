@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication.ui;
 
 import java.io.IOException;
@@ -41,7 +43,7 @@ public class DefaultLogoutPageGeneratingFilter implements Filter {
 
   private static final Logger logger = LoggerFactory.getLogger(DefaultLogoutPageGeneratingFilter.class);
 
-  private final RequestMatcher matcher = pathPattern(HttpMethod.GET, "/logout");
+  private final RequestMatcher matcher = pathPattern(HttpMethod.GET, "/logout").withinApplication();
 
   private Function<ServerHttpExchange, Map<String, String>> resolveHiddenInputs = (request) -> Collections.emptyMap();
 
@@ -61,7 +63,7 @@ public class DefaultLogoutPageGeneratingFilter implements Filter {
 
   private void renderLogout(ServerHttpExchange request) throws IOException {
     String renderedPage = HtmlTemplates.fromTemplate(LOGOUT_PAGE_TEMPLATE)
-            .withRawHtml("contextPath", "")
+            .withValue("contextPath", request.getRequestPath().contextPath().value())
             .withRawHtml("hiddenInputs", renderHiddenInputs(request).indent(8))
             .render();
     request.setContentType("text/html;charset=UTF-8");

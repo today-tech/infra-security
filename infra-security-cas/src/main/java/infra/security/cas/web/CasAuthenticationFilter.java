@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.cas.web;
 
 import org.apereo.cas.client.proxy.ProxyGrantingTicketStorage;
@@ -22,7 +24,6 @@ import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 
-import infra.util.Assert;
 import infra.security.authentication.AuthenticationDetailsSource;
 import infra.security.authentication.AuthenticationTrustResolver;
 import infra.security.authentication.AuthenticationTrustResolverImpl;
@@ -49,6 +50,7 @@ import infra.security.web.savedrequest.RequestCache;
 import infra.security.web.savedrequest.SavedRequest;
 import infra.security.web.util.matcher.RequestMatcher;
 import infra.session.Session;
+import infra.util.Assert;
 import infra.util.StringUtils;
 import infra.web.FilterChain;
 import infra.web.ServerHttpExchange;
@@ -146,8 +148,6 @@ public class CasAuthenticationFilter extends AbstractAuthenticationProcessingFil
 
   public CasAuthenticationFilter() {
     super("/login/cas");
-    RequestMatcher processUri = pathPattern("/login/cas");
-    setRequiresAuthenticationRequestMatcher(processUri);
     setAuthenticationFailureHandler(new SimpleUrlAuthenticationFailureHandler());
     setSecurityContextRepository(this.securityContextRepository);
   }
@@ -181,10 +181,9 @@ public class CasAuthenticationFilter extends AbstractAuthenticationProcessingFil
       return null;
     }
     String serviceTicket = obtainArtifact(request);
-    if (!StringUtils.hasText(serviceTicket)) {
+    if (StringUtils.isBlank(serviceTicket)) {
       Session session = request.getSession(false);
-      if (session != null && session
-              .getAttribute(CasGatewayAuthenticationRedirectFilter.CAS_GATEWAY_AUTHENTICATION_ATTR) != null) {
+      if (session != null && session.getAttribute(CasGatewayAuthenticationRedirectFilter.CAS_GATEWAY_AUTHENTICATION_ATTR) != null) {
         this.logger.debug("Failed authentication response from CAS gateway request");
         session.removeAttribute(CasGatewayAuthenticationRedirectFilter.CAS_GATEWAY_AUTHENTICATION_ATTR);
         SavedRequest savedRequest = this.requestCache.getRequest(request);
@@ -213,7 +212,7 @@ public class CasAuthenticationFilter extends AbstractAuthenticationProcessingFil
    *
    * @return if present the artifact from the {@link ServerHttpExchange}, else null
    */
-  protected String obtainArtifact(ServerHttpExchange request) {
+  protected @Nullable String obtainArtifact(ServerHttpExchange request) {
     return request.getParameter(this.artifactParameter);
   }
 
@@ -261,7 +260,7 @@ public class CasAuthenticationFilter extends AbstractAuthenticationProcessingFil
   }
 
   public final void setProxyReceptorUrl(final String proxyReceptorUrl) {
-    this.proxyReceptorMatcher = pathPattern(proxyReceptorUrl);
+    this.proxyReceptorMatcher = pathPattern(proxyReceptorUrl).withinApplication();
   }
 
   public final void setProxyGrantingTicketStorage(final ProxyGrantingTicketStorage proxyGrantingTicketStorage) {

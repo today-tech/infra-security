@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication.ott;
 
 import infra.http.HttpMethod;
@@ -35,7 +37,7 @@ public final class OneTimeTokenAuthenticationFilter extends AbstractAuthenticati
   public static final String DEFAULT_LOGIN_PROCESSING_URL = "/login/ott";
 
   public OneTimeTokenAuthenticationFilter() {
-    super(pathPattern(HttpMethod.POST, DEFAULT_LOGIN_PROCESSING_URL));
+    super(pathPattern(HttpMethod.POST, DEFAULT_LOGIN_PROCESSING_URL).withinApplication());
     setAuthenticationConverter(new OneTimeTokenAuthenticationConverter());
   }
 

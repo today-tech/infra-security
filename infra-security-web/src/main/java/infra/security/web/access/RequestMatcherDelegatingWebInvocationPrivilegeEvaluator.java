@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.access;
 
 import org.jspecify.annotations.Nullable;
@@ -71,7 +73,7 @@ public final class RequestMatcherDelegatingWebInvocationPrivilegeEvaluator imple
    */
   @Override
   public boolean isAllowed(String uri, @Nullable Authentication authentication) {
-    List<WebInvocationPrivilegeEvaluator> privilegeEvaluators = getDelegate(uri, null);
+    List<WebInvocationPrivilegeEvaluator> privilegeEvaluators = getDelegate(null, uri, null);
     if (privilegeEvaluators.isEmpty()) {
       return true;
     }
@@ -105,7 +107,7 @@ public final class RequestMatcherDelegatingWebInvocationPrivilegeEvaluator imple
    */
   @Override
   public boolean isAllowed(@Nullable String contextPath, String uri, @Nullable HttpMethod method, @Nullable Authentication authentication) {
-    List<WebInvocationPrivilegeEvaluator> privilegeEvaluators = getDelegate(uri, method);
+    List<WebInvocationPrivilegeEvaluator> privilegeEvaluators = getDelegate(contextPath, uri, method);
     if (privilegeEvaluators.isEmpty()) {
       return true;
     }
@@ -118,8 +120,8 @@ public final class RequestMatcherDelegatingWebInvocationPrivilegeEvaluator imple
     return true;
   }
 
-  private List<WebInvocationPrivilegeEvaluator> getDelegate(String uri, @Nullable HttpMethod method) {
-    FilterInvocation filterInvocation = new FilterInvocation(uri, method);
+  private List<WebInvocationPrivilegeEvaluator> getDelegate(@Nullable String contextPath, String uri, @Nullable HttpMethod method) {
+    FilterInvocation filterInvocation = new FilterInvocation(contextPath, uri, null, method);
     ServerHttpExchange request = filterInvocation.context();
     for (RequestMatcherEntry<List<WebInvocationPrivilegeEvaluator>> delegate : this.delegates) {
       if (delegate.getRequestMatcher().matches(request)) {

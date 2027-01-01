@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.server.resource.web;
 
 import org.jspecify.annotations.Nullable;
@@ -65,7 +67,7 @@ public final class OAuth2ProtectedResourceMetadataFilter implements Filter {
   static final String DEFAULT_OAUTH2_PROTECTED_RESOURCE_METADATA_ENDPOINT_URI = "/.well-known/oauth-protected-resource";
 
   private final RequestMatcher requestMatcher = PathPatternRequestMatcher.withDefaults()
-          .matcher(HttpMethod.GET, DEFAULT_OAUTH2_PROTECTED_RESOURCE_METADATA_ENDPOINT_URI.concat("/**"));
+          .matcher(HttpMethod.GET, DEFAULT_OAUTH2_PROTECTED_RESOURCE_METADATA_ENDPOINT_URI.concat("/**")).withinApplication();
 
   private Consumer<OAuth2ProtectedResourceMetadata.Builder> protectedResourceMetadataCustomizer = (
           protectedResourceMetadata) -> {

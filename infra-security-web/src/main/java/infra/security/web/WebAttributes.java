@@ -14,9 +14,12 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web;
 
 import infra.security.authorization.RequiredFactorError;
+import infra.security.web.access.AccessDeniedHandler;
 import infra.security.web.access.AccessDeniedHandlerImpl;
 import infra.security.web.access.DelegatingMissingAuthorityAccessDeniedHandler;
 import infra.security.web.access.WebInvocationPrivilegeEvaluator;
@@ -38,6 +41,12 @@ public final class WebAttributes {
    * @see AccessDeniedHandlerImpl
    */
   public static final String ACCESS_DENIED_403 = "INFRA_SECURITY_403_EXCEPTION";
+
+  /**
+   * The {@link AccessDeniedHandler} for method authorization failures during
+   * dispatch through the current security filter chain.
+   */
+  public static final String ACCESS_DENIED_HANDLER = WebAttributes.class.getName() + ".ACCESS_DENIED_HANDLER";
 
   /**
    * Used to cache an authentication-failure exception in the session.

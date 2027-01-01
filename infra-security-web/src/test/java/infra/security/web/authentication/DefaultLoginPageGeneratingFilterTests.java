@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication;
 
 import org.junit.jupiter.api.Test;
@@ -82,12 +84,18 @@ public class DefaultLoginPageGeneratingFilterTests {
   public void generatesForNotEmptyContextLogin() throws Exception {
     DefaultLoginPageGeneratingFilter filter = new DefaultLoginPageGeneratingFilter(
             new UsernamePasswordAuthenticationFilter());
-    MockResponse response = new MockResponse();
-    MockRequest request = new MockRequest("GET", "/login");
-    MockServerHttpExchange context = new MockServerHttpExchange(request, response);
+    filter.setOneTimeTokenEnabled(true);
+    filter.setOauth2LoginEnabled(true);
+    filter.setOauth2AuthenticationUrlToClientName(Collections.singletonMap("/oauth2/authorization/test", "OAuth"));
+    filter.setSaml2LoginEnabled(true);
+    filter.setSaml2AuthenticationUrlToProviderName(Collections.singletonMap("https://example.org/sso", "SSO"));
+    filter.setPasskeysEnabled(true);
+    MockServerHttpExchange context = TestMockHttpRequests.get("/app/login?error").buildContext("/app");
     filter.doFilter(context, this.chain);
     context.flush();
-    assertThat(response.getContentAsString()).isNotEmpty();
+    assertThat(context.getResponse().getContentAsString()).contains("Invalid credentials",
+            "href=\"/app/default-ui.css\"", "action=\"/app/login\"", "action=\"/app/ott/generate\"",
+            "href=\"/app/oauth2/authorization/test\"", "href=\"https://example.org/sso\"", "src=\"/app/login/webauthn.js\"");
   }
 
   @Test
@@ -337,7 +345,7 @@ public class DefaultLoginPageGeneratingFilterTests {
               </head>
               <body>
                 <div class="content">
-                  <form class="login-form" method="post" action="null">
+                  <form class="login-form" method="post" action="/login">
                     <h2>Please sign in</h2>
             <div class="alert alert-danger" role="alert">Invalid credentials</div>
                     <p>

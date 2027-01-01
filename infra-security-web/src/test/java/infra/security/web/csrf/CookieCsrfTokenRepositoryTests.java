@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.csrf;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -25,6 +27,7 @@ import infra.web.mock.MockRequest;
 import infra.web.mock.MockResponse;
 import infra.web.mock.api.Cookie;
 
+import static infra.security.web.TestMockHttpRequests.get;
 import static infra.security.web.csrf.CsrfTokenAssert.assertThatCsrfToken;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
@@ -73,6 +76,19 @@ class CookieCsrfTokenRepositoryTests {
     assertThat(generateToken.getHeaderName()).isEqualTo(headerName);
     assertThat(generateToken.getParameterName()).isEqualTo(parameterName);
     assertThat(generateToken.getToken()).isNotEmpty();
+  }
+
+  @Test
+  void saveTokenUsesApplicationPathUnlessExplicitlyConfigured() {
+    MockServerHttpExchange exchange = get("/app/login").buildContext("/app");
+    this.repository.saveToken(this.repository.generateToken(exchange), exchange);
+    assertThat(exchange.getResponse().getCookie(CookieCsrfTokenRepository.DEFAULT_CSRF_COOKIE_NAME).getPath())
+            .isEqualTo("/app");
+    this.repository.setCookiePath("/custom");
+    MockServerHttpExchange next = get("/app/logout").buildContext("/app");
+    this.repository.saveToken(null, next);
+    assertThat(next.getResponse().getCookie(CookieCsrfTokenRepository.DEFAULT_CSRF_COOKIE_NAME).getPath())
+            .isEqualTo("/custom");
   }
 
   @Test

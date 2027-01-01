@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.access;
 
 import org.jspecify.annotations.Nullable;
@@ -35,6 +37,7 @@ import infra.security.core.context.SecurityContext;
 import infra.security.core.context.SecurityContextHolder;
 import infra.security.core.context.SecurityContextHolderStrategy;
 import infra.security.web.AuthenticationEntryPoint;
+import infra.security.web.WebAttributes;
 import infra.security.web.savedrequest.HttpSessionRequestCache;
 import infra.security.web.savedrequest.RequestCache;
 import infra.security.web.util.ThrowableAnalyzer;
@@ -110,6 +113,10 @@ public class ExceptionTranslationFilter extends GenericFilterBean implements Mes
 
   @Override
   public void doFilter(ServerHttpExchange request, FilterChain chain) throws Exception {
+    // MVC resolves handler exceptions before control returns to the filter chain.
+    Object previous = request.getAttribute(WebAttributes.ACCESS_DENIED_HANDLER);
+    AccessDeniedHandler handler = (exchange, denied) -> handleAccessDeniedException(exchange, chain, denied);
+    request.setAttribute(WebAttributes.ACCESS_DENIED_HANDLER, handler);
     try {
       chain.doFilter(request);
     }
@@ -131,6 +138,9 @@ public class ExceptionTranslationFilter extends GenericFilterBean implements Mes
                 + "because the response is already committed.", ex);
       }
       handleSecurityException(request, chain, securityException);
+    }
+    finally {
+      request.setAttribute(WebAttributes.ACCESS_DENIED_HANDLER, previous);
     }
   }
 

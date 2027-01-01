@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.server.resource.web.access;
 
 import org.jspecify.annotations.Nullable;
@@ -25,7 +27,12 @@ import infra.http.HttpHeaders;
 import infra.http.HttpStatus;
 import infra.security.access.AccessDeniedException;
 import infra.security.core.Authentication;
+import infra.security.core.context.SecurityContextHolder;
+import infra.security.core.context.SecurityContextHolderStrategy;
+import infra.security.oauth2.server.resource.BearerTokenErrorCodes;
+import infra.security.oauth2.server.resource.authentication.AbstractOAuth2TokenAuthenticationToken;
 import infra.security.web.access.AccessDeniedHandler;
+import infra.util.Assert;
 import infra.web.ServerHttpExchange;
 
 /**
@@ -45,6 +52,8 @@ public final class BearerTokenAccessDeniedHandler implements AccessDeniedHandler
 
   private @Nullable String realmName;
 
+  private SecurityContextHolderStrategy securityContextHolderStrategy = SecurityContextHolder.getContextHolderStrategy();
+
   /**
    * Collect error details from the provided parameters and format according to RFC
    * 6750, specifically {@code error}, {@code error_description}, {@code error_uri}, and
@@ -59,12 +68,13 @@ public final class BearerTokenAccessDeniedHandler implements AccessDeniedHandler
     if (this.realmName != null) {
       parameters.put("realm", this.realmName);
     }
-//    if (request.getUserPrincipal() instanceof AbstractOAuth2TokenAuthenticationToken) {
-//      parameters.put("error", BearerTokenErrorCodes.INSUFFICIENT_SCOPE);
-//      parameters.put("error_description",
-//              "The request requires higher privileges than provided by the access token.");
-//      parameters.put("error_uri", "https://tools.ietf.org/html/rfc6750#section-3.1");
-//    }
+    Authentication authentication = this.securityContextHolderStrategy.getContext().getAuthentication();
+    if (authentication instanceof AbstractOAuth2TokenAuthenticationToken<?> && authentication.isAuthenticated()) {
+      parameters.put("error", BearerTokenErrorCodes.INSUFFICIENT_SCOPE);
+      parameters.put("error_description",
+              "The request requires higher privileges than provided by the access token.");
+      parameters.put("error_uri", "https://tools.ietf.org/html/rfc6750#section-3.1");
+    }
     String wwwAuthenticate = computeWWWAuthenticateHeaderValue(parameters);
     request.addHeader(HttpHeaders.WWW_AUTHENTICATE, wwwAuthenticate);
     request.setStatus(HttpStatus.FORBIDDEN);
@@ -75,6 +85,15 @@ public final class BearerTokenAccessDeniedHandler implements AccessDeniedHandler
    */
   public void setRealmName(@Nullable String realmName) {
     this.realmName = realmName;
+  }
+
+  /**
+   * Set the strategy used to obtain the current authentication. Defaults to the
+   * strategy in {@link SecurityContextHolder}.
+   */
+  public void setSecurityContextHolderStrategy(SecurityContextHolderStrategy securityContextHolderStrategy) {
+    Assert.notNull(securityContextHolderStrategy, "securityContextHolderStrategy is required");
+    this.securityContextHolderStrategy = securityContextHolderStrategy;
   }
 
   private static String computeWWWAuthenticateHeaderValue(Map<String, String> parameters) {

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers.oauth2.client;
 
 import java.lang.reflect.Field;
@@ -312,7 +314,7 @@ public final class OAuth2LoginConfigurer<B extends HttpSecurityBuilder<B>>
   public void init(B http) {
     OAuth2LoginAuthenticationFilter authenticationFilter = new OAuth2LoginAuthenticationFilter(
             this.getClientRegistrationRepository(), this.getAuthorizedClientRepository(), this.loginProcessingUrl);
-    RequestMatcher processUri = getRequestMatcherBuilder().matcher(this.loginProcessingUrl);
+    RequestMatcher processUri = getRequestMatcherBuilder().matcher(this.loginProcessingUrl).withinApplication();
     authenticationFilter.setRequiresAuthenticationRequestMatcher(processUri);
     authenticationFilter.setSecurityContextHolderStrategy(getSecurityContextHolderStrategy());
     if (this.securityContextRepository != null) {
@@ -399,7 +401,7 @@ public final class OAuth2LoginConfigurer<B extends HttpSecurityBuilder<B>>
     OAuth2LoginAuthenticationFilter authenticationFilter = this.getAuthenticationFilter();
     if (this.redirectionEndpointConfig.authorizationResponseBaseUri != null) {
       authenticationFilter.setRequiresAuthenticationRequestMatcher(
-              getRequestMatcherBuilder().matcher(this.redirectionEndpointConfig.authorizationResponseBaseUri));
+              getRequestMatcherBuilder().matcher(this.redirectionEndpointConfig.authorizationResponseBaseUri).withinApplication());
     }
     if (this.authorizationEndpointConfig.authorizationRequestRepository != null) {
       authenticationFilter
@@ -411,7 +413,7 @@ public final class OAuth2LoginConfigurer<B extends HttpSecurityBuilder<B>>
 
   @Override
   protected RequestMatcher createLoginProcessingUrlMatcher(String loginProcessingUrl) {
-    return getRequestMatcherBuilder().matcher(loginProcessingUrl);
+    return getRequestMatcherBuilder().matcher(loginProcessingUrl).withinApplication();
   }
 
   private OAuth2AuthorizationRequestResolver getAuthorizationRequestResolver() {

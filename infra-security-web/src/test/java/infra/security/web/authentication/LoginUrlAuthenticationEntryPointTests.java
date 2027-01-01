@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication;
 
 import org.junit.jupiter.api.Test;
@@ -37,6 +39,19 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
  * @author colin sampaleanu
  */
 public class LoginUrlAuthenticationEntryPointTests {
+
+  @Test
+  void absoluteLoginRedirectIncludesContextPathWithAndWithoutHttpsRewrite() throws Exception {
+    LoginUrlAuthenticationEntryPoint entryPoint = new LoginUrlAuthenticationEntryPoint("/login");
+    entryPoint.setFavorRelativeUris(false);
+    MockServerHttpExchange exchange = get("http://example.org/app/private").buildContext("/app");
+    entryPoint.commence(exchange, null);
+    assertThat(exchange.getResponse().getRedirectedUrl()).isEqualTo("http://example.org/app/login");
+    entryPoint.setForceHttps(true);
+    exchange = get("http://example.org/app/private").buildContext("/app");
+    entryPoint.commence(exchange, null);
+    assertThat(exchange.getResponse().getRedirectedUrl()).isEqualTo("https://example.org/app/login");
+  }
 
   @Test
   public void testDetectsMissingLoginFormUrl() {

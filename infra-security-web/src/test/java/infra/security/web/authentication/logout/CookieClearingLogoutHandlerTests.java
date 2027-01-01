@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication.logout;
 
 import org.junit.jupiter.api.Test;
@@ -25,6 +27,7 @@ import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockResponse;
 import infra.web.mock.api.Cookie;
 
+import static infra.security.web.TestMockHttpRequests.get;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
@@ -33,6 +36,15 @@ import static org.mockito.Mockito.mock;
  * @author Onur Kagan Ozcan
  */
 public class CookieClearingLogoutHandlerTests {
+
+  @Test
+  void logoutClearsNamedCookieAtApplicationPath() {
+    MockServerHttpExchange exchange = get("/app/logout").buildContext("/app");
+    new CookieClearingLogoutHandler("session").logout(exchange, null);
+    Cookie cookie = exchange.getResponse().getCookie("session");
+    assertThat(cookie.getPath()).isEqualTo("/app");
+    assertThat(cookie.getMaxAge()).isZero();
+  }
 
   @Test
   public void emptyContextRootIsConverted() {

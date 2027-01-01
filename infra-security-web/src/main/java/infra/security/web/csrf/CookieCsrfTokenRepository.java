@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.csrf;
 
 import org.jspecify.annotations.Nullable;
@@ -23,6 +25,7 @@ import java.util.function.Consumer;
 
 import infra.http.HttpCookie;
 import infra.http.ResponseCookie;
+import infra.security.web.util.UrlUtils;
 import infra.util.Assert;
 import infra.util.StringUtils;
 import infra.web.ServerHttpExchange;
@@ -86,7 +89,7 @@ public final class CookieCsrfTokenRepository implements CsrfTokenRepository {
 
     ResponseCookie.Builder cookieBuilder = ResponseCookie.builder(this.cookieName, tokenValue)
             .secure((this.secure != null) ? this.secure : context.isSecure())
-            .path(StringUtils.isNotEmpty(this.cookiePath) ? this.cookiePath : "/")
+            .path(StringUtils.isNotEmpty(this.cookiePath) ? this.cookiePath : UrlUtils.getCookiePath(context))
             .maxAge((token != null) ? -1 : 0)
             .httpOnly(this.cookieHttpOnly)
             .domain(this.cookieDomain);
@@ -202,4 +205,3 @@ public final class CookieCsrfTokenRepository implements CsrfTokenRepository {
   }
 
 }
-

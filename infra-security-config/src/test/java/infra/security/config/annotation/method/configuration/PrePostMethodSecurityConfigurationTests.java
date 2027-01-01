@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.method.configuration;
 
 import org.aopalliance.aop.Advice;
@@ -23,6 +25,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 import java.io.Serializable;
 import java.lang.annotation.Retention;
@@ -2158,6 +2161,8 @@ public class PrePostMethodSecurityConfigurationTests {
 
   }
 
+  // Serialize the controller's declared type so Jackson only invokes the secured getter.
+  @JsonSerialize(as = AuthorizedPerson.class)
   public static class AuthorizedPerson {
 
     final String name;

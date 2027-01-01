@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.jwt;
 
 import org.junit.jupiter.api.AfterEach;
@@ -86,6 +88,18 @@ class X509CertificateThumbprintValidatorTests {
 					assertThat(error.getDescription()).isEqualTo("Unable to obtain X509Certificate from current request.");
 				});
 		// @formatter:on
+  }
+
+  @Test
+  void validateWhenCertificateAttributeIsNotAChainThenRejectBoundToken() throws Exception {
+    MockServerHttpExchange exchange = new MockServerHttpExchange();
+    exchange.setAttribute("web.request.X509Certificate", TestX509Certificates.DEFAULT_PKI_CERTIFICATE[0]);
+    HttpExchangeHolder.set(exchange);
+    String thumbprint = X509CertificateThumbprintValidator
+            .computeSHA256Thumbprint(TestX509Certificates.DEFAULT_PKI_CERTIFICATE[0]);
+    Jwt jwt = TestJwts.jwt().claim("cnf", Collections.singletonMap("x5t#S256", thumbprint)).build();
+    assertThat(this.validator.validate(jwt).getErrors()).singleElement()
+            .satisfies(error -> assertThat(error.getErrorCode()).isEqualTo(OAuth2ErrorCodes.INVALID_TOKEN));
   }
 
   @Test

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.saml2.provider.service.web;
 
 import org.jspecify.annotations.Nullable;
@@ -51,8 +53,9 @@ final class BaseOpenSamlAuthenticationTokenConverter implements AuthenticationCo
 
   private final RelyingPartyRegistrationRepository registrations;
 
-  private RequestMatcher requestMatcher = new OrRequestMatcher(pathPattern("/login/saml2/sso/{registrationId}"),
-          pathPattern("/login/saml2/sso"));
+  private RequestMatcher requestMatcher = new OrRequestMatcher(
+          pathPattern("/login/saml2/sso/{registrationId}").withinApplication(),
+          pathPattern("/login/saml2/sso").withinApplication());
 
   private Saml2AuthenticationRequestRepository<?> authenticationRequests = new HttpSessionSaml2AuthenticationRequestRepository();
 

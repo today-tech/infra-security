@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication.rememberme;
 
 import org.jspecify.annotations.Nullable;
@@ -47,6 +49,7 @@ import infra.security.core.userdetails.UsernameNotFoundException;
 import infra.security.web.authentication.RememberMeServices;
 import infra.security.web.authentication.WebAuthenticationDetailsSource;
 import infra.security.web.authentication.logout.LogoutHandler;
+import infra.security.web.util.UrlUtils;
 import infra.util.Assert;
 import infra.util.StringUtils;
 import infra.web.ServerHttpExchange;
@@ -332,7 +335,7 @@ public abstract class AbstractRememberMeServices
     this.logger.debug("Cancelling cookie");
     request.addCookie(ResponseCookie.builder(cookieName, null)
             .maxAge(0)
-            .path(getCookiePath(request))
+            .path(UrlUtils.getCookiePath(request))
             .domain(cookieDomain)
             .secure(useSecureCookie != null ? useSecureCookie : request.isSecure()));
   }
@@ -354,7 +357,7 @@ public abstract class AbstractRememberMeServices
 
     ResponseCookie.Builder cookie = ResponseCookie.builder(this.cookieName, cookieValue)
             .maxAge(maxAge)
-            .path(getCookiePath(request))
+            .path(UrlUtils.getCookiePath(request))
             .domain(cookieDomain)
             .secure(useSecureCookie != null ? useSecureCookie : request.isSecure())
             .httpOnly(true);
@@ -362,10 +365,6 @@ public abstract class AbstractRememberMeServices
     this.cookieCustomizer.accept(cookie);
 
     request.addCookie(cookie);
-  }
-
-  private String getCookiePath(ServerHttpExchange request) {
-    return "/";
   }
 
   /**

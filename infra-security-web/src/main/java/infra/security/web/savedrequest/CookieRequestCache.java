@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.savedrequest;
 
 import org.jspecify.annotations.Nullable;
@@ -63,7 +65,7 @@ public class CookieRequestCache implements RequestCache {
     var savedCookie = ResponseCookie.builder(COOKIE_NAME, encodeCookie(redirectUrl));
     savedCookie.maxAge(COOKIE_MAX_AGE);
     savedCookie.secure(context.isSecure());
-    savedCookie.path(getCookiePath(context));
+    savedCookie.path(UrlUtils.getCookiePath(context));
     savedCookie.httpOnly(true);
     cookieCustomizer.accept(savedCookie);
     context.addCookie(savedCookie);
@@ -124,7 +126,7 @@ public class CookieRequestCache implements RequestCache {
     request.addCookie(ResponseCookie.builder(COOKIE_NAME, null)
             .secure(request.isSecure())
             .httpOnly(true)
-            .path(getCookiePath(request))
+            .path(UrlUtils.getCookiePath(request))
             .maxAge(0));
   }
 
@@ -140,10 +142,6 @@ public class CookieRequestCache implements RequestCache {
       logger.debug("Failed decode cookie value " + encodedCookieValue);
       return null;
     }
-  }
-
-  private static String getCookiePath(ServerHttpExchange request) {
-    return "/";
   }
 
   private boolean matchesSavedRequest(ServerHttpExchange request, @Nullable SavedRequest savedRequest) {

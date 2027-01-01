@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication;
 
 import org.jspecify.annotations.Nullable;
@@ -159,7 +161,7 @@ public abstract class AbstractAuthenticationProcessingFilter extends GenericFilt
    * @param defaultFilterProcessesUrl the default value for <tt>filterProcessesUrl</tt>.
    */
   protected AbstractAuthenticationProcessingFilter(String defaultFilterProcessesUrl) {
-    this(pathPattern(defaultFilterProcessesUrl));
+    this(pathPattern(defaultFilterProcessesUrl).withinApplication());
   }
 
   /**
@@ -183,7 +185,7 @@ public abstract class AbstractAuthenticationProcessingFilter extends GenericFilt
    */
   protected AbstractAuthenticationProcessingFilter(String defaultFilterProcessesUrl,
           AuthenticationManager authenticationManager) {
-    this(pathPattern(defaultFilterProcessesUrl));
+    this(defaultFilterProcessesUrl);
     setAuthenticationManager(authenticationManager);
   }
 
@@ -423,10 +425,11 @@ public abstract class AbstractAuthenticationProcessingFilter extends GenericFilt
   }
 
   /**
-   * Sets the URL that determines if authentication is required
+   * Set the URL within the application that determines if authentication is required.
+   * For a matcher against the full request path, use {@link #setRequiresAuthenticationRequestMatcher}.
    */
   public void setFilterProcessesUrl(String filterProcessesUrl) {
-    setRequiresAuthenticationRequestMatcher(pathPattern(filterProcessesUrl));
+    setRequiresAuthenticationRequestMatcher(pathPattern(filterProcessesUrl).withinApplication());
   }
 
   public final void setRequiresAuthenticationRequestMatcher(RequestMatcher requestMatcher) {

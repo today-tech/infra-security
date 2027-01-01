@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.saml2.provider.service.web.authentication;
 
 import org.jspecify.annotations.Nullable;
@@ -45,7 +47,7 @@ public class Saml2WebSsoAuthenticationFilter extends AbstractAuthenticationProce
   public static final String DEFAULT_FILTER_PROCESSES_URI = "/login/saml2/sso/{registrationId}";
 
   private static final RequestMatcher DEFAULT_REQUEST_MATCHER = new OrRequestMatcher(
-          pathPattern(DEFAULT_FILTER_PROCESSES_URI), pathPattern("/login/saml2/sso"));
+          pathPattern(DEFAULT_FILTER_PROCESSES_URI).withinApplication(), pathPattern("/login/saml2/sso").withinApplication());
 
   private final AuthenticationConverter authenticationConverter;
 
@@ -62,8 +64,6 @@ public class Saml2WebSsoAuthenticationFilter extends AbstractAuthenticationProce
    */
   public Saml2WebSsoAuthenticationFilter(RelyingPartyRegistrationRepository relyingPartyRegistrationRepository) {
     this(relyingPartyRegistrationRepository, DEFAULT_FILTER_PROCESSES_URI);
-    RequestMatcher processUri = pathPattern(DEFAULT_FILTER_PROCESSES_URI);
-    setRequiresAuthenticationRequestMatcher(processUri);
   }
 
   /**

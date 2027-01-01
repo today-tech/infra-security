@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.access;
 
 import org.junit.jupiter.api.AfterEach;
@@ -81,6 +83,23 @@ public class ExceptionTranslationFilterTests {
     HttpSessionRequestCache rc = new HttpSessionRequestCache();
     SavedRequest sr = rc.getRequest(request);
     return sr.getRedirectUrl();
+  }
+
+  @Test
+  public void methodAccessDeniedUsesCurrentChainAndRestoresPreviousHandler() throws Exception {
+    MockServerHttpExchange exchange = new MockServerHttpExchange(get("/secure").build());
+    AccessDeniedHandler previous = mock(AccessDeniedHandler.class);
+    exchange.setAttribute(WebAttributes.ACCESS_DENIED_HANDLER, previous);
+    SecurityContextHolder.getContext().setAuthentication(new AnonymousAuthenticationToken("key", "anonymous",
+            AuthorityUtils.createAuthorityList("ROLE_ANONYMOUS")));
+    ExceptionTranslationFilter filter = new ExceptionTranslationFilter(this.mockEntryPoint);
+    filter.doFilter(exchange, request -> {
+      AccessDeniedHandler handler = (AccessDeniedHandler) request.getAttribute(WebAttributes.ACCESS_DENIED_HANDLER);
+      handler.handle(request, new AccessDeniedException("Denied"));
+    });
+    assertThat(exchange.getResponse().getRedirectedUrl()).isEqualTo("/login.jsp");
+    assertThat(exchange.getAttribute(WebAttributes.ACCESS_DENIED_HANDLER)).isSameAs(previous);
+    verifyNoMoreInteractions(previous);
   }
 
   @Test
