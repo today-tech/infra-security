@@ -27,10 +27,7 @@ If you wish to customize the `messages.properties` file, or support other langua
 There are not a large number of message keys inside this file, so localization should not be considered a major initiative.
 If you do perform localization of this file, please consider sharing your work with the community by logging a JIRA task and attaching your appropriately-named localized version of `messages.properties`.
 
-INFRA Security relies on Infra localization support in order to actually lookup the appropriate message.
-In order for this to work, you have to make sure that the locale from the incoming request is stored in Infra `infra.context.i18n.LocaleContextHolder`.
-Web MVC's `DispatcherServlet` does this for your application automatically, but since INFRA Security's filters are invoked before this, the `LocaleContextHolder` needs to be set up to contain the correct `Locale` before the filters are called.
-You can either do this in a filter yourself (which must come before the INFRA Security filters in `web.xml`) or you can use Infra `RequestContextFilter`.
-Please refer to the Infra Framework documentation for further details on using localization with Spring.
-
-The "contacts" sample application is set up to use localized messages.
+Security filters can report an authentication failure before a Web MVC controller runs.
+If the message must use the request locale, make sure `infra.context.i18n.LocaleContextHolder` contains that locale before `infraSecurityFilterChain` executes.
+When a custom `infra.web.Filter` sets the locale, restore the previous locale context in a `finally` block after `chain.doFilter(exchange)` returns.
+This keeps a worker thread from retaining a previous request's locale.

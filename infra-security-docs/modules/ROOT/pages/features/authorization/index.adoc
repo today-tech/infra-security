@@ -8,9 +8,9 @@ INFRA Security provides https://en.wikipedia.org/wiki/Defense_in_depth_(computin
 [[authorization-request]]
 == Request Based Authorization
 
-You can xref:servlet/authorization/authorize-http-requests.adoc[authorize HTTP requests] based on the request path, HTTP method, and other request attributes.
+You can xref:web/authorization/authorize-http-requests.adoc[authorize HTTP requests] based on the request path, HTTP method, and other request attributes.
 
 [[authorization-method]]
 == Method Based Authorization
 
-You can use xref:servlet/authorization/method-security.adoc[method security] to authorize method invocations based on their arguments or return values.
+You can use xref:web/authorization/method-security.adoc[method security] to authorize method invocations based on their arguments or return values.

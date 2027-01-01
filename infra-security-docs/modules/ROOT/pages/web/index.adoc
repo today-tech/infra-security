@@ -1,0 +1,7 @@
+[[web-applications]]
+= Web Applications
+:page-section-summary-toc: 1
+
+INFRA Security secures Web MVC applications through `infra.web.Filter`.
+The MVC dispatcher passes a `ServerHttpExchange` through the security filter chain before invoking the application handler.
+Start with xref:web/getting-started.adoc[Hello INFRA Security] or see xref:web/architecture.adoc[how a request moves through the chain].

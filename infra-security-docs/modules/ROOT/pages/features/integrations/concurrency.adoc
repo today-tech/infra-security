@@ -1,11 +1,9 @@
 [[concurrency]]
 = Concurrency Support
 
-In most environments, Security is stored on a per `Thread` basis.
-This means that when work is done on a new `Thread`, the `SecurityContext` is lost.
-INFRA Security provides some infrastructure to help make this much easier for users.
-INFRA Security provides low level abstractions for working with INFRA Security in multi-threaded environments.
-In fact, this is what INFRA Security builds on to integration with xref:servlet/integrations/servlet-api.adoc#servletapi-start-runnable[AsyncContext.start(Runnable)] and xref:servlet/integrations/mvc.adoc#mvc-async[Web MVC Async Integration].
+By default, `SecurityContextHolder` associates the current `SecurityContext` with the calling thread.
+When you submit work to an executor, wrap the task or the executor to propagate that context and restore the worker's previous context when the task finishes.
+See also xref:web/integrations/mvc.adoc#mvc-async[asynchronous work in Web MVC].
 
 == DelegatingSecurityContextRunnable
 
@@ -28,7 +26,7 @@ try {
 
 While very simple, it makes it seamless to transfer the SecurityContext from one Thread to another.
 This is important since, in most cases, the SecurityContextHolder acts on a per Thread basis.
-For example, you might use xref:servlet/authorization/method-security.adoc[method security] to protect one of your services.
+For example, you might use xref:web/authorization/method-security.adoc[method security] to protect one of your services.
 You can now easily transfer the `SecurityContext` of the current `Thread` to the `Thread` that invokes the secured service.
 An example of how you might do this can be found below:
 

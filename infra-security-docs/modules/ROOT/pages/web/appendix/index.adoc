@@ -1,0 +1,7 @@
+= Appendix
+
+This appendix covers reference material and common questions for INFRA Security web applications.
+It has the following sections:
+
+* xref:web/appendix/database-schema.adoc[Database Schemas]
+* xref:web/appendix/faq.adoc[FAQ]

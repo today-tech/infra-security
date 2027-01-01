@@ -1,0 +1,24 @@
+[[web-authentication-userdetailsservice]]
+= UserDetailsService
+
+javadoc:infra.security.core.userdetails.UserDetailsService[] is used by xref:web/authentication/passwords/dao-authentication-provider.adoc[`DaoAuthenticationProvider`] for retrieving a username, a password, and other attributes for authenticating with a username and password.
+INFRA Security provides xref:web/authentication/passwords/in-memory.adoc[in-memory], xref:web/authentication/passwords/jdbc.adoc[JDBC], and xref:web/authentication/passwords/caching.adoc[caching] implementations of `UserDetailsService`.
+
+You can define custom authentication by exposing a custom `UserDetailsService` as a bean.
+For example, the following listing customizes authentication, assuming that `CustomUserDetailsService` implements `UserDetailsService`:
+
+[NOTE]
+====
+This is only used if the `AuthenticationManagerBuilder` has not been populated and no `AuthenticationProviderBean` is defined.
+====
+
+.Custom UserDetailsService Bean
+[source,java]
+----
+@Bean
+CustomUserDetailsService customUserDetailsService() {
+	return new CustomUserDetailsService();
+}
+----
+
+// FIXME: Add CustomUserDetails example with links to @AuthenticationPrincipal

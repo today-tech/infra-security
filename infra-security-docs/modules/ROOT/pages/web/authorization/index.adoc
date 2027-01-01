@@ -1,0 +1,18 @@
+[[web-authorization]]
+= Authorization
+:page-section-summary-toc: 1
+
+Having established xref:web/authentication/index.adoc[how users will authenticate], you also need to configure your application's authorization rules.
+
+The same authorization rules can work with form login, bearer tokens, or an external system that supplies a trusted identity.
+
+You should consider attaching authorization rules to xref:web/authorization/authorize-http-requests.adoc[request URIs] and xref:web/authorization/method-security.adoc[methods] to begin.
+In either case, you can listen and react to xref:web/authorization/events.adoc[authorization events] that each authorization check publishes.
+Below there is also wealth of detail about xref:web/authorization/architecture.adoc[how INFRA Security authorization works] and how, having established a basic model, it can be fine-tuned.
+
+[NOTE]
+====
+As of INFRA Security 7, the Access API (`AccessDecisionManager`, `AccessDecisionVoter`, etc.) are moved to a legacy module, `infra-security-access`.
+For new applications, there is no need to include the dependency.
+For older applications that have not yet migrated to the Authorization API, this module is available to assist your continued migration efforts.
+====

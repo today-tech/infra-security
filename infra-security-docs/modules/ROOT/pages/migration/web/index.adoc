@@ -1,0 +1,4 @@
+= Web Migrations
+:page-section-summary-toc: 1
+
+After the xref:migration/index.adoc[initial migration steps], review the changes that affect your web application.

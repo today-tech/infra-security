@@ -1,0 +1,5 @@
+[[web-authentication-unpwd-input]]
+= Reading the Username & Password
+:page-section-summary-toc: 1
+
+INFRA Security provides the following built-in mechanisms for reading a username and password from `ServerHttpExchange`:

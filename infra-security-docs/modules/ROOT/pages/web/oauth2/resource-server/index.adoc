@@ -1,0 +1,62 @@
+[[oauth2resourceserver]]
+= OAuth 2.0 Resource Server
+:figures: web/oauth2
+
+INFRA Security supports protecting endpoints by using two forms of OAuth 2.0 https://tools.ietf.org/html/rfc6750.html[Bearer Tokens]:
+
+* https://tools.ietf.org/html/rfc7519[JWT]
+* Opaque Tokens
+
+This is handy in circumstances where an application has delegated its authority management to an https://tools.ietf.org/html/rfc6749[authorization server] (for example, Okta or Ping Identity).
+This authorization server can be consulted by resource servers to authorize requests.
+
+This section details how INFRA Security provides support for OAuth 2.0 https://tools.ietf.org/html/rfc6750.html[Bearer Tokens].
+
+[NOTE]
+====
+For configuration examples, see xref:web/oauth2/resource-server/jwt.adoc[JWTs] and xref:web/oauth2/resource-server/opaque-token.adoc[Opaque Tokens].
+====
+
+Now we can consider how Bearer Token Authentication works within INFRA Security.
+First, we see that, as with xref:web/authentication/passwords/basic.adoc[Basic Authentication], the https://tools.ietf.org/html/rfc7235#section-4.1[WWW-Authenticate] header is sent back to an unauthenticated client:
+
+.Sending WWW-Authenticate Header
+[.invert-dark]
+image::{figures}/bearerauthenticationentrypoint.png[]
+
+The figure above builds off our xref:web/architecture.adoc#web-securityfilterchain[`SecurityFilterChain`] diagram.
+
+image:{icondir}/number_1.png[] First, a user makes an unauthenticated request to the `/private` resource for which the user is not authorized.
+
+image:{icondir}/number_2.png[] INFRA Security's xref:web/authorization/authorize-http-requests.adoc[`AuthorizationFilter`] indicates that the unauthenticated request is _Denied_ by throwing an `AccessDeniedException`.
+
+image:{icondir}/number_3.png[] Since the user is not authenticated, xref:web/architecture.adoc#web-exceptiontranslationfilter[`ExceptionTranslationFilter`] initiates _Start Authentication_.
+The configured xref:web/authentication/architecture.adoc#web-authentication-authenticationentrypoint[`AuthenticationEntryPoint`] is an instance of javadoc:infra.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint[], which sends a `WWW-Authenticate` header.
+The `RequestCache` is typically a `NullRequestCache` that does not save the request, since the client is capable of replaying the requests it originally requested.
+
+When a client receives the `WWW-Authenticate: Bearer` header, it knows it should retry with a bearer token.
+The following image shows the flow for the bearer token being processed:
+
+[[oauth2resourceserver-authentication-bearertokenauthenticationfilter]]
+.Authenticating Bearer Token
+[.invert-dark]
+image::{figures}/bearertokenauthenticationfilter.png[]
+
+The figure builds off our xref:web/architecture.adoc#web-securityfilterchain[`SecurityFilterChain`] diagram.
+
+image:{icondir}/number_1.png[] When the user submits their bearer token, the `BearerTokenAuthenticationFilter` creates a `BearerTokenAuthenticationToken` which is a type of xref:web/authentication/architecture.adoc#web-authentication-authentication[`Authentication`] by extracting the token from the `ServerHttpExchange`.
+
+image:{icondir}/number_2.png[] Next, the `ServerHttpExchange` is passed to the `AuthenticationManagerResolver`, which selects the `AuthenticationManager`. The `BearerTokenAuthenticationToken` is passed into the `AuthenticationManager` to be authenticated.
+The details of what `AuthenticationManager` looks like depends on whether you're configured for xref:web/oauth2/resource-server/jwt.adoc#oauth2resourceserver-jwt-minimalconfiguration[JWT] or xref:web/oauth2/resource-server/opaque-token.adoc#oauth2resourceserver-opaque-minimalconfiguration[opaque token].
+
+image:{icondir}/number_3.png[] If authentication fails, then __Failure__
+
+* The xref:web/authentication/architecture.adoc#web-authentication-securitycontextholder[SecurityContextHolder] is cleared out.
+* The `AuthenticationEntryPoint` is invoked to trigger the WWW-Authenticate header to be sent again.
+
+image:{icondir}/number_4.png[] If authentication is successful, then __Success__.
+
+* Any already-authenticated `Authentication` in the xref:web/authentication/architecture.adoc#web-authentication-securitycontextholder[`SecurityContextHolder`] is loaded and its
+authorities are added to the returned xref:web/authentication/architecture.adoc#web-authentication-authentication[`Authentication`].
+* The xref:web/authentication/architecture.adoc#web-authentication-authentication[Authentication] is set on the xref:web/authentication/architecture.adoc#web-authentication-securitycontextholder[SecurityContextHolder].
+* The `BearerTokenAuthenticationFilter` invokes `FilterChain.doFilter(exchange)` to continue with the rest of the application logic.

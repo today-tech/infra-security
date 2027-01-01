@@ -1,0 +1,3 @@
+= Kerberos Migrations
+
+Kerberos support moved into INFRA Security. See the xref:web/authentication/kerberos/introduction.adoc[Kerberos documentation] for the updated Maven and Gradle coordinates.

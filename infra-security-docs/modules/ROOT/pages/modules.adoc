@@ -91,7 +91,7 @@ The main package is `infra.security.remoting`.
 [[infra-security-web]]
 == Web -- `infra-security-web.jar`
 This module contains filters and related web-security infrastructure code.
-It contains anything with a servlet API dependency.
+It supplies the security filter chain, request matchers, and authentication and authorization support for `infra.web.ServerHttpExchange`.
 You need it if you require INFRA Security web authentication services and URL-based access-control.
 The main package is `infra.security.web`.
 
@@ -118,7 +118,7 @@ The main package is `infra.security.web`.
 
 [[infra-security-config]]
 == Config -- `infra-security-config.jar`
-This module provides INFRA Security's xref:servlet/configuration/java.adoc[Java configuration] support.
+This module provides INFRA Security's xref:web/configuration/java.adoc[Java configuration] support.
 The main package is `infra.security.config`.
 None of the classes are intended for direct use in an application.
 

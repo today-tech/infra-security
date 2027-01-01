@@ -1,0 +1,66 @@
+[[server-http-exchange]]
+= ServerHttpExchange and Security
+
+Web MVC passes one `infra.web.ServerHttpExchange` through the xref:web/architecture.adoc[filter chain].
+Use it to read the incoming request, access request attributes and the session, and write the response.
+Use the security context to find out who is making the request.
+
+[[exchange-authentication]]
+== Read the Current Authentication
+
+In a controller, use xref:web/integrations/mvc.adoc#mvc-authentication-principal[`@AuthenticationPrincipal`] for the principal or `@CurrentSecurityContext` for the security context.
+For example, secure `/me` with `authenticated()` and return the authenticated name:
+
+[source,java]
+----
+@RestController
+class AccountController {
+
+  @GetMapping("/me")
+  String name(@CurrentSecurityContext(expression = "authentication") Authentication user) {
+    return user.getName();
+  }
+}
+----
+
+In a filter running after authentication, `SecurityContextHolder.getContext().getAuthentication()` provides the current authentication with the default strategy.
+On a public endpoint the context can be empty or contain an xref:web/authentication/anonymous.adoc[anonymous authentication].
+Use xref:web/authorization/authorize-http-requests.adoc[request authorization] or xref:web/authorization/method-security.adoc[method security] to enforce access rules.
+
+[[exchange-path]]
+== Read Paths and Attributes
+
+For an exchange with request URI `/app/orders/42` and context path `/app`:
+
+[cols="2,1",options="header"]
+|===
+|Expression |Value
+|`exchange.getRequestPath().value()` |`/app/orders/42`
+|`exchange.getRequestPath().contextPath().value()` |`/app`
+|`exchange.getRequestPath().pathWithinApplication().value()` |`/orders/42`
+|===
+
+The path used by the xref:web/authorization/authorize-http-requests.adoc#match-by-mvc[request matcher] must agree with the path used by the handler.
+An exchange attribute such as the xref:web/exploits/csrf.adoc#csrf-token-request-handler[CSRF token] is available for the current request.
+For state across requests, enable `@EnableSession` and use `exchange.getSession(false)` to look up an existing `infra.session.Session` without creating one.
+
+[[exchange-login]]
+== Authenticate and Save the Context
+
+Built-in authentication mechanisms such as xref:web/authentication/passwords/form.adoc[form login] manage the security context for you.
+When implementing a login endpoint, submit the credentials to an `AuthenticationManager` and invoke the configured `SessionAuthenticationStrategy` on success.
+Create a fresh `SecurityContext`, set it on the holder strategy, and call `securityContextRepository.saveContext(context, exchange)` before committing the response.
+See xref:web/authentication/session-management.adoc#store-authentication-manually[storing authentication manually] and xref:web/authentication/session-management.adoc#ns-session-fixation[session fixation protection].
+
+[[exchange-logout]]
+== Log Out
+
+With CSRF protection enabled, submit `POST /logout` with the current CSRF token.
+The xref:web/authentication/logout.adoc[logout filter] invokes the configured handlers, including `SecurityContextLogoutHandler`, to clear the authentication and invalidate the session.
+If a controller handles logout itself, xref:web/authentication/logout.adoc#creating-custom-logout-endpoint[call the logout handler] and return a response.
+
+[[exchange-async]]
+== Pass Work to Another Thread
+
+The default security context belongs to the request thread. Wrap work submitted to another thread with a xref:web/integrations/concurrency.adoc[security context delegate].
+Pass the data the task needs and keep response writes within the lifetime of the exchange.

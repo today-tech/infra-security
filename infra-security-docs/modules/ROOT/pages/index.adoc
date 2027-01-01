@@ -1,15 +1,15 @@
 = INFRA Security
 
 INFRA Security is a framework that provides xref:features/authentication/index.adoc[authentication], xref:features/authorization/index.adoc[authorization], and xref:features/exploits/index.adoc[protection against common attacks].
-This guide covers how to secure xref:servlet/index.adoc[Servlet applications].
+This guide covers how to secure xref:web/index.adoc[web applications].
 
 For a complete list of features, see the xref:features/index.adoc[Features] section of the reference.
 
 == Getting Started
 
-Follow xref:servlet/getting-started.adoc[Getting Started] to secure your first Servlet application.
+Follow xref:web/getting-started.adoc[Getting Started] to secure your first web application.
 
-If you want to understand how INFRA Security works, you can refer to the xref:servlet/architecture.adoc[Architecture] section.
+If you want to understand how INFRA Security works, you can refer to the xref:web/architecture.adoc[Architecture] section.
 
 If you are already familiar with INFRA Security or are upgrading, check out xref:whats-new.adoc[what's new in the latest release].
 

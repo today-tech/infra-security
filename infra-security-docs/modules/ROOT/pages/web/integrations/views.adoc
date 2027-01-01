@@ -1,0 +1,64 @@
+[[views]]
+= Security in Server-Rendered Views
+
+A controller can prepare the information a view needs to show the current user, display links, and submit protected forms.
+Keep authorization checks on the xref:web/authorization/authorize-http-requests.adoc[HTTP endpoint] and the xref:web/authorization/method-security.adoc[service method].
+A user can send a request directly even when the view hides a link.
+
+[[views-authorize]]
+== Show Links for the Current User
+
+For a page that requires authentication, inject the current `Authentication` with xref:web/integrations/mvc.adoc#mvc-current-security-context[`@CurrentSecurityContext`].
+Use the `WebInvocationPrivilegeEvaluator` bean to check a URL against the request authorization rules.
+For example, a controller can prepare values for an account view as follows:
+
+[source,java]
+----
+@Controller
+class AccountPage {
+
+  private final WebInvocationPrivilegeEvaluator privileges;
+
+  AccountPage(WebInvocationPrivilegeEvaluator privileges) {
+    this.privileges = privileges;
+  }
+
+  @GetMapping("/account")
+  String account(ServerHttpExchange exchange,
+      @CurrentSecurityContext(expression = "authentication") Authentication user,
+      CsrfToken csrf, Model model) {
+    String prefix = exchange.getRequestPath().contextPath().value();
+    model.addAttribute("username", user.getName());
+    model.addAttribute("showReports", this.privileges.isAllowed(prefix, "/reports", HttpMethod.GET, user));
+    model.addAttribute("csrf", csrf);
+    return "account";
+  }
+}
+----
+
+Supply the application prefix separately from the path within the application. Specify the HTTP method used by the link or form.
+The evaluator checks request rules. If access also depends on a domain object, obtain that decision from the service responsible for the object.
+Test both the rendered page and the result of a direct request with an unauthorized account.
+
+[[views-principal]]
+== Display the Principal
+
+Render `username` with your template engine's HTML escaping enabled.
+For a custom principal, use xref:web/integrations/mvc.adoc#mvc-authentication-principal[`@AuthenticationPrincipal`] and expose only the fields the view needs.
+Keep credentials, access tokens, and the complete authentication object out of the rendered HTML.
+
+[[views-csrf]]
+== Submit a Protected Form
+
+The controller above exposes a `CsrfToken` as `csrf`. For example, with Thymeleaf, a logout form can render the parameter name and value like this:
+
+[source,html]
+----
+<form th:action="@{/logout}" method="post">
+  <input type="hidden" th:name="${csrf.parameterName}" th:value="${csrf.token}">
+  <button type="submit">Log out</button>
+</form>
+----
+
+Check the rendered form for a single token field, especially if the view engine also inserts one.
+For JavaScript requests, expose the token and its header name in xref:web/exploits/csrf.adoc#csrf-integration-javascript-mpa[HTML meta tags] and send the header only to your own application.

@@ -1,0 +1,235 @@
+[[web-authentication-unpwd]]
+= Username/Password Authentication
+:page-section-summary-toc: 1
+
+One of the most common ways to authenticate a user is by validating a username and password.
+INFRA Security provides comprehensive support for authenticating with a username and password.
+
+You can configure username and password authentication using the following:
+
+.Simple Username/Password Example
+[source,java]
+----
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+
+	@Bean
+	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+		http
+			.authorizeHttpRequests((authorize) -> authorize
+				.anyRequest().authenticated()
+			)
+			.httpBasic(Customizer.withDefaults())
+			.formLogin(Customizer.withDefaults());
+
+		return http.build();
+	}
+
+	@Bean
+	public UserDetailsService userDetailsService() {
+		UserDetails userDetails = User.withDefaultPasswordEncoder()
+			.username("user")
+			.password("password")
+			.roles("USER")
+			.build();
+
+		return new InMemoryUserDetailsManager(userDetails);
+	}
+
+}
+----
+
+[WARNING]
+`User#withDefaultPasswordEncoder` is considered unsafe for production and is only intended for sample applications. See javadoc:infra.security.core.userdetails.User#withDefaultPasswordEncoder()[User#withDefaultPasswordEncoder] for more details.
+
+The preceding configuration automatically registers an xref:web/authentication/passwords/in-memory.adoc[in-memory `UserDetailsService`] with the `SecurityFilterChain`, registers the xref:web/authentication/passwords/dao-authentication-provider.adoc[`DaoAuthenticationProvider`] with the default xref:web/authentication/architecture.adoc#web-authentication-authenticationmanager[`AuthenticationManager`], and enables xref:web/authentication/passwords/form.adoc[Form Login] and xref:web/authentication/passwords/basic.adoc[HTTP Basic] authentication.
+
+To learn more about username/password authentication, consider the following use cases:
+
+* I want to xref:web/authentication/passwords/form.adoc[learn how Form Login works]
+* I want to xref:web/authentication/passwords/basic.adoc[learn how HTTP Basic authentication works]
+* I want to xref:web/authentication/passwords/dao-authentication-provider.adoc[learn how `DaoAuthenticationProvider` works]
+* I want to xref:web/authentication/passwords/in-memory.adoc[manage users in memory]
+* I want to xref:web/authentication/passwords/jdbc.adoc[manage users in a database]
+* I want to xref:web/authentication/passwords/ldap.adoc#web-authentication-ldap-authentication[manage users in LDAP]
+* I want to <<publish-authentication-manager-bean,publish an `AuthenticationManager` bean>> for custom authentication
+* I want to <<customize-global-authentication-manager,customize the global `AuthenticationManager`>>
+
+[[publish-authentication-manager-bean]]
+== Publish an `AuthenticationManager` bean
+
+A fairly common requirement is publishing an `AuthenticationManager` bean to allow for custom authentication, such as in a `@Service` or Web MVC `@Controller`.
+For example, you may want to authenticate users via a REST API instead of using xref:web/authentication/passwords/form.adoc[Form Login].
+
+You can publish such an `AuthenticationManager` for custom authentication scenarios using the following configuration:
+
+.Publish `AuthenticationManager` bean for Custom Authentication
+[source,java]
+----
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+
+	@Bean
+	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+		http
+			.authorizeHttpRequests((authorize) -> authorize
+				.requestMatchers("/login").permitAll()
+				.anyRequest().authenticated()
+			);
+
+		return http.build();
+	}
+
+	@Bean
+	public AuthenticationManager authenticationManager(
+			UserDetailsService userDetailsService,
+			PasswordEncoder passwordEncoder) {
+		DaoAuthenticationProvider authenticationProvider = new DaoAuthenticationProvider(userDetailsService);
+		authenticationProvider.setPasswordEncoder(passwordEncoder);
+
+		return new ProviderManager(authenticationProvider);
+	}
+
+	@Bean
+	public UserDetailsService userDetailsService() {
+		UserDetails userDetails = User.withDefaultPasswordEncoder()
+			.username("user")
+			.password("password")
+			.roles("USER")
+			.build();
+
+		return new InMemoryUserDetailsManager(userDetails);
+	}
+
+	@Bean
+	public PasswordEncoder passwordEncoder() {
+		return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+	}
+
+}
+----
+
+With the preceding configuration in place, you can create a `@RestController` that uses the `AuthenticationManager` as follows:
+
+
+.Create a `@RestController` for Authentication
+[source,java]
+----
+@RestController
+public class LoginController {
+
+	private final AuthenticationManager authenticationManager;
+
+	public LoginController(AuthenticationManager authenticationManager) {
+		this.authenticationManager = authenticationManager;
+	}
+
+	@PostMapping("/login")
+	public ResponseEntity<Void> login(@RequestBody LoginRequest loginRequest) {
+		Authentication authenticationRequest =
+			UsernamePasswordAuthenticationToken.unauthenticated(loginRequest.username(), loginRequest.password());
+		Authentication authenticationResponse =
+			this.authenticationManager.authenticate(authenticationRequest);
+		// ...
+	}
+
+	public record LoginRequest(String username, String password) {
+	}
+
+}
+----
+
+[NOTE]
+====
+In this example, it is your responsibility to save the authenticated user in the `SecurityContextRepository` if needed.
+For example, if using the `Session` to persist the `SecurityContext` between requests, you can use xref:web/authentication/persistence.adoc#httpsecuritycontextrepository[`HttpSessionSecurityContextRepository`].
+====
+
+[[customize-global-authentication-manager]]
+== Customize the `AuthenticationManager`
+
+Normally, INFRA Security builds an `AuthenticationManager` internally composed of a `DaoAuthenticationProvider` for username/password authentication.
+In certain cases, it may still be desired to customize the instance of `AuthenticationManager` used by INFRA Security.
+For example, you may need to simply disable xref:web/authentication/architecture.adoc#web-authentication-providermanager-erasing-credentials[credential erasure] for cached users.
+
+To do this, you can take advantage of the fact that the `AuthenticationManagerBuilder` used to build INFRA Security's global `AuthenticationManager` is published as a bean.
+You can configure the builder as follows:
+
+.Configure global `AuthenticationManagerBuilder`
+[source,java]
+----
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+
+	@Bean
+	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+		// ...
+		return http.build();
+	}
+
+	@Bean
+	public UserDetailsService userDetailsService() {
+		// Return a UserDetailsService that caches users
+		// ...
+	}
+
+	@Autowired
+	public void configure(AuthenticationManagerBuilder builder) {
+		builder.eraseCredentials(false);
+	}
+
+}
+----
+
+Alternatively, you may configure a local `AuthenticationManager` to override the global one.
+
+.Configure local `AuthenticationManager` for INFRA Security
+[source,java]
+----
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+
+	@Bean
+	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+		http
+			.authorizeHttpRequests((authorize) -> authorize
+				.anyRequest().authenticated()
+			)
+			.httpBasic(Customizer.withDefaults())
+			.formLogin(Customizer.withDefaults())
+			.authenticationManager(authenticationManager());
+
+		return http.build();
+	}
+
+	private AuthenticationManager authenticationManager() {
+		DaoAuthenticationProvider authenticationProvider = new DaoAuthenticationProvider(userDetailsService());
+		authenticationProvider.setPasswordEncoder(passwordEncoder());
+
+		ProviderManager providerManager = new ProviderManager(authenticationProvider);
+		providerManager.setEraseCredentialsAfterAuthentication(false);
+
+		return providerManager;
+	}
+
+	private UserDetailsService userDetailsService() {
+		UserDetails userDetails = User.withDefaultPasswordEncoder()
+			.username("user")
+			.password("password")
+			.roles("USER")
+			.build();
+
+		return new InMemoryUserDetailsManager(userDetails);
+	}
+
+	private PasswordEncoder passwordEncoder() {
+		return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+	}
+
+}
+----
+

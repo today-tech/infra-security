@@ -1,0 +1,169 @@
+[[web-authentication-form]]
+= Form Login
+:figures: web/authentication/unpwd
+
+INFRA Security provides support for username and password being provided through an HTML form.
+This section provides details on how form based authentication works within INFRA Security.
+// FIXME: describe authenticationentrypoint, authenticationfailurehandler, authenticationsuccesshandler
+
+This section examines how form-based login works within INFRA Security.
+First, we see how the user is redirected to the login form:
+
+.Redirecting to the Login Page
+[.invert-dark]
+image::{figures}/loginurlauthenticationentrypoint.png[]
+
+The preceding figure builds off our xref:web/architecture.adoc#web-securityfilterchain[`SecurityFilterChain`] diagram.
+
+image:{icondir}/number_1.png[] First, a user makes an unauthenticated request to the resource (`/private`) for which it is not authorized.
+
+image:{icondir}/number_2.png[] INFRA Security's xref:web/authorization/authorize-http-requests.adoc[`AuthorizationFilter`] indicates that the unauthenticated request is __Denied__ by throwing an `AccessDeniedException`.
+
+image:{icondir}/number_3.png[] Since the user is not authenticated, xref:web/architecture.adoc#web-exceptiontranslationfilter[`ExceptionTranslationFilter`] initiates __Start Authentication__ and sends a redirect to the login page with the configured xref:web/authentication/architecture.adoc#web-authentication-authenticationentrypoint[`AuthenticationEntryPoint`].
+In most cases, the `AuthenticationEntryPoint` is an instance of javadoc:infra.security.web.authentication.LoginUrlAuthenticationEntryPoint[].
+
+image:{icondir}/number_4.png[] The browser requests the login page to which it was redirected.
+
+image:{icondir}/number_5.png[] Something within the application, must <<web-authentication-form-custom,render the login page>>.
+
+[[web-authentication-usernamepasswordauthenticationfilter]]
+When the username and password are submitted, the `UsernamePasswordAuthenticationFilter` creates a `UsernamePasswordAuthenticationToken` which is a type of xref:web/authentication/architecture.adoc#web-authentication-authentication[Authentication], by extracting the username and password from the `ServerHttpExchange` instance.
+The `UsernamePasswordAuthenticationFilter` extends xref:web/authentication/architecture.adoc#web-authentication-abstractprocessingfilter[AbstractAuthenticationProcessingFilter], so the following diagram should look pretty similar:
+
+.Authenticating Username and Password
+[.invert-dark]
+image::{figures}/usernamepasswordauthenticationfilter.png[]
+
+The figure builds off our xref:web/architecture.adoc#web-securityfilterchain[`SecurityFilterChain`] diagram.
+
+
+image:{icondir}/number_1.png[] When the user submits their username and password, the `UsernamePasswordAuthenticationFilter` creates a `UsernamePasswordAuthenticationToken`, which is a type of  xref:web/authentication/architecture.adoc#web-authentication-authentication[`Authentication`], by extracting the username and password from the `ServerHttpExchange` instance.
+
+image:{icondir}/number_2.png[]  Next, the `UsernamePasswordAuthenticationToken` is passed into the `AuthenticationManager` instance to be authenticated.
+The details of what `AuthenticationManager` looks like depend on how the xref:web/authentication/passwords/storage.adoc[user information is stored].
+
+image:{icondir}/number_3.png[] If authentication fails, then __Failure__.
+
+. The xref:web/authentication/architecture.adoc#web-authentication-securitycontextholder[SecurityContextHolder] is cleared out.
+. `RememberMeServices.loginFail` is invoked.
+If remember me is not configured, this is a no-op.
+See the javadoc:infra.security.web.authentication.RememberMeServices[] interface in the Javadoc.
+. `AuthenticationFailureHandler` is invoked.
+See the javadoc:infra.security.web.authentication.AuthenticationFailureHandler[] class in the Javadoc
+
+image:{icondir}/number_4.png[] If authentication is successful, then __Success__.
+
+. `SessionAuthenticationStrategy` is notified of a new login.
+See the javadoc:infra.security.web.authentication.session.SessionAuthenticationStrategy[] interface in the Javadoc.
+. The xref:web/authentication/architecture.adoc#web-authentication-authentication[Authentication] is set on the xref:web/authentication/architecture.adoc#web-authentication-securitycontextholder[SecurityContextHolder].
+See the javadoc:infra.security.web.context.SecurityContextHolderFilter[] class in the Javadoc.
+. `RememberMeServices.loginSuccess` is invoked.
+If remember me is not configured, this is a no-op.
+See the javadoc:infra.security.web.authentication.RememberMeServices[] interface in the Javadoc.
+. `ApplicationEventPublisher` publishes an `InteractiveAuthenticationSuccessEvent`.
+. The `AuthenticationSuccessHandler` is invoked. Typically, this is a `SimpleUrlAuthenticationSuccessHandler`, which redirects to a request saved by xref:web/architecture.adoc#web-exceptiontranslationfilter[`ExceptionTranslationFilter`] when we redirect to the login page.
+
+[[web-authentication-form-min]]
+By default, INFRA Security form login is enabled.
+When you supply your own `SecurityFilterChain`, enable form login explicitly.
+The following example shows a minimal, explicit Java configuration:
+
+.Form Login
+[source,java]
+----
+public SecurityFilterChain filterChain(HttpSecurity http) {
+	http
+		.formLogin(withDefaults());
+	// ...
+}
+----
+
+In the preceding configuration, INFRA Security renders a default login page.
+Most production applications require a custom login form.
+
+[[web-authentication-form-custom]]
+The following configuration demonstrates how to provide a custom login form.
+
+.Custom Login Form Configuration
+[source,java]
+----
+public SecurityFilterChain filterChain(HttpSecurity http) {
+	http
+		.formLogin((form) -> form
+			.loginPage("/login")
+			.permitAll()
+		);
+	// ...
+}
+----
+
+[NOTE]
+====
+The form login filter matches its processing URL within the application. The default redirect strategy adds the context path declared by the exchange to a local login URL.
+For example, with context path `/app`, configuring `/login` directs the browser to `/app/login`. Map the controller that renders the page to the full MVC path.
+Include any additional route prefix in your configuration, as in this example for `/api/login`:
+
+include-code::./FormLoginBasePathConfiguration[tag=loginPage,indent=0]
+====
+
+[[web-authentication-form-custom-html]]
+When the login page is specified in the INFRA Security configuration, you are responsible for rendering the page.
+// FIXME: default login page rendered by INFRA Security
+The following https://www.thymeleaf.org/[Thymeleaf] template produces a login form for `/login`:
+
+.Login Form - src/main/resources/templates/login.html
+[source,xml]
+----
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="https://www.thymeleaf.org">
+	<head>
+		<title>Please Log In</title>
+	</head>
+	<body>
+		<h1>Please Log In</h1>
+		<div th:if="${param.error}">
+			Invalid username and password.</div>
+		<div th:if="${param.logout}">
+			You have been logged out.</div>
+		<form th:action="@{/login}" method="post">
+      <input type="hidden" th:name="${csrf.parameterName}" th:value="${csrf.token}" />
+      <div>
+			<input type="text" name="username" placeholder="Username"/>
+			</div>
+			<div>
+			<input type="password" name="password" placeholder="Password"/>
+			</div>
+			<input type="submit" value="Log in" />
+		</form>
+	</body>
+</html>
+----
+
+There are a few key points about the default HTML form:
+
+* The form should perform a `post` to `/login`.
+* Include one xref:web/exploits/csrf.adoc#csrf-integration-form[CSRF token] in the form. This example uses the `csrf` model attribute supplied by the controller.
+* The form should specify the username in a parameter named `username`.
+* The form should specify the password in a parameter named `password`.
+* If the HTTP parameter named `error` is found, it indicates the user failed to provide a valid username or password.
+* If the HTTP parameter named `logout` is found, it indicates the user has logged out successfully.
+
+Many users do not need much more than to customize the login page.
+However, if needed, you can customize everything shown earlier with additional configuration.
+
+[[web-authentication-form-custom-controller]]
+If you use Web MVC, you need a controller that maps `GET /login` to the login template we created.
+The following example shows a minimal `LoginController`:
+
+.LoginController
+[source,java]
+----
+@Controller
+class LoginController {
+  @GetMapping("/login")
+  String login(CsrfToken csrf, Model model) {
+    model.addAttribute("csrf", csrf);
+    return "login";
+  }
+}
+----

@@ -10,7 +10,7 @@ After configuring `RestClient`, add <<client-registration-id,`@ClientRegistratio
 [[configuration-restclient]]
 === RestClient Configuration
 
-First, xref:servlet/oauth2/client/core.adoc#oauth2Client-authorized-manager-provider[create an `OAuth2AuthorizedClientManager` bean].
+First, xref:web/oauth2/client/core.adoc#oauth2Client-authorized-manager-provider[create an `OAuth2AuthorizedClientManager` bean].
 Then use javadoc:infra.security.oauth2.client.web.client.support.OAuth2RestClientHttpServiceGroupConfigurer[] to configure `HttpServiceProxyFactory` and `RestClient`:
 
 include-code::./RestClientHttpInterfaceIntegrationConfiguration[tag=config,indent=0]
@@ -18,7 +18,7 @@ include-code::./RestClientHttpInterfaceIntegrationConfiguration[tag=config,inden
 The configuration:
 
 - Adds xref:features/integrations/rest/http-service-client.adoc#client-registration-id-processor[`ClientRegistrationIdProcessor`] to {spring-framework-reference-url}integration/rest-clients.html#rest-http-service-client[`HttpServiceProxyFactory`]
-- Adds xref:servlet/oauth2/client/authorized-clients.adoc#oauth2-client-rest-client[`OAuth2ClientHttpRequestInterceptor`] to the `RestClient`
+- Adds xref:web/oauth2/client/authorized-clients.adoc#oauth2-client-rest-client[`OAuth2ClientHttpRequestInterceptor`] to the `RestClient`
 
 [[client-registration-id]]
 == @ClientRegistrationId
@@ -40,5 +40,5 @@ include-code::./UserService[tag=type]
 == `ClientRegistrationIdProcessor`
 
 The javadoc:infra.security.oauth2.client.web.client.ClientRegistrationIdProcessor[] reads the registration ID from `@ClientRegistrationId` and calls javadoc:infra.security.oauth2.client.web.ClientAttributes#clientRegistrationId(java.lang.String)[] to store it in the request attributes.
-The xref:servlet/oauth2/client/authorized-clients.adoc#oauth2-client-rest-client[`OAuth2ClientHttpRequestInterceptor`] uses this ID to look up the authorized client.
+The xref:web/oauth2/client/authorized-clients.adoc#oauth2-client-rest-client[`OAuth2ClientHttpRequestInterceptor`] uses this ID to look up the authorized client.
 

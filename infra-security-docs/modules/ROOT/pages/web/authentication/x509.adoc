@@ -1,0 +1,42 @@
+[[web-x509]]
+= X.509 Authentication
+
+[[x509-overview]]
+The most common use of X.509 certificate authentication is in verifying the identity of a server when using SSL, most commonly when using HTTPS from a browser.
+The browser automatically checks that the certificate presented by a server has been issued (digitally signed) by one of a list of trusted certificate authorities that it maintains.
+
+With mutual TLS (mTLS), the server requests a client certificate and verifies its chain against trusted certificate authorities during the TLS handshake.
+The trusted server adapter must expose the verified chain to the application as the `web.request.X509Certificate` attribute of `ServerHttpExchange`.
+The value is a non-empty `X509Certificate[]` with the client certificate first. Missing, wrongly typed, empty, or null-containing chains provide no certificate for authentication.
+
+`X509AuthenticationFilter` extracts the principal from the client certificate. The authentication provider maps that principal to a user and loads the user's granted authorities.
+The <<web-x509-config,`HttpSecurity` DSL>> also adds the `FACTOR_X509` authority.
+
+[[web-x509-config]]
+== Adding X.509 Authentication to Your Web Application
+
+The following example enables javadoc:infra.security.web.authentication.preauth.x509.X509AuthenticationFilter[] with the default settings:
+
+include-code::./DefaultX509Configuration[tag=infraSecurity,indent=0]
+
+By default, javadoc:infra.security.web.authentication.preauth.x509.SubjectX500PrincipalExtractor[] extracts the common name (CN) from the subject of the client certificate.
+The javadoc:infra.security.web.authentication.preauth.PreAuthenticatedAuthenticationProvider[] uses the configured `UserDetailsService` to look up the user by that name.
+
+The following example extracts the username from the `emailAddress` field:
+
+include-code::./CustomX509Configuration[tag=infraSecurity,indent=0]
+
+[[x509-ssl-config]]
+== Verify the Transport and the Security Chain
+
+Configure client authentication and the trusted issuers on the TLS endpoint. Verify that its server adapter supplies the validated certificate chain on each exchange.
+Never populate this attribute from an ordinary HTTP request header.
+
+[IMPORTANT]
+====
+The current `infra-web-netty-server` adapter does not expose the TLS client certificate chain on `ServerHttpExchange` for HTTP/1.1 or HTTP/2.
+Enabling `http.x509` alone on this adapter cannot authenticate a client certificate.
+====
+
+Use `MockMvc` with the `x509` request customizer to test principal extraction and authorization with a known certificate.
+This exercises the security chain. Verify the TLS handshake and exchange attribute separately with a real connection and a server adapter that supports them.

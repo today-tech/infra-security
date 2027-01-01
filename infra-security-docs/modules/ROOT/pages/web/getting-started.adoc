@@ -1,0 +1,115 @@
+[[web-hello]]
+= Hello INFRA Security
+
+The {gh-samples-url}/web/hello-security[Hello Security sample] protects a single Web MVC endpoint in a TODAY Infrastructure application running on embedded Netty.
+You can sign in through a browser or use HTTP Basic from the command line.
+
+[[web-hello-dependencies]]
+== Updating Dependencies
+
+The sample uses `infra-starter-application`, `infra-starter-webmvc`, and `infra-starter-netty-server`.
+To add security to an existing Web MVC application, xref:getting-spring-security.adoc#maven[import the INFRA Security BOM] and add `infra-security-config` and `infra-security-web`.
+
+The application enables web security and session management and declares an in-memory user:
+
+[source,java]
+----
+@InfraApplication
+@RestController
+@EnableSession
+@EnableWebSecurity
+public class HelloSecurityApplication {
+
+    public static void main(String[] args) {
+        Application.run(HelloSecurityApplication.class, args);
+    }
+
+    @Bean
+    UserDetailsService users() {
+        var encoder = PasswordEncoderFactories.createDelegatingPasswordEncoder();
+        var user = User.withUsername("user").password(encoder.encode("password")).roles("USER").build();
+        return new InMemoryUserDetailsManager(user);
+    }
+
+    @GET("/")
+    public String hello() {
+        return "Hello, INFRA Security!";
+    }
+}
+----
+
+[[web-hello-starting]]
+== Starting Hello INFRA Security
+
+From the root of the `infra-security` repository, start the xref:samples.adoc[Hello Security sample]:
+
+[source,bash]
+----
+./gradlew :sample-hello-security:run
+----
+
+Open `http://127.0.0.1:8080/` in a browser and sign in with `user` and `password`.
+Visit `/logout` and confirm to end the session. These credentials are for local demonstrations only.
+
+In a second terminal, make a request without credentials:
+
+[source,bash]
+----
+$ curl -i -H 'Accept: application/json' http://127.0.0.1:8080/
+HTTP/1.1 401 Unauthorized
+WWW-Authenticate: Basic realm="Realm", charset="UTF-8"
+...
+----
+
+Repeat the request with the sample credentials:
+
+[source,bash]
+----
+$ curl -i -u user:password http://127.0.0.1:8080/
+HTTP/1.1 200 OK
+...
+
+Hello, INFRA Security!
+----
+
+`./gradlew :sample-hello-security:test` checks these responses and exercises form login and logout over HTTP.
+
+[[web-hello-auto-configuration]]
+== Runtime Expectations
+
+`@EnableWebSecurity` registers the `infraSecurityFilterChain` filter with the application context.
+The Web MVC dispatcher applies it to incoming requests.
+Since the sample does not declare a `SecurityFilterChain` bean, INFRA Security supplies a default chain that:
+
+* Requires an authenticated user xref:web/authorization/authorize-http-requests.adoc[for application endpoints]
+* Provides form-based xref:web/authentication/passwords/form.adoc[login] and xref:web/authentication/logout.adoc[logout] flows
+* Supports xref:web/authentication/passwords/basic.adoc[HTTP Basic] and chooses between a login redirect and a `401 Unauthorized` response based on the request
+* Mitigates xref:web/exploits/csrf.adoc[CSRF] and xref:web/authentication/session-management.adoc#ns-session-fixation[session fixation] attacks
+* Writes xref:web/exploits/headers.adoc[security headers], including `X-Content-Type-Options`, `X-Frame-Options`, cache control headers, and `Strict-Transport-Security` on HTTPS requests
+
+`@EnableSession` provides the session infrastructure used to remember a form login across requests.
+The application supplies its own xref:web/authentication/passwords/user-details-service.adoc[`UserDetailsService`] and xref:web/authentication/passwords/password-encoder.adoc[encodes the demo password] before storing the user in memory.
+To customize the filter chain, see xref:web/configuration/java.adoc[Java Configuration].
+
+[[security-use-cases]]
+== Security Use Cases
+
+There are a number of places that you may want to go from here.
+To figure out what's next for you and your application, consider these common use cases that INFRA Security is built to address:
+
+* I am building a REST API, and I need to xref:web/oauth2/resource-server/jwt.adoc[authenticate a JWT] or xref:web/oauth2/resource-server/opaque-token.adoc[other bearer token]
+* I am building a Web Application, API Gateway, or BFF and
+** I need to xref:web/oauth2/login/core.adoc[login using OAuth 2.0 or OIDC]
+** I need to xref:web/saml2/login/index.adoc[login using SAML 2.0]
+** I need to xref:web/authentication/cas.adoc[login using CAS]
+* I need to manage
+** Users in xref:web/authentication/passwords/ldap.adoc[LDAP] or xref:web/authentication/passwords/ldap.adoc#_active_directory[Active Directory], with xref:web/authentication/passwords/jdbc.adoc[JDBC], or with a xref:web/authentication/passwords/user-details-service.adoc[custom `UserDetailsService`]
+** xref:web/authentication/passwords/storage.adoc[Passwords]
+
+In case none of those match what you are looking for, consider thinking about your application in the following order:
+
+1. *Protocol*: First, consider the protocol your application will use to communicate.
+For Web MVC applications, INFRA Security supports HTTP as well as xref:web/integrations/websocket.adoc[Websockets].
+2. *Authentication*: Next, consider how users will xref:web/authentication/index.adoc[authenticate] and if that authentication will be stateful or stateless
+3. *Authorization*: Then, consider how you will determine xref:web/authorization/index.adoc[what a user is authorized to do]
+4. *Defense*: Finally, xref:web/exploits/csrf.adoc#csrf-considerations[integrate with INFRA Security's default protections] and consider xref:web/exploits/headers.adoc[which additional protections you need]

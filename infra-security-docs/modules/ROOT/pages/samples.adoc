@@ -5,10 +5,10 @@ The {gh-samples-url}[INFRA Security samples] in `samples/` use TODAY Infrastruct
 Run the commands below from the root of the `infra-security` repository with JDK 25.
 Each application builds against the security modules in the same checkout.
 
-* {gh-samples-url}/web/hello-security[Hello Security] (`./gradlew :sample-hello-security:run`) demonstrates xref:servlet/getting-started.adoc[form login and HTTP Basic].
+* {gh-samples-url}/web/hello-security[Hello Security] (`./gradlew :sample-hello-security:run`) demonstrates xref:web/getting-started.adoc[form login and HTTP Basic].
 * {gh-samples-url}/web/session-management/maximum-sessions[Maximum Sessions] (`./gradlew :sample-maximum-sessions:run`) expires the first session on a second login.
 * {gh-samples-url}/web/session-management/maximum-sessions-prevent-login[Maximum Sessions Prevent Login] (`./gradlew :sample-maximum-sessions-prevent-login:run`) rejects the second login until the first session ends.
 
 Run one application at a time. Open `http://127.0.0.1:8080/` and sign in with `user` and `password`.
-To compare the two xref:servlet/authentication/session-management.adoc#ns-concurrent-sessions[concurrent session policies], use two browser profiles with separate cookies.
+To compare the two xref:web/authentication/session-management.adoc#ns-concurrent-sessions[concurrent session policies], use two browser profiles with separate cookies.
 Run `./gradlew :samples:check` to exercise all three applications on random ports.

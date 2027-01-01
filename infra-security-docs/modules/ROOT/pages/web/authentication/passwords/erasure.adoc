@@ -1,0 +1,34 @@
+= Password Erasure
+
+After successful authentication, it is a security best practice to erase credentials from memory to prevent them from being exposed to potential memory dump attacks.
+`ProviderManager` in INFRA Security supports this practice through the `eraseCredentials` method, which should be invoked after the authentication process is complete.
+
+== Best Practices
+
+* *Immediate Erasure*: Credentials should be erased immediately after they are no longer needed, which minimizes the window during which the credentials are exposed in memory.
+* *Automatic Erasure*: Configure `ProviderManager` to automatically erase credentials post-authentication by setting `eraseCredentialsAfterAuthentication` to `true` (the default).
+* *Custom Erasure Strategies*: Implement custom erasure strategies in custom `AuthenticationManager` implementations if the default erasure behavior does not meet specific security requirements.
+
+== Risk Assessment
+
+Failure to properly erase credentials can lead to several risks:
+
+* *Memory Access Attacks*: Attackers can access raw credentials from memory through exploits like buffer overflow attacks or memory dumps.
+* *Insider Threats*: Malicious insiders with access to systems could potentially extract credentials from application memory.
+* *Accidental Exposure*: In multi-tenant environments, lingering credentials in memory could accidentally be exposed to other tenants.
+
+== Implementation
+
+When you use `ProviderManager`, leave `eraseCredentialsAfterAuthentication` enabled.
+For a custom `AuthenticationManager`, clear the credentials of the authentication result before returning it:
+
+[source,java]
+----
+Authentication result = delegate.authenticate(request);
+if (result instanceof CredentialsContainer container) {
+  container.eraseCredentials();
+}
+return result;
+----
+
+If the principal is also held in a user cache, see xref:web/authentication/passwords/caching.adoc[caching UserDetails] before sharing the same instance across requests.

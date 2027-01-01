@@ -1,0 +1,13 @@
+[[appendix-proxy-server]]
+= Proxy Server Configuration
+
+When a reverse proxy terminates TLS, the connection from the proxy to the application can use a different scheme, host, port, or path prefix.
+For example, a browser can request `https://example.org/app/login` while the application receives `http://internal:8080/login`.
+The difference matters for HTTPS enforcement, login redirects, cookie paths, and OAuth 2.0 callback URLs.
+
+* Restrict direct access to the application server. Configure the trusted proxy to discard client-supplied forwarding headers and set the public request metadata.
+* If the server has not already applied those headers, arrange for `infra.web.filter.ForwardedHeaderFilter` to run before `infraSecurityFilterChain`.
+* Check the resulting `ServerHttpExchange`: the scheme and authority should describe the public URL, and `getRequestPath().contextPath()` should reflect the application prefix, if any.
+* Test a login and logout through the public URL. Check the `Location` and `Set-Cookie` response headers, including the cookie path.
+
+See xref:web/authorization/authorize-http-requests.adoc#match-by-mvc[matching paths with a common prefix].

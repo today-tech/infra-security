@@ -3,5 +3,5 @@
 :page-section-summary-toc: 1
 
 INFRA Security provides integrations with numerous frameworks and APIs.
-In this section, we discuss generic integrations that are not specific to Servlet or Reactive environments.
-For integrations specific to Servlet applications, see xref:servlet/integrations/index.adoc[Servlet Integrations].
+These integrations can be used across application types.
+See xref:web/integrations/index.adoc[Web Integrations] for features specific to Web MVC.

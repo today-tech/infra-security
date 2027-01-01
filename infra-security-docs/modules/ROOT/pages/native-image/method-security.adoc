@@ -1,7 +1,7 @@
 [[native-image-method-security]]
 = Method Security in GraalVM Native Image
 
-Although xref:servlet/authorization/method-security.adoc[Method Security] is supported in GraalVM Native Image, there are some use cases that need additional hints provided by the application.
+Although xref:web/authorization/method-security.adoc[Method Security] is supported in GraalVM Native Image, there are some use cases that need additional hints provided by the application.
 
 == Using `@PreAuthorize` and `@PostAuthorize` Annotations
 
@@ -41,7 +41,7 @@ public String hello() {
 
 [NOTE]
 ====
-To enable method security annotations, xref:servlet/authorization/method-security.adoc#activate-method-security[add `@EnableMethodSecurity`] to your configuration class.
+To enable method security annotations, xref:web/authorization/method-security.adoc#activate-method-security[add `@EnableMethodSecurity`] to your configuration class.
 ====
 
 If you {spring-boot-reference-url}how-to/native-image/developing-your-first-application.html[run the native image] of your application with the above configuration, you will get an error similar to the following when trying to invoke the `hello()` method:

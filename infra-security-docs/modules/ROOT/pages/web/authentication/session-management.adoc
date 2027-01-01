@@ -1,0 +1,483 @@
+[[session-mgmt]]
+= Authentication Persistence and Session Management
+
+Once you have got an application that is xref:web/authentication/index.adoc[authenticating requests], it is important to consider how that resulting authentication will be persisted and restored on future requests.
+
+This is done automatically by default.
+If you have a custom filter or controller that is setting the security context, you will need to use a `SecurityContextRepository` to persist it across requests.
+
+See <<requireexplicitsave,explicit saves>> for the difference between setting the current context and persisting it.
+
+But before you leave, consider if any of these use cases fit your application:
+
+* I want to <<understanding-session-management-components,Understand Session Management's components>>
+* I want to <<ns-concurrent-sessions,restrict the number of times>> a user can be logged in concurrently
+* I want <<store-authentication-manually,to store the authentication directly>> myself instead of INFRA Security doing it for me
+* I am storing the authentication manually and I want <<properly-clearing-authentication,to remove it>>
+* I am using <<the-sessionmanagementfilter, `SessionManagementFilter`>> and I need <<moving-away-from-sessionmanagementfilter,guidance on moving away from that>>
+* I want to store the authentication <<customizing-where-authentication-is-stored,in something other than the session>>
+* I am using a <<stateless-authentication, stateless authentication>>, but <<storing-stateless-authentication-in-the-session,I'd still like to store it in the session>>
+* I am using `SessionCreationPolicy.NEVER` but <<never-policy-session-still-created,the application is still creating sessions>>.
+
+
+[[understanding-session-management-components]]
+== Understanding Session Management's Components
+
+The Session Management support is composed of a few components that work together to provide the functionality.
+Those components are, xref:web/authentication/persistence.adoc#securitycontextholderfilter[the `SecurityContextHolderFilter`] and <<the-sessionmanagementfilter,the `SessionManagementFilter`>>.
+
+[[the-sessionmanagementfilter]]
+=== The `SessionManagementFilter`
+
+The `SessionManagementFilter` checks the contents of the `SecurityContextRepository` against the current contents of the `SecurityContextHolder` to determine whether a user has been authenticated during the current request, typically by a non-interactive authentication mechanism, such as pre-authentication or remember-me  footnote:[
+Authentication by mechanisms which perform a redirect after authenticating (such as form-login) will not be detected by `SessionManagementFilter`, as the filter will not be invoked during the authenticating request.
+Session-management functionality has to be handled separately in these cases.
+].
+If the repository contains a security context, the filter does nothing.
+If it doesn't, and the thread-local `SecurityContext` contains a (non-anonymous) `Authentication` object, the filter assumes they have been authenticated by a previous filter in the stack.
+It will then invoke the configured `SessionAuthenticationStrategy`.
+
+If the user is not currently authenticated, the filter will check whether an invalid session ID has been requested (because of a timeout, for example) and will invoke the configured `InvalidSessionStrategy`, if one is set.
+The most common behaviour is just to redirect to a fixed URL and this is encapsulated in the standard implementation `SimpleRedirectInvalidSessionStrategy`.
+You can configure this strategy with `sessionManagement(session -> session.invalidSessionUrl("/invalid-session"))`.
+
+[[moving-away-from-sessionmanagementfilter]]
+==== Moving Away From `SessionManagementFilter`
+
+The default authentication mechanisms invoke the configured `SessionAuthenticationStrategy` when authentication succeeds.
+This avoids reading the session on each request to detect a change in authentication.
+
+==== Things To Consider When Moving Away From `SessionManagementFilter`
+
+`SessionManagementFilter` is not installed by default. Configure the component responsible for handling authentication success or failure directly:
+
+|===
+|Method |Replacement
+
+|`sessionAuthenticationErrorUrl`
+|Configure an javadoc:infra.security.web.authentication.AuthenticationFailureHandler[] in your authentication mechanism
+
+|`sessionAuthenticationFailureHandler`
+|Configure an javadoc:infra.security.web.authentication.AuthenticationFailureHandler[] in your authentication mechanism
+
+|`sessionAuthenticationStrategy`
+|Configure an `SessionAuthenticationStrategy` in your authentication mechanism as <<moving-away-from-sessionmanagementfilter,discussed above>>
+|===
+
+If you try to use any of these methods, an exception will be thrown.
+
+
+[[customizing-where-authentication-is-stored]]
+== Customizing Where the Authentication Is Stored
+
+By default, INFRA Security stores the security context for you in the HTTP session. However, here are several reasons you may want to customize that:
+
+* You may want to call individual setters on the `HttpSessionSecurityContextRepository` instance
+* You may want to store the security context in a cache or database to enable horizontal scaling
+
+First, you need to create an implementation of `SecurityContextRepository` or use an existing implementation like `HttpSessionSecurityContextRepository`, then you can set it in `HttpSecurity`.
+
+[[customizing-the-securitycontextrepository]]
+.Customizing the `SecurityContextRepository`
+[source,java]
+----
+@Bean
+public SecurityFilterChain filterChain(HttpSecurity http) {
+    SecurityContextRepository repo = new MyCustomSecurityContextRepository();
+    http
+        // ...
+        .securityContext((context) -> context
+            .securityContextRepository(repo)
+        );
+    return http.build();
+}
+----
+
+[NOTE]
+====
+The above configuration sets the `SecurityContextRepository` on the `SecurityContextHolderFilter` and **participating** authentication filters, like `UsernamePasswordAuthenticationFilter`.
+To also set it in stateless filters, please see <<storing-stateless-authentication-in-the-session,how to customize the `SecurityContextRepository` for Stateless Authentication>>.
+====
+
+If you are using a custom authentication mechanism, you might want to <<store-authentication-manually,store the `Authentication` by yourself>>.
+
+[[store-authentication-manually]]
+=== Storing the `Authentication` manually
+
+When a custom filter or controller authenticates a user, use the same `SecurityContextRepository` and session strategy as your security configuration.
+The following method assumes that the controller has these collaborators and an `AuthenticationManager`:
+
+[source,java]
+----
+@PostMapping("/account/login")
+public void login(@RequestBody LoginRequest credentials, ServerHttpExchange exchange) {
+  var token = UsernamePasswordAuthenticationToken.unauthenticated(
+      credentials.username(), credentials.password());
+  Authentication user = this.authenticationManager.authenticate(token); // <1>
+  this.sessionStrategy.onAuthentication(user, exchange); // <2>
+  SecurityContext context = this.securityContextHolderStrategy.createEmptyContext();
+  context.setAuthentication(user);
+  this.securityContextHolderStrategy.setContext(context); // <3>
+  this.securityContextRepository.saveContext(context, exchange); // <4>
+}
+
+record LoginRequest(String username, String password) {}
+----
+<1> Authenticate the credentials before establishing a security context.
+<2> Apply the configured session policy, including session fixation protection and any concurrency limits.
+<3> Make the authentication available for the remainder of this request. See <<use-securitycontextholderstrategy,Using SecurityContextHolderStrategy>>.
+<4> Save the context before returning or redirecting. A session-backed repository can then restore it on subsequent requests.
+
+Allow unauthenticated access to the login endpoint and keep xref:web/exploits/csrf.adoc#csrf-considerations-login[CSRF protection for login] enabled.
+
+[[properly-clearing-authentication]]
+=== Properly Clearing an Authentication
+
+If you are using INFRA Security's xref:web/authentication/logout.adoc[Logout Support] then it handles a lot of stuff for you including clearing and saving the context.
+But, let's say you need to manually log users out of your app. In that case, you'll need to make sure you're xref:web/authentication/logout.adoc#creating-custom-logout-endpoint[clearing and saving the context properly].
+
+[[stateless-authentication]]
+=== Configuring Persistence for Stateless Authentication
+
+Sometimes there is no need to create and maintain a `Session` for example, to persist the authentication across requests.
+Some authentication mechanisms like xref:web/authentication/passwords/basic.adoc[HTTP Basic] are stateless and, therefore, re-authenticates the user on every request.
+
+If you do not wish to create sessions, you can use `SessionCreationPolicy.STATELESS`, like so:
+
+[source,java]
+----
+@Bean
+public SecurityFilterChain filterChain(HttpSecurity http) {
+    http
+        // ...
+        .sessionManagement((session) -> session
+            .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+        );
+    return http.build();
+}
+----
+
+The above configuration is <<customizing-where-authentication-is-stored, configuring the `SecurityContextRepository`>> to use a `NullSecurityContextRepository` and is also xref:web/architecture.adoc#requestcache-prevent-saved-request[preventing the request from being saved in the session].
+
+
+[[never-policy-session-still-created]]
+If you are using `SessionCreationPolicy.NEVER`, you might notice that the application is still creating a `Session`.
+In most cases, this happens because the xref:web/architecture.adoc#savedrequests[request is saved in the session] for the authenticated resource to re-request after authentication is successful.
+To avoid that, please refer to xref:web/architecture.adoc#requestcache-prevent-saved-request[how to prevent the request of being saved] section.
+
+
+[[storing-stateless-authentication-in-the-session]]
+==== Storing Stateless Authentication in the Session
+
+If, for some reason, you are using a stateless authentication mechanism, but you still want to store the authentication in the session you can use the `HttpSessionSecurityContextRepository` instead of the `NullSecurityContextRepository`.
+
+For the xref:web/authentication/passwords/basic.adoc[HTTP Basic], you can add xref:web/configuration/java.adoc#post-processing-configured-objects[a `ObjectPostProcessor`] that changes the `SecurityContextRepository` used by the `BasicAuthenticationFilter`:
+
+.Store HTTP Basic authentication in the `Session`
+[source,java]
+----
+@Bean
+SecurityFilterChain web(HttpSecurity http) throws Exception {
+    http
+        // ...
+        .httpBasic((basic) -> basic
+            .addObjectPostProcessor(new ObjectPostProcessor<BasicAuthenticationFilter>() {
+                @Override
+                public <O extends BasicAuthenticationFilter> O postProcess(O filter) {
+                    filter.setSecurityContextRepository(new HttpSessionSecurityContextRepository());
+                    return filter;
+                }
+            })
+        );
+
+    return http.build();
+}
+----
+
+The above also applies to others authentication mechanisms, like xref:web/oauth2/resource-server/index.adoc[Bearer Token Authentication].
+
+
+[[requireexplicitsave]]
+== Explicitly Saving the Security Context
+
+Setting the `SecurityContextHolder` changes the authentication for the current thread.
+The repository determines whether a later request can restore it.
+
+[[how-it-works-requireexplicitsave]]
+=== How It Works
+
+With `requireExplicitSave(true)`, xref:web/authentication/persistence.adoc#securitycontextholderfilter[`SecurityContextHolderFilter`] loads the context on demand and clears the holder when the filter chain returns.
+Code that changes the authentication must <<store-authentication-manually,save the context>> if the change should survive the request.
+Built-in form login performs this step for you.
+
+[[ns-concurrent-sessions]]
+== Configuring Concurrent Session Control
+To limit concurrent logins for a user, add `@EnableSession` and `@EnableWebSecurity` to your INFRA application.
+Register a `SessionEventPublisher` bean so the session registry learns when a session ends and releases its slot:
+
+[source,java]
+----
+@Bean
+SessionEventPublisher sessionEventPublisher(ApplicationEventPublisher events) {
+    return new SessionEventPublisher(events);
+}
+----
+
+Then configure form login and a limit of one session per user:
+
+[source,java]
+----
+@Bean
+SecurityFilterChain securityFilterChain(HttpSecurity http) {
+    return http.authorizeHttpRequests(auth -> auth.anyRequest().authenticated())
+        .formLogin(withDefaults())
+        .sessionManagement(session -> session.maximumSessions(1).expiredUrl("/login?expired"))
+        .build();
+}
+----
+
+The second login succeeds. The next request from the first browser is redirected to `/login?expired`.
+
+You can also adjust this based on who the user is.
+For example, administrators may be able to have more than one session:
+
+[source,java]
+----
+@Bean
+public SecurityFilterChain filterChain(HttpSecurity http) {
+    AuthorizationManager<?> isAdmin = AuthorityAuthorizationManager.hasRole("ADMIN");
+    http
+        .authorizeHttpRequests(auth -> auth.anyRequest().authenticated())
+        .formLogin(withDefaults())
+        .sessionManagement(session -> session.sessionConcurrency(concurrency -> concurrency
+            .maximumSessions(authentication -> isAdmin.authorize(() -> authentication, null).isGranted() ? -1 : 1)
+        ));
+    return http.build();
+}
+----
+
+Run `./gradlew :sample-maximum-sessions:test` from the root of the `infra-security` repository to test the single-session limit.
+The {gh-samples-url}/web/session-management/maximum-sessions[Maximum Sessions sample] uses two independent HTTP clients to check which session can still access the protected page.
+
+It is also common that you would prefer to prevent a second login, in which case you can use:
+
+[source,java]
+----
+@Bean
+SecurityFilterChain securityFilterChain(HttpSecurity http) {
+    return http.authorizeHttpRequests(auth -> auth.anyRequest().authenticated())
+        .formLogin(withDefaults())
+        .sessionManagement(session -> session.maximumSessions(1).maxSessionsPreventsLogin(true))
+        .build();
+}
+----
+
+
+The second login will then be rejected.
+With form login, the user is sent to the configured failure URL.
+If the second authentication takes place through another non-interactive mechanism, such as "remember-me", an "unauthorized" (401) error will be sent to the client.
+Use `sessionManagement(session -> session.sessionAuthenticationErrorUrl("/session-error"))` to configure an error page.
+
+Run `./gradlew :sample-maximum-sessions-prevent-login:test` to exercise the {gh-samples-url}/web/session-management/maximum-sessions-prevent-login[Maximum Sessions Prevent Login sample].
+The test checks that the second browser can log in after the first browser logs out.
+
+If you are using a customized authentication filter for form-based login, then you have to configure concurrent session control support explicitly.
+
+[NOTE]
+=====
+If you are using a custom implementation of `UserDetails`, ensure you override the **equals()** and **hashCode()** methods.
+The default `SessionRegistry` implementation in INFRA Security relies on an in-memory Map that uses these methods to correctly identify and manage user sessions.
+Failing to override them may lead to issues where session tracking and user comparison behave unexpectedly.
+=====
+
+== Detecting Timeouts
+
+Sessions expire on their own, and there is nothing that needs to be done to ensure that a security context gets removed.
+That said, INFRA Security can detect when a session has expired and take specific actions that you indicate.
+For example, you may want to redirect to a specific endpoint when a user makes a request with an already-expired session.
+This is achieved through the `invalidSessionUrl` in `HttpSecurity`:
+
+[source,java]
+----
+@Bean
+public SecurityFilterChain filterChain(HttpSecurity http) {
+    http
+        .sessionManagement((session) -> session
+            .invalidSessionUrl("/invalidSession")
+        );
+    return http.build();
+}
+----
+
+Note that if you use this mechanism to detect session timeouts, it may falsely report an error if the user logs out and then logs back in without closing the browser.
+This is because the session cookie is not cleared when you invalidate the session and will be resubmitted even if the user has logged out.
+If that is your case, you might want to <<clearing-session-cookie-on-logout,configure logout to clear the session cookie>>.
+
+=== Customizing the Invalid Session Strategy
+
+The `invalidSessionUrl` is a convenience method for setting the `InvalidSessionStrategy` using the javadoc:infra.security.web.session.SimpleRedirectInvalidSessionStrategy[`SimpleRedirectInvalidSessionStrategy` implementation].
+If you want to customize the behavior, you can implement the javadoc:infra.security.web.session.InvalidSessionStrategy[] interface and configure it using the `invalidSessionStrategy` method:
+
+[source,java]
+----
+@Bean
+public SecurityFilterChain filterChain(HttpSecurity http) {
+    http
+        .sessionManagement((session) -> session
+            .invalidSessionStrategy(new MyCustomInvalidSessionStrategy())
+        );
+    return http.build();
+}
+----
+
+[[clearing-session-cookie-on-logout]]
+== Clearing Session Cookies on Logout
+
+For HTTPS applications, you can ask the browser to clear cookies on logout with the https://w3c.github.io/webappsec-clear-site-data/[`Clear-Site-Data` header]:
+
+[source,java]
+----
+@Bean
+public SecurityFilterChain filterChain(HttpSecurity http) {
+    http
+        .logout((logout) -> logout
+            .addLogoutHandler(new HeaderWriterLogoutHandler(new ClearSiteDataHeaderWriter(COOKIES)))
+        );
+    return http.build();
+}
+----
+
+This affects other cookies for the site, too. To expire only the session cookie, use its configured name (`SESSION` by default):
+
+[source,java]
+----
+@Bean
+public SecurityFilterChain filterChain(HttpSecurity http) {
+    http
+        .logout((logout) -> logout
+            .deleteCookies("SESSION")
+        );
+    return http.build();
+}
+----
+
+Check that the `Set-Cookie` response expires the cookie with the same path and domain that were used to set it.
+For a cookie specified by name, `CookieClearingLogoutHandler` uses the application context path declared by the exchange, or `/` at the root.
+
+More details on the xref:web/exploits/headers.adoc#web-headers-clear-site-data[Clear Site Data] and xref:web/authentication/logout.adoc[Logout sections].
+
+
+
+[[ns-session-fixation]]
+== Understanding Session Fixation Attack Protection
+
+https://en.wikipedia.org/wiki/Session_fixation[Session fixation] attacks are a potential risk where it is possible for a malicious attacker to create a session by accessing a site, then persuade another user to log in with the same session (by sending them a link containing the session identifier as a parameter, for example).
+INFRA Security protects against this automatically by creating a new session or otherwise changing the session ID when a user logs in.
+
+=== Configuring Session Fixation Protection
+
+You can control the strategy for Session Fixation Protection by choosing between three recommended options:
+
+* `changeSessionId` (default) - Call `ServerHttpExchange.changeSessionId()` to rotate the identifier of the existing session while retaining its data.
+* `newSession` - Invalidate the existing session, create a fresh session, and transfer security-related attributes.
+* `migrateSession` - Invalidate the existing session and copy all its attributes into the new session.
+
+You can configure the session fixation protection by doing:
+
+[source,java]
+----
+@Bean
+public SecurityFilterChain filterChain(HttpSecurity http) {
+    http
+        .sessionManagement((session) -> session
+            .sessionFixation((sessionFixation) -> sessionFixation
+                .newSession()
+            )
+        );
+    return http.build();
+}
+----
+
+When session fixation protection occurs, it results in a `SessionFixationProtectionEvent` being published in the application context.
+When a `SessionEventPublisher` is registered, changing the ID can also publish an `HttpSessionIdChangedEvent`. Account for both events if you audit session changes.
+
+You can also set the session fixation protection to `none` to disable it, but this is not recommended as it leaves your application vulnerable.
+
+
+
+[[use-securitycontextholderstrategy]]
+== Using `SecurityContextHolderStrategy`
+
+Consider the following block of code:
+
+[source,java]
+----
+UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(
+        loginRequest.getUsername(), loginRequest.getPassword());
+Authentication authentication = this.authenticationManager.authenticate(token);
+// ...
+SecurityContext context = SecurityContextHolder.createEmptyContext(); <1>
+context.setAuthentication(authentication); <2>
+SecurityContextHolder.setContext(context); <3>
+----
+
+1. Creates an empty `SecurityContext` instance by accessing the `SecurityContextHolder` statically.
+2. Sets the `Authentication` object in the `SecurityContext` instance.
+3. Sets the `SecurityContext` instance in the `SecurityContextHolder` statically.
+
+While the above code works fine, it can produce some undesired effects: when components access the `SecurityContext` statically through `SecurityContextHolder`, this can create race conditions when there are multiple application contexts that want to specify the `SecurityContextHolderStrategy`.
+This is because in `SecurityContextHolder` there is one strategy per classloader instead of one per application context.
+
+To address this, components can wire `SecurityContextHolderStrategy` from the application context.
+By default, they will still look up the strategy from `SecurityContextHolder`.
+
+These changes are largely internal, but they present the opportunity for applications to autowire the `SecurityContextHolderStrategy` instead of accessing the `SecurityContext` statically.
+To do so, you should change the code to the following:
+
+[source,java]
+----
+public class SomeClass {
+
+    private final SecurityContextHolderStrategy securityContextHolderStrategy = SecurityContextHolder.getContextHolderStrategy();
+
+    public void someMethod() {
+        UsernamePasswordAuthenticationToken token = UsernamePasswordAuthenticationToken.unauthenticated(
+                loginRequest.getUsername(), loginRequest.getPassword());
+        Authentication authentication = this.authenticationManager.authenticate(token);
+        // ...
+        SecurityContext context = this.securityContextHolderStrategy.createEmptyContext(); <1>
+        context.setAuthentication(authentication); <2>
+        this.securityContextHolderStrategy.setContext(context); <3>
+    }
+
+}
+----
+
+1. Creates an empty `SecurityContext` instance using the configured `SecurityContextHolderStrategy`.
+2. Sets the `Authentication` object in the `SecurityContext` instance.
+3. Sets the `SecurityContext` instance in the `SecurityContextHolderStrategy`.
+
+
+[[session-mgmt-force-session-creation]]
+== Forcing Eager Session Creation
+
+At times, it can be valuable to eagerly create sessions.
+This can be done by using the javadoc:infra.security.web.session.ForceEagerSessionCreationFilter[] which can be configured using:
+
+[source,java]
+----
+@Bean
+public SecurityFilterChain filterChain(HttpSecurity http) {
+    http
+        .sessionManagement((session) -> session
+            .sessionCreationPolicy(SessionCreationPolicy.ALWAYS)
+        );
+    return http.build();
+}
+----
+
+
+
+== What to read next
+
+- Clustered sessions with https://docs.spring.io/spring-session/reference/index.html[Spring Session]

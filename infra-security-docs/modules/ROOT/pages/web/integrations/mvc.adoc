@@ -1,0 +1,262 @@
+[[mvc]]
+= Web MVC Integration
+
+INFRA Security provides a number of optional integrations with Web MVC.
+This section covers the integration in further detail.
+
+[[mvc-enablewebmvcsecurity]]
+[[mvc-enablewebsecurity]]
+== @EnableWebSecurity
+
+To enable INFRA Security integration with Web MVC, add the `@EnableWebSecurity` annotation to your configuration.
+
+`WebMvcSecurityConfiguration` contributes parameter resolvers for `@AuthenticationPrincipal`, `@CurrentSecurityContext`, and `CsrfToken` through `WebMvcConfigurer`.
+For request data, a controller can also declare a xref:web/integrations/server-http-exchange.adoc[`ServerHttpExchange`] parameter.
+
+[[mvc-requestmatcher]]
+== PathPatternRequestMatcher
+
+Use the same `PathPatternParser` settings for controller mappings and security rules.
+By default `PathPatternRequestMatcher` matches the full request path, including any context path declared on the exchange.
+For example, `/api/orders` and `/orders` are distinct paths.
+
+When all string matchers share a prefix, you can publish a builder:
+
+[source,java]
+----
+@Bean
+PathPatternRequestMatcher.Builder apiPaths() {
+  return PathPatternRequestMatcher.withDefaults().basePath("/api");
+}
+----
+
+With this builder, `requestMatchers("/orders")` matches `/api/orders`.
+For a subset of rules, use a xref:web/authorization/authorize-http-requests.adoc#match-by-mvc[local builder] instead.
+If you customize the parser, use `PathPatternRequestMatcher.withPathPatternParser(parser)` and <<security-mvc-same-application-context,share the configuration with Web MVC>>.
+Use xref:web/authorization/method-security.adoc[method security] for checks that must also apply when an operation is called outside a controller.
+
+[[mvc-authentication-principal]]
+== @AuthenticationPrincipal
+
+INFRA Security provides `AuthenticationPrincipalArgumentResolver`, which can automatically resolve the current `Authentication.getPrincipal()` for Web MVC arguments.
+By using `@EnableWebSecurity`, you automatically have this added to your Web MVC configuration.
+
+If your `UserDetailsService` returns a `CustomUser` principal, declare it directly on the controller method:
+
+[source,java]
+----
+import infra.security.core.annotation.AuthenticationPrincipal;
+
+// ...
+
+@RequestMapping("/messages/inbox")
+public ModelAndView findMessagesForUser(@AuthenticationPrincipal CustomUser customUser) {
+
+	// .. find messages for this user and return them ...
+}
+----
+
+Sometimes, you may need to transform the principal in some way.
+For example, if `CustomUser` needed to be final, it could not be extended.
+In this situation, the `UserDetailsService` might return an `Object` that implements `UserDetails` and provides a method named `getCustomUser` to access `CustomUser`:
+
+[source,java]
+----
+public class CustomUserUserDetails extends User {
+		// ...
+		public CustomUser getCustomUser() {
+				return customUser;
+		}
+}
+----
+
+We could then access the `CustomUser` by using a {spring-framework-reference-url}core/expressions.html[SpEL expression] that uses `Authentication.getPrincipal()` as the root object:
+
+[source,java]
+----
+import infra.security.core.annotation.AuthenticationPrincipal;
+
+// ...
+
+@RequestMapping("/messages/inbox")
+public ModelAndView findMessagesForUser(@AuthenticationPrincipal(expression = "customUser") CustomUser customUser) {
+
+	// .. find messages for this user and return them ...
+}
+----
+
+We can also refer to beans in our SpEL expressions.
+For example, we could use the following if we were using JPA to manage our users and if we wanted to modify and save a property on the current user:
+
+[source,java]
+----
+import infra.security.core.annotation.AuthenticationPrincipal;
+
+// ...
+
+@PutMapping("/users/self")
+public ModelAndView updateName(@AuthenticationPrincipal(expression = "@jpaEntityManager.merge(#this)") CustomUser attachedCustomUser,
+		@RequestParam String firstName) {
+
+	// change the firstName on an attached instance which will be persisted to the database
+	attachedCustomUser.setFirstName(firstName);
+
+	// ...
+}
+----
+
+We can further remove our dependency on INFRA Security by making `@AuthenticationPrincipal` a meta-annotation on our own annotation.
+The next example demonstrates how we could do so on an annotation named `@CurrentUser`.
+
+[NOTE]
+====
+To remove the dependency on INFRA Security, it is the consuming application that would create `@CurrentUser`.
+This step is not strictly required but assists in isolating your dependency to INFRA Security to a more central location.
+====
+
+[source,java]
+----
+@Target({ElementType.PARAMETER, ElementType.TYPE})
+@Retention(RetentionPolicy.RUNTIME)
+@Documented
+@AuthenticationPrincipal
+public @interface CurrentUser {}
+----
+
+We have isolated our dependency on INFRA Security to a single file.
+Now that `@CurrentUser` has been specified, we can use it to signal to resolve our `CustomUser` of the currently authenticated user:
+
+[source,java]
+----
+@RequestMapping("/messages/inbox")
+public ModelAndView findMessagesForUser(@CurrentUser CustomUser customUser) {
+
+	// .. find messages for this user and return them ...
+}
+----
+
+Once it is a meta-annotation, parameterization is also available to you.
+
+For example, consider when you have a JWT as your principal and you want to say which claim to retrieve.
+As a meta-annotation, you might do:
+
+[source,java]
+----
+@Target({ElementType.PARAMETER, ElementType.TYPE})
+@Retention(RetentionPolicy.RUNTIME)
+@Documented
+@AuthenticationPrincipal(expression = "claims['sub']")
+public @interface CurrentUser {}
+----
+
+which is already quite powerful.
+But, it is also limited to retrieving the `sub` claim.
+
+To make this more flexible, first publish the `AnnotationTemplateExpressionDefaults` bean like so:
+
+[source,java]
+----
+@Bean
+public AnnotationTemplateExpressionDefaults templateDefaults() {
+	return new AnnotationTemplateExpressionDefaults();
+}
+----
+
+and then you can supply a parameter to `@CurrentUser` like so:
+
+[source,java]
+----
+@Target({ElementType.PARAMETER, ElementType.TYPE})
+@Retention(RetentionPolicy.RUNTIME)
+@Documented
+@AuthenticationPrincipal(expression = "claims['{claim}']")
+public @interface CurrentUser {
+	String claim() default 'sub';
+}
+----
+
+This will allow you more flexibility across your set of applications in the following way:
+
+[source,java]
+----
+@RequestMapping("/messages/inbox")
+public ModelAndView findMessagesForUser(@CurrentUser("user_id") String userId) {
+
+	// .. find messages for this user and return them ...
+}
+----
+
+[[mvc-current-security-context]]
+== @CurrentSecurityContext
+
+INFRA Security provides `CurrentSecurityContextArgumentResolver`, which can automatically resolve the current `SecurityContext` for Web MVC arguments.
+By using `@EnableWebSecurity`, you automatically have this added to your Web MVC configuration.
+
+Once `CurrentSecurityContextArgumentResolver` is configured, you can access the `SecurityContext` directly:
+
+[source,java]
+----
+@GetMapping("/me")
+public String me(@CurrentSecurityContext SecurityContext context) {
+	return context.getAuthentication().getName();
+}
+----
+
+You can also use a SpEL expression that is rooted at the `SecurityContext`:
+
+[source,java]
+----
+@GetMapping("/me")
+public String me(@CurrentSecurityContext(expression = "authentication") Authentication authentication) {
+	return authentication.getName();
+}
+----
+
+[[mvc-async]]
+== Asynchronous Work in Web MVC
+
+When a controller submits a task to an executor, the default thread-local security context does not automatically follow the task.
+Create a `DelegatingSecurityContextRunnable` on the request thread to run a task with the current context:
+
+[source,java]
+----
+executor.execute(new DelegatingSecurityContextRunnable(task));
+----
+
+For repeated submissions, see xref:web/integrations/concurrency.adoc[concurrency support] for executor wrappers.
+
+[[mvc-csrf]]
+== Web MVC and CSRF Protection
+
+For a server-rendered form, include a hidden input with the current token's parameter name and value.
+See xref:web/integrations/views.adoc#views-csrf[the form example] and xref:web/exploits/csrf.adoc#csrf-integration[CSRF integration options].
+
+[[mvc-csrf-resolver]]
+=== Resolving the CsrfToken
+
+INFRA Security provides `CsrfTokenArgumentResolver`, which can automatically resolve the current `CsrfToken` for Web MVC arguments.
+By using xref:web/configuration/java.adoc#jc-hello-wsca[@EnableWebSecurity], you automatically have this added to your Web MVC configuration.
+
+Once `CsrfTokenArgumentResolver` is properly configured, you can expose the `CsrfToken` to your static HTML based application:
+
+[source,java]
+----
+@RestController
+public class CsrfController {
+
+	@RequestMapping("/csrf")
+	public CsrfToken csrf(CsrfToken token) {
+		return token;
+	}
+}
+----
+
+It is important to keep the `CsrfToken` a secret from other domains.
+This means that, if you use https://developer.mozilla.org/en-US/docs/Web/HTTP/Access_control_CORS[Cross Origin Sharing (CORS)], you should *NOT* expose the `CsrfToken` to any external domains.
+
+[[security-mvc-same-application-context]]
+== Configuring Web MVC and INFRA Security in the Same Application Context
+
+Load the MVC configuration and the `SecurityFilterChain` beans in the same application context so that they can share path matching settings and security parameter resolvers.
+For a manually configured application, enable `@EnableWebMvc` and `@EnableWebSecurity` in that context.
+For an application using the Web MVC starter, see the xref:web/getting-started.adoc[Hello Security sample].

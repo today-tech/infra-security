@@ -1,0 +1,83 @@
+[[web-authentication-basic]]
+= Basic Authentication
+:figures: web/authentication/unpwd
+
+This section provides details on how INFRA Security provides support for https://tools.ietf.org/html/rfc7617[Basic HTTP Authentication] for web applications.
+// FIXME: describe authenticationentrypoint, authenticationfailurehandler, authenticationsuccesshandler
+
+This section describes how HTTP Basic Authentication works within INFRA Security.
+First, we see the https://tools.ietf.org/html/rfc7235#section-4.1[WWW-Authenticate] header is sent back to an unauthenticated client:
+
+.Sending WWW-Authenticate Header
+[.invert-dark]
+image::{figures}/basicauthenticationentrypoint.png[]
+
+The preceding figure builds off our xref:web/architecture.adoc#web-securityfilterchain[`SecurityFilterChain`] diagram.
+
+image:{icondir}/number_1.png[] First, a user makes an unauthenticated request to the resource `/private` for which it is not authorized.
+
+image:{icondir}/number_2.png[] INFRA Security's xref:web/authorization/authorize-http-requests.adoc[`AuthorizationFilter`] indicates that the unauthenticated request is __Denied__ by throwing an `AccessDeniedException`.
+
+image:{icondir}/number_3.png[] Since the user is not authenticated, xref:web/architecture.adoc#web-exceptiontranslationfilter[`ExceptionTranslationFilter`] initiates __Start Authentication__.
+The configured xref:web/authentication/architecture.adoc#web-authentication-authenticationentrypoint[`AuthenticationEntryPoint`] is an instance of javadoc:infra.security.web.authentication.www.BasicAuthenticationEntryPoint[], which sends a WWW-Authenticate header.
+The `RequestCache` is typically a `NullRequestCache` that does not save the request since the client is capable of replaying the requests it originally requested.
+
+[NOTE]
+====
+The default HTTP Basic Auth Provider will suppress both Response body and `WWW-Authenticate` header in the 401 response when the request was made with a `X-Requested-With: XMLHttpRequest` header.
+This allows frontends to implement their own authentication code, instead of triggering the browser login dialog.
+To override, implement your own javadoc:infra.security.web.authentication.www.BasicAuthenticationEntryPoint[].
+====
+
+When a client receives the `WWW-Authenticate` header, it knows it should retry with a username and password.
+The following image shows the flow for the username and password being processed:
+
+[[web-authentication-basicauthenticationfilter]]
+.Authenticating Username and Password
+[.invert-dark]
+image::{figures}/basicauthenticationfilter.png[]
+
+The preceding figure builds off our xref:web/architecture.adoc#web-securityfilterchain[`SecurityFilterChain`] diagram.
+
+
+image:{icondir}/number_1.png[] When the user submits their username and password, the `BasicAuthenticationFilter` creates a `UsernamePasswordAuthenticationToken`, which is a type of xref:web/authentication/architecture.adoc#web-authentication-authentication[`Authentication`] by extracting the username and password from the `ServerHttpExchange`.
+
+image:{icondir}/number_2.png[] Next, the `UsernamePasswordAuthenticationToken` is passed into the `AuthenticationManager` to be authenticated.
+The details of what `AuthenticationManager` looks like depend on how the xref:web/authentication/passwords/index.adoc[user information is stored].
+
+image:{icondir}/number_3.png[] If authentication fails, then __Failure__.
+
+. The xref:web/authentication/architecture.adoc#web-authentication-securitycontextholder[SecurityContextHolder] is cleared out.
+. `RememberMeServices.loginFail` is invoked.
+If remember me is not configured, this is a no-op.
+See the javadoc:infra.security.web.authentication.RememberMeServices[] interface in the Javadoc.
+. `AuthenticationEntryPoint` is invoked to trigger the WWW-Authenticate to be sent again.
+See the javadoc:infra.security.web.AuthenticationEntryPoint[] interface in the Javadoc.
+
+image:{icondir}/number_4.png[] If authentication is successful, then __Success__.
+
+* Any already-authenticated `Authentication` in the xref:web/authentication/architecture.adoc#web-authentication-securitycontextholder[`SecurityContextHolder`] is loaded and its
+authorities are added to the returned xref:web/authentication/architecture.adoc#web-authentication-authentication[`Authentication`].
+. The xref:web/authentication/architecture.adoc#web-authentication-authentication[Authentication] is set on the xref:web/authentication/architecture.adoc#web-authentication-securitycontextholder[SecurityContextHolder].
+. `RememberMeServices.loginSuccess` is invoked.
+If remember me is not configured, this is a no-op.
+See the javadoc:infra.security.web.authentication.RememberMeServices[] interface in the Javadoc.
+. The `BasicAuthenticationFilter` invokes `FilterChain.doFilter(exchange)` to continue with the rest of the application logic.
+See the javadoc:infra.security.web.authentication.www.BasicAuthenticationFilter[] Class in the Javadoc
+
+By default, INFRA Security's HTTP Basic Authentication support is enabled.
+When you supply your own `SecurityFilterChain`, enable HTTP Basic explicitly.
+
+The following example shows a minimal, explicit configuration:
+
+.Explicit HTTP Basic Configuration
+[source,java]
+----
+@Bean
+public SecurityFilterChain filterChain(HttpSecurity http) {
+	http
+		// ...
+		.httpBasic(withDefaults());
+	return http.build();
+}
+----
