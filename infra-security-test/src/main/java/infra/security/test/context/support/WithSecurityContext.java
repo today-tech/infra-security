@@ -52,20 +52,21 @@ import infra.test.context.TestContext;
 @Documented
 public @interface WithSecurityContext {
 
-	/**
-	 * The {@link WithSecurityContextFactory} that creates the {@link SecurityContext}.
-	 * The factory can use {@link Autowired} to inject dependencies.
-	 *
-	 * @return the factory class
-	 */
-	Class<? extends WithSecurityContextFactory<? extends Annotation>> factory();
+  /**
+   * The {@link WithSecurityContextFactory} that creates the {@link SecurityContext}.
+   * The factory can use {@link Autowired} to inject dependencies.
+   *
+   * @return the factory class
+   */
+  Class<? extends WithSecurityContextFactory<? extends Annotation>> factory();
 
-	/**
-	 * Determines when the {@link SecurityContext} is setup. The default is before
-	 * {@link TestExecutionEvent#TEST_METHOD} which occurs during
-	 * {@link infra.test.context.TestExecutionListener#beforeTestMethod(TestContext)}
-	 * @return the {@link TestExecutionEvent} to initialize before
-	 */
-	TestExecutionEvent setupBefore() default TestExecutionEvent.TEST_METHOD;
+  /**
+   * Determines when the {@link SecurityContext} is setup. The default is before
+   * {@link TestExecutionEvent#TEST_METHOD} which occurs during
+   * {@link infra.test.context.TestExecutionListener#beforeTestMethod(TestContext)}
+   *
+   * @return the {@link TestExecutionEvent} to initialize before
+   */
+  TestExecutionEvent setupBefore() default TestExecutionEvent.TEST_METHOD;
 
 }

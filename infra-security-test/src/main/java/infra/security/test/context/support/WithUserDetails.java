@@ -45,8 +45,8 @@ import infra.test.web.mock.MockMvc;
  * the username of {@link #value()}.
  * </ul>
  *
- * @see WithMockUser
  * @author Rob Winch
+ * @see WithMockUser
  */
 @Target({ ElementType.METHOD, ElementType.TYPE })
 @Retention(RetentionPolicy.RUNTIME)
@@ -55,27 +55,28 @@ import infra.test.web.mock.MockMvc;
 @WithSecurityContext(factory = WithUserDetailsSecurityContextFactory.class)
 public @interface WithUserDetails {
 
-	/**
-	 * The username to look up in the {@link UserDetailsService}
-	 * @return
-	 */
-	String value() default "user";
+  /**
+   * The username to look up in the {@link UserDetailsService}
+   */
+  String value() default "user";
 
-	/**
-	 * The bean name for the {@link UserDetailsService} to use. If this is not provided,
-	 * then the lookup is done by type and expects only a single
-	 * {@link UserDetailsService} bean to be exposed.
-	 * @return the bean name for the {@link UserDetailsService} to use.
-	 */
-	String userDetailsServiceBeanName() default "";
+  /**
+   * The bean name for the {@link UserDetailsService} to use. If this is not provided,
+   * then the lookup is done by type and expects only a single
+   * {@link UserDetailsService} bean to be exposed.
+   *
+   * @return the bean name for the {@link UserDetailsService} to use.
+   */
+  String userDetailsServiceBeanName() default "";
 
-	/**
-	 * Determines when the {@link SecurityContext} is setup. The default is before
-	 * {@link TestExecutionEvent#TEST_METHOD} which occurs during
-	 * {@link infra.test.context.TestExecutionListener#beforeTestMethod(TestContext)}
-	 * @return the {@link TestExecutionEvent} to initialize before
-	 */
-	@AliasFor(annotation = WithSecurityContext.class)
-	TestExecutionEvent setupBefore() default TestExecutionEvent.TEST_METHOD;
+  /**
+   * Determines when the {@link SecurityContext} is setup. The default is before
+   * {@link TestExecutionEvent#TEST_METHOD} which occurs during
+   * {@link infra.test.context.TestExecutionListener#beforeTestMethod(TestContext)}
+   *
+   * @return the {@link TestExecutionEvent} to initialize before
+   */
+  @AliasFor(annotation = WithSecurityContext.class)
+  TestExecutionEvent setupBefore() default TestExecutionEvent.TEST_METHOD;
 
 }

@@ -111,8 +111,7 @@ public final class Saml2LogoutRequestFilter extends GenericFilterBean {
   }
 
   @Override
-  public void doFilter(ServerHttpExchange request, FilterChain chain)
-          throws Exception {
+  public void doFilter(ServerHttpExchange request, FilterChain chain) throws Exception {
     Authentication authentication = this.securityContextHolderStrategy.getContext().getAuthentication();
     Saml2LogoutRequestValidatorParameters parameters;
     try {

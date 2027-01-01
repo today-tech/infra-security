@@ -17,17 +17,17 @@
 package infra.security.saml2.provider.service.registration;
 
 import org.jspecify.annotations.Nullable;
+
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.List;
+
 import infra.http.HttpInputMessage;
 import infra.http.HttpOutputMessage;
 import infra.http.MediaType;
 import infra.http.converter.HttpMessageConverter;
 import infra.http.converter.HttpMessageNotReadableException;
 import infra.http.converter.HttpMessageNotWritableException;
-
-import java.io.IOException;
-import java.util.Arrays;
-import java.util.List;
-
 import infra.security.saml2.core.OpenSamlInitializationService;
 
 /**
