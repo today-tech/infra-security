@@ -28,18 +28,13 @@ The following example extracts the username from the `emailAddress` field:
 
 include-code::./CustomX509Configuration[tag=infraSecurity,indent=0]
 
-For an example of configuring Netty and `WebClient` or `curl` command-line tool to use mutual TLS and enable X.509 authentication, see https://github.com/today-tech/today-security-samples/tree/main/servlet/java-configuration/authentication/x509.
-
-
 [[x509-ssl-config]]
 == Setting up SSL in Tomcat
-There are some pre-generated certificates in the {gh-samples-url}/servlet/java-configuration/authentication/x509/server[INFRA Security Samples repository].
-You can use these to enable SSL for testing if you do not want to generate your own.
-The `server.jks` file contains the server certificate, the private key, and the issuing authority certificate.
-There are also some client certificate files for the users from the sample applications.
-You can install these in your browser to enable SSL client authentication.
+For local testing, prepare a `server.jks` keystore containing the server certificate and its private key.
+The example also uses this file as a truststore, so add the certificate of the authority that issued your client certificates.
+Install a client certificate and its private key in the browser you use for testing.
 
-To run tomcat with SSL support, drop the `server.jks` file into the tomcat `conf` directory and add the following connector to the `server.xml` file:
+Place `server.jks` in Tomcat's `conf` directory and configure the following connector in `server.xml` with your keystore and truststore passwords:
 
 [source,xml]
 ----
@@ -54,4 +49,3 @@ To run tomcat with SSL support, drop the `server.jks` file into the tomcat `conf
 
 `clientAuth` can also be set to `want` if you still want SSL connections to succeed even if the client does not provide a certificate.
 Clients that do not present a certificate cannot access any objects secured by INFRA Security unless you use a non-X.509 authentication mechanism, such as form authentication.
-

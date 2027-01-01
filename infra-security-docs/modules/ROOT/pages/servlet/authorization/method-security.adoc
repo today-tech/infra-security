@@ -978,7 +978,7 @@ public class MyService {
     @PreAuthorize("principal.claims['aud'] == 'my-audience'") <4>
     MyResource readResource(...);
 
-	@PreAuthorize("@authz.check(authentication, #root)")
+    @PreAuthorize("@authz.check(authentication, #root)") <5>
     MyResource shareResource(...);
 }
 ----

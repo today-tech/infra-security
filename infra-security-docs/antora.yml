@@ -22,7 +22,6 @@ asciidoc:
     today-framework-docs-root: 'https://today-infra.cn/docs'
     today-security-github: '{today-github-org}/infra-security'
     icondir: icons
-    gh-old-samples-url: 'https://github.com/today-tech/today-security/tree/5.4.x/samples'
     spring-framework-api-url: 'https://docs.spring.io/spring-framework/docs/current/javadoc-api/'
     spring-framework-reference-url: 'https://docs.spring.io/spring-framework/reference/'
     spring-boot-api-url: 'https://docs.spring.io/spring-boot/api/java/'

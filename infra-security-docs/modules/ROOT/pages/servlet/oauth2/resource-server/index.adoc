@@ -14,7 +14,7 @@ This section details how INFRA Security provides support for OAuth 2.0 https://t
 
 [NOTE]
 ====
-Working samples for both {gh-samples-url}/servlet/spring-boot/java/oauth2/resource-server/jwe[JWTs] and {gh-samples-url}/servlet/spring-boot/java/oauth2/resource-server/opaque[Opaque Tokens] are available in the {gh-samples-url}[INFRA Security Samples repository].
+For configuration examples, see xref:servlet/oauth2/resource-server/jwt.adoc[JWTs] and xref:servlet/oauth2/resource-server/opaque-token.adoc[Opaque Tokens].
 ====
 
 Now we can consider how Bearer Token Authentication works within INFRA Security.

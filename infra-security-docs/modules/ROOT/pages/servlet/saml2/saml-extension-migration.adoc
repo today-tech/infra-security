@@ -34,21 +34,11 @@ INFRA Security builds SAML 2.0 multitenancy into its default URLs and basic comp
 
 Whether it’s AuthnRequests, Responses, LogoutRequests, LogoutResponses, or EntityDescriptors, each filter is based off of `RelyingPartyRegistrationRepository` and so is fundamentally multi-tenant.
 
-=== Examples Matrix
+=== Service Provider Configuration
 
-Both INFRA Security and INFRA Security SAML Extensions have examples for how to configure the Service Provider:
-
-[options="header"]
-|===
-| Use case | INFRA Security | INFRA Security SAML Extension
-
-| Login & Logout | https://github.com/today-tech/today-security-samples/tree/main/servlet/spring-boot/java/saml2/login[Sample] |
-https://github.com/jzheaux/spring-security-saml-migrate/tree/main/login-logout[Sample]
-| Login using SAML Extension URLs | https://github.com/today-tech/today-security-samples/tree/main/servlet/spring-boot/java/saml2/custom-urls[Sample] | -
-| Metadata support | https://github.com/today-tech/today-security-samples/tree/main/servlet/spring-boot/java/saml2/refreshable-metadata[Sample] | -
-|===
-
-You can also see a showcase example in https://github.com/today-tech/today-security-saml/tree/main/sample[INFRA Security SAML Extension]'s GitHub project.
+* Configure xref:servlet/saml2/login/overview.adoc#servlet-saml2login-minimalconfiguration[login] and xref:servlet/saml2/logout.adoc[logout].
+* Keep existing xref:servlet/saml2/login/overview.adoc#using-spring-security-saml-extension-uris[SAML Extension URLs].
+* xref:servlet/saml2/metadata.adoc#using-assertingpartymetadatarepository[Refresh asserting party metadata] and xref:servlet/saml2/metadata.adoc#publishing-relying-party-metadata[publish relying party metadata].
 
 
 [NOTE]

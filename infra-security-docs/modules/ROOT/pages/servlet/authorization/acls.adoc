@@ -131,8 +131,7 @@ To get starting with INFRA Security's ACL capability, you need to store your ACL
 This necessitates the instantiation of a `DataSource` in Spring.
 The `DataSource` is then injected into a `JdbcMutableAclService` and a `BasicLookupStrategy` instance.
 The former provides mutator capabilities, and the latter provides high-performance ACL retrieval capabilities.
-See one of the {gh-samples-url}[samples] that ship with INFRA Security for an example configuration.
-You also need to populate the database with the <<acl_tables,four ACL-specific tables>> listed in the previous section (see the ACL samples for the appropriate SQL statements).
+Use the {gh-url}/infra-security-acl/src/main/resources[SQL scripts in `infra-security-acl`] to create the <<acl_tables,four ACL-specific tables>> for your database.
 
 Once you have created the required schema and instantiated `JdbcMutableAclService`, you need to ensure your domain model supports interoperability with the INFRA Security ACL package.
 Hopefully, `ObjectIdentityImpl` proves sufficient, as it provides a large number of ways in which it can be used.

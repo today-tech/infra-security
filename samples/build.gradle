@@ -1,0 +1,21 @@
+plugins {
+  id 'infra.convention.test'
+  id 'java-toolchain'
+}
+
+dependencies {
+  testImplementation platform(project(':infra-security-dependencies'))
+  testImplementation 'org.assertj:assertj-core'
+}
+
+def applications = rootProject.subprojects.findAll { it.name.startsWith('sample-') }
+
+tasks.named('test') {
+  // This project supplies the shared browser via testJar. Each application owns its tests.
+  include '**/*Tests.class'
+  dependsOn applications.collect { "${it.path}:test" }
+}
+
+tasks.named('check') {
+  dependsOn applications.collect { "${it.path}:check" }
+}

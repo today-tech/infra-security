@@ -6,7 +6,7 @@ Use {spring-framework-reference-url}core/beans/java.html[Java configuration] to 
 
 [NOTE]
 ====
-INFRA Security provides https://github.com/today-tech/today-security-samples/tree/main/servlet/java-configuration[lots of sample applications] to demonstrate the use of INFRA Security Java Configuration.
+See the {gh-samples-url}/web/hello-security[Hello Security sample] for a complete application using Java configuration.
 ====
 
 [[jc-hello-wsca]]

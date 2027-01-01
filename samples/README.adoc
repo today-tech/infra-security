@@ -1,0 +1,54 @@
+= INFRA Security 示例
+
+这三个应用使用 TODAY Infrastructure Web MVC、内嵌 Netty 和当前仓库中的 INFRA Security 模块。
+在 `infra-security` 仓库根目录运行下列命令，使用 JDK 25 构建。示例源码以 Java 17 为目标。
+如果构建所需的 TODAY Infrastructure 快照尚未发布，请对照 link:../gradle.properties[gradle.properties] 和 link:../buildSrc/gradle.properties[buildSrc/gradle.properties] 中的 `infraVersion`，在对应版本的 `today-infrastructure` 仓库执行 `./gradlew publishToMavenLocal`。
+
+== 登录和退出
+
+[source,shell]
+----
+./gradlew :sample-hello-security:run
+----
+
+打开 http://127.0.0.1:8080/ ，输入 `user` 和 `password`。登录后会看到 `Hello, INFRA Security!`。
+访问 http://127.0.0.1:8080/logout 并确认退出。应用只监听本机，固定的演示账号仅供本地测试。
+
+link:web/hello-security/src/main/java/example/HelloSecurityApplication.java[Hello Security] 使用 `@EnableWebSecurity` 提供的默认安全过滤器链，也支持 HTTP Basic。
+在另一个终端分别发送匿名请求和带有演示账号的请求：
+
+[source,shell]
+----
+curl -i -H 'Accept: application/json' http://127.0.0.1:8080/
+curl -i -u user:password http://127.0.0.1:8080/
+----
+
+第一次请求返回 `401` 和 `WWW-Authenticate: Basic` 认证提示，第二次返回 `200` 和问候语。
+
+== 对比并发会话策略
+
+先按 Ctrl+C 停止当前应用。下面的命令每次运行一个。用普通窗口和隐私窗口分别登录同一个账号，确保两个窗口不共享 Cookie。
+
+[cols="1,2,3",options="header"]
+|===
+|源码 |启动命令 |观察结果
+
+|link:web/session-management/maximum-sessions/src/main/java/example/MaximumSessionsApplication.java[Maximum Sessions]
+|`./gradlew :sample-maximum-sessions:run`
+|第二个窗口登录成功。刷新第一个窗口时，它会跳转到 `/login?expired`。
+
+|link:web/session-management/maximum-sessions-prevent-login/src/main/java/example/MaximumSessionsPreventLoginApplication.java[Maximum Sessions Prevent Login]
+|`./gradlew :sample-maximum-sessions-prevent-login:run`
+|第二个窗口跳转到 `/login?error`。第一个窗口退出后，第二个窗口可以重新登录。
+|===
+
+两个会话示例都用 `@EnableSession` 启用会话管理，并注册 `SessionEventPublisher`，使安全框架能在会话销毁时释放登录名额。
+
+== 运行测试
+
+执行 `./gradlew :samples:check` 验证全部示例，或将某个示例启动命令中的 `:run` 换成 `:test` 单独验证。
+测试通过 `@InfraTest` 在随机端口启动 Netty。每个 link:src/test/java/example/Browser.java[测试客户端] 独立保存 Cookie，提交表单时使用登录页或退出页中的 CSRF 令牌。
+
+== 来源与许可
+
+这三个应用改编自 Spring Security Samples 的 `hello-security` 和 `session-management` 示例（上游提交 `7059f81acc090879aa98abf5b9ed84d4b0aec7f6`），遵循 link:../LICENSE[Apache License 2.0]。

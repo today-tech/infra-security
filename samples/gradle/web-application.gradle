@@ -1,0 +1,22 @@
+apply plugin: 'application'
+apply plugin: 'java-toolchain'
+
+dependencies {
+  implementation platform(project(':infra-security-dependencies'))
+  implementation project(':infra-security-config')
+  implementation project(':infra-security-web')
+  implementation 'cn.infra-tech:infra-starter-application'
+  implementation 'cn.infra-tech:infra-starter-webmvc'
+  implementation 'cn.infra-tech:infra-starter-netty-server'
+  runtimeOnly 'cn.infra-tech:infra-starter-logback'
+
+  testImplementation project(path: ':samples', configuration: 'tests')
+  testImplementation 'cn.infra-tech:infra-test'
+  testImplementation 'org.assertj:assertj-core'
+  testImplementation 'org.junit.jupiter:junit-jupiter'
+  testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+  useJUnitPlatform()
+}

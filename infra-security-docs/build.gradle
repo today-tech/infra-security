@@ -25,9 +25,10 @@ antora {
 
 tasks.named("generateAntoraYml") {
 	def ghTag = project.snapshotBuild ? 'main' : project.version
+	def ghUrl = "https://github.com/today-tech/infra-security/tree/$ghTag".toString()
 	asciidocAttributes = [
-		'gh-url': "https://github.com/today-tech/infra-security/tree/$ghTag".toString(),
-		'gh-samples-url': "https://github.com/today-tech/today-security-samples/tree/$samplesBranch".toString(),
+		'gh-url': ghUrl,
+		'gh-samples-url': "$ghUrl/samples".toString(),
 		'infra-security-version': project.version,
 		'infra-core-version': infraVersion,
 		'unboundid-ldapsdk-version': unboundidLdapSdkVersion

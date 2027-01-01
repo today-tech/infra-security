@@ -694,13 +694,12 @@ Note that because the registration id is set to a random value, this will change
 There are several ways to address this; let's focus on a way that suits the specific use case of federation.
 
 In many federation cases, all the asserting parties share service provider configuration.
-Given that INFRA Security will by default include the `registrationId` in the service provider metadata, another step is to change corresponding URIs to exclude the `registrationId`, which you can see has already been done in the above sample where the `entityId` and `assertionConsumerServiceLocation` are configured with a static endpoint.
-
-You can see a completed example of this in {gh-samples-url}/servlet/spring-boot/java/saml2/saml-extension-federation[our `saml-extension-federation` sample].
+If these parties share an `entityId` and an `assertionConsumerServiceLocation`, configure both values without the `registrationId` placeholder.
+See <<servlet-saml2login-rpr-uripatterns,URI Patterns>> and <<servlet-saml2login-rpr-relyingpartyregistrationresolver,Resolving the `RelyingPartyRegistration` from the Request>>.
 
 [[using-spring-security-saml-extension-uris]]
 === Using INFRA Security SAML Extension URIs
 
 In the event that you are migrating from the INFRA Security SAML Extension, there may be some benefit to configuring your application to use the SAML Extension URI defaults.
 
-For more information on this, please see {gh-samples-url}/servlet/spring-boot/java/saml2/saml-extension-urls[our `saml-extension-urls` sample] and {gh-samples-url}/servlet/spring-boot/java/saml2/saml-extension-federation[our `saml-extension-federation` sample].
+To keep an existing assertion consumer service URL, xref:servlet/saml2/login/authentication.adoc#saml2-response-processing-endpoint[configure the response processing endpoint] and set the same location in the relying party registration.

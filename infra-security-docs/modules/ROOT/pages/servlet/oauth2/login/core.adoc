@@ -1,11 +1,10 @@
 = Core Configuration
 
 [[oauth2login-sample-boot]]
-== Spring Boot Sample
+== OAuth 2.0 Login with Google
 
-Spring Boot brings full auto-configuration capabilities for OAuth 2.0 Login.
-
-This section shows how to configure the {gh-samples-url}/servlet/spring-boot/java/oauth2/login[*OAuth 2.0 Login sample*] by using _Google_ as the _Authentication Provider_ and covers the following topics:
+For an INFRA application, see the <<oauth2login-javaconfig-wo-boot,Java configuration for Google>>.
+The following steps describe how to register a Google client and configure it in a Spring Boot application:
 
 * <<oauth2login-sample-initial-setup>>
 * <<oauth2login-sample-redirect-uri>>
@@ -78,7 +77,7 @@ spring:
 [[oauth2login-sample-boot-application]]
 === Boot up the Application
 
-Launch the Spring Boot sample and go to `http://localhost:8080`.
+Launch the application and go to `http://localhost:8080`.
 You are then redirected to the default _auto-generated_ login page, which displays a link for Google.
 
 Click on the Google link, and you are then redirected to Google for authentication.

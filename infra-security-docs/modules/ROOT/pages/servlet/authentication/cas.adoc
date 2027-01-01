@@ -92,7 +92,6 @@ The web application side of CAS is made easy due to INFRA Security.
 It is assumed you already know the basics of using INFRA Security, so these are not covered again below.
 The examples below add CAS to a Java security configuration.
 Each section builds upon the previous section.
-A full CAS sample application can be found in the INFRA Security xref:samples.adoc[Samples].
 
 
 [[cas-st]]
@@ -235,7 +234,6 @@ filter.setProxyReceptorUrl("/login/cas/proxyreceptor");
 [[cas-pt-client-sample]]
 ==== Calling a Stateless Service Using a Proxy Ticket
 Now that INFRA Security obtains PGTs, you can use them to create proxy tickets which can be used to authenticate to a stateless service.
-The CAS xref:samples.adoc[sample application] contains a working example in the `ProxyTicketSampleServlet`.
 Example code can be found below:
 
 [source,java]
