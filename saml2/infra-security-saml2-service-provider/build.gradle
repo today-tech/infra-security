@@ -127,7 +127,10 @@ testJar {
 
 javadoc {
 	classpath += configurations.opensamlFiveMain
-	source = sourceSets.main.allJava + sourceSets.opensaml5Main.allJava
+	// The OpenSAML 5 source set shares its packages with main.
+	source = sourceSets.main.allJava + sourceSets.opensaml5Main.allJava.matching {
+		exclude '**/package-info.java'
+	}
 }
 
 tasks.named("compileOpensaml5MainJava") {

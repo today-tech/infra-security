@@ -17,4 +17,7 @@
 /**
  * Factory classes for LDAP authentication and embedded LDAP servers.
  */
+@NullMarked
 package infra.security.config.ldap;
+
+import org.jspecify.annotations.NullMarked;

@@ -14,6 +14,9 @@
 	<suppress files="[\\/]src[\\/]test[\\/]" checks="RegexpSinglelineJava" id="toLowerCaseWithoutLocale"/>
 	<suppress files="[\\/]src[\\/]test[\\/]" checks="RegexpSinglelineJava" id="toUpperCaseWithoutLocale"/>
 
+  <!-- Package descriptors do not require a license header. -->
+  <suppress files="[\\/]package-info\.java$" checks="RegexpHeader"/>
+
 	<!-- Suppress @NullMarked check for all files that are NOT package-info.java -->
 	<suppress files=".*(?&lt;!package-info)\.java$" checks="RegexpMultiline" id="requireNullMarkedInPackageInfo"/>
 

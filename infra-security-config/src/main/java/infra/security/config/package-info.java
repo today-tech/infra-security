@@ -17,4 +17,7 @@
 /**
  * Common interfaces for configuring INFRA Security.
  */
+@NullMarked
 package infra.security.config;
+
+import org.jspecify.annotations.NullMarked;

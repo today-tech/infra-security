@@ -17,4 +17,7 @@
 /**
  * HTTP security configuration policies.
  */
+@NullMarked
 package infra.security.config.http;
+
+import org.jspecify.annotations.NullMarked;
