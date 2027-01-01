@@ -31,7 +31,7 @@ import infra.web.ServerHttpExchange;
  *
  * @author Luke Taylor
  */
-public class FirewalledHttpContext extends DelegatingServerHttpExchange {
+public class FirewalledHttpExchange extends DelegatingServerHttpExchange {
 
   private static final String LOCATION_HEADER = "Location";
 
@@ -40,7 +40,7 @@ public class FirewalledHttpContext extends DelegatingServerHttpExchange {
    *
    * @throws IllegalArgumentException if the request is null
    */
-  public FirewalledHttpContext(ServerHttpExchange delegate) {
+  public FirewalledHttpExchange(ServerHttpExchange delegate) {
     super(delegate);
   }
 

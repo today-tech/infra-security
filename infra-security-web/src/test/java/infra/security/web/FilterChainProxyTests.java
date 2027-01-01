@@ -32,7 +32,7 @@ import java.util.List;
 import infra.security.authentication.TestingAuthenticationToken;
 import infra.security.core.context.SecurityContextHolder;
 import infra.security.core.context.SecurityContextHolderStrategy;
-import infra.security.web.firewall.FirewalledHttpContext;
+import infra.security.web.firewall.FirewalledHttpExchange;
 import infra.security.web.firewall.HttpFirewall;
 import infra.security.web.firewall.RequestRejectedException;
 import infra.security.web.firewall.RequestRejectedHandler;
@@ -158,8 +158,8 @@ public class FilterChainProxyTests {
   public void requestIsWrappedForMatchingAndFilteringWhenMatchIsFound() throws Exception {
     given(this.matcher.matches(any())).willReturn(true);
     this.fcp.doFilter(requestContext, this.chain);
-    verify(this.matcher).matches(any(FirewalledHttpContext.class));
-    verify(this.filter).doFilter(any(FirewalledHttpContext.class), any(FilterChain.class));
+    verify(this.matcher).matches(any(FirewalledHttpExchange.class));
+    verify(this.filter).doFilter(any(FirewalledHttpExchange.class), any(FilterChain.class));
     verify(this.chain).doFilter(any());
   }
 
@@ -167,15 +167,15 @@ public class FilterChainProxyTests {
   public void requestIsWrappedForMatchingAndFilteringWhenMatchIsNotFound() throws Exception {
     given(this.matcher.matches(any(ServerHttpExchange.class))).willReturn(false);
     this.fcp.doFilter(requestContext, this.chain);
-    verify(this.matcher).matches(any(FirewalledHttpContext.class));
+    verify(this.matcher).matches(any(FirewalledHttpExchange.class));
     verifyNoMoreInteractions(this.filter);
-    verify(this.chain).doFilter(any(FirewalledHttpContext.class));
+    verify(this.chain).doFilter(any(FirewalledHttpExchange.class));
   }
 
   @Test
   public void wrapperIsResetWhenNoMatchingFilters() throws Exception {
     HttpFirewall fw = mock(HttpFirewall.class);
-    FirewalledHttpContext fwr = mock(FirewalledHttpContext.class);
+    FirewalledHttpExchange fwr = mock(FirewalledHttpExchange.class);
     given(fwr.getRequestURI()).willReturn("/");
     this.fcp.setFirewall(fw);
     given(fw.getFirewalledContext(this.requestContext)).willReturn(fwr);
@@ -191,9 +191,9 @@ public class FilterChainProxyTests {
     FilterChainProxy firstFcp = new FilterChainProxy(new DefaultSecurityFilterChain(this.matcher, this.fcp));
     firstFcp.setFirewall(fw);
     this.fcp.setFirewall(fw);
-    FirewalledHttpContext firstFwr = mock(FirewalledHttpContext.class, "firstFwr");
+    FirewalledHttpExchange firstFwr = mock(FirewalledHttpExchange.class, "firstFwr");
     given(firstFwr.getRequestURI()).willReturn("/");
-    FirewalledHttpContext fwr = mock(FirewalledHttpContext.class, "fwr");
+    FirewalledHttpExchange fwr = mock(FirewalledHttpExchange.class, "fwr");
     given(fwr.getRequestURI()).willReturn("/");
     given(fw.getFirewalledContext(this.requestContext)).willReturn(firstFwr);
     given(fw.getFirewalledContext(firstFwr)).willReturn(fwr);
@@ -285,7 +285,7 @@ public class FilterChainProxyTests {
   public void requestRejectedHandlerIsCalledIfFirewallThrowsWrappedRequestRejectedException() throws Exception {
     HttpFirewall fw = mock(HttpFirewall.class);
     RequestRejectedHandler rjh = mock(RequestRejectedHandler.class);
-    given(fw.getFirewalledContext(requestContext)).willReturn(new FirewalledHttpContext(requestContext));
+    given(fw.getFirewalledContext(requestContext)).willReturn(new FirewalledHttpExchange(requestContext));
 
     this.fcp.setFirewall(fw);
     this.fcp.setRequestRejectedHandler(rjh);

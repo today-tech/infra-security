@@ -488,7 +488,7 @@ public class StrictHttpFirewall implements HttpFirewall {
   }
 
   @Override
-  public FirewalledHttpContext getFirewalledContext(ServerHttpExchange request) throws RequestRejectedException {
+  public FirewalledHttpExchange getFirewalledContext(ServerHttpExchange request) throws RequestRejectedException {
     rejectForbiddenHttpMethod(request);
     rejectedBlocklistedUrls(request);
     rejectedUntrustedHosts(request);
@@ -625,9 +625,9 @@ public class StrictHttpFirewall implements HttpFirewall {
   }
 
   /**
-   * Strict {@link FirewalledHttpContext}.
+   * Strict {@link FirewalledHttpExchange}.
    */
-  private class StrictFirewalledRequest extends FirewalledHttpContext {
+  private class StrictFirewalledRequest extends FirewalledHttpExchange {
 
     StrictFirewalledRequest(ServerHttpExchange request) {
       super(request);

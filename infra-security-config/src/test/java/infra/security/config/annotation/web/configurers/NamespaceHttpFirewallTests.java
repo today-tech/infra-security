@@ -29,7 +29,7 @@ import infra.security.config.annotation.web.configuration.WebSecurityCustomizer;
 import infra.security.config.test.InfraTestContext;
 import infra.security.config.test.InfraTestContextExtension;
 import infra.security.web.firewall.DefaultHttpFirewall;
-import infra.security.web.firewall.FirewalledHttpContext;
+import infra.security.web.firewall.FirewalledHttpExchange;
 import infra.security.web.firewall.HttpFirewall;
 import infra.security.web.firewall.RequestRejectedException;
 import infra.test.web.mock.MockMvc;
@@ -99,7 +99,7 @@ public class NamespaceHttpFirewallTests {
 	static class CustomHttpFirewall extends DefaultHttpFirewall {
 
 		@Override
-		public FirewalledHttpContext getFirewalledContext(ServerHttpExchange request) throws RequestRejectedException {
+		public FirewalledHttpExchange getFirewalledContext(ServerHttpExchange request) throws RequestRejectedException {
 			if (request.getParameter("deny") != null) {
 				throw new RequestRejectedException("custom rejection");
 			}

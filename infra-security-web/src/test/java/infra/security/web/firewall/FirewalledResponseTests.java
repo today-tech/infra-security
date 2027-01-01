@@ -37,12 +37,12 @@ public class FirewalledResponseTests {
 
   private ServerHttpExchange response;
 
-  private FirewalledHttpContext fwResponse;
+  private FirewalledHttpExchange fwResponse;
 
   @BeforeEach
   public void setup() {
     this.response = mock(ServerHttpExchange.class);
-    this.fwResponse = new FirewalledHttpContext(this.response);
+    this.fwResponse = new FirewalledHttpExchange(this.response);
   }
 
   @Test

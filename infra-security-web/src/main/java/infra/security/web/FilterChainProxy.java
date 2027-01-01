@@ -28,7 +28,7 @@ import infra.logging.Logger;
 import infra.logging.LoggerFactory;
 import infra.security.core.context.SecurityContextHolder;
 import infra.security.core.context.SecurityContextHolderStrategy;
-import infra.security.web.firewall.FirewalledHttpContext;
+import infra.security.web.firewall.FirewalledHttpExchange;
 import infra.security.web.firewall.HttpFirewall;
 import infra.security.web.firewall.HttpStatusRequestRejectedHandler;
 import infra.security.web.firewall.RequestRejectedException;
@@ -84,7 +84,7 @@ import static infra.http.HttpMethod.GET;
  * <p>
  * The firewall supplies a {@link ServerHttpExchange} to the security filters.
  * Before continuing with the original chain, {@code FilterChainProxy} calls
- * {@link FirewalledHttpContext#resetRequest()} on firewall wrappers to restore request
+ * {@link FirewalledHttpExchange#resetRequest()} on firewall wrappers to restore request
  * values while preserving the response.
  * <p>
  * Since this additional wrapping functionality is performed by the
@@ -192,7 +192,7 @@ public class FilterChainProxy implements Filter, InitializingBean {
   }
 
   private static void resetFirewallRequest(ServerHttpExchange exchange) {
-    if (exchange instanceof FirewalledHttpContext firewalled) {
+    if (exchange instanceof FirewalledHttpExchange firewalled) {
       firewalled.resetRequest();
     }
   }

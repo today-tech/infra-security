@@ -20,7 +20,7 @@ import infra.web.ServerHttpExchange;
 
 /**
  * Checks the request URI for path segments equal to {@code .} or {@code ..} and
- * rejects encoded slashes by default. The returned {@link FirewalledHttpContext}
+ * rejects encoded slashes by default. The returned {@link FirewalledHttpExchange}
  * also validates redirect locations.
  * <p>
  * Prefer {@link StrictHttpFirewall} for more comprehensive request validation.
@@ -33,8 +33,8 @@ public class DefaultHttpFirewall implements HttpFirewall {
   private boolean allowUrlEncodedSlash;
 
   @Override
-  public FirewalledHttpContext getFirewalledContext(ServerHttpExchange request) throws RequestRejectedException {
-    FirewalledHttpContext firewalledRequest = new FirewalledHttpContext(request);
+  public FirewalledHttpExchange getFirewalledContext(ServerHttpExchange request) throws RequestRejectedException {
+    FirewalledHttpExchange firewalledRequest = new FirewalledHttpExchange(request);
     if (!isNormalized(firewalledRequest.getRequestURI())) {
       throw new RequestRejectedException(
               "Un-normalized paths are not supported: " + firewalledRequest.getRequestURI());
