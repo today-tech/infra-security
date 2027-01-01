@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.jwt;
 
 import com.nimbusds.jose.JOSEException;
@@ -448,7 +450,7 @@ public final class NimbusJwtEncoder implements JwtEncoder {
   /**
    * Creates a builder for constructing a {@link NimbusJwtEncoder} using the provided
    *
-   * @param secretKey
+   * @param secretKey the key to use for MAC signatures
    * @return a {@link SecretKeyJwtEncoderBuilder} for configuring the {@link JWK}
    */
   public static SecretKeyJwtEncoderBuilder withSecretKey(SecretKey secretKey) {

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.messaging.web.csrf;
 
 import org.jspecify.annotations.Nullable;
@@ -69,9 +71,9 @@ public final class XorCsrfChannelInterceptor implements ChannelInterceptor {
   /**
    * Constant time comparison to prevent against timing attacks.
    *
-   * @param expected
-   * @param actual
-   * @return
+   * @param expected the expected CSRF token
+   * @param actual the submitted CSRF token
+   * @return whether the tokens match
    */
   private static boolean equalsConstantTime(String expected, @Nullable String actual) {
     if (expected == actual) {

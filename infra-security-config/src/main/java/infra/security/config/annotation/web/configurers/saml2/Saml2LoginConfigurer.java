@@ -194,7 +194,7 @@ public final class Saml2LoginConfigurer<B extends HttpSecurityBuilder<B>>
    * Use this {@link Saml2AuthenticationRequestResolver} for generating SAML 2.0
    * Authentication Requests.
    *
-   * @param authenticationRequestResolver
+   * @param authenticationRequestResolver the resolver used to create SAML authentication requests
    * @return the {@link Saml2LoginConfigurer} for further configuration
    */
   public Saml2LoginConfigurer<B> authenticationRequestResolver(

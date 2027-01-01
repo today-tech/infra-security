@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.server.resource.authentication;
 
 import com.nimbusds.jwt.JWTParser;
@@ -165,7 +167,7 @@ public final class JwtIssuerAuthenticationManagerResolver implements Authenticat
 
   }
 
-  private static class JwtClaimIssuerConverter implements Converter<BearerTokenAuthenticationToken, String> {
+  private static final class JwtClaimIssuerConverter implements Converter<BearerTokenAuthenticationToken, String> {
 
     @Override
     public String convert(BearerTokenAuthenticationToken authentication) {

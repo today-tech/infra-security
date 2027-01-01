@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.server.resource.web.authentication;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -296,8 +298,6 @@ public class BearerTokenAuthenticationFilterTests {
   /**
    * This is critical to avoid adding duplicate GrantedAuthority instances with the same
    * authority when the issuedAt is too old and a new instance is requested.
-   *
-   * @throws Exception
    */
   @Test
   void doFilterWhenDefaultEqualsGrantedAuthorityThenNoDuplicates() throws Exception {

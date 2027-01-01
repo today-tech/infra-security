@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.webauthn.api;
 
 import org.jspecify.annotations.Nullable;
@@ -50,7 +52,7 @@ public class ImmutablePublicKeyCose implements PublicKeyCose {
    * Creates a new instance form a Base64 URL encoded String
    *
    * @param base64EncodedString the base64EncodedString encoded String
-   * @return
+   * @return the public key decoded from the Base64 representation
    */
   public static ImmutablePublicKeyCose fromBase64(String base64EncodedString) {
     byte[] decode = Base64.getUrlDecoder().decode(base64EncodedString);

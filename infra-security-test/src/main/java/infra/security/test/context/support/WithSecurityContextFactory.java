@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.test.context.support;
 
 import java.lang.annotation.Annotation;
@@ -25,7 +27,7 @@ import infra.security.test.context.TestSecurityContextHolder;
  * An API that works with WithUserTestExcecutionListener for creating a
  * {@link SecurityContext} that is populated in the {@link TestSecurityContextHolder}.
  *
- * @param <A>
+ * @param <A> the annotation used to create the security context
  * @author Rob Winch
  * @see WithSecurityContext
  * @see WithMockUser

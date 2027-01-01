@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.client.registration;
 
 import com.nimbusds.oauth2.sdk.ParseException;
@@ -188,7 +190,7 @@ public final class ClientRegistrations {
    *     .build();
    * </pre>
    *
-   * @param issuer
+   * @param issuer the issuer URI to use for provider discovery
    * @return a {@link ClientRegistration.Builder} that was initialized by one of the
    * described endpoints
    */

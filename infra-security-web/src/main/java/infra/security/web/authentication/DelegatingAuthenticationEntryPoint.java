@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication;
 
 import org.jspecify.annotations.Nullable;
@@ -105,7 +107,7 @@ public class DelegatingAuthenticationEntryPoint implements AuthenticationEntryPo
   /**
    * Creates a new instance.
    *
-   * @param entryPoints
+   * @param entryPoints the entry points in request matching order
    * @deprecated Use
    * {@link #DelegatingAuthenticationEntryPoint(AuthenticationEntryPoint, List)}
    */

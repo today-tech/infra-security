@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.kerberos.authentication.sun;
 
 import java.security.Principal;
@@ -31,8 +33,8 @@ public final class JaasUtil {
   /**
    * Copy the principal and the credentials into a new Subject.
    *
-   * @param subject
-   * @return
+   * @param subject the subject to copy
+   * @return a new subject with the same principals and credentials
    */
   public static Subject copySubject(Subject subject) {
     Subject subjectCopy = new Subject(false, new HashSet<Principal>(subject.getPrincipals()),

@@ -14,14 +14,14 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication;
 
 import org.junit.jupiter.api.Test;
 
 import infra.security.core.AuthenticationException;
 import infra.web.ServerHttpExchange;
-import infra.web.mock.MockServerHttpExchange;
-import infra.web.mock.MockResponse;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers.saml2;
 
 import org.junit.jupiter.api.AfterEach;
@@ -97,7 +99,6 @@ import static infra.test.web.mock.request.MockMvcRequestBuilders.put;
 import static infra.test.web.mock.result.MockMvcResultMatchers.redirectedUrl;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
@@ -478,7 +479,7 @@ public class Saml2LogoutConfigurerTests {
                     .param("SigAlg", this.apLogoutRequestSigAlg)
                     .param("Signature", this.apLogoutResponseSignature)
                     .with(samlQueryString()))
-            .andExpect(status().reason(containsString("invalid_signature")))
+            .andExpect(result -> assertThat(result.getResponse().getErrorMessage()).contains("invalid_signature"))
             .andExpect(status().isUnauthorized());
     verifyNoInteractions(getBean(LogoutHandler.class));
   }

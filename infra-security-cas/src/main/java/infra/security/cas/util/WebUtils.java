@@ -17,6 +17,8 @@
  * under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.cas.util;
 
 import org.apereo.cas.client.Protocol;
@@ -33,6 +35,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 
 import infra.http.uri.UriUtils;
 import infra.web.ServerHttpExchange;
@@ -114,7 +117,7 @@ public final class WebUtils {
     }
 
     for (final var server : serverNames) {
-      final var lowerCaseServer = server.toLowerCase();
+      final var lowerCaseServer = server.toLowerCase(Locale.ROOT);
 
       if (lowerCaseServer.contains(comparisonHost)) {
         return server;

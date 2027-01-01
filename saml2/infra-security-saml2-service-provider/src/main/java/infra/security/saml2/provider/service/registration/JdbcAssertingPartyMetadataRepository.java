@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.saml2.provider.service.registration;
 
 import org.jspecify.annotations.Nullable;
@@ -192,7 +194,7 @@ public final class JdbcAssertingPartyMetadataRepository implements AssertingPart
 
   }
 
-  private static class AssertingPartyMetadataParametersMapper
+  private static final class AssertingPartyMetadataParametersMapper
           implements Function<AssertingPartyMetadata, List<SqlParameterValue>> {
 
     private final Serializer<Object> serializer = new DefaultSerializer();

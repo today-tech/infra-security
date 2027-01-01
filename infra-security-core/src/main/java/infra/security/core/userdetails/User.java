@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.core.userdetails;
 
 import infra.logging.Logger;
@@ -306,7 +308,7 @@ public class User implements UserDetails, CredentialsContainer {
     return result;
   }
 
-  private static class AuthorityComparator implements Comparator<GrantedAuthority>, Serializable {
+  private static final class AuthorityComparator implements Comparator<GrantedAuthority>, Serializable {
 
     private static final long serialVersionUID = 1L;
 

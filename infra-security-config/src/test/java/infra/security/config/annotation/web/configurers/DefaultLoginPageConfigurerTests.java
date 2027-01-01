@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers;
 
 import org.junit.jupiter.api.Test;
@@ -47,7 +49,6 @@ import infra.test.web.mock.MvcResult;
 import infra.test.web.mock.request.MockHttpRequestBuilder;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
@@ -248,7 +249,7 @@ public class DefaultLoginPageConfigurerTests {
 		this.mvc.perform(get("/default-ui.css"))
 				.andExpect(status().isOk())
 				.andExpect(header().string("content-type", "text/css;charset=UTF-8"))
-				.andExpect(content().string(containsString("body {")));
+				.andExpect(result -> assertThat(result.getResponse().getContentAsString()).contains("body {"));
 	}
 
 	@Test

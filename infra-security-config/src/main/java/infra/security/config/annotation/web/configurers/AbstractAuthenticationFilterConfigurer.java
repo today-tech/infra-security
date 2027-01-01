@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers;
 
 import java.util.Arrays;
@@ -419,7 +421,7 @@ public abstract class AbstractAuthenticationFilterConfigurer<B extends HttpSecur
   /**
    * Sets the loginPage and updates the {@link AuthenticationEntryPoint}.
    *
-   * @param loginPage
+   * @param loginPage the URL of the login page
    */
   private void setLoginPage(String loginPage) {
     this.loginPage = loginPage;

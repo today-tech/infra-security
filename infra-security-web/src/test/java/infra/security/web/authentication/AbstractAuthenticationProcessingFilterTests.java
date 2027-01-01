@@ -507,8 +507,6 @@ public class AbstractAuthenticationProcessingFilterTests {
   /**
    * This is critical to avoid adding duplicate GrantedAuthority instances with the
    * same' authority when the issuedAt is too old and a new instance is requested.
-   *
-   * @throws Exception
    */
   @Test
   void doFilterWhenDefaultEqualsAuthorityThenNoDuplicates() throws Exception {

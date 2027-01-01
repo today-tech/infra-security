@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.server.authorization.aot.hint;
 
 import org.jspecify.annotations.Nullable;
@@ -89,7 +91,7 @@ class OAuth2AuthorizationServerBeanRegistrationAotProcessor implements BeanRegis
     return null;
   }
 
-  private static class JacksonConfigurationBeanRegistrationAotContribution
+  private static final class JacksonConfigurationBeanRegistrationAotContribution
           implements BeanRegistrationAotContribution {
 
     private final BindingReflectionHintsRegistrar reflectionHintsRegistrar = new BindingReflectionHintsRegistrar();

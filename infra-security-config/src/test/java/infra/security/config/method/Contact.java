@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.method;
 
 /**
@@ -25,7 +27,7 @@ public class Contact {
 	private String name;
 
 	/**
-	 * @param name
+	 * @param name the contact name
 	 */
 	public Contact(String name) {
 		this.name = name;

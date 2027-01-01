@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.acls.jdbc;
 
 import infra.logging.Logger;
@@ -67,7 +69,7 @@ class AclClassIdUtils {
    * @param identifier The identifier from the database
    * @param resultSet Result set of the query
    * @return The identifier in the appropriate target Java type. Typically Long or UUID.
-   * @throws SQLException
+   * @throws SQLException if reading the identifier type fails
    */
   @Nullable Serializable identifierFrom(Serializable identifier, ResultSet resultSet) throws SQLException {
     Class<? extends Serializable> classIdType = classIdTypeFrom(resultSet);
@@ -150,7 +152,7 @@ class AclClassIdUtils {
     this.conversionService = conversionService;
   }
 
-  private static class StringToLongConverter implements Converter<String, Long> {
+  private static final class StringToLongConverter implements Converter<String, Long> {
 
     @Override
     public Long convert(@Nullable String identifierAsString) {
@@ -164,7 +166,7 @@ class AclClassIdUtils {
 
   }
 
-  private static class StringToUUIDConverter implements Converter<String, UUID> {
+  private static final class StringToUUIDConverter implements Converter<String, UUID> {
 
     @Override
     public UUID convert(@Nullable String identifierAsString) {

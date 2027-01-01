@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.rsocket.authentication;
 
 import infra.core.Ordered;
@@ -64,7 +66,7 @@ public class AuthenticationPayloadInterceptor implements PayloadInterceptor, Ord
   /**
    * Sets the convert to be used
    *
-   * @param authenticationConverter
+   * @param authenticationConverter the converter that extracts authentication from the payload
    */
   public void setAuthenticationConverter(PayloadExchangeAuthenticationConverter authenticationConverter) {
     Assert.notNull(authenticationConverter, "authenticationConverter is required");

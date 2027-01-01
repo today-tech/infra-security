@@ -1,65 +1,225 @@
 <?xml version="1.0"?>
-<!DOCTYPE module PUBLIC
-		"-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
-		"https://checkstyle.org/dtds/configuration_1_3.dtd">
-<module name="com.puppycrawl.tools.checkstyle.Checker">
-	<module name="SuppressionFilter">
-		<property name="file"
-			value="${config_loc}/checkstyle-suppressions.xml" />
-	</module>
-	<module name="com.puppycrawl.tools.checkstyle.checks.header.RegexpHeaderCheck">
-		<property name="headerFile" value="${config_loc}/header.txt" />
-		<property name="fileExtensions" value="java" />
-	</module>
-	<module name="com.puppycrawl.tools.checkstyle.checks.javadoc.JavadocPackageCheck" /><!-- Require package-info.java -->
-	<module name="com.puppycrawl.tools.checkstyle.checks.regexp.RegexpMultilineCheck">
-		<property name="id" value="requireNullMarkedInPackageInfo"/>
-		<property name="format" value="@NullMarked\s+package"/>
-		<property name="minimum" value="1"/>
-		<property name="maximum" value="1"/>
-		<property name="message" value="package-info.java must include @NullMarked annotation before the package declaration"/>
-		<property name="fileExtensions" value="java"/>
-	</module>
-	<module name="com.puppycrawl.tools.checkstyle.TreeWalker">
- 		<module name="com.puppycrawl.tools.checkstyle.checks.regexp.RegexpSinglelineJavaCheck">
- 			<property name="maximum" value="0"/>
-			<property name="format" value="org\.assertj\.core\.api\.Assertions\.(catchThrowable|catchThrowableOfType|assertThatThrownBy|assertThatCode)" />
-			<property name="message" value="Please use assertThatExceptionOfType." />
-			<property name="ignoreComments" value="true" />
-		</module>
-		<module name="com.puppycrawl.tools.checkstyle.checks.regexp.RegexpSinglelineJavaCheck">
-			<property name="id" value="toLowerCaseWithoutLocale"/>
-			<property name="format" value="\.toLowerCase\(\)"/>
-			<property name="maximum" value="0"/>
-			<property name="message"
-					  value="String.toLowerCase() should be String.toLowerCase(Locale.ROOT) or String.toLowerCase(Locale.ENGLISH)"/>
-			<property name="ignoreComments" value="true"/>
-		</module>
-		<module name="com.puppycrawl.tools.checkstyle.checks.regexp.RegexpSinglelineJavaCheck">
-			<property name="id" value="toUpperCaseWithoutLocale"/>
-			<property name="format" value="\.toUpperCase\(\)"/>
-			<property name="maximum" value="0"/>
-			<property name="message"
-					  value="String.toUpperCase() should be String.toUpperCase(Locale.ROOT) or String.toUpperCase(Locale.ENGLISH)"/>
-			<property name="ignoreComments" value="true"/>
-		</module>
-	<module name="com.puppycrawl.tools.checkstyle.checks.imports.IllegalImportCheck">
-		<property name="id" value="bannedImports"/>
-		<property name="regexp" value="true"/>
-		<property name="illegalPkgs" value="org.jetbrains.annotations, reactor.util.annotation, javax.annotation"/>
-	</module>
-	<module name="com.puppycrawl.tools.checkstyle.checks.imports.IllegalImportCheck">
-		<property name="id" value="bannedNullabilityImports"/>
-		<property name="regexp" value="true"/>
-		<!-- Rejects all NonNull, Nonnull, and Nullable types that are NOT in the org.jspecify.annotations package. -->
-		<property name="illegalClasses" value="^(?!org\.jspecify\.annotations).*(Non[Nn]ull|Nullable)$"/>
-	</module>
-	<module name="com.puppycrawl.tools.checkstyle.checks.regexp.RegexpSinglelineJavaCheck">
-		<property name="id" value="nullableAfterModifiers"/>
-		<property name="format" value="^\s*(public|protected|private|static|final|synchronized|native|strictfp|abstract)\s+@Nullable\s+(public|protected|private|static|final|synchronized|native|strictfp|abstract)\s"/>
-		<property name="maximum" value="0"/>
-		<property name="message" value="@Nullable must appear immediately before the type, after all other modifiers (e.g., 'private final @Nullable Object' not 'private @Nullable final Object')"/>
-		<property name="ignoreComments" value="true"/>
-	</module>
-	</module>
+<!DOCTYPE module PUBLIC "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+    "https://checkstyle.org/dtds/configuration_1_3.dtd">
+<module name="Checker">
+  <module name="SuppressionFilter">
+    <property name="file" value="${config_loc}/checkstyle-suppressions.xml"/>
+  </module>
+
+  <!-- Source file headers and production package nullness contracts. -->
+  <module name="RegexpHeader">
+    <property name="headerFile" value="${config_loc}/header.txt"/>
+    <property name="fileExtensions" value="java"/>
+  </module>
+  <module name="JavadocPackage"/>
+  <module name="RegexpMultiline">
+    <property name="id" value="requireNullMarkedInPackageInfo"/>
+    <property name="format" value="@NullMarked\s+package"/>
+    <property name="minimum" value="1"/>
+    <property name="maximum" value="1"/>
+    <property name="message" value="package-info.java must include @NullMarked before the package declaration"/>
+    <property name="fileExtensions" value="java"/>
+  </module>
+
+  <module name="TreeWalker">
+    <!-- Annotations and blocks -->
+    <module name="AnnotationUseStyle">
+      <property name="elementStyle" value="compact"/>
+    </module>
+    <module name="MissingOverride"/>
+    <module name="PackageAnnotation"/>
+    <module name="AnnotationLocation">
+      <property name="allowSamelineSingleParameterlessAnnotation" value="true"/>
+    </module>
+    <module name="EmptyBlock">
+      <property name="option" value="text"/>
+    </module>
+    <module name="RightCurly">
+      <property name="option" value="alone"/>
+    </module>
+    <module name="AvoidNestedBlocks"/>
+
+    <!-- Class design -->
+    <module name="FinalClass"/>
+    <module name="HideUtilityClassConstructor"/>
+    <module name="MutableException">
+      <property name="format" value="^.*Exception$"/>
+    </module>
+    <module name="InnerTypeLast"/>
+    <module name="OneTopLevelClass"/>
+    <module name="TypeName">
+      <property name="format" value="^[A-Z][a-zA-Z0-9_$]*(?&lt;!Test)$"/>
+      <property name="tokens" value="CLASS_DEF"/>
+      <message key="name.invalidPattern" value="Class name ''{0}'' must not end with ''Test'' (checked pattern ''{1}'')."/>
+    </module>
+
+    <!-- Coding -->
+    <module name="CovariantEquals"/>
+    <module name="EmptyStatement"/>
+    <module name="EqualsHashCode"/>
+    <module name="SimplifyBooleanExpression"/>
+    <module name="SimplifyBooleanReturn"/>
+    <module name="StringLiteralEquality"/>
+    <module name="NestedForDepth">
+      <property name="max" value="3"/>
+    </module>
+    <module name="NestedIfDepth">
+      <property name="max" value="5"/>
+    </module>
+    <module name="NestedTryDepth">
+      <property name="max" value="3"/>
+    </module>
+    <module name="MultipleVariableDeclarations"/>
+    <module name="OneStatementPerLine"/>
+
+    <!-- Imports -->
+    <module name="AvoidStarImport"/>
+    <module name="RedundantImport"/>
+    <module name="UnusedImports">
+      <property name="processJavadoc" value="true"/>
+    </module>
+    <module name="IllegalImport">
+      <property name="id" value="bannedImports"/>
+      <property name="illegalPkgs" value="org.jetbrains.annotations, reactor.util.annotation, javax.annotation"/>
+    </module>
+    <module name="IllegalImport">
+      <property name="id" value="bannedNullabilityImports"/>
+      <property name="regexp" value="true"/>
+      <property name="illegalClasses" value="^(?!org\.jspecify\.annotations\.).*(Non[Nn]ull|Nullable)$"/>
+    </module>
+    <module name="IllegalImport">
+      <property name="id" value="bannedJUnit3Imports"/>
+      <property name="illegalPkgs" value="junit.framework"/>
+    </module>
+    <module name="IllegalImport">
+      <property name="id" value="bannedJUnit4Imports"/>
+      <property name="regexp" value="true"/>
+      <property name="illegalClasses"
+          value="^org\.junit\.(Test|BeforeClass|AfterClass|Before|After|Ignore|FixMethodOrder|Rule|ClassRule|Assert|Assume)$,^org\.junit\.(Assert|Assume)\..+,^org\.junit\.(experimental|internal|matchers|rules|runner|runners|validator)\..+"/>
+    </module>
+    <module name="IllegalImport">
+      <property name="id" value="bannedJUnitJupiterImports"/>
+      <property name="illegalPkgs" value="org.junit.jupiter"/>
+    </module>
+    <module name="IllegalImport">
+      <property name="id" value="bannedTestNGImports"/>
+      <property name="illegalPkgs" value="org.testng"/>
+    </module>
+    <module name="IllegalImport">
+      <property name="id" value="bannedHamcrestImports"/>
+      <property name="illegalPkgs" value="org.hamcrest"/>
+    </module>
+
+    <!-- Javadoc -->
+    <module name="JavadocMethod">
+      <property name="allowMissingParamTags" value="true"/>
+      <property name="allowMissingReturnTag" value="true"/>
+    </module>
+    <module name="NonEmptyAtclauseDescription"/>
+    <module name="JavadocTagContinuationIndentation">
+      <property name="offset" value="0"/>
+    </module>
+    <module name="AtclauseOrder">
+      <property name="target" value="CLASS_DEF, INTERFACE_DEF, ENUM_DEF, RECORD_DEF"/>
+      <property name="tagOrder" value="@param, @author, @version, @serial, @see, @since, @deprecated"/>
+    </module>
+    <module name="AtclauseOrder">
+      <property name="target" value="METHOD_DEF, CTOR_DEF, VARIABLE_DEF"/>
+      <property name="tagOrder" value="@param, @return, @throws, @see, @since, @deprecated"/>
+    </module>
+
+    <!-- Modifiers and whitespace -->
+    <module name="ModifierOrder"/>
+    <module name="SingleSpaceSeparator"/>
+    <module name="CommentsIndentation">
+      <property name="tokens" value="BLOCK_COMMENT_BEGIN"/>
+    </module>
+    <module name="UpperEll"/>
+    <module name="ArrayTypeStyle"/>
+    <module name="OuterTypeFilename"/>
+    <module name="UnnecessarySemicolonInEnumeration"/>
+    <module name="Regexp">
+      <property name="format" value="[ \t]+$"/>
+      <property name="illegalPattern" value="true"/>
+      <property name="message" value="Trailing whitespace"/>
+    </module>
+    <module name="RegexpSinglelineJava">
+      <property name="id" value="nullableAfterModifiers"/>
+      <property name="format" value="@Nullable\s+(public|protected|private|static|final|synchronized|native|strictfp|abstract)\s"/>
+      <property name="message" value="@Nullable must appear immediately before the type, after all modifiers"/>
+      <property name="ignoreComments" value="true"/>
+    </module>
+    <module name="RegexpSinglelineJava">
+      <property name="id" value="atSinceVersionConvention"/>
+      <property name="format" value="@since \d+\.\d+\.0\b"/>
+      <property name="message" value="@since should use Major.Minor instead of Major.Minor.0"/>
+    </module>
+    <module name="RegexpSinglelineJava">
+      <property name="id" value="primitiveClassLiterals"/>
+      <property name="format" value="\b(Boolean|Character|Byte|Short|Integer|Long|Float|Double|Void)\.TYPE\b"/>
+      <property name="message" value="Use class literals for primitives and void, for example int.class instead of Integer.TYPE"/>
+      <property name="ignoreComments" value="true"/>
+    </module>
+    <module name="RegexpSinglelineJava">
+      <property name="id" value="toLowerCaseWithoutLocale"/>
+      <property name="format" value="\.toLowerCase\(\)"/>
+      <property name="message" value="Use String.toLowerCase(Locale.ROOT) or String.toLowerCase(Locale.ENGLISH)"/>
+      <property name="ignoreComments" value="true"/>
+    </module>
+    <module name="RegexpSinglelineJava">
+      <property name="id" value="toUpperCaseWithoutLocale"/>
+      <property name="format" value="\.toUpperCase\(\)"/>
+      <property name="message" value="Use String.toUpperCase(Locale.ROOT) or String.toUpperCase(Locale.ENGLISH)"/>
+      <property name="ignoreComments" value="true"/>
+    </module>
+    <module name="RegexpSinglelineJava">
+      <property name="id" value="caseConversionWithDefaultLocale"/>
+      <property name="format" value="to(?:Upper|Lower)Case\(Locale\.getDefault\(\)\)"/>
+      <property name="message" value="Use Locale.ROOT for case changes"/>
+      <property name="ignoreComments" value="true"/>
+    </module>
+    <module name="RegexpSinglelineJava">
+      <property name="id" value="systemOutErrPrint"/>
+      <property name="format" value="System\.(out|err)\.print"/>
+      <property name="message" value="Printing to System.out and System.err is forbidden in production code"/>
+      <property name="ignoreComments" value="true"/>
+    </module>
+
+    <!-- Testing -->
+    <module name="RegexpSinglelineJava">
+      <property name="format" value="org\.assertj\.core\.api\.Assertions\.(catchThrowable|catchThrowableOfType|assertThatThrownBy|assertThatCode)"/>
+      <property name="message" value="Please use assertThatExceptionOfType."/>
+      <property name="ignoreComments" value="true"/>
+    </module>
+    <module name="RegexpSinglelineJava">
+      <property name="id" value="bddMockito"/>
+      <property name="format" value="org\.mockito\.Mockito\.(when|doThrow|doAnswer)"/>
+      <property name="message" value="Please use BDDMockito."/>
+      <property name="ignoreComments" value="true"/>
+    </module>
+    <module name="RegexpSinglelineJava">
+      <property name="id" value="expectedExceptionAnnotation"/>
+      <property name="format" value="@Test\(expected"/>
+      <property name="message" value="Please use AssertJ assertions."/>
+      <property name="ignoreComments" value="true"/>
+    </module>
+    <module name="RegexpSinglelineJava">
+      <property name="id" value="junit4Assertions"/>
+      <property name="format" value="org\.junit\.Assert"/>
+      <property name="message" value="Please use AssertJ assertions."/>
+      <property name="ignoreComments" value="true"/>
+    </module>
+    <module name="RegexpSinglelineJava">
+      <property name="id" value="junitJupiterAssertions"/>
+      <property name="format" value="org\.junit\.jupiter\.api\.Assertions"/>
+      <property name="message" value="Please use AssertJ assertions."/>
+      <property name="ignoreComments" value="true"/>
+    </module>
+    <module name="RegexpSinglelineJava">
+      <property name="id" value="testNGAssertions"/>
+      <property name="format" value="org\.testng\.Assert(JUnit)?"/>
+      <property name="message" value="Please use AssertJ assertions."/>
+      <property name="ignoreComments" value="true"/>
+    </module>
+  </module>
 </module>

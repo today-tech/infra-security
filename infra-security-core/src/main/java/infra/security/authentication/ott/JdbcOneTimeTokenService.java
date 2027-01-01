@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.authentication.ott;
 
 import org.jspecify.annotations.Nullable;
@@ -233,7 +235,7 @@ public final class JdbcOneTimeTokenService implements OneTimeTokenService, Dispo
    *
    * @author Max Batischev
    */
-  private static class OneTimeTokenParametersMapper implements Function<OneTimeToken, List<SqlParameterValue>> {
+  private static final class OneTimeTokenParametersMapper implements Function<OneTimeToken, List<SqlParameterValue>> {
 
     @Override
     public List<SqlParameterValue> apply(OneTimeToken oneTimeToken) {
@@ -252,7 +254,7 @@ public final class JdbcOneTimeTokenService implements OneTimeTokenService, Dispo
    *
    * @author Max Batischev
    */
-  private static class OneTimeTokenRowMapper implements RowMapper<OneTimeToken> {
+  private static final class OneTimeTokenRowMapper implements RowMapper<OneTimeToken> {
 
     @Override
     public OneTimeToken mapRow(ResultSet rs, int rowNum) throws SQLException {

@@ -108,11 +108,9 @@ import static infra.security.config.annotation.SecurityContextChangedListenerArg
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.post;
 import static infra.test.web.mock.result.MockMvcResultMatchers.content;
-import static infra.test.web.mock.result.MockMvcResultMatchers.header;
 import static infra.test.web.mock.result.MockMvcResultMatchers.redirectedUrl;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.startsWith;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.atLeastOnce;
@@ -433,7 +431,7 @@ public class Saml2LoginConfigurerTests {
             .andExpect(redirectedUrl("/login"));
     this.mvc.perform(get("/").accept(MediaType.TEXT_HTML))
             .andExpect(status().isFound())
-            .andExpect(header().string("Location", startsWith("/saml2/authenticate")));
+            .andExpect(result -> assertThat(result.getResponse().getHeader("Location")).startsWith("/saml2/authenticate"));
   }
 
   @Test

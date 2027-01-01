@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.authentication.configurers.ldap;
 
 import infra.ldap.core.support.BaseLdapPathContextSource;
@@ -127,7 +129,7 @@ public class LdapAuthenticationProviderConfigurer<B extends ProviderManagerBuild
   /**
    * Adds an {@link ObjectPostProcessor} for this class.
    *
-   * @param objectPostProcessor
+   * @param objectPostProcessor the post-processor to apply to the authentication provider
    * @return the {@link LdapAuthenticationProviderConfigurer} for further customizations
    */
   public LdapAuthenticationProviderConfigurer<B> withObjectPostProcessor(ObjectPostProcessor<?> objectPostProcessor) {
@@ -209,7 +211,7 @@ public class LdapAuthenticationProviderConfigurer<B extends ProviderManagerBuild
    * Creates {@link PasswordComparisonAuthenticator}
    *
    * @param contextSource the {@link BaseLdapPathContextSource} to use
-   * @return
+   * @return the authenticator configured to compare passwords
    */
   private PasswordComparisonAuthenticator createPasswordCompareAuthenticator(
           BaseLdapPathContextSource contextSource) {
@@ -323,7 +325,7 @@ public class LdapAuthenticationProviderConfigurer<B extends ProviderManagerBuild
   /**
    * The search base for group membership searches. Defaults to "".
    *
-   * @param groupSearchBase
+   * @param groupSearchBase the base DN for group searches
    * @return the {@link LdapAuthenticationProviderConfigurer} for further customizations
    */
   public LdapAuthenticationProviderConfigurer<B> groupSearchBase(String groupSearchBase) {

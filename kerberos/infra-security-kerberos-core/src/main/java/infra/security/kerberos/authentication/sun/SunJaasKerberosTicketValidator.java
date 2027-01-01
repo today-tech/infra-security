@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.kerberos.authentication.sun;
 
 import com.sun.security.jgss.GSSUtil;
@@ -142,14 +144,14 @@ public class SunJaasKerberosTicketValidator implements KerberosTicketValidator, 
   /**
    * The realm name of the application. For web apps this is <code>DOMAIN</code>
    *
-   * @param realmName
+   * @param realmName the Kerberos realm name
    */
   public void setRealmName(String realmName) {
     this.realmName = realmName;
   }
 
   /**
-   * @param multiTier
+   * @param multiTier whether to enable multi-tier authentication
    */
   public void setMultiTier(boolean multiTier) {
     this.multiTier = multiTier;

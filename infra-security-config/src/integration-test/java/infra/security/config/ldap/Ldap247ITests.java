@@ -14,9 +14,11 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.ldap;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import infra.beans.factory.DisposableBean;
 import infra.beans.factory.annotation.Autowired;

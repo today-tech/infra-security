@@ -6,7 +6,7 @@
 - 如果连任务配置都报缺少 `cn.infra-tech` SNAPSHOT，先核对 `gradle.properties` 和 `buildSrc/gradle.properties` 各自的 `infraVersion`：`buildSrc` 也依赖 TODAY Infrastructure。Sonatype Snapshots 缺件时，把匹配版本发布到 Maven Local。
 - 单测示例：`./gradlew :infra-security-core:test --tests '*ProviderManagerTests'`；`--tests` 只筛选执行的用例，仍会编译模块的测试源码。`settings.gradle` 把子项目扁平注册，`oauth2/oauth2-resource-server/` 的任务前缀是 `:infra-security-oauth2-resource-server:`。
 - `src/integration-test/`（带连字符）由 `integrationTest` 执行，例如 `./gradlew :infra-security-itest-web:integrationTest --tests '*BasicAuthenticationTests'`；该套件通过 INFRA `MockMvc` 测试，无需启动外部 Web 服务。全量验证用 `./gradlew --no-parallel check`，包含各模块已注册的集成测试；macOS 的 CI 还会安装 `pcre2`。
-- Java 规则见 `etc/checkstyle/checkstyle.xml`：新生产包的 `package-info.java` 加 JSpecify `@NullMarked`；`@Nullable` 紧贴类型，位于修饰符之后；AssertJ 异常断言用 `assertThatExceptionOfType`。
+- 单独验证 Java 规范用 `./gradlew checkstyleMain checkstyleTest checkstyleIntegrationTest checkstyleTestFixtures checkstyleOpensaml5Main checkstyleOpensaml5Test`。
 
 ## 代码入口与测试夹具
 
@@ -30,7 +30,7 @@
 - NullAway 空值校验生效：`@SuppressWarnings("NullAway")` 是合法且常见的写法，留意 JSpecify 空值注解
 - 版权头规则：新建且由 TODAY 独立编写的源码使用 `Copyright 2026 - 2027 the TODAY authors.`，不添加 `Modifications` 注释；修改或移植 Spring、ASM 等上游/第三方源码时，必须完整保留原始版权头，并在许可证注释结束后追加 `// Modifications Copyright 2026 - 2027 the TODAY authors.`；不要用 TODAY 版权头覆盖上游作者声明
 - 公共 API 必须写 JavaDoc，每个包必须有 `package-info.java`
-- Checkstyle 配置在 `src/checkstyle/checkstyle.xml`，由 `check` 触发
+- `check` 运行 `src/checkstyle/checkstyle.xml` 中的规则，豁免见同目录 `checkstyle-suppressions.xml`。生产包的 `package-info.java` 加 JSpecify `@NullMarked`；`@Nullable` 紧贴类型，位于修饰符之后；AssertJ 异常断言用 `assertThatExceptionOfType`。
 
 
 ## 文件移动与重命名

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.authorization.method;
 
 import org.aopalliance.aop.Advice;
@@ -236,7 +238,7 @@ public final class AuthorizationAdvisorProxyFactory implements AuthorizationProx
    * {@link AuthorizationInterceptorsOrder}to ensure advisors are located where you need
    * them.
    *
-   * @param advisor
+   * @param advisor the authorization advisor to apply to proxies
    * @deprecated please provide all advisors in the constructor
    */
   @Deprecated
@@ -583,7 +585,7 @@ public final class AuthorizationAdvisorProxyFactory implements AuthorizationProx
 
   }
 
-  private static class ReactiveTypeVisitor implements TargetVisitor {
+  private static final class ReactiveTypeVisitor implements TargetVisitor {
 
     @Override
     @SuppressWarnings("ReactiveStreamsUnusedPublisher")

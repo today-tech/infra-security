@@ -225,7 +225,7 @@ public final class OneTimeTokenLoginConfigurer<H extends HttpSecurityBuilder<H>>
   /**
    * Specifies the {@link AuthenticationProvider} to use when authenticating the user.
    *
-   * @param authenticationProvider
+   * @param authenticationProvider the provider that authenticates one-time tokens
    */
   public OneTimeTokenLoginConfigurer<H> authenticationProvider(AuthenticationProvider authenticationProvider) {
     Assert.notNull(authenticationProvider, "authenticationProvider is required");
@@ -237,7 +237,7 @@ public final class OneTimeTokenLoginConfigurer<H extends HttpSecurityBuilder<H>>
    * Specifies the URL that a One-Time Token generate request will be processed.
    * Defaults to {@code /ott/generate}.
    *
-   * @param tokenGeneratingUrl
+   * @param tokenGeneratingUrl the URL that accepts token generation requests
    */
   public OneTimeTokenLoginConfigurer<H> tokenGeneratingUrl(String tokenGeneratingUrl) {
     Assert.hasText(tokenGeneratingUrl, "tokenGeneratingUrl cannot be null or empty");
@@ -248,7 +248,7 @@ public final class OneTimeTokenLoginConfigurer<H extends HttpSecurityBuilder<H>>
   /**
    * Specifies strategy to be used to handle generated one-time tokens.
    *
-   * @param oneTimeTokenGenerationSuccessHandler
+   * @param oneTimeTokenGenerationSuccessHandler the handler invoked after a token is generated
    */
   public OneTimeTokenLoginConfigurer<H> tokenGenerationSuccessHandler(
           OneTimeTokenGenerationSuccessHandler oneTimeTokenGenerationSuccessHandler) {
@@ -262,7 +262,7 @@ public final class OneTimeTokenLoginConfigurer<H extends HttpSecurityBuilder<H>>
    * Only POST requests are processed, for that reason make sure that you pass a valid
    * CSRF token if CSRF protection is enabled.
    *
-   * @param loginProcessingUrl
+   * @param loginProcessingUrl the URL that processes submitted tokens
    * @see HttpSecurity#csrf(Customizer)
    */
   public OneTimeTokenLoginConfigurer<H> loginProcessingUrl(String loginProcessingUrl) {
@@ -276,7 +276,7 @@ public final class OneTimeTokenLoginConfigurer<H extends HttpSecurityBuilder<H>>
    * {@link EnableWebSecurity} a default login page will be generated when this
    * attribute is not specified.
    *
-   * @param loginPage
+   * @param loginPage the URL of the login page
    */
   @Override
   public OneTimeTokenLoginConfigurer<H> loginPage(String loginPage) {
@@ -288,7 +288,7 @@ public final class OneTimeTokenLoginConfigurer<H extends HttpSecurityBuilder<H>>
    * will prevent the {@link DefaultOneTimeTokenSubmitPageGeneratingFilter} to be
    * configured.
    *
-   * @param show
+   * @param show whether to generate the default token submission page
    */
   public OneTimeTokenLoginConfigurer<H> showDefaultSubmitPage(boolean show) {
     this.submitPageEnabled = show;
@@ -301,7 +301,7 @@ public final class OneTimeTokenLoginConfigurer<H extends HttpSecurityBuilder<H>>
    * should use {@link #showDefaultSubmitPage(boolean)}. Note that this method always
    * invoke {@link #showDefaultSubmitPage(boolean)} passing {@code true}.
    *
-   * @param submitPageUrl
+   * @param submitPageUrl the URL of the default token submission page
    */
   public OneTimeTokenLoginConfigurer<H> defaultSubmitPageUrl(String submitPageUrl) {
     Assert.hasText(submitPageUrl, "submitPageUrl cannot be null or empty");
@@ -314,7 +314,7 @@ public final class OneTimeTokenLoginConfigurer<H extends HttpSecurityBuilder<H>>
    * Configures the {@link OneTimeTokenService} used to generate and consume
    * {@link OneTimeToken}
    *
-   * @param oneTimeTokenService
+   * @param oneTimeTokenService the service used to generate and consume tokens
    */
   public OneTimeTokenLoginConfigurer<H> tokenService(OneTimeTokenService oneTimeTokenService) {
     Assert.notNull(oneTimeTokenService, "oneTimeTokenService is required");

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.jwt;
 
 import infra.logging.Logger;
@@ -123,7 +125,7 @@ public final class JwtTimestampValidator implements OAuth2TokenValidator<Jwt> {
   /**
    * Use this {@link Clock} with {@link Instant#now()} for assessing timestamp validity
    *
-   * @param clock
+   * @param clock the clock used to validate token timestamps
    */
   public void setClock(Clock clock) {
     Assert.notNull(clock, "clock is required");

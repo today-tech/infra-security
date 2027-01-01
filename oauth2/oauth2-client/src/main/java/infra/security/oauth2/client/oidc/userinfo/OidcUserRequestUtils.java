@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.client.oidc.userinfo;
 
 import infra.util.StringUtils;
@@ -48,8 +50,8 @@ final class OidcUserRequestUtils {
    * {@link AuthorizationGrantType#AUTHORIZATION_CODE}</li>
    * </ul>
    *
-   * @param userRequest
-   * @return
+   * @param userRequest the OpenID Connect user request
+   * @return whether to retrieve claims from the UserInfo endpoint
    */
   static boolean shouldRetrieveUserInfo(OidcUserRequest userRequest) {
     // Auto-disabled if UserInfo Endpoint URI is not provided

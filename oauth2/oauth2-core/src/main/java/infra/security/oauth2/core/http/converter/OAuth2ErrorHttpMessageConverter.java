@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.core.http.converter;
 
 import java.nio.charset.Charset;
@@ -131,7 +133,7 @@ public class OAuth2ErrorHttpMessageConverter extends AbstractHttpMessageConverte
    * A {@link Converter} that converts the provided OAuth 2.0 Error parameters to an
    * {@link OAuth2Error}.
    */
-  private static class OAuth2ErrorConverter implements Converter<Map<String, String>, OAuth2Error> {
+  private static final class OAuth2ErrorConverter implements Converter<Map<String, String>, OAuth2Error> {
 
     @Override
     public OAuth2Error convert(Map<String, String> parameters) {
@@ -148,7 +150,7 @@ public class OAuth2ErrorHttpMessageConverter extends AbstractHttpMessageConverte
    * A {@link Converter} that converts the provided {@link OAuth2Error} to a {@code Map}
    * representation of OAuth 2.0 Error parameters.
    */
-  private static class OAuth2ErrorParametersConverter implements Converter<OAuth2Error, Map<String, String>> {
+  private static final class OAuth2ErrorParametersConverter implements Converter<OAuth2Error, Map<String, String>> {
 
     @Override
     public Map<String, String> convert(OAuth2Error oauth2Error) {

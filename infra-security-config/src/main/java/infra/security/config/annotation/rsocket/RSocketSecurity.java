@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.rsocket;
 
 import java.util.ArrayList;
@@ -137,7 +139,7 @@ public class RSocketSecurity {
    * {@link infra.core.Ordered} or be annotated with
    * {@link infra.core.annotation.Order}.
    *
-   * @param interceptor
+   * @param interceptor the interceptor to add to the payload interceptor chain
    * @return the builder for additional customizations
    * @see PayloadInterceptorOrder
    */
@@ -184,7 +186,7 @@ public class RSocketSecurity {
   /**
    * Adds authentication with BasicAuthenticationPayloadExchangeConverter.
    *
-   * @param basic
+   * @param basic the customizer for basic authentication
    * @return this instance
    * @deprecated Use {@link #simpleAuthentication(Customizer)}
    */

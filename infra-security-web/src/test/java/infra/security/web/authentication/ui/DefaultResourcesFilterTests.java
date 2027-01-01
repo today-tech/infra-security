@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication.ui;
 
 import org.junit.jupiter.api.Nested;
@@ -26,7 +28,6 @@ import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.content;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.containsString;
 
 /**
  * @author Daniel Garnier-Moiroux
@@ -47,7 +48,7 @@ public class DefaultResourcesFilterTests {
       this.mockMvc.perform(get("/default-ui.css"))
               .andExpect(status().isOk())
               .andExpect(content().contentType("text/css;charset=UTF-8"))
-              .andExpect(content().string(containsString("body {")));
+              .andExpect(result -> assertThat(result.getResponse().getContentAsString()).contains("body {"));
     }
 
     @Test
@@ -77,7 +78,8 @@ public class DefaultResourcesFilterTests {
       this.mockMvc.perform(get("/login/webauthn.js"))
               .andExpect(status().isOk())
               .andExpect(content().contentType("text/javascript;charset=UTF-8"))
-              .andExpect(content().string(containsString("async function authenticate(")));
+              .andExpect(result -> assertThat(result.getResponse().getContentAsString())
+                      .contains("async function authenticate("));
     }
 
     @Test

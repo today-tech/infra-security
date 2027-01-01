@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers.oauth2.server.authorization;
 
 import com.nimbusds.jose.jwk.JWKSet;
@@ -113,15 +115,14 @@ import infra.web.ServerHttpExchange;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 
+import static infra.security.config.annotation.web.configurers.oauth2.server.authorization.AuthorizationServerResultMatchers.noCaching;
 import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.httpBasic;
 import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.jwt;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.post;
-import static infra.test.web.mock.result.MockMvcResultMatchers.header;
 import static infra.test.web.mock.result.MockMvcResultMatchers.jsonPath;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.CoreMatchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willAnswer;
@@ -299,8 +300,7 @@ public class OidcClientRegistrationTests {
     MvcResult mvcResult = this.mvc
             .perform(get(clientRegistrationResponse.getRegistrationClientUrl().toURI()).headers(httpHeaders))
             .andExpect(status().isOk())
-            .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("no-store")))
-            .andExpect(header().string(HttpHeaders.PRAGMA, containsString("no-cache")))
+            .andExpect(noCaching())
             .andReturn();
 
     OidcClientRegistration clientConfigurationResponse = readClientRegistrationResponse(mvcResult.getResponse());
@@ -716,8 +716,7 @@ public class OidcClientRegistrationTests {
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(getClientRegistrationRequestContent(clientRegistration)))
             .andExpect(status().isCreated())
-            .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("no-store")))
-            .andExpect(header().string(HttpHeaders.PRAGMA, containsString("no-cache")))
+            .andExpect(noCaching())
             .andReturn();
 
     return readClientRegistrationResponse(mvcResult.getResponse());

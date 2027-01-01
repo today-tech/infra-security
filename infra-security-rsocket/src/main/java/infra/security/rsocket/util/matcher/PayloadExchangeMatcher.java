@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.rsocket.util.matcher;
 
 import org.jspecify.annotations.Nullable;
@@ -40,7 +42,7 @@ public interface PayloadExchangeMatcher {
   /**
    * The result of matching
    */
-  class MatchResult {
+  final class MatchResult {
 
     private final boolean match;
 
@@ -58,7 +60,7 @@ public interface PayloadExchangeMatcher {
     /**
      * Gets potential variables and their values
      *
-     * @return
+     * @return the variables extracted from the payload, if any
      */
     public @Nullable Map<String, Object> getVariables() {
       return this.variables;
@@ -67,7 +69,7 @@ public interface PayloadExchangeMatcher {
     /**
      * Creates an instance of {@link MatchResult} that is a match with no variables
      *
-     * @return
+     * @return a successful match with no variables
      */
     public static Mono<MatchResult> match() {
       return match(Collections.emptyMap());
@@ -78,8 +80,8 @@ public interface PayloadExchangeMatcher {
      * Creates an instance of {@link MatchResult} that is a match with the specified
      * variables
      *
-     * @param variables
-     * @return
+     * @param variables the variables extracted from the payload
+     * @return a successful match containing the supplied variables
      */
     public static Mono<MatchResult> match(Map<String, ? extends Object> variables) {
       MatchResult result = new MatchResult(true, (variables != null) ? new HashMap<>(variables) : null);
@@ -89,7 +91,7 @@ public interface PayloadExchangeMatcher {
     /**
      * Creates an instance of {@link MatchResult} that is not a match.
      *
-     * @return
+     * @return a result indicating that the payload did not match
      */
     public static Mono<MatchResult> notMatch() {
       return Mono.just(new MatchResult(false, Collections.emptyMap()));

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication.www;
 
 import org.junit.jupiter.api.AfterEach;
@@ -545,8 +547,6 @@ public class BasicAuthenticationFilterTests {
   /**
    * This is critical to avoid adding duplicate GrantedAuthority instances with the
    * same' authority when the issuedAt is too old and a new instance is requested.
-   *
-   * @throws Exception
    */
   @Test
   void doFilterWhenDefaultEqualsGrantedAuthorityThenNoDuplicates() throws Exception {

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.authorization.method.aspectj;
 
 import java.util.ArrayList;
@@ -27,8 +29,6 @@ import org.mockito.MockitoAnnotations;
 
 import infra.security.access.prepost.PreFilter;
 import infra.security.authorization.method.PreFilterAuthorizationMethodInterceptor;
-
-import infra.security.authorization.method.aspectj.PreFilterAspect;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

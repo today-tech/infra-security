@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers.oauth2.server.authorization;
 
 import com.nimbusds.jose.jwk.JWKSet;
@@ -108,14 +110,13 @@ import infra.util.StringUtils;
 import infra.web.mock.MockResponse;
 import infra.web.mock.MockSession;
 
+import static infra.security.config.annotation.web.configurers.oauth2.server.authorization.AuthorizationServerResultMatchers.noCaching;
 import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.user;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.post;
-import static infra.test.web.mock.result.MockMvcResultMatchers.header;
 import static infra.test.web.mock.result.MockMvcResultMatchers.jsonPath;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.CoreMatchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
@@ -229,8 +230,7 @@ public class OidcTests {
                     .header(HttpHeaders.AUTHORIZATION,
                             "Basic " + encodeBasicAuth(registeredClient.getClientId(), registeredClient.getClientSecret())))
             .andExpect(status().isOk())
-            .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("no-store")))
-            .andExpect(header().string(HttpHeaders.PRAGMA, containsString("no-cache")))
+            .andExpect(noCaching())
             .andExpect(jsonPath("$.access_token").isNotEmpty())
             .andExpect(jsonPath("$.token_type").isNotEmpty())
             .andExpect(jsonPath("$.expires_in").isNotEmpty())
@@ -521,8 +521,7 @@ public class OidcTests {
                     .header(HttpHeaders.AUTHORIZATION,
                             "Basic " + encodeBasicAuth(registeredClient.getClientId(), registeredClient.getClientSecret())))
             .andExpect(status().isOk())
-            .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("no-store")))
-            .andExpect(header().string(HttpHeaders.PRAGMA, containsString("no-cache")))
+            .andExpect(noCaching())
             .andExpect(jsonPath("$.access_token").isNotEmpty())
             .andExpect(jsonPath("$.token_type").isNotEmpty())
             .andExpect(jsonPath("$.expires_in").isNotEmpty())
@@ -562,8 +561,7 @@ public class OidcTests {
                     .header(HttpHeaders.AUTHORIZATION,
                             "Basic " + encodeBasicAuth(registeredClient.getClientId(), registeredClient.getClientSecret())))
             .andExpect(status().isOk())
-            .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("no-store")))
-            .andExpect(header().string(HttpHeaders.PRAGMA, containsString("no-cache")))
+            .andExpect(noCaching())
             .andExpect(jsonPath("$.access_token").isNotEmpty())
             .andExpect(jsonPath("$.token_type").isNotEmpty())
             .andExpect(jsonPath("$.expires_in").isNotEmpty())

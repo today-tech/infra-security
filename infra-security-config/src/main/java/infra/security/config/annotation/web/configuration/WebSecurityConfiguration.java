@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configuration;
 
 import org.jspecify.annotations.Nullable;
@@ -190,7 +192,7 @@ public class WebSecurityConfiguration implements ImportAware {
    *
    * @author Rob Winch
    */
-  private static class AnnotationAwareOrderComparator extends OrderComparator {
+  private static final class AnnotationAwareOrderComparator extends OrderComparator {
 
     @Override
     public int getOrder(@Nullable Object obj) {

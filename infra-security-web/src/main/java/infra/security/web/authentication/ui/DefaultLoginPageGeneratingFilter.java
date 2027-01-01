@@ -503,7 +503,7 @@ public class DefaultLoginPageGeneratingFilter extends GenericFilterBean {
           	<script type="text/javascript">
           	<!--
           		document.addEventListener("DOMContentLoaded",() => setupLogin({{csrfHeaders}}, "{{contextPath}}", document.getElementById('passkey-signin')));
-          
+
           	//-->
           	</script>
           """;

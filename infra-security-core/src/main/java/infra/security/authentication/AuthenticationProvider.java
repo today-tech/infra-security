@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.authentication;
 
 import org.jspecify.annotations.Nullable;
@@ -60,7 +62,7 @@ public interface AuthenticationProvider {
    * authentication is conducted at runtime by the <code>ProviderManager</code>.
    * </p>
    *
-   * @param authentication
+   * @param authentication the authentication token type to check
    * @return <code>true</code> if the implementation can more closely evaluate the
    * <code>Authentication</code> class presented
    */

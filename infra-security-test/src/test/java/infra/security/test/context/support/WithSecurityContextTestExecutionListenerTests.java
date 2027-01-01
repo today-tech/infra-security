@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.test.context.support;
 
 import java.lang.reflect.Method;
@@ -72,7 +74,7 @@ public class WithSecurityContextTestExecutionListenerTests {
 
 	@Test
 	public void beforeTestMethodWhenWithMockUserTestExecutionDefaultThenSecurityContextSet() throws Exception {
-		Method testMethod = TheTest.class.getMethod("withMockUserDefault");
+		Method testMethod = TestFixture.class.getMethod("withMockUserDefault");
 		given(this.testContext.getApplicationContext()).willReturn(this.applicationContext);
 		given(this.testContext.getTestMethod()).willReturn(testMethod);
 		this.listener.beforeTestMethod(this.testContext);
@@ -83,7 +85,7 @@ public class WithSecurityContextTestExecutionListenerTests {
 
 	@Test
 	public void beforeTestMethodWhenWithMockUserTestMethodThenSecurityContextSet() throws Exception {
-		Method testMethod = TheTest.class.getMethod("withMockUserTestMethod");
+		Method testMethod = TestFixture.class.getMethod("withMockUserTestMethod");
 		given(this.testContext.getApplicationContext()).willReturn(this.applicationContext);
 		given(this.testContext.getTestMethod()).willReturn(testMethod);
 		this.listener.beforeTestMethod(this.testContext);
@@ -94,7 +96,7 @@ public class WithSecurityContextTestExecutionListenerTests {
 
 	@Test
 	public void beforeTestMethodWhenWithMockUserTestExecutionThenTestContextSet() throws Exception {
-		Method testMethod = TheTest.class.getMethod("withMockUserTestExecution");
+		Method testMethod = TestFixture.class.getMethod("withMockUserTestExecution");
 		given(this.testContext.getApplicationContext()).willReturn(this.applicationContext);
 		given(this.testContext.getTestMethod()).willReturn(testMethod);
 		this.listener.beforeTestMethod(this.testContext);
@@ -106,7 +108,7 @@ public class WithSecurityContextTestExecutionListenerTests {
 	@Test
 	@SuppressWarnings("unchecked")
 	public void beforeTestMethodWhenWithMockUserTestExecutionThenTestContextSupplierOk() throws Exception {
-		Method testMethod = TheTest.class.getMethod("withMockUserTestExecution");
+		Method testMethod = TestFixture.class.getMethod("withMockUserTestExecution");
 		given(this.testContext.getApplicationContext()).willReturn(this.applicationContext);
 		given(this.testContext.getTestMethod()).willReturn(testMethod);
 		this.listener.beforeTestMethod(this.testContext);
@@ -119,7 +121,7 @@ public class WithSecurityContextTestExecutionListenerTests {
 	@Test
 	// gh-6591
 	public void beforeTestMethodWhenTestExecutionThenDelayFactoryCreate() throws Exception {
-		Method testMethod = TheTest.class.getMethod("withUserDetails");
+		Method testMethod = TestFixture.class.getMethod("withUserDetails");
 		given(this.testContext.getApplicationContext()).willReturn(this.applicationContext);
 		// do not set a UserDetailsService Bean so it would fail if looked up
 		given(this.testContext.getTestMethod()).willReturn(testMethod);
@@ -150,7 +152,7 @@ public class WithSecurityContextTestExecutionListenerTests {
 
 	}
 
-	static class TheTest {
+	static class TestFixture {
 
 		@WithMockUser(setupBefore = TestExecutionEvent.TEST_EXECUTION)
 		public void withMockUserTestExecution() {

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers;
 
 import java.util.HashMap;
@@ -47,7 +49,7 @@ public final class PortMapperConfigurer<H extends HttpSecurityBuilder<H>>
   /**
    * Allows specifying the {@link PortMapper} instance.
    *
-   * @param portMapper
+   * @param portMapper the mapper between HTTP and HTTPS ports
    * @return the {@link PortMapperConfigurer} for further customizations
    */
   public PortMapperConfigurer<H> portMapper(PortMapper portMapper) {
@@ -99,7 +101,7 @@ public final class PortMapperConfigurer<H extends HttpSecurityBuilder<H>>
     /**
      * Creates a new instance
      *
-     * @param httpPort
+     * @param httpPort the HTTP port to map
      * @see PortMapperConfigurer#http(int)
      */
     private HttpPortMapping(int httpPort) {

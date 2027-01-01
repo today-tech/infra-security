@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers;
 
 import org.junit.jupiter.api.Test;
@@ -35,10 +37,9 @@ import infra.security.web.access.AccessDeniedHandlerImpl;
 import infra.security.web.util.matcher.AnyRequestMatcher;
 import infra.test.context.junit.jupiter.InfraExtension;
 import infra.test.web.mock.MockMvc;
-import infra.test.web.mock.request.MockMvcRequestBuilders;
 
 import static infra.security.web.util.matcher.PathPatternRequestMatcher.pathPattern;
-import static infra.test.web.mock.request.MockMvcRequestBuilders.*;
+import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 
 /**

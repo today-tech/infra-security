@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.saml2.provider.service.authentication;
 
 import org.jspecify.annotations.NullMarked;
@@ -776,7 +778,7 @@ public final class OpenSaml5AuthenticationProvider implements AuthenticationProv
        * {@link #subjectValidators} themselves
        *
        * @param parameters the mutator to change the set of parameters
-       * @return
+       * @return this builder
        */
       public Builder validationContextParameters(Consumer<Map<String, Object>> parameters) {
         parameters.accept(this.validationParameters);

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.context;
 
 import java.util.Arrays;
@@ -44,7 +46,7 @@ public final class DelegatingSecurityContextRepository implements SecurityContex
 
   /**
    * @see SecurityContextRepository#loadContext
-   * @deprecated
+   * @deprecated Use {@link #loadDeferredContext(ServerHttpExchange)} instead.
    */
   @Override
   @Deprecated

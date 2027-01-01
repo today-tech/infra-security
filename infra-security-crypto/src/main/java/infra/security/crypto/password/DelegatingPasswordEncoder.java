@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.crypto.password;
 
 import org.jspecify.annotations.Nullable;
@@ -281,7 +283,7 @@ public class DelegatingPasswordEncoder extends AbstractValidatingPasswordEncoder
    * Default {@link PasswordEncoder} that throws an exception telling that a suitable
    * {@link PasswordEncoder} for the id could not be found.
    */
-  private class UnmappedIdPasswordEncoder extends AbstractValidatingPasswordEncoder {
+  private final class UnmappedIdPasswordEncoder extends AbstractValidatingPasswordEncoder {
 
     @Override
     protected String encodeNonNullPassword(String rawPassword) {

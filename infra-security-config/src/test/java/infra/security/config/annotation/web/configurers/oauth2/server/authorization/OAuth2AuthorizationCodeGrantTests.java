@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers.oauth2.server.authorization;
 
 import com.jayway.jsonpath.JsonPath;
@@ -143,14 +145,13 @@ import infra.util.MultiValueMap;
 import infra.util.StringUtils;
 import infra.web.mock.MockResponse;
 
+import static infra.security.config.annotation.web.configurers.oauth2.server.authorization.AuthorizationServerResultMatchers.noCaching;
 import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.user;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.post;
-import static infra.test.web.mock.result.MockMvcResultMatchers.header;
 import static infra.test.web.mock.result.MockMvcResultMatchers.jsonPath;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.CoreMatchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
@@ -398,8 +399,7 @@ public class OAuth2AuthorizationCodeGrantTests {
             .perform(post(tokenEndpointUri).params(getTokenRequestParameters(registeredClient, authorization))
                     .header(HttpHeaders.AUTHORIZATION, getAuthorizationHeader(registeredClient)))
             .andExpect(status().isOk())
-            .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("no-store")))
-            .andExpect(header().string(HttpHeaders.PRAGMA, containsString("no-cache")))
+            .andExpect(noCaching())
             .andExpect(jsonPath("$.access_token").isNotEmpty())
             .andExpect(jsonPath("$.token_type").isNotEmpty())
             .andExpect(jsonPath("$.expires_in").isNotEmpty())
@@ -451,8 +451,7 @@ public class OAuth2AuthorizationCodeGrantTests {
             .perform(post(DEFAULT_TOKEN_ENDPOINT_URI)
                     .params(getTokenRequestParameters(registeredClient, authorizationCodeAuthorization))
                     .param(OAuth2ParameterNames.CLIENT_ID, registeredClient.getClientId()))
-            .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("no-store")))
-            .andExpect(header().string(HttpHeaders.PRAGMA, containsString("no-cache")))
+            .andExpect(noCaching())
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.access_token").isNotEmpty())
             .andExpect(jsonPath("$.token_type").isNotEmpty())
@@ -502,8 +501,7 @@ public class OAuth2AuthorizationCodeGrantTests {
             .perform(post(DEFAULT_TOKEN_ENDPOINT_URI)
                     .params(getTokenRequestParameters(registeredClient, authorizationCodeAuthorization))
                     .param(OAuth2ParameterNames.CLIENT_ID, registeredClient.getClientId()))
-            .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("no-store")))
-            .andExpect(header().string(HttpHeaders.PRAGMA, containsString("no-cache")))
+            .andExpect(noCaching())
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.access_token").isNotEmpty())
             .andExpect(jsonPath("$.token_type").isNotEmpty())
@@ -740,8 +738,7 @@ public class OAuth2AuthorizationCodeGrantTests {
                     .params(getTokenRequestParameters(registeredClient, authorizationCodeAuthorization))
                     .header(HttpHeaders.AUTHORIZATION, getAuthorizationHeader(registeredClient)))
             .andExpect(status().isOk())
-            .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("no-store")))
-            .andExpect(header().string(HttpHeaders.PRAGMA, containsString("no-cache")))
+            .andExpect(noCaching())
             .andExpect(jsonPath("$.access_token").isNotEmpty())
             .andExpect(jsonPath("$.token_type").isNotEmpty())
             .andExpect(jsonPath("$.expires_in").isNotEmpty())
@@ -829,8 +826,7 @@ public class OAuth2AuthorizationCodeGrantTests {
                     .params(getTokenRequestParameters(registeredClient, authorizationCodeAuthorization))
                     .header(HttpHeaders.AUTHORIZATION, getAuthorizationHeader(registeredClient)))
             .andExpect(status().isOk())
-            .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("no-store")))
-            .andExpect(header().string(HttpHeaders.PRAGMA, containsString("no-cache")))
+            .andExpect(noCaching())
             .andExpect(jsonPath("$.access_token").isNotEmpty())
             .andExpect(jsonPath("$.access_token").value(new AssertionMatcher<String>() {
               @Override
@@ -936,8 +932,7 @@ public class OAuth2AuthorizationCodeGrantTests {
             .perform(post(DEFAULT_TOKEN_ENDPOINT_URI)
                     .params(getTokenRequestParameters(registeredClient, authorizationCodeAuthorization))
                     .param(OAuth2ParameterNames.CLIENT_ID, registeredClient.getClientId()))
-            .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("no-store")))
-            .andExpect(header().string(HttpHeaders.PRAGMA, containsString("no-cache")))
+            .andExpect(noCaching())
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.access_token").isNotEmpty())
             .andExpect(jsonPath("$.token_type").isNotEmpty())
@@ -976,8 +971,7 @@ public class OAuth2AuthorizationCodeGrantTests {
             .perform(post(issuer.concat(DEFAULT_TOKEN_ENDPOINT_URI))
                     .params(getTokenRequestParameters(registeredClient, authorizationCodeAuthorization))
                     .param(OAuth2ParameterNames.CLIENT_ID, registeredClient.getClientId()))
-            .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("no-store")))
-            .andExpect(header().string(HttpHeaders.PRAGMA, containsString("no-cache")))
+            .andExpect(noCaching())
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.access_token").isNotEmpty())
             .andExpect(jsonPath("$.token_type").isNotEmpty())
@@ -1031,8 +1025,7 @@ public class OAuth2AuthorizationCodeGrantTests {
     MvcResult mvcResult = this.mvc
             .perform(post("/oauth2/par").params(getAuthorizationRequestParameters(registeredClient))
                     .header(HttpHeaders.AUTHORIZATION, getAuthorizationHeader(registeredClient)))
-            .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("no-store")))
-            .andExpect(header().string(HttpHeaders.PRAGMA, containsString("no-cache")))
+            .andExpect(noCaching())
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.request_uri").isNotEmpty())
             .andExpect(jsonPath("$.expires_in").isNotEmpty())
@@ -1057,8 +1050,7 @@ public class OAuth2AuthorizationCodeGrantTests {
                     .params(getTokenRequestParameters(registeredClient, authorizationCodeAuthorization))
                     .param(OAuth2ParameterNames.CLIENT_ID, registeredClient.getClientId())
                     .header(HttpHeaders.AUTHORIZATION, getAuthorizationHeader(registeredClient)))
-            .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("no-store")))
-            .andExpect(header().string(HttpHeaders.PRAGMA, containsString("no-cache")))
+            .andExpect(noCaching())
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.access_token").isNotEmpty())
             .andExpect(jsonPath("$.token_type").isNotEmpty())
@@ -1094,8 +1086,7 @@ public class OAuth2AuthorizationCodeGrantTests {
     MvcResult mvcResult = this.mvc
             .perform(post("/oauth2/par").params(getAuthorizationRequestParameters(registeredClient))
                     .header(HttpHeaders.AUTHORIZATION, getAuthorizationHeader(registeredClient)))
-            .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("no-store")))
-            .andExpect(header().string(HttpHeaders.PRAGMA, containsString("no-cache")))
+            .andExpect(noCaching())
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.request_uri").isNotEmpty())
             .andExpect(jsonPath("$.expires_in").isNotEmpty())
@@ -1134,8 +1125,7 @@ public class OAuth2AuthorizationCodeGrantTests {
     MvcResult mvcResult = this.mvc
             .perform(post("/oauth2/par").params(getAuthorizationRequestParameters(registeredClient))
                     .header(HttpHeaders.AUTHORIZATION, getAuthorizationHeader(registeredClient)))
-            .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("no-store")))
-            .andExpect(header().string(HttpHeaders.PRAGMA, containsString("no-cache")))
+            .andExpect(noCaching())
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.request_uri").isNotEmpty())
             .andExpect(jsonPath("$.expires_in").isNotEmpty())

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.client.oidc.authentication;
 
 import infra.core.TypeDescriptor;
@@ -75,8 +77,6 @@ public final class OidcIdTokenDecoderFactory implements JwtDecoderFactory<Client
     mappings.put(MacAlgorithm.HS512, "HmacSHA512");
     JCA_ALGORITHM_MAPPINGS = Collections.unmodifiableMap(mappings);
   }
-
-  ;
 
   private static final ClaimTypeConverter DEFAULT_CLAIM_TYPE_CONVERTER = createDefaultClaimTypeConverter();
 

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation;
 
 import java.util.ArrayList;
@@ -459,7 +461,7 @@ public abstract class AbstractConfiguredSecurityBuilder<O, B extends SecurityBui
     /**
      * Determines if the state is CONFIGURING or later
      *
-     * @return
+     * @return whether configuration has started
      */
     public boolean isConfigured() {
       return this.order >= CONFIGURING.order;

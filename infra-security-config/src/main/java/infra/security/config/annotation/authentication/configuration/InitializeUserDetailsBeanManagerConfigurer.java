@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.authentication.configuration;
 
 import infra.logging.Logger;
@@ -48,7 +50,7 @@ class InitializeUserDetailsBeanManagerConfigurer extends GlobalAuthenticationCon
   private final ApplicationContext context;
 
   /**
-   * @param context
+   * @param context the application context to search for a user details service
    */
   InitializeUserDetailsBeanManagerConfigurer(ApplicationContext context) {
     this.context = context;

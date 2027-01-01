@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.session;
 
 import org.junit.jupiter.api.Test;
@@ -27,7 +29,6 @@ import infra.security.web.authentication.session.SessionFixationProtectionStrate
 import infra.session.Session;
 import infra.web.ServerHttpExchange;
 import infra.web.mock.MockServerHttpExchange;
-import infra.web.mock.MockResponse;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;

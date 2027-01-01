@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.authorization.method.aspectj;
 
 import org.aopalliance.intercept.MethodInterceptor;
@@ -28,8 +30,6 @@ import infra.security.authentication.AuthenticationCredentialsNotFoundException;
 import infra.security.authentication.TestingAuthenticationToken;
 import infra.security.authorization.method.AuthorizationManagerBeforeMethodInterceptor;
 import infra.security.core.context.SecurityContextHolder;
-
-import infra.security.authorization.method.aspectj.PreAuthorizeAspect;
 
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 

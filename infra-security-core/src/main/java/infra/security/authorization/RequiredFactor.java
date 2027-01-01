@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.authorization;
 
 import org.jspecify.annotations.Nullable;
@@ -70,7 +72,7 @@ public final class RequiredFactor implements Serializable {
    * {@link FactorGrantedAuthority} is valid
    * for.
    *
-   * @return
+   * @return the validity period, or {@code null} if no time limit applies
    */
   public @Nullable Duration getValidDuration() {
     return this.validDuration;
@@ -107,7 +109,7 @@ public final class RequiredFactor implements Serializable {
   /**
    * Creates a new {@link Builder}.
    *
-   * @return
+   * @return a new builder for the required factor
    */
   public static Builder builder() {
     return new Builder();
@@ -220,7 +222,7 @@ public final class RequiredFactor implements Serializable {
      * valid for.
      *
      * @param validDuration the {@link Duration}.
-     * @return
+     * @return this builder
      */
     public Builder validDuration(@Nullable Duration validDuration) {
       this.validDuration = validDuration;
@@ -230,7 +232,7 @@ public final class RequiredFactor implements Serializable {
     /**
      * Builds a new instance.
      *
-     * @return
+     * @return the configured required factor
      */
     public RequiredFactor build() {
       Assert.notNull(this.authority, "authority is required");

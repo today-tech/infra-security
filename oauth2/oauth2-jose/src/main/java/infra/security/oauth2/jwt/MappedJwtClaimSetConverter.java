@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.jwt;
 
 import org.jspecify.annotations.Nullable;
@@ -95,7 +97,7 @@ public final class MappedJwtClaimSetConverter implements Converter<Map<String, O
    * converter that returns a non-{@code null} value adds or replaces that claim in the
    * claim set.
    *
-   * @param claimTypeConverters
+   * @param claimTypeConverters the claim converters to add to or replace the defaults
    * @return An instance of {@link MappedJwtClaimSetConverter} that contains the
    * converters provided, plus any defaults that were not overridden.
    */

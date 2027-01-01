@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.socket;
 
 import org.jspecify.annotations.Nullable;
@@ -83,7 +85,6 @@ import infra.web.HttpRequestHandler;
 import infra.web.handler.HandlerWrapper;
 import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
-import infra.web.mock.MockResponse;
 import infra.web.socket.WebSocketHandler;
 import infra.web.socket.WebSocketSession;
 import infra.web.socket.server.HandshakeFailureException;

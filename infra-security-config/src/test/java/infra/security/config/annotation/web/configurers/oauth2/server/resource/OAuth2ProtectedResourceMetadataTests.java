@@ -14,8 +14,13 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers.oauth2.server.resource;
 
+import com.jayway.jsonpath.JsonPath;
+
+import java.util.List;
 import java.util.function.Consumer;
 
 import org.junit.jupiter.api.Test;
@@ -36,12 +41,12 @@ import infra.security.oauth2.server.resource.OAuth2ProtectedResourceMetadata;
 import infra.security.oauth2.server.resource.OAuth2ProtectedResourceMetadataClaimNames;
 import infra.security.web.SecurityFilterChain;
 import infra.test.web.mock.MockMvc;
+import infra.test.web.mock.ResultMatcher;
 
-import static org.hamcrest.Matchers.hasItem;
-import static org.hamcrest.Matchers.hasSize;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.jsonPath;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Integration tests for OAuth 2.0 Protected Resource Metadata Requests.
@@ -71,10 +76,7 @@ public class OAuth2ProtectedResourceMetadataTests {
 		this.mvc.perform(get(RESOURCE.concat(DEFAULT_OAUTH2_PROTECTED_RESOURCE_METADATA_ENDPOINT_URI)))
 			.andExpect(status().is2xxSuccessful())
 			.andExpect(jsonPath(OAuth2ProtectedResourceMetadataClaimNames.RESOURCE).value(RESOURCE))
-			.andExpect(jsonPath(OAuth2ProtectedResourceMetadataClaimNames.BEARER_METHODS_SUPPORTED).isArray())
-			.andExpect(jsonPath(OAuth2ProtectedResourceMetadataClaimNames.BEARER_METHODS_SUPPORTED).value(hasSize(1)))
-			.andExpect(jsonPath(OAuth2ProtectedResourceMetadataClaimNames.BEARER_METHODS_SUPPORTED)
-				.value(hasItem("header")))
+      .andExpect(metadataValues(OAuth2ProtectedResourceMetadataClaimNames.BEARER_METHODS_SUPPORTED, "header"))
 			.andExpect(jsonPath(OAuth2ProtectedResourceMetadataClaimNames.TLS_CLIENT_CERTIFICATE_BOUND_ACCESS_TOKENS)
 				.value(true))
 			.andReturn();
@@ -117,25 +119,21 @@ public class OAuth2ProtectedResourceMetadataTests {
 		this.mvc.perform(get(RESOURCE.concat(DEFAULT_OAUTH2_PROTECTED_RESOURCE_METADATA_ENDPOINT_URI)))
 			.andExpect(status().is2xxSuccessful())
 			.andExpect(jsonPath(OAuth2ProtectedResourceMetadataClaimNames.RESOURCE).value(RESOURCE))
-			.andExpect(jsonPath(OAuth2ProtectedResourceMetadataClaimNames.AUTHORIZATION_SERVERS).isArray())
-			.andExpect(jsonPath(OAuth2ProtectedResourceMetadataClaimNames.AUTHORIZATION_SERVERS).value(hasSize(2)))
-			.andExpect(
-					jsonPath(OAuth2ProtectedResourceMetadataClaimNames.AUTHORIZATION_SERVERS).value(hasItem(ISSUER_1)))
-			.andExpect(
-					jsonPath(OAuth2ProtectedResourceMetadataClaimNames.AUTHORIZATION_SERVERS).value(hasItem(ISSUER_2)))
-			.andExpect(jsonPath(OAuth2ProtectedResourceMetadataClaimNames.SCOPES_SUPPORTED).isArray())
-			.andExpect(jsonPath(OAuth2ProtectedResourceMetadataClaimNames.SCOPES_SUPPORTED).value(hasSize(2)))
-			.andExpect(jsonPath(OAuth2ProtectedResourceMetadataClaimNames.SCOPES_SUPPORTED).value(hasItem("scope1")))
-			.andExpect(jsonPath(OAuth2ProtectedResourceMetadataClaimNames.SCOPES_SUPPORTED).value(hasItem("scope2")))
-			.andExpect(jsonPath(OAuth2ProtectedResourceMetadataClaimNames.BEARER_METHODS_SUPPORTED).isArray())
-			.andExpect(jsonPath(OAuth2ProtectedResourceMetadataClaimNames.BEARER_METHODS_SUPPORTED).value(hasSize(1)))
-			.andExpect(jsonPath(OAuth2ProtectedResourceMetadataClaimNames.BEARER_METHODS_SUPPORTED)
-				.value(hasItem("header")))
+      .andExpect(metadataValues(OAuth2ProtectedResourceMetadataClaimNames.AUTHORIZATION_SERVERS, ISSUER_1, ISSUER_2))
+      .andExpect(metadataValues(OAuth2ProtectedResourceMetadataClaimNames.SCOPES_SUPPORTED, "scope1", "scope2"))
+      .andExpect(metadataValues(OAuth2ProtectedResourceMetadataClaimNames.BEARER_METHODS_SUPPORTED, "header"))
 			.andExpect(jsonPath(OAuth2ProtectedResourceMetadataClaimNames.RESOURCE_NAME).value("resourceName"))
 			.andExpect(jsonPath(OAuth2ProtectedResourceMetadataClaimNames.TLS_CLIENT_CERTIFICATE_BOUND_ACCESS_TOKENS)
 				.value(true))
 			.andReturn();
 	}
+
+  private static ResultMatcher metadataValues(String claim, String... values) {
+    return result -> {
+      List<String> actual = JsonPath.read(result.getResponse().getContentAsString(), claim);
+      assertThat(actual).as(claim).containsExactlyInAnyOrder(values);
+    };
+  }
 
 	@EnableWebSecurity
 	@Configuration(proxyBeanMethods = false)

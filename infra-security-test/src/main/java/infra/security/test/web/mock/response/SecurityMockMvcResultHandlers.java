@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.test.web.mock.response;
 
 import infra.security.core.context.SecurityContext;
@@ -47,7 +49,7 @@ public final class SecurityMockMvcResultHandlers {
    *
    * @author Marcus da Coregio
    */
-  private static class ExportTestSecurityContextHandler implements ResultHandler {
+  private static final class ExportTestSecurityContextHandler implements ResultHandler {
 
     @Override
     public void handle(MvcResult result) {

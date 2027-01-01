@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.rsocket.authorization;
 
 import infra.util.Assert;
@@ -34,10 +36,9 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
- * Maps a @{code List} of {@link PayloadExchangeMatcher} instances to
+ * Maps {@link PayloadExchangeMatcher} instances to {@link ReactiveAuthorizationManager} instances.
  *
  * @author Rob Winch
- * @{code ReactiveAuthorizationManager} instances.
  */
 public final class PayloadExchangeMatcherReactiveAuthorizationManager
         implements ReactiveAuthorizationManager<PayloadExchange> {

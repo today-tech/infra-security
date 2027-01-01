@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.authorization.method;
 
 import java.lang.annotation.Documented;
@@ -45,7 +47,7 @@ public @interface HandleAuthorizationDenied {
    * The {@link MethodAuthorizationDeniedHandler} used to handle denied authorization
    * results
    *
-   * @return
+   * @return the handler type to use when authorization is denied
    */
   Class<? extends MethodAuthorizationDeniedHandler> handlerClass() default ThrowingMethodAuthorizationDeniedHandler.class;
 

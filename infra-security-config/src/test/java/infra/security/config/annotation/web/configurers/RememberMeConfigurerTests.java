@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers;
 
 import org.junit.jupiter.api.Test;
@@ -62,12 +64,10 @@ import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomi
 import static infra.security.test.web.mock.response.SecurityMockMvcResultMatchers.authenticated;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.post;
-import static infra.test.web.mock.result.MockMvcResultMatchers.content;
 import static infra.test.web.mock.result.MockMvcResultMatchers.cookie;
 import static infra.test.web.mock.result.MockMvcResultMatchers.redirectedUrl;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
-import static org.hamcrest.Matchers.startsWith;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
@@ -352,7 +352,8 @@ public class RememberMeConfigurerTests {
     MockHttpRequestBuilder sessionExpiredRequest = get("/abc").cookie(rememberMeCookie)
             .session((MockSession) session);
     this.mvc.perform(sessionExpiredRequest)
-            .andExpect(content().string(startsWith("This session has been expired")));
+            .andExpect(result -> assertThat(result.getResponse().getContentAsString())
+                    .startsWith("This session has been expired"));
   }
 
   @Configuration

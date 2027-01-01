@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers;
 
 import org.junit.jupiter.api.Test;
@@ -78,14 +80,11 @@ import static infra.test.web.mock.request.MockMvcRequestBuilders.patch;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.post;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.put;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.request;
-import static infra.test.web.mock.result.MockMvcResultMatchers.content;
 import static infra.test.web.mock.result.MockMvcResultMatchers.cookie;
 import static infra.test.web.mock.result.MockMvcResultMatchers.redirectedUrl;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
-import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.BDDMockito.given;
@@ -446,7 +445,7 @@ public class CsrfConfigurerTests {
     this.infra.register(CsrfTokenRequestHandlerConfig.class, BasicController.class).autowire();
     this.mvc.perform(get("/login"))
             .andExpect(status().isOk())
-            .andExpect(content().string(containsString(csrfToken.getToken())));
+            .andExpect(result -> assertThat(result.getResponse().getContentAsString()).contains(csrfToken.getToken()));
     verify(csrfTokenRepository).loadDeferredToken(any(ServerHttpExchange.class));
     verifyNoMoreInteractions(csrfTokenRepository);
   }
@@ -486,7 +485,7 @@ public class CsrfConfigurerTests {
     this.infra.register(CsrfTokenRequestHandlerConfig.class, BasicController.class).autowire();
     this.mvc.perform(get("/login"))
             .andExpect(status().isOk())
-            .andExpect(content().string(not(containsString(csrfToken.getToken()))));
+            .andExpect(result -> assertThat(result.getResponse().getContentAsString()).doesNotContain(csrfToken.getToken()));
     verify(csrfTokenRepository).loadDeferredToken(any(ServerHttpExchange.class));
     verifyNoMoreInteractions(csrfTokenRepository);
   }

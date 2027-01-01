@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.test.web.mock.request;
 
 import java.util.Arrays;
@@ -89,7 +91,6 @@ public class SecurityMockMvcRequestBuildersFormLoginTests {
 	/**
 	 * spring-restdocs uses postprocessors to do its trick. It will work only if these are
 	 * merged together with our request builders. (gh-7572)
-	 * @throws Exception
 	 */
 	@Test
 	public void postProcessorsAreMergedDuringMockMvcPerform() throws Exception {

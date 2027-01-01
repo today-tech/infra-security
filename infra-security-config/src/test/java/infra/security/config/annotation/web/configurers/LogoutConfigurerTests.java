@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers;
 
 import org.apache.http.HttpHeaders;
@@ -47,7 +49,6 @@ import infra.security.web.util.matcher.RequestMatcher;
 import infra.test.web.mock.MockMvc;
 import infra.test.web.mock.request.MockHttpRequestBuilder;
 import infra.web.ServerHttpExchange;
-import infra.web.mock.MockResponse;
 import infra.web.mock.MockSession;
 
 import static infra.security.config.Customizer.withDefaults;

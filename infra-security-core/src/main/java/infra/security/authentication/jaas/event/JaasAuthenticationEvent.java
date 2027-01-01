@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.authentication.jaas.event;
 
 import infra.context.ApplicationEvent;
@@ -33,7 +35,7 @@ public abstract class JaasAuthenticationEvent extends ApplicationEvent {
   /**
    * The Authentication object is stored as the ApplicationEvent 'source'.
    *
-   * @param auth
+   * @param auth the authentication that triggered this event
    */
   public JaasAuthenticationEvent(Authentication auth) {
     super(auth);

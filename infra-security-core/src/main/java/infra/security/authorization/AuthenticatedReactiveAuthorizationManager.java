@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.authorization;
 
 import infra.security.authentication.AuthenticationTrustResolver;
@@ -62,8 +64,8 @@ public class AuthenticatedReactiveAuthorizationManager<T> implements ReactiveAut
   /**
    * Gets an instance of {@link AuthenticatedReactiveAuthorizationManager}
    *
-   * @param <T>
-   * @return
+   * @param <T> the type of object being secured
+   * @return a manager that requires an authenticated principal
    */
   public static <T> AuthenticatedReactiveAuthorizationManager<T> authenticated() {
     return new AuthenticatedReactiveAuthorizationManager<>();

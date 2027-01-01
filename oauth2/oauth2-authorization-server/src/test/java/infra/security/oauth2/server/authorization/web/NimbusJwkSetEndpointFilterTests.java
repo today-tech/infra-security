@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.server.authorization.web;
 
 import com.nimbusds.jose.jwk.ECKey;
@@ -37,7 +39,6 @@ import java.util.List;
 import infra.security.oauth2.jose.TestJwks;
 import infra.web.FilterChain;
 import infra.web.ServerHttpExchange;
-import infra.web.mock.MockResponse;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;

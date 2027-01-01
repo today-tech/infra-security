@@ -14,11 +14,14 @@
  * the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.gradle.convention
 
 import org.gradle.api.Plugin
 import org.gradle.api.Project
-import org.gradle.api.plugins.JavaPlugin
+import org.gradle.api.plugins.JavaBasePlugin
+import org.gradle.api.plugins.quality.Checkstyle
 
 /**
  * Adds and configures Checkstyle plugin.
@@ -27,17 +30,19 @@ import org.gradle.api.plugins.JavaPlugin
  */
 class CheckstylePlugin implements Plugin<Project> {
 
-	final CHECKSTYLE_DIR = 'src/checkstyle'
-
-	@Override
-	void apply(Project project) {
-		project.plugins.withType(JavaPlugin) {
-			def checkstyleDir = project.rootProject.file(CHECKSTYLE_DIR)
-			if (checkstyleDir.exists() && checkstyleDir.directory) {
-				project.getPluginManager().apply('checkstyle')
-				project.checkstyle.configDirectory = checkstyleDir
-			}
-		}
-	}
+  @Override
+  void apply(Project project) {
+    project.plugins.withType(JavaBasePlugin) {
+      def checkstyleDir = project.rootProject.file('src/checkstyle')
+      if (checkstyleDir.isDirectory()) {
+        project.pluginManager.apply('checkstyle')
+        project.checkstyle.toolVersion = '14.5.0'
+        project.checkstyle.configDirectory.set(checkstyleDir)
+        project.tasks.withType(Checkstyle).configureEach {
+          maxHeapSize.set('1g')
+        }
+      }
+    }
+  }
 
 }

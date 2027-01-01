@@ -134,12 +134,10 @@ import infra.web.util.WebUtils;
 
 import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.user;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
-import static infra.test.web.mock.result.MockMvcResultMatchers.request;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatNoException;
-import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.clearInvocations;
@@ -1273,7 +1271,7 @@ public class PrePostMethodSecurityConfigurationTests {
 		// @formatter:on
     this.mvc.perform(requestWithUser)
             .andExpect(status().isForbidden())
-            .andExpect(request().attribute(WebUtils.ERROR_EXCEPTION_ATTRIBUTE, nullValue()));
+            .andExpect(result -> assertThat(result.getRequest().getAttribute(WebUtils.ERROR_EXCEPTION_ATTRIBUTE)).isNull());
   }
 
   @Test

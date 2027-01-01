@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.authentication.jaas;
 
 import java.io.IOException;
@@ -54,7 +56,7 @@ public interface JaasAuthenticationCallbackHandler {
    * from the LoginContext. Meaning that The handle method may be called multiple times
    * for a given JaasAuthenticationCallbackHandler.
    *
-   * @param callback
+   * @param callback the JAAS callback to handle
    * @param auth The Authentication object currently being authenticated.
    *
    */

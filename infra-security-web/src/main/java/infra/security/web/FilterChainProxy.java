@@ -347,7 +347,7 @@ public class FilterChainProxy implements Filter, InitializingBean {
 
   }
 
-  private static class NullFilterChainValidator implements FilterChainValidator {
+  private static final class NullFilterChainValidator implements FilterChainValidator {
 
     @Override
     public void validate(FilterChainProxy filterChainProxy) {

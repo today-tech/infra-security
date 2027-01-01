@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.core.endpoint;
 
 import org.jspecify.annotations.Nullable;
@@ -232,7 +234,7 @@ public final class OAuth2AccessTokenResponse {
      * value of 0. For these instances, default the expiresAt to +1 second from
      * issuedAt time.
      *
-     * @return
+     * @return the instant at which the access token expires
      */
     private Instant getExpiresAt() {
       if (this.expiresAt == null) {

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.kerberos.authentication;
 
 import java.util.Collection;
@@ -51,10 +53,10 @@ public class KerberosUsernamePasswordAuthenticationToken extends UsernamePasswor
    * services.
    * </p>
    *
-   * @param principal
-   * @param credentials
-   * @param authorities
-   * @param subjectHolder
+   * @param principal the authenticated principal
+   * @param credentials the credentials presented for authentication
+   * @param authorities the authorities granted to the principal
+   * @param subjectHolder the holder of the authenticated JAAS subject
    */
   public KerberosUsernamePasswordAuthenticationToken(Object principal, Object credentials,
           Collection<? extends GrantedAuthority> authorities, JaasSubjectHolder subjectHolder) {

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers.saml2;
 
 import com.google.common.net.HttpHeaders;
@@ -41,15 +43,14 @@ import infra.security.saml2.provider.service.registration.RelyingPartyRegistrati
 import infra.security.saml2.provider.service.registration.TestRelyingPartyRegistrations;
 import infra.security.web.SecurityFilterChain;
 import infra.test.web.mock.MockMvc;
+import infra.test.web.mock.ResultMatcher;
 
-import static org.hamcrest.Matchers.containsString;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
-import static infra.test.web.mock.result.MockMvcResultMatchers.content;
-import static infra.test.web.mock.result.MockMvcResultMatchers.header;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 
 /**
@@ -71,8 +72,7 @@ public class Saml2MetadataConfigurerTests {
 		String filename = "saml-" + registration.getRegistrationId() + "-metadata.xml";
 		this.mvc.perform(get("/saml2/metadata/" + registration.getRegistrationId()))
 			.andExpect(status().isOk())
-			.andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, containsString(filename)))
-			.andExpect(content().string(containsString("md:EntityDescriptor")));
+      .andExpect(metadataResponse(filename, "md:EntityDescriptor"));
 	}
 
 	@Test
@@ -87,8 +87,7 @@ public class Saml2MetadataConfigurerTests {
 		this.infra.register(DefaultConfig.class).autowire();
 		this.mvc.perform(get("/saml2/metadata"))
 			.andExpect(status().isOk())
-			.andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, containsString("-metadata.xml")))
-			.andExpect(content().string(containsString("md:EntityDescriptor")));
+      .andExpect(metadataResponse("-metadata.xml", "md:EntityDescriptor"));
 	}
 
 	@Test
@@ -100,8 +99,7 @@ public class Saml2MetadataConfigurerTests {
 			.willReturn(new Saml2MetadataResponse("metadata", "filename"));
 		this.mvc.perform(get("/saml2/metadata"))
 			.andExpect(status().isOk())
-			.andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, containsString("filename")))
-			.andExpect(content().string(containsString("metadata")));
+      .andExpect(metadataResponse("filename", "metadata"));
 		verify(metadataResponseResolver).resolve(any(ServerHttpExchange.class));
 	}
 
@@ -110,8 +108,7 @@ public class Saml2MetadataConfigurerTests {
 		this.infra.register(MetadataResponseResolverDslConfig.class).autowire();
 		this.mvc.perform(get("/saml2/metadata"))
 			.andExpect(status().isOk())
-			.andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, containsString("filename")))
-			.andExpect(content().string(containsString("metadata")));
+      .andExpect(metadataResponse("filename", "metadata"));
 	}
 
 	@Test
@@ -120,8 +117,7 @@ public class Saml2MetadataConfigurerTests {
 		String filename = "saml-" + registration.getRegistrationId() + "-metadata.xml";
 		this.mvc.perform(get("/saml/metadata"))
 			.andExpect(status().isOk())
-			.andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, containsString(filename)))
-			.andExpect(content().string(containsString("md:EntityDescriptor")));
+      .andExpect(metadataResponse(filename, "md:EntityDescriptor"));
 		this.mvc.perform(get("/saml2/metadata")).andExpect(status().isForbidden());
 	}
 
@@ -131,8 +127,16 @@ public class Saml2MetadataConfigurerTests {
 		this.infra.register(MetadataBuilderBeanConfig.class).autowire();
 		this.mvc.perform(get("/saml/metadata"))
 			.andExpect(status().isOk())
-			.andExpect(content().string(containsString("md:EntityDescriptor")));
+			.andExpect(result -> assertThat(result.getResponse().getContentAsString()).contains("md:EntityDescriptor"));
 	}
+
+  private static ResultMatcher metadataResponse(String filename, String content) {
+    return result -> {
+      var response = result.getResponse();
+      assertThat(response.getHeader(HttpHeaders.CONTENT_DISPOSITION)).as(HttpHeaders.CONTENT_DISPOSITION).contains(filename);
+      assertThat(response.getContentAsString()).contains(content);
+    };
+  }
 
 	@EnableWebSecurity
 	@Configuration

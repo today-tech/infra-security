@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.webauthn.jackson;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -313,7 +315,7 @@ class JacksonTests {
                 "userVerification": "required",
                 "rpId": "example.localhost"
               }
-            
+
             """;
     JSONAssert.assertEquals(expected, actual, false);
   }

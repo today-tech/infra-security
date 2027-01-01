@@ -200,12 +200,12 @@ public class DefaultLoginPageGeneratingFilterTests {
             """
                           <form id="ott-form" class="login-form" method="post" action="/ott/authenticate">
                             <h2>Request a One-Time Token</h2>
-                    
+
                             <p>
                               <label for="ott-username" class="screenreader">Username</label>
                               <input type="text" id="ott-username" name="username" placeholder="Username" required autofocus>
                             </p>
-                    
+
                             <button class="primary" type="submit" form="ott-form">Send Token</button>
                           </form>
                     """);
@@ -227,12 +227,12 @@ public class DefaultLoginPageGeneratingFilterTests {
             """
                           <form id="ott-form" class="login-form" method="post" action="/ott/authenticate">
                             <h2>Request a One-Time Token</h2>
-                    
+
                             <p>
                               <label for="ott-username" class="screenreader">Username</label>
                               <input type="text" id="ott-username" name="username" placeholder="Username" required autofocus>
                             </p>
-                    
+
                             <button class="primary" type="submit" form="ott-form">Send Token</button>
                           </form>
                     """);
@@ -257,12 +257,12 @@ public class DefaultLoginPageGeneratingFilterTests {
             """
                           <form id="ott-form" class="login-form" method="post" action="/ott/authenticate">
                             <h2>Request a One-Time Token</h2>
-                    
+
                             <p>
                               <label for="ott-username" class="screenreader">Username</label>
                               <input type="text" id="ott-username" name="username" placeholder="Username" required autofocus>
                             </p>
-                    
+
                             <button class="primary" type="submit" form="ott-form">Send Token</button>
                           </form>
                     """);
@@ -356,11 +356,11 @@ public class DefaultLoginPageGeneratingFilterTests {
                       <label for="password" class="screenreader">Password</label>
                       <input type="password" id="password" name="password" placeholder="Password" required>
                     </p>
-            
-            
+
+
                     <button type="submit" class="primary">Sign in</button>
                   </form>
-            
+
             <h2>Login with OAuth 2.0</h2>
             <div class="alert alert-danger" role="alert">Invalid credentials</div>
             <table class="table table-striped">

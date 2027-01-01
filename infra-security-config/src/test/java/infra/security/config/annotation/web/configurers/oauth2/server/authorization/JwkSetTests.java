@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers.oauth2.server.authorization;
 
 import com.nimbusds.jose.jwk.JWKSet;
@@ -28,7 +30,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import infra.beans.factory.annotation.Autowired;
 import infra.context.annotation.Bean;
 import infra.context.annotation.Import;
-import infra.http.HttpHeaders;
 import infra.jdbc.core.JdbcOperations;
 import infra.jdbc.core.JdbcTemplate;
 import infra.jdbc.datasource.embedded.EmbeddedDatabase;
@@ -46,9 +47,8 @@ import infra.security.oauth2.server.authorization.client.RegisteredClientReposit
 import infra.security.oauth2.server.authorization.settings.AuthorizationServerSettings;
 import infra.test.web.mock.MockMvc;
 
-import static org.hamcrest.CoreMatchers.containsString;
+import static infra.security.config.annotation.web.configurers.oauth2.server.authorization.AuthorizationServerResultMatchers.noCaching;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
-import static infra.test.web.mock.result.MockMvcResultMatchers.header;
 import static infra.test.web.mock.result.MockMvcResultMatchers.jsonPath;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 
@@ -126,8 +126,7 @@ public class JwkSetTests {
 	private void assertJwkSetRequestThenReturnKeys(String jwkSetEndpointUri) throws Exception {
 		this.mvc.perform(get(jwkSetEndpointUri))
 			.andExpect(status().isOk())
-			.andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("no-store")))
-			.andExpect(header().string(HttpHeaders.PRAGMA, containsString("no-cache")))
+			.andExpect(noCaching())
 			.andExpect(jsonPath("$.keys").isNotEmpty())
 			.andExpect(jsonPath("$.keys").isArray());
 	}

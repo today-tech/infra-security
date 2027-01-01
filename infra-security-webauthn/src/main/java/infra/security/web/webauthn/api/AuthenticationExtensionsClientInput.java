@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.webauthn.api;
 
 import java.io.Serializable;
@@ -22,7 +24,7 @@ import java.io.Serializable;
  * A <a href="https://www.w3.org/TR/webauthn-3/#client-extension-input">client extension
  * input</a> entry in the {@link AuthenticationExtensionsClientInputs}.
  *
- * @param <T>
+ * @param <T> the type of the extension input
  * @author Rob Winch
  * @see ImmutableAuthenticationExtensionsClientInput
  */

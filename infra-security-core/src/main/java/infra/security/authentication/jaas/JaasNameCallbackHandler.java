@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.authentication.jaas;
 
 import javax.security.auth.callback.Callback;
@@ -41,8 +43,8 @@ public class JaasNameCallbackHandler implements JaasAuthenticationCallbackHandle
    * JaasNameCallbackHandler will call,
    * callback.setName(authentication.getPrincipal().toString()).
    *
-   * @param callback
-   * @param authentication
+   * @param callback the JAAS callback to handle
+   * @param authentication the authentication containing the principal name
    *
    */
   @Override

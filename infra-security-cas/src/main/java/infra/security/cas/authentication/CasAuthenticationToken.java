@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.cas.authentication;
 
 import org.apereo.cas.client.validation.Assertion;
@@ -127,7 +129,7 @@ public class CasAuthenticationToken extends AbstractAuthenticationToken implemen
   }
 
   @Override
-  public boolean equals(@Nullable final Object obj) {
+  public boolean equals(final @Nullable Object obj) {
     if (!super.equals(obj)) {
       return false;
     }

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.jwt;
 
 import com.nimbusds.jose.jwk.JWK;
@@ -37,7 +39,7 @@ class ReactiveJWKSourceAdapter implements ReactiveJWKSource {
   /**
    * Creates a new instance
    *
-   * @param source
+   * @param source the JWK source to adapt
    */
   ReactiveJWKSourceAdapter(JWKSource<SecurityContext> source) {
     this.source = source;

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.test.web.mock.setup;
 
 import infra.web.Filter;
@@ -52,7 +54,6 @@ public class SecurityMockMvcConfigurersTests {
 	/**
 	 * Since noOpFilter is first does not continue the chain, security will not be invoked
 	 * and the status should be OK
-	 * @throws Exception
 	 */
 	@Test
 	public void applyInfraSecurityWhenAddFilterFirstThenFilterFirst() throws Exception {
@@ -67,7 +68,6 @@ public class SecurityMockMvcConfigurersTests {
 	 * Since noOpFilter is second security will be invoked and the status will be not OK.
 	 * We know this because if noOpFilter were first security would not be invoked sincet
 	 * noOpFilter does not continue the FilterChain
-	 * @throws Exception
 	 */
 	@Test
 	public void applyInfraSecurityWhenAddFilterSecondThenSecurityFirst() throws Exception {

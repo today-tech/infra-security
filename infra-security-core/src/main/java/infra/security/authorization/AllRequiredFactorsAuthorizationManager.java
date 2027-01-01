@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.authorization;
 
 import org.jspecify.annotations.Nullable;
@@ -173,7 +175,7 @@ public final class AllRequiredFactorsAuthorizationManager<T> implements Authoriz
   /**
    * Creates a new {@link Builder}
    *
-   * @return
+   * @return a new builder for configuring the required factors
    */
   public static <T> Builder<T> builder() {
     return new Builder<>();

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication.preauth;
 
 import org.jspecify.annotations.Nullable;
@@ -124,7 +126,7 @@ public class PreAuthenticatedAuthenticationProvider implements AuthenticationPro
    * Set the AuthenticatedUserDetailsService to be used to load the {@code UserDetails}
    * for the authenticated user.
    *
-   * @param uds
+   * @param uds the service used to load details for a pre-authenticated user
    */
   public void setPreAuthenticatedUserDetailsService(
           AuthenticationUserDetailsService<PreAuthenticatedAuthenticationToken> uds) {
@@ -144,7 +146,7 @@ public class PreAuthenticatedAuthenticationProvider implements AuthenticationPro
    * Sets the strategy which will be used to validate the loaded <tt>UserDetails</tt>
    * object for the user. Defaults to an {@link AccountStatusUserDetailsChecker}.
    *
-   * @param userDetailsChecker
+   * @param userDetailsChecker the checker used to validate the loaded user details
    */
   public void setUserDetailsChecker(UserDetailsChecker userDetailsChecker) {
     Assert.notNull(userDetailsChecker, "userDetailsChecker is required");

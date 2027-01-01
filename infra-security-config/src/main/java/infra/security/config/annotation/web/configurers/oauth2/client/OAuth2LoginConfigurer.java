@@ -808,7 +808,7 @@ public final class OAuth2LoginConfigurer<B extends HttpSecurityBuilder<B>>
 
   }
 
-  private static class OidcAuthenticationRequestChecker implements AuthenticationProvider {
+  private static final class OidcAuthenticationRequestChecker implements AuthenticationProvider {
 
     @Override
     public Authentication authenticate(Authentication authentication) throws AuthenticationException {

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.saml2.provider.service.registration;
 
 import net.shibboleth.shared.xml.ParserPool;
@@ -69,7 +71,7 @@ final class OpenSamlMetadataUtils {
 
   }
 
-  private static class OpenSaml5Deserializer implements OpenSamlDeserializer {
+  private static final class OpenSaml5Deserializer implements OpenSamlDeserializer {
 
     @Override
     public XMLObject deserialize(InputStream serialized) {

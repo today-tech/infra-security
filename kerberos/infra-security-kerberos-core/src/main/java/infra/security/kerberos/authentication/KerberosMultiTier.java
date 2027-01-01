@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.kerberos.authentication;
 
 import org.ietf.jgss.GSSContext;
@@ -46,13 +48,13 @@ public final class KerberosMultiTier {
   public static final Oid KERBEROS_OID = createOid(KERBEROS_OID_STRING);
 
   /**
-   * Create a new ticket for the
+   * Obtain a service ticket on behalf of the authenticated client.
    *
-   * @param authentication
-   * @param username
-   * @param lifetimeInSeconds
-   * @param targetService
-   * @return
+   * @param authentication the Kerberos authentication holding the JAAS subject
+   * @param username the client principal name
+   * @param lifetimeInSeconds the requested credential lifetime in seconds
+   * @param targetService the service principal for which to obtain a ticket
+   * @return the original authentication with the service token stored in its subject holder
    */
   public static Authentication authenticateService(Authentication authentication, final String username,
           final int lifetimeInSeconds, final String targetService) {

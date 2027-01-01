@@ -14,16 +14,16 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.access;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import infra.web.mock.MockRequest;
 
 import java.util.LinkedHashMap;
 
 import infra.security.web.util.matcher.RequestMatcher;
-import infra.web.ServerHttpExchange;
 import infra.web.mock.MockServerHttpExchange;
 
 import static org.mockito.BDDMockito.given;
@@ -58,7 +58,7 @@ public class RequestMatcherDelegatingAccessDeniedHandlerTests {
     given(matcher.matches(this.request)).willReturn(false);
     this.deniedHandlers.put(matcher, handler);
     this.delegator = new RequestMatcherDelegatingAccessDeniedHandler(this.deniedHandlers, this.accessDeniedHandler);
-    this.delegator.handle(this.request,  null);
+    this.delegator.handle(this.request, null);
     verify(this.accessDeniedHandler).handle(this.request, null);
     verify(handler, never()).handle(this.request, null);
   }

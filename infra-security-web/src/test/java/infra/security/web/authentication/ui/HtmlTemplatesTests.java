@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication.ui;
 
 import org.junit.jupiter.api.Test;
@@ -125,7 +127,7 @@ class HtmlTemplatesTests {
 
     assertThat(renderedTemplate).isEqualTo("""
             <li>One: </li>
-            
+
             """);
   }
 

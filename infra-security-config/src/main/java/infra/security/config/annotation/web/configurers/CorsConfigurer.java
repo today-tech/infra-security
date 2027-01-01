@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers;
 
 import infra.beans.factory.NoSuchBeanDefinitionException;
@@ -151,8 +153,8 @@ public class CorsConfigurer<H extends HttpSecurityBuilder<H>> extends AbstractHt
      * This needs to be isolated into a separate class as Web MVC is an optional
      * dependency and will potentially cause ClassLoading issues
      *
-     * @param context
-     * @return
+     * @param context the application context containing the MVC configuration
+     * @return the CORS configuration source provided by MVC, or {@code null} if unavailable
      */
     private static CorsConfigurationSource getMvcCorsConfigurationSource(ApplicationContext context) {
       if (context.containsBean(HANDLER_MAPPING_INTROSPECTOR_BEAN_NAME)) {

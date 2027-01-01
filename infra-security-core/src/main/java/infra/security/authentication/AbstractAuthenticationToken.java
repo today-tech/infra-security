@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.authentication;
 
 import org.jspecify.annotations.Nullable;
@@ -196,7 +198,7 @@ public abstract class AbstractAuthenticationToken implements Authentication, Cre
    * the builder methods that correspond to the {@link Authentication} methods that
    * {@link AbstractAuthenticationToken} implements
    *
-   * @param <B>
+   * @param <B> the concrete builder type
    */
   protected abstract static class AbstractAuthenticationBuilder<B extends AbstractAuthenticationBuilder<B>>
           implements Authentication.Builder<B> {

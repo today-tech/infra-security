@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.authorization;
 
 import java.io.Serial;
@@ -58,7 +60,7 @@ public class FactorAuthorizationDecision implements AuthorizationResult {
   /**
    * Returns {@code getFactorErrors().isEmpty()}.
    *
-   * @return
+   * @return whether all required factors were satisfied
    */
   @Override
   public boolean isGranted() {

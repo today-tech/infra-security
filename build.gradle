@@ -68,7 +68,7 @@ allprojects {
   }
 
   if (!['infra-security-bom', 'infra-security-docs'].contains(project.name)) {
-    apply plugin: 'checkstyle'
+    apply plugin: 'infra.convention.checkstyle'
 
     if (project.name.contains('sample')) {
       tasks.withType(Checkstyle).configureEach {

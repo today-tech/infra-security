@@ -14,9 +14,10 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers.ott;
 
-import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -56,7 +57,6 @@ import static infra.security.test.web.mock.response.SecurityMockMvcResultMatcher
 import static infra.security.test.web.mock.response.SecurityMockMvcResultMatchers.unauthenticated;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.post;
-import static infra.test.web.mock.result.MockMvcResultMatchers.content;
 import static infra.test.web.mock.result.MockMvcResultMatchers.redirectedUrl;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -153,7 +153,7 @@ public class OneTimeTokenLoginConfigurerTests {
     this.infra.register(OneTimeTokenDefaultConfig.class).autowire();
     this.mvc.perform(get("/default-ui.css"))
         .andExpect(status().isOk())
-        .andExpect(content().string(Matchers.containsString("body {")));
+        .andExpect(result -> assertThat(result.getResponse().getContentAsString()).contains("body {"));
   }
 
   @Test

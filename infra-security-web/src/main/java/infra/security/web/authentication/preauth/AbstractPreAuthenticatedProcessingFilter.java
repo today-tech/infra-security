@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication.preauth;
 
 import org.jspecify.annotations.Nullable;
@@ -399,7 +401,7 @@ public abstract class AbstractPreAuthenticatedProcessingFilter extends GenericFi
   /**
    * Request matcher for default auth check logic
    */
-  private class PreAuthenticatedProcessingRequestMatcher implements RequestMatcher {
+  private final class PreAuthenticatedProcessingRequestMatcher implements RequestMatcher {
 
     @Override
     public boolean matches(ServerHttpExchange request) {

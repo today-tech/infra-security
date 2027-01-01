@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.test.context.support;
 
 import org.reactivestreams.Subscription;
@@ -66,7 +68,7 @@ public class ReactorContextTestExecutionListener extends DelegatingTestExecution
 		return 11000;
 	}
 
-	private static class DelegateTestExecutionListener extends AbstractTestExecutionListener {
+	private static final class DelegateTestExecutionListener extends AbstractTestExecutionListener {
 
 		@Override
 		public void beforeTestMethod(TestContext testContext) {

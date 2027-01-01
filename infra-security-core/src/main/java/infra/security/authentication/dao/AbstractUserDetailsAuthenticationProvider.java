@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.authentication.dao;
 
 import java.util.Collection;
@@ -356,7 +358,7 @@ public abstract class AbstractUserDetailsAuthenticationProvider
    * For applications that rely on the additional checks running only once should set
    * this value to {@code false}
    *
-   * @param alwaysPerformAdditionalChecksOnUser
+   * @param alwaysPerformAdditionalChecksOnUser whether to run additional checks even if a pre-check fails
    */
   public void setAlwaysPerformAdditionalChecksOnUser(boolean alwaysPerformAdditionalChecksOnUser) {
     this.alwaysPerformAdditionalChecksOnUser = alwaysPerformAdditionalChecksOnUser;
@@ -366,7 +368,7 @@ public abstract class AbstractUserDetailsAuthenticationProvider
     this.authoritiesMapper = authoritiesMapper;
   }
 
-  private class DefaultPreAuthenticationChecks implements UserDetailsChecker {
+  private final class DefaultPreAuthenticationChecks implements UserDetailsChecker {
 
     @Override
     public void check(UserDetails user) {
@@ -392,7 +394,7 @@ public abstract class AbstractUserDetailsAuthenticationProvider
 
   }
 
-  private class DefaultPostAuthenticationChecks implements UserDetailsChecker {
+  private final class DefaultPostAuthenticationChecks implements UserDetailsChecker {
 
     @Override
     public void check(UserDetails user) {

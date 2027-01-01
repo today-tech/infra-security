@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers.oauth2.server.authorization;
 
 import com.nimbusds.jose.jwk.JWKSet;
@@ -43,7 +45,6 @@ import infra.security.oauth2.core.oidc.OidcScopes;
 import infra.security.oauth2.jose.TestJwks;
 import infra.security.oauth2.jose.jws.SignatureAlgorithm;
 import infra.security.oauth2.jwt.JwtDecoder;
-import infra.security.oauth2.server.authorization.OAuth2AuthorizationServerMetadataClaimNames;
 import infra.security.oauth2.server.authorization.client.InMemoryRegisteredClientRepository;
 import infra.security.oauth2.server.authorization.client.RegisteredClient;
 import infra.security.oauth2.server.authorization.client.RegisteredClientRepository;
@@ -54,12 +55,12 @@ import infra.security.web.SecurityFilterChain;
 import infra.test.web.mock.MockMvc;
 import infra.test.web.mock.ResultMatcher;
 
+import static infra.security.config.annotation.web.configurers.oauth2.server.authorization.AuthorizationServerResultMatchers.supportedScopes;
 import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.user;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.jsonPath;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
-import static org.hamcrest.CoreMatchers.hasItems;
 
 /**
  * Integration tests for the OpenID Connect 1.0 Provider Configuration endpoint.
@@ -129,8 +130,7 @@ public class OidcProviderConfigurationTests {
 
     this.mvc.perform(get(ISSUER.concat(DEFAULT_OIDC_PROVIDER_CONFIGURATION_ENDPOINT_URI)))
             .andExpect(status().is2xxSuccessful())
-            .andExpect(jsonPath(OAuth2AuthorizationServerMetadataClaimNames.SCOPES_SUPPORTED,
-                    hasItems(OidcScopes.OPENID, OidcScopes.PROFILE, OidcScopes.EMAIL)));
+            .andExpect(supportedScopes(OidcScopes.OPENID, OidcScopes.PROFILE, OidcScopes.EMAIL));
   }
 
   @Test

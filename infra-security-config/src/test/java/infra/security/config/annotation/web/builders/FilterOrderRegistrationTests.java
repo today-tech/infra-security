@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.builders;
 
 import org.junit.jupiter.api.Test;
@@ -21,7 +23,6 @@ import org.junit.jupiter.api.Test;
 import infra.web.Filter;
 import infra.web.FilterChain;
 import infra.web.ServerHttpExchange;
-import infra.web.mock.MockRequest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

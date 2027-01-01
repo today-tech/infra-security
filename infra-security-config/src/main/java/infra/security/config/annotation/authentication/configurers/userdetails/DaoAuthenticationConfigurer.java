@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.authentication.configurers.userdetails;
 
 import infra.security.authentication.dao.DaoAuthenticationProvider;
@@ -33,7 +35,7 @@ public class DaoAuthenticationConfigurer<B extends ProviderManagerBuilder<B>, U 
   /**
    * Creates a new instance
    *
-   * @param userDetailsService
+   * @param userDetailsService the service used to load users by username
    */
   public DaoAuthenticationConfigurer(U userDetailsService) {
     super(userDetailsService);

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.test.context.support;
 
 import java.lang.annotation.Annotation;
@@ -77,7 +79,7 @@ public class WithSecurityContextTestExcecutionListenerTests {
 	@Test
 	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public void beforeTestMethodNullSecurityContextNoError() throws Exception {
-		Class testClass = FakeTest.class;
+		Class testClass = TestFixture.class;
 		given(this.testContext.getTestClass()).willReturn(testClass);
 		given(this.testContext.getTestMethod()).willReturn(ReflectionUtils.findMethod(testClass, "testNoAnnotation"));
 		this.listener.beforeTestMethod(this.testContext);
@@ -86,7 +88,7 @@ public class WithSecurityContextTestExcecutionListenerTests {
 	@Test
 	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public void beforeTestMethodNoApplicationContext() throws Exception {
-		Class testClass = FakeTest.class;
+		Class testClass = TestFixture.class;
 		given(this.testContext.getApplicationContext()).willThrow(new IllegalStateException());
 		given(this.testContext.getTestMethod()).willReturn(ReflectionUtils.findMethod(testClass, "testWithMockUser"));
 		this.listener.beforeTestMethod(this.testContext);
@@ -186,7 +188,7 @@ public class WithSecurityContextTestExcecutionListenerTests {
 
 	}
 
-	static class FakeTest {
+	static class TestFixture {
 
 		void testNoAnnotation() {
 		}

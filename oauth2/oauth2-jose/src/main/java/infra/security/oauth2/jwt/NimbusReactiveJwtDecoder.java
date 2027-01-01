@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.jwt;
 
 import com.nimbusds.jose.Header;
@@ -440,7 +442,7 @@ public final class NimbusReactiveJwtDecoder implements ReactiveJwtDecoder {
      * Set</a> uri as well as the <a href=
      * "https://openid.net/specs/openid-connect-core-1_0.html#IssuerIdentifier">Issuer</a>.
      *
-     * @param webClient
+     * @param webClient the client used to retrieve the JWK set
      * @return a {@link JwkSetUriReactiveJwtDecoderBuilder} for further configurations
      */
     public JwkSetUriReactiveJwtDecoderBuilder webClient(WebClient webClient) {

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.crypto.password;
 
 import org.jspecify.annotations.Nullable;
@@ -34,9 +36,9 @@ final class PasswordEncoderUtils {
   /**
    * Constant time comparison to prevent against timing attacks.
    *
-   * @param expected
-   * @param actual
-   * @return
+   * @param expected the expected password value
+   * @param actual the supplied password value
+   * @return whether the values match
    */
   static boolean equals(String expected, @Nullable String actual) {
     byte[] expectedBytes = bytesUtf8(expected);

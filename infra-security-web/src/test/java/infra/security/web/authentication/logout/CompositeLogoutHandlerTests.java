@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.authentication.logout;
 
 import org.junit.jupiter.api.Test;
@@ -24,7 +26,6 @@ import java.util.List;
 
 import infra.security.core.Authentication;
 import infra.web.ServerHttpExchange;
-import infra.web.mock.MockResponse;
 
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.mockito.ArgumentMatchers.any;

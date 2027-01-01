@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers.oauth2.client;
 
 import com.nimbusds.jose.jwk.JWKSet;
@@ -98,11 +100,9 @@ import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomi
 import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.httpBasic;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.post;
-import static infra.test.web.mock.result.MockMvcResultMatchers.content;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
-import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.mock;
@@ -218,8 +218,9 @@ public class OidcLogoutConfigurerTests {
             .perform(post(this.web.url("/logout/connect/back-channel/" + registrationId).toString())
                     .param("logout_token", logoutToken))
             .andExpect(status().isBadRequest())
-            .andExpect(content().string(containsString("partial_logout")))
-            .andExpect(content().string(containsString("not all sessions were terminated")));
+            .andExpect(result -> assertThat(result.getResponse().getContentAsString()).contains("partial_logout"))
+            .andExpect(result -> assertThat(result.getResponse().getContentAsString())
+                    .contains("not all sessions were terminated"));
     this.mvc.perform(get("/token/logout").session(one)).andExpect(status().isOk());
   }
 
@@ -274,7 +275,7 @@ public class OidcLogoutConfigurerTests {
             .perform(post(this.web.url("/logout/connect/back-channel/" + registrationId).toString())
                     .param("logout_token", logoutToken))
             .andExpect(status().isBadRequest())
-            .andExpect(content().string(containsString("partial_logout")));
+            .andExpect(result -> assertThat(result.getResponse().getContentAsString()).contains("partial_logout"));
     this.mvc.perform(get("/token/logout").session(one)).andExpect(status().isOk());
   }
 

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.webauthn.management;
 
 import org.jspecify.annotations.Nullable;
@@ -152,7 +154,7 @@ public final class JdbcPublicKeyCredentialUserEntityRepository implements Public
     this.jdbcOperations.update(DELETE_USER_SQL, pss);
   }
 
-  private static class UserEntityParametersMapper
+  private static final class UserEntityParametersMapper
           implements Function<PublicKeyCredentialUserEntity, List<SqlParameterValue>> {
 
     @Override
@@ -168,7 +170,7 @@ public final class JdbcPublicKeyCredentialUserEntityRepository implements Public
 
   }
 
-  private static class UserEntityRecordRowMapper implements RowMapper<PublicKeyCredentialUserEntity> {
+  private static final class UserEntityRecordRowMapper implements RowMapper<PublicKeyCredentialUserEntity> {
 
     @Override
     public PublicKeyCredentialUserEntity mapRow(ResultSet rs, int rowNum) throws SQLException {

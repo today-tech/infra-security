@@ -1024,7 +1024,7 @@ public final class SecurityMockMvcRequestCustomizers {
 
   }
 
-  private static class AnonymousRequestCustomizer extends SecurityContextRequestCustomizerSupport
+  private static final class AnonymousRequestCustomizer extends SecurityContextRequestCustomizerSupport
           implements MockRequestCustomizer {
 
     private AuthenticationRequestCustomizer delegate = new AuthenticationRequestCustomizer(
@@ -1833,7 +1833,7 @@ public final class SecurityMockMvcRequestCustomizers {
         return WebMvcClasspathGuard.findResolver(request, resolverClass);
       }
 
-      private static class WebMvcClasspathGuard {
+      private static final class WebMvcClasspathGuard {
 
         static <T extends ParameterResolvingStrategy> @Nullable T findResolver(ServerHttpExchange request, Class<T> resolverClass) {
           ApplicationContext applicationContext = request.getApplicationContext();

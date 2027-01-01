@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers;
 
 import org.junit.jupiter.api.Test;
@@ -65,7 +67,6 @@ import tools.jackson.databind.ObjectMapper;
 import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.authentication;
 import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.csrf;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willAnswer;
@@ -95,7 +96,8 @@ public class WebAuthnConfigurerTests {
     this.mvc.perform(get("/login/webauthn.js"))
             .andExpect(status().isOk())
             .andExpect(header().string("content-type", "text/javascript;charset=UTF-8"))
-            .andExpect(content().string(containsString("async function authenticate(")));
+            .andExpect(result -> assertThat(result.getResponse().getContentAsString())
+                    .contains("async function authenticate("));
   }
 
   @Test
@@ -104,7 +106,7 @@ public class WebAuthnConfigurerTests {
     this.mvc.perform(get("/default-ui.css"))
             .andExpect(status().isOk())
             .andExpect(header().string("content-type", "text/css;charset=UTF-8"))
-            .andExpect(content().string(containsString("body {")));
+            .andExpect(result -> assertThat(result.getResponse().getContentAsString()).contains("body {"));
   }
 
   // gh-18128
@@ -121,7 +123,8 @@ public class WebAuthnConfigurerTests {
     this.mvc.perform(get("/login/webauthn.js"))
             .andExpect(status().isOk())
             .andExpect(header().string("content-type", "text/javascript;charset=UTF-8"))
-            .andExpect(content().string(containsString("async function authenticate(")));
+            .andExpect(result -> assertThat(result.getResponse().getContentAsString())
+                    .contains("async function authenticate("));
   }
 
   @Test
@@ -130,7 +133,7 @@ public class WebAuthnConfigurerTests {
     this.mvc.perform(get("/default-ui.css"))
             .andExpect(status().isOk())
             .andExpect(header().string("content-type", "text/css;charset=UTF-8"))
-            .andExpect(content().string(containsString("body {")));
+            .andExpect(result -> assertThat(result.getResponse().getContentAsString()).contains("body {"));
   }
 
   @Test
@@ -196,7 +199,8 @@ public class WebAuthnConfigurerTests {
     this.mvc.perform(get("/login/webauthn.js"))
             .andExpect(status().isOk())
             .andExpect(header().string("content-type", "text/javascript;charset=UTF-8"))
-            .andExpect(content().string(containsString("async function authenticate(")));
+            .andExpect(result -> assertThat(result.getResponse().getContentAsString())
+                    .contains("async function authenticate("));
   }
 
   @Test

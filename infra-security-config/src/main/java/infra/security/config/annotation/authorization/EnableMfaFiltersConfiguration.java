@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.authorization;
 
 import org.jspecify.annotations.Nullable;
@@ -42,7 +44,7 @@ class EnableMfaFiltersConfiguration {
    *
    * @author Rob Winch
    */
-  private static class EnableMfaFiltersPostProcessor implements InitializationBeanPostProcessor {
+  private static final class EnableMfaFiltersPostProcessor implements InitializationBeanPostProcessor {
 
     @Override
     public @Nullable Object postProcessAfterInitialization(Object bean, String beanName) throws BeansException {

@@ -29,10 +29,6 @@ import com.nimbusds.jose.util.JSONObjectUtils;
 
 import net.minidev.json.JSONObject;
 
-import org.hamcrest.core.AllOf;
-import org.hamcrest.core.StringContains;
-import org.hamcrest.core.StringEndsWith;
-import org.hamcrest.core.StringStartsWith;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.verification.VerificationMode;
@@ -173,8 +169,6 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
-import static org.hamcrest.CoreMatchers.containsString;
-import static org.hamcrest.CoreMatchers.startsWith;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -714,7 +708,7 @@ public class OAuth2ResourceServerConfigurerTests {
 				.with(csrf());
 		this.mvc.perform(request)
 				.andExpect(status().isBadRequest())
-				.andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, containsString("invalid_request")));
+        .andExpect(challengeContaining("invalid_request"));
 		// @formatter:on
   }
 
@@ -732,7 +726,7 @@ public class OAuth2ResourceServerConfigurerTests {
 				.param("access_token", JWT_TOKEN);
 		this.mvc.perform(request)
 				.andExpect(status().isBadRequest())
-				.andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, containsString("invalid_request")));
+        .andExpect(challengeContaining("invalid_request"));
 		// @formatter:on
   }
 
@@ -892,7 +886,7 @@ public class OAuth2ResourceServerConfigurerTests {
     // @formatter:off
 		this.mvc.perform(get("/authenticated").with(bearerToken("invalid_token")))
 				.andExpect(status().isUnauthorized())
-				.andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, startsWith("Bearer realm=\"myRealm\"")));
+        .andExpect(challengeStartingWith("Bearer realm=\"myRealm\""));
 		// @formatter:on
   }
 
@@ -904,7 +898,7 @@ public class OAuth2ResourceServerConfigurerTests {
     // @formatter:off
 		this.mvc.perform(get("/authenticated").with(bearerToken("insufficiently_scoped")))
 				.andExpect(status().isForbidden())
-				.andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, startsWith("Bearer realm=\"myRealm\"")));
+        .andExpect(challengeStartingWith("Bearer realm=\"myRealm\""));
 		// @formatter:on
   }
 
@@ -935,7 +929,7 @@ public class OAuth2ResourceServerConfigurerTests {
     // @formatter:off
 		this.mvc.perform(get("/").with(bearerToken(token)))
 				.andExpect(status().isUnauthorized())
-				.andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, containsString("custom-description")));
+        .andExpect(challengeContaining("custom-description"));
 		// @formatter:on
   }
 
@@ -1096,7 +1090,7 @@ public class OAuth2ResourceServerConfigurerTests {
     // @formatter:off
 		this.mvc.perform(get("/").with(bearerToken("token")))
 				.andExpect(status().isUnauthorized())
-				.andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, containsString("Provided token isn't active")));
+        .andExpect(challengeContaining("Provided token isn't active"));
 		// @formatter:on
   }
 
@@ -1107,7 +1101,7 @@ public class OAuth2ResourceServerConfigurerTests {
     // @formatter:off
 		this.mvc.perform(get("/requires-read-scope").with(bearerToken("token")))
 				.andExpect(status().isForbidden())
-				.andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, containsString("scope")));
+        .andExpect(challengeContaining("scope"));
 		// @formatter:on
   }
 
@@ -1199,13 +1193,13 @@ public class OAuth2ResourceServerConfigurerTests {
     // @formatter:off
 		this.mvc.perform(get("/authenticated").with(httpBasic("some", "user")))
 				.andExpect(status().isUnauthorized())
-				.andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, startsWith("Basic")));
+        .andExpect(challengeStartingWith("Basic"));
 		this.mvc.perform(get("/authenticated"))
 				.andExpect(status().isUnauthorized())
-				.andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, startsWith("Basic")));
+        .andExpect(challengeStartingWith("Basic"));
 		this.mvc.perform(get("/authenticated").with(bearerToken("invalid_token")))
 				.andExpect(status().isUnauthorized())
-				.andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, startsWith("Bearer")));
+        .andExpect(challengeStartingWith("Bearer"));
 		// @formatter:on
   }
 
@@ -1252,7 +1246,7 @@ public class OAuth2ResourceServerConfigurerTests {
 				.andExpect(header().doesNotExist(HttpHeaders.WWW_AUTHENTICATE));
 		this.mvc.perform(get("/authenticated").with(bearerToken("insufficiently_scoped")))
 				.andExpect(status().isForbidden())
-				.andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, startsWith("Bearer")));
+        .andExpect(challengeStartingWith("Bearer"));
 		// @formatter:on
   }
 
@@ -1474,22 +1468,31 @@ public class OAuth2ResourceServerConfigurerTests {
     return new BearerTokenRequestCustomizer(token);
   }
 
+  private static ResultMatcher challengeContaining(String value) {
+    return result -> assertThat(result.getResponse().getHeader(HttpHeaders.WWW_AUTHENTICATE))
+            .as(HttpHeaders.WWW_AUTHENTICATE).contains(value);
+  }
+
+  private static ResultMatcher challengeStartingWith(String prefix) {
+    return result -> assertThat(result.getResponse().getHeader(HttpHeaders.WWW_AUTHENTICATE))
+            .as(HttpHeaders.WWW_AUTHENTICATE).startsWith(prefix);
+  }
+
   private static ResultMatcher invalidRequestHeader(String message) {
-    return header().string(HttpHeaders.WWW_AUTHENTICATE,
-            AllOf.allOf(new StringStartsWith("Bearer " + "error=\"invalid_request\", " + "error_description=\""),
-                    new StringContains(message),
-                    new StringContains(", " + "error_uri=\"https://tools.ietf.org/html/rfc6750#section-3.1\""),
-                    new StringEndsWith(
-                            ", " + "resource_metadata=\"http://localhost/.well-known/oauth-protected-resource\"")));
+    return bearerErrorHeader("invalid_request", message);
   }
 
   private static ResultMatcher invalidTokenHeader(String message) {
-    return header().string(HttpHeaders.WWW_AUTHENTICATE,
-            AllOf.allOf(new StringStartsWith("Bearer " + "error=\"invalid_token\", " + "error_description=\""),
-                    new StringContains(message),
-                    new StringContains(", " + "error_uri=\"https://tools.ietf.org/html/rfc6750#section-3.1\""),
-                    new StringEndsWith(
-                            ", " + "resource_metadata=\"http://localhost/.well-known/oauth-protected-resource\"")));
+    return bearerErrorHeader("invalid_token", message);
+  }
+
+  private static ResultMatcher bearerErrorHeader(String error, String message) {
+    return result -> assertThat(result.getResponse().getHeader(HttpHeaders.WWW_AUTHENTICATE))
+            .as(HttpHeaders.WWW_AUTHENTICATE)
+            .startsWith("Bearer error=\"" + error + "\", error_description=\"")
+            .contains(message)
+            .contains(", error_uri=\"https://tools.ietf.org/html/rfc6750#section-3.1\"")
+            .endsWith(", resource_metadata=\"http://localhost/.well-known/oauth-protected-resource\"");
   }
 
   private static ResultMatcher insufficientScopeHeader() {

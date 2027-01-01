@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.ldap.ppolicy;
 
 import org.jspecify.annotations.Nullable;
@@ -196,7 +198,7 @@ public class PasswordPolicyResponseControl extends PasswordPolicyControl {
   /**
    * Decoder based on Netscape ldapsdk library
    */
-  private class NetscapeDecoder implements PPolicyDecoder {
+  private final class NetscapeDecoder implements PPolicyDecoder {
 
     @Override
     public void decode() throws IOException {

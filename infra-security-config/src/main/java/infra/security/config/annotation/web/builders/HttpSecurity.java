@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.builders;
 
 import java.util.ArrayList;
@@ -412,7 +414,7 @@ public final class HttpSecurity extends AbstractConfiguredSecurityBuilder<Defaul
    * @param portMapperCustomizer the {@link Customizer} to provide more options for the
    * {@link PortMapperConfigurer}
    * @return the {@link HttpSecurity} for further customizations
-   * @ @see #requiresChannel(Customizer)
+   * @see #redirectToHttps(Customizer)
    */
   public HttpSecurity portMapper(Customizer<PortMapperConfigurer<HttpSecurity>> portMapperCustomizer) {
     portMapperCustomizer.customize(getOrApply(new PortMapperConfigurer<>()));
@@ -983,7 +985,7 @@ public final class HttpSecurity extends AbstractConfiguredSecurityBuilder<Defaul
    * @param formLoginCustomizer the {@link Customizer} to provide more options for the
    * {@link FormLoginConfigurer}
    * @return the {@link HttpSecurity} for further customizations
-   * @ @see FormLoginConfigurer#loginPage(String)
+   * @see FormLoginConfigurer#loginPage(String)
    */
   public HttpSecurity formLogin(Customizer<FormLoginConfigurer<HttpSecurity>> formLoginCustomizer) {
     formLoginCustomizer.customize(getOrApply(new FormLoginConfigurer<>()));
@@ -1284,8 +1286,7 @@ public final class HttpSecurity extends AbstractConfiguredSecurityBuilder<Defaul
    * @param oauth2LoginCustomizer the {@link Customizer} to provide more options for the
    * {@link OAuth2LoginConfigurer}
    * @return the {@link HttpSecurity} for further customizations
-   * @ @see
-   * <a target="_blank" href= "https://tools.ietf.org/html/rfc6749#section-4.1">Section
+   * @see <a target="_blank" href="https://tools.ietf.org/html/rfc6749#section-4.1">Section
    * 4.1 Authorization Code Grant</a>
    * @see <a target="_blank" href=
    * "https://openid.net/specs/openid-connect-core-1_0.html#CodeFlowAuth">Section 3.1
@@ -1336,8 +1337,7 @@ public final class HttpSecurity extends AbstractConfiguredSecurityBuilder<Defaul
    * @param oauth2ClientCustomizer the {@link Customizer} to provide more options for
    * the {@link OAuth2ClientConfigurer}
    * @return the {@link HttpSecurity} for further customizations
-   * @ @see
-   * <a target="_blank" href= "https://tools.ietf.org/html/rfc6749#section-1.1">OAuth
+   * @see <a target="_blank" href="https://tools.ietf.org/html/rfc6749#section-1.1">OAuth
    * 2.0 Authorization Framework</a>
    */
   public HttpSecurity oauth2Client(Customizer<OAuth2ClientConfigurer<HttpSecurity>> oauth2ClientCustomizer) {
@@ -1385,8 +1385,7 @@ public final class HttpSecurity extends AbstractConfiguredSecurityBuilder<Defaul
    * @param oauth2ResourceServerCustomizer the {@link Customizer} to provide more
    * options for the {@link OAuth2ResourceServerConfigurer}
    * @return the {@link HttpSecurity} for further customizations
-   * @ @see
-   * <a target="_blank" href= "https://tools.ietf.org/html/rfc6749#section-1.1">OAuth
+   * @see <a target="_blank" href="https://tools.ietf.org/html/rfc6749#section-1.1">OAuth
    * 2.0 Authorization Framework</a>
    */
   public HttpSecurity oauth2ResourceServer(

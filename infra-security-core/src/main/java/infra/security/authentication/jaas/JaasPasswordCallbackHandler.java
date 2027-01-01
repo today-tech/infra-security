@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.authentication.jaas;
 
 import javax.security.auth.callback.Callback;
@@ -41,8 +43,8 @@ public class JaasPasswordCallbackHandler implements JaasAuthenticationCallbackHa
    * the JaasPasswordCallbackHandler will call,
    * callback.setPassword(authentication.getCredentials().toString()).
    *
-   * @param callback
-   * @param auth
+   * @param callback the JAAS callback to handle
+   * @param auth the authentication containing the password
    *
    */
   @Override

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers;
 
 import org.jspecify.annotations.Nullable;
@@ -219,7 +221,7 @@ public final class ExceptionHandlingConfigurer<H extends HttpSecurityBuilder<H>>
   /**
    * Gets any explicitly configured {@link AuthenticationEntryPoint}
    *
-   * @return
+   * @return the explicitly configured authentication entry point, if any
    */
   AuthenticationEntryPoint getAuthenticationEntryPoint() {
     return this.authenticationEntryPoint;

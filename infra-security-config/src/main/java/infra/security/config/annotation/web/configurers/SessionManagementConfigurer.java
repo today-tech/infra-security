@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers;
 
 import java.util.ArrayList;
@@ -518,7 +520,7 @@ public final class SessionManagementConfigurer<H extends HttpSecurityBuilder<H>>
   /**
    * Returns true if the {@link SessionCreationPolicy} is stateless
    *
-   * @return
+   * @return whether the session creation policy is stateless
    */
   private boolean isStateless() {
     SessionCreationPolicy sessionPolicy = getSessionCreationPolicy();
@@ -592,7 +594,7 @@ public final class SessionManagementConfigurer<H extends HttpSecurityBuilder<H>>
   /**
    * Returns true if the number of concurrent sessions per user should be restricted.
    *
-   * @return
+   * @return whether concurrent sessions are limited
    */
   private boolean isConcurrentSessionControlEnabled() {
     return this.sessionLimit != null;

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.kerberos.client;
 
 import org.apache.hc.client5.http.SystemDefaultDnsResolver;
@@ -321,7 +323,7 @@ public class KerberosRestTemplate extends RestTemplate {
 
   }
 
-  private static class NullCredentials implements Credentials {
+  private static final class NullCredentials implements Credentials {
 
     @Override
     public @Nullable Principal getUserPrincipal() {

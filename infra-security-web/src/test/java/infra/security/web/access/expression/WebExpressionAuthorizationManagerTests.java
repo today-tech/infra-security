@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.access.expression;
 
 import org.junit.jupiter.api.Test;
@@ -21,7 +23,6 @@ import org.junit.jupiter.api.Test;
 import infra.context.support.GenericApplicationContext;
 import infra.expression.Expression;
 import infra.expression.ExpressionParser;
-import infra.web.mock.MockRequest;
 import infra.security.authentication.TestAuthentication;
 
 import infra.security.authorization.AuthorizationResult;

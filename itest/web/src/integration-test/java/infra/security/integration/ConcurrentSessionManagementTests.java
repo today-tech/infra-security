@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.integration;
 
 import org.junit.jupiter.api.Test;
@@ -32,10 +34,8 @@ import infra.test.web.mock.request.MockHttpRequestBuilder;
 import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.csrf;
 import static infra.security.test.web.mock.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.CoreMatchers.containsString;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.post;
-import static infra.test.web.mock.result.MockMvcResultMatchers.content;
 import static infra.test.web.mock.result.MockMvcResultMatchers.redirectedUrl;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 
@@ -84,7 +84,7 @@ public class ConcurrentSessionManagementTests extends AbstractWebServerIntegrati
 
     // @formatter:off
 		mockMvc.perform(get("/secure/index").session(session2))
-				.andExpect(content().string(containsString("A Secure Page")));
+				.andExpect(result -> assertThat(result.getResponse().getContentAsString()).contains("A Secure Page"));
 		// @formatter:on
   }
 

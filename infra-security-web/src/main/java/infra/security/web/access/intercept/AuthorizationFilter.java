@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.access.intercept;
 
 import org.jspecify.annotations.Nullable;
@@ -151,7 +153,7 @@ public class AuthorizationFilter extends GenericFilterBean {
     this.observeOncePerRequest = observeOncePerRequest;
   }
 
-  private static class NoopAuthorizationEventPublisher implements AuthorizationEventPublisher {
+  private static final class NoopAuthorizationEventPublisher implements AuthorizationEventPublisher {
 
     @Override
     public <T> void publishAuthorizationEvent(Supplier<Authentication> authentication, T object, @Nullable AuthorizationResult result) {

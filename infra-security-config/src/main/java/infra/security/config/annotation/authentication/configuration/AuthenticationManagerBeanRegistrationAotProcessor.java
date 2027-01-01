@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.authentication.configuration;
 
 import infra.aop.framework.AopProxyUtils;
@@ -48,7 +50,7 @@ class AuthenticationManagerBeanRegistrationAotProcessor implements BeanRegistrat
     return null;
   }
 
-  private static class AuthenticationManagerBeanRegistrationAotContribution
+  private static final class AuthenticationManagerBeanRegistrationAotContribution
           implements BeanRegistrationAotContribution {
 
     @Override

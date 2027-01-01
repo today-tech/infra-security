@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.authentication;
 
 import org.junit.jupiter.api.Test;
@@ -21,7 +23,6 @@ import infra.context.ApplicationEventPublisher;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Properties;
 
 import infra.security.authentication.event.AbstractAuthenticationFailureEvent;
 import infra.security.authentication.event.AuthenticationFailureBadCredentialsEvent;

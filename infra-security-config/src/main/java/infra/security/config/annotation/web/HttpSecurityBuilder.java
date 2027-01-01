@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web;
 
 import infra.security.authentication.AuthenticationProvider;
@@ -53,7 +55,7 @@ import infra.web.Filter;
 import infra.web.filter.CorsFilter;
 
 /**
- * @param <H>
+ * @param <H> the concrete builder type
  * @author Rob Winch
  */
 public interface HttpSecurityBuilder<H extends HttpSecurityBuilder<H>> extends SecurityBuilder<DefaultSecurityFilterChain> {

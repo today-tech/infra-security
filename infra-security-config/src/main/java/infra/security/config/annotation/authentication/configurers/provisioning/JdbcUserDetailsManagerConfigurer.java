@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.authentication.configurers.provisioning;
 
 import infra.core.io.ClassPathResource;
@@ -136,7 +138,7 @@ public class JdbcUserDetailsManagerConfigurer<B extends ProviderManagerBuilder<B
    * A non-empty string prefix that will be added to role strings loaded from persistent
    * storage (default is "").
    *
-   * @param rolePrefix
+   * @param rolePrefix the prefix to add to authorities loaded from the database
    * @return The {@link JdbcUserDetailsManagerConfigurer} used for additional
    * customizations
    */

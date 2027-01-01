@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.saml2.provider.service.authentication.logout;
 
 import infra.util.Assert;
@@ -76,8 +78,8 @@ public final class Saml2LogoutValidatorResult {
    *
    * Note that a result with no errors is considered a success.
    *
-   * @param errors
-   * @return
+   * @param errors the validation errors to include
+   * @return a builder initialized with the supplied errors
    */
   public static Saml2LogoutValidatorResult.Builder withErrors(Saml2Error... errors) {
     return new Builder(errors);

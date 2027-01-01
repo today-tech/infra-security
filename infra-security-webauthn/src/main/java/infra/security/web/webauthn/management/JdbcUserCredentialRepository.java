@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.web.webauthn.management;
 
 import org.jspecify.annotations.Nullable;
@@ -205,7 +207,7 @@ public final class JdbcUserCredentialRepository implements UserCredentialReposit
     this.credentialRecordRowMapper = new CredentialRecordRowMapper(lobHandler::getBlobAsBytes);
   }
 
-  private static class CredentialRecordParametersMapper
+  private static final class CredentialRecordParametersMapper
           implements Function<CredentialRecord, List<SqlParameterValue>> {
 
     @Override

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.test.context.showcase;
 
 import java.lang.annotation.Retention;
@@ -32,7 +34,7 @@ public @interface WithMockCustomUser {
 
 	/**
 	 * The username to be used. The default is rob
-	 * @return
+	 * @return the username of the test user
 	 */
 	String username() default "rob";
 
@@ -41,13 +43,13 @@ public @interface WithMockCustomUser {
 	 * {@link GrantedAuthority} will be created for each
 	 * value within roles. Each value in roles will automatically be prefixed with
 	 * "ROLE_". For example, the default will result in "ROLE_USER" being used.
-	 * @return
+	 * @return the role names without the {@code ROLE_} prefix
 	 */
 	String[] roles() default { "USER" };
 
 	/**
 	 * The name of the user
-	 * @return
+	 * @return the full name of the test user
 	 */
 	String name() default "Rob Winch";
 

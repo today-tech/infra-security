@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configurers;
 
 import java.util.UUID;
@@ -123,7 +125,7 @@ public final class RememberMeConfigurer<H extends HttpSecurityBuilder<H>>
   /**
    * Allows specifying how long (in seconds) a token is valid for
    *
-   * @param tokenValiditySeconds
+   * @param tokenValiditySeconds the lifetime of a remember-me token in seconds
    * @return {@link RememberMeConfigurer} for further customization
    * @see AbstractRememberMeServices#setTokenValiditySeconds(int)
    */

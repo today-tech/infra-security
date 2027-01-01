@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.acls.jdbc;
 
 import org.jspecify.annotations.Nullable;
@@ -227,7 +229,7 @@ public class BasicLookupStrategy implements LookupStrategy {
    *
    * @param acls the AclImpls (with StubAclParents)
    * @param findNow Long-based primary keys to retrieve
-   * @param sids
+   * @param sids the security identities for which to load permissions
    */
   private void lookupPrimaryKeys(final Map<Serializable, Acl> acls, final Set<Long> findNow,
           final @Nullable List<Sid> sids) {
@@ -455,7 +457,7 @@ public class BasicLookupStrategy implements LookupStrategy {
    * permission data values to {@code Permission}s. A {@code DefaultPermissionFactory}
    * will be used by default.
    *
-   * @param permissionFactory
+   * @param permissionFactory the factory that converts stored values into permissions
    */
   public final void setPermissionFactory(PermissionFactory permissionFactory) {
     this.permissionFactory = permissionFactory;
@@ -536,7 +538,7 @@ public class BasicLookupStrategy implements LookupStrategy {
      * @param rs The {@link ResultSet} to be processed
      * @return a list of parent IDs remaining to be looked up (may be empty, but never
      * <tt>null</tt>)
-     * @throws SQLException
+     * @throws SQLException if the ACL rows cannot be read
      */
     @Override
     public Set<Long> extractData(ResultSet rs) throws SQLException {

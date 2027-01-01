@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.authentication.configurers.userdetails;
 
 import infra.security.authentication.dao.DaoAuthenticationProvider;
@@ -42,7 +44,7 @@ public abstract class AbstractDaoAuthenticationConfigurer<B extends ProviderMana
   /**
    * Creates a new instance
    *
-   * @param userDetailsService
+   * @param userDetailsService the service used to load users by username
    */
   AbstractDaoAuthenticationConfigurer(U userDetailsService) {
     this.userDetailsService = userDetailsService;
@@ -55,7 +57,7 @@ public abstract class AbstractDaoAuthenticationConfigurer<B extends ProviderMana
   /**
    * Adds an {@link ObjectPostProcessor} for this class.
    *
-   * @param objectPostProcessor
+   * @param objectPostProcessor the post-processor to apply to the authentication provider
    * @return the {@link AbstractDaoAuthenticationConfigurer} for further customizations
    */
   @SuppressWarnings("unchecked")

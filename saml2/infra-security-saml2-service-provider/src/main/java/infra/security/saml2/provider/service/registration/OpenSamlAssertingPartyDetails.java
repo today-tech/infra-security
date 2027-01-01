@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.saml2.provider.service.registration;
 
 import org.jspecify.annotations.Nullable;
@@ -308,7 +310,7 @@ public final class OpenSamlAssertingPartyDetails extends RelyingPartyRegistratio
      * Build an
      * {@link OpenSamlAssertingPartyDetails}
      *
-     * @return
+     * @return the configured asserting party details
      */
     @Override
     public OpenSamlAssertingPartyDetails build() {
