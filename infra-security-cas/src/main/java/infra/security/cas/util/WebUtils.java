@@ -43,7 +43,7 @@ import static infra.http.HttpMethod.POST;
  * Utilities for handling CAS requests and responses with {@link ServerHttpExchange}.
  *
  * @author Jerome LELEU
- * @since 4.0.3
+ * @since 1.0
  */
 public final class WebUtils {
 
