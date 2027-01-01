@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.socket;
 
 import infra.beans.factory.ObjectProvider;
@@ -22,10 +24,9 @@ import infra.context.annotation.Bean;
 import infra.context.annotation.Configuration;
 import infra.context.annotation.Role;
 import infra.messaging.Message;
-
 import infra.security.authorization.AuthorizationManager;
-import infra.security.authorization.ObservationAuthorizationManager;
 import infra.security.config.ObjectPostProcessor;
+import infra.security.config.observation.ObservationObjectPostProcessor;
 import infra.security.config.observation.SecurityObservationSettings;
 import io.micrometer.observation.ObservationRegistry;
 
@@ -33,24 +34,11 @@ import io.micrometer.observation.ObservationRegistry;
 @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
 class WebSocketObservationConfiguration {
 
-  private static final SecurityObservationSettings all = SecurityObservationSettings.withDefaults()
-          .shouldObserveRequests(true)
-          .shouldObserveAuthentications(true)
-          .shouldObserveAuthorizations(true)
-          .build();
-
   @Bean
   @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
   static ObjectPostProcessor<AuthorizationManager<Message<?>>> webSocketAuthorizationManagerPostProcessor(
-          ObjectProvider<ObservationRegistry> registry, ObjectProvider<SecurityObservationSettings> predicate) {
-    return new ObjectPostProcessor<>() {
-      @Override
-      public AuthorizationManager postProcess(AuthorizationManager object) {
-        ObservationRegistry r = registry.getIfUnique(() -> ObservationRegistry.NOOP);
-        boolean active = !r.isNoop() && predicate.getIfUnique(() -> all).shouldObserveAuthorizations();
-        return active ? new ObservationAuthorizationManager<>(r, object) : object;
-      }
-    };
+          ObjectProvider<ObservationRegistry> registry, ObjectProvider<SecurityObservationSettings> settings) {
+    return ObservationObjectPostProcessor.authorization(registry, settings);
   }
 
 }

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.rsocket;
 
 import infra.beans.factory.ObjectProvider;
@@ -21,12 +23,10 @@ import infra.beans.factory.config.BeanDefinition;
 import infra.context.annotation.Bean;
 import infra.context.annotation.Configuration;
 import infra.context.annotation.Role;
-
-import infra.security.authentication.ObservationReactiveAuthenticationManager;
 import infra.security.authentication.ReactiveAuthenticationManager;
-import infra.security.authorization.ObservationReactiveAuthorizationManager;
 import infra.security.authorization.ReactiveAuthorizationManager;
 import infra.security.config.ObjectPostProcessor;
+import infra.security.config.observation.ObservationObjectPostProcessor;
 import infra.security.config.observation.SecurityObservationSettings;
 import infra.security.rsocket.api.PayloadExchange;
 import io.micrometer.observation.ObservationRegistry;
@@ -35,38 +35,18 @@ import io.micrometer.observation.ObservationRegistry;
 @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
 class ReactiveObservationConfiguration {
 
-  private static final SecurityObservationSettings all = SecurityObservationSettings.withDefaults()
-          .shouldObserveRequests(true)
-          .shouldObserveAuthentications(true)
-          .shouldObserveAuthorizations(true)
-          .build();
-
   @Bean
   @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
   static ObjectPostProcessor<ReactiveAuthorizationManager<PayloadExchange>> rSocketAuthorizationManagerPostProcessor(
-          ObjectProvider<ObservationRegistry> registry, ObjectProvider<SecurityObservationSettings> predicate) {
-    return new ObjectPostProcessor<>() {
-      @Override
-      public ReactiveAuthorizationManager postProcess(ReactiveAuthorizationManager object) {
-        ObservationRegistry r = registry.getIfUnique(() -> ObservationRegistry.NOOP);
-        boolean active = !r.isNoop() && predicate.getIfUnique(() -> all).shouldObserveAuthorizations();
-        return active ? new ObservationReactiveAuthorizationManager<>(r, object) : object;
-      }
-    };
+          ObjectProvider<ObservationRegistry> registry, ObjectProvider<SecurityObservationSettings> settings) {
+    return ObservationObjectPostProcessor.reactiveAuthorization(registry, settings);
   }
 
   @Bean
   @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
   static ObjectPostProcessor<ReactiveAuthenticationManager> rSocketAuthenticationManagerPostProcessor(
-          ObjectProvider<ObservationRegistry> registry, ObjectProvider<SecurityObservationSettings> predicate) {
-    return new ObjectPostProcessor<>() {
-      @Override
-      public ReactiveAuthenticationManager postProcess(ReactiveAuthenticationManager object) {
-        ObservationRegistry r = registry.getIfUnique(() -> ObservationRegistry.NOOP);
-        boolean active = !r.isNoop() && predicate.getIfUnique(() -> all).shouldObserveAuthentications();
-        return active ? new ObservationReactiveAuthenticationManager(r, object) : object;
-      }
-    };
+          ObjectProvider<ObservationRegistry> registry, ObjectProvider<SecurityObservationSettings> settings) {
+    return ObservationObjectPostProcessor.reactiveAuthentication(registry, settings);
   }
 
 }

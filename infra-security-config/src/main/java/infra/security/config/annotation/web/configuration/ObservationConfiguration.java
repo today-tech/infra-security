@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.config.annotation.web.configuration;
 
 import infra.beans.factory.ObjectProvider;
@@ -21,68 +23,39 @@ import infra.beans.factory.config.BeanDefinition;
 import infra.context.annotation.Bean;
 import infra.context.annotation.Configuration;
 import infra.context.annotation.Role;
-
 import infra.security.authentication.AuthenticationManager;
-import infra.security.authentication.ObservationAuthenticationManager;
 import infra.security.authorization.AuthorizationManager;
-import infra.security.authorization.ObservationAuthorizationManager;
 import infra.security.config.ObjectPostProcessor;
+import infra.security.config.observation.ObservationObjectPostProcessor;
 import infra.security.config.observation.SecurityObservationSettings;
 import infra.security.web.FilterChainProxy.FilterChainDecorator;
 import infra.security.web.ObservationFilterChainDecorator;
-import io.micrometer.observation.ObservationRegistry;
 import infra.web.ServerHttpExchange;
+import io.micrometer.observation.ObservationRegistry;
 
 @Configuration(proxyBeanMethods = false)
 @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
 class ObservationConfiguration {
 
-  private static final SecurityObservationSettings all = SecurityObservationSettings.withDefaults()
-          .shouldObserveRequests(true)
-          .shouldObserveAuthentications(true)
-          .shouldObserveAuthorizations(true)
-          .build();
-
   @Bean
   @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
   static ObjectPostProcessor<AuthorizationManager<ServerHttpExchange>> webAuthorizationManagerPostProcessor(
-          ObjectProvider<ObservationRegistry> registry, ObjectProvider<SecurityObservationSettings> predicate) {
-    return new ObjectPostProcessor<>() {
-      @Override
-      public AuthorizationManager postProcess(AuthorizationManager object) {
-        ObservationRegistry r = registry.getIfUnique(() -> ObservationRegistry.NOOP);
-        boolean active = !r.isNoop() && predicate.getIfUnique(() -> all).shouldObserveAuthorizations();
-        return active ? new ObservationAuthorizationManager<>(r, object) : object;
-      }
-    };
+          ObjectProvider<ObservationRegistry> registry, ObjectProvider<SecurityObservationSettings> settings) {
+    return ObservationObjectPostProcessor.authorization(registry, settings);
   }
 
   @Bean
   @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
   static ObjectPostProcessor<AuthenticationManager> authenticationManagerPostProcessor(
-          ObjectProvider<ObservationRegistry> registry, ObjectProvider<SecurityObservationSettings> predicate) {
-    return new ObjectPostProcessor<>() {
-      @Override
-      public AuthenticationManager postProcess(AuthenticationManager object) {
-        ObservationRegistry r = registry.getIfUnique(() -> ObservationRegistry.NOOP);
-        boolean active = !r.isNoop() && predicate.getIfUnique(() -> all).shouldObserveAuthentications();
-        return active ? new ObservationAuthenticationManager(r, object) : object;
-      }
-    };
+          ObjectProvider<ObservationRegistry> registry, ObjectProvider<SecurityObservationSettings> settings) {
+    return ObservationObjectPostProcessor.authentication(registry, settings);
   }
 
   @Bean
   @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
   static ObjectPostProcessor<FilterChainDecorator> filterChainDecoratorPostProcessor(
-          ObjectProvider<ObservationRegistry> registry, ObjectProvider<SecurityObservationSettings> predicate) {
-    return new ObjectPostProcessor<>() {
-      @Override
-      public FilterChainDecorator postProcess(FilterChainDecorator object) {
-        ObservationRegistry r = registry.getIfUnique(() -> ObservationRegistry.NOOP);
-        boolean active = !r.isNoop() && predicate.getIfUnique(() -> all).shouldObserveRequests();
-        return active ? new ObservationFilterChainDecorator(r) : object;
-      }
-    };
+          ObjectProvider<ObservationRegistry> registry, ObjectProvider<SecurityObservationSettings> settings) {
+    return ObservationObjectPostProcessor.requests(registry, settings, ObservationFilterChainDecorator::new);
   }
 
 }
