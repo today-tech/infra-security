@@ -78,11 +78,7 @@ STOP - name='http.server.requests', contextualName='null', error='null', lowCard
 
 For a non-Spring Boot application, or to override the existing Boot configuration, you can publish your own `ObservationRegistry` and INFRA Security will still pick it up.
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @SpringBootApplication
 public class MyApplication {
@@ -110,18 +106,6 @@ public class MyApplication {
 }
 ----
 
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<sec:http auto-config="true" observation-registry-ref="ref">
-	<sec:intercept-url pattern="/**" access="authenticated"/>
-</sec:http>
-
-<!-- define and configure ObservationRegistry bean -->
-----
-======
-
 [[observability-tracing-disable]]
 ==== Disabling Observability
 
@@ -139,10 +123,6 @@ SecurityObservationSettings noInfraSecurityObservations() {
 ----
 
 and then INFRA Security will not wrap any filter chains, authentications, or authorizations in their `ObservationXXX` counterparts.
-
-[TIP]
-There is no facility for disabling observations with XML support.
-Instead, simply do not set the `observation-registry-ref` attribute.
 
 You can also disable security for only a subset of Security's observations.
 For example, the `SecurityObservationSettings` bean excludes the filter chain observations by default.

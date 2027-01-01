@@ -28,7 +28,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Arrays;
 import java.util.List;
 
-import infra.security.config.BeanIds;
+import infra.security.config.annotation.web.configuration.WebSecurityConfiguration;
 import infra.security.core.GrantedAuthority;
 import infra.security.core.authority.SimpleGrantedAuthority;
 import infra.security.core.context.SecurityContext;
@@ -75,7 +75,7 @@ public class SecurityMockMvcRequestCustomizersJwtTests {
   public void setup() {
     SecurityContextHolderFilter filter = new SecurityContextHolderFilter(this.repository);
     this.exchange = new MockServerHttpExchange();
-    this.exchange.setAttribute(BeanIds.INFRA_SECURITY_FILTER_CHAIN,
+    this.exchange.setAttribute(WebSecurityConfiguration.DEFAULT_FILTER_NAME,
             new FilterChainProxy(new DefaultSecurityFilterChain(AnyRequestMatcher.INSTANCE, filter)));
   }
 

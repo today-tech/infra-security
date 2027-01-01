@@ -72,45 +72,19 @@ While the Spring configuration for `InMemoryConfiguration` can be more verbose t
 The next example provides a configuration of `DefaultJaasAuthenticationProvider` that uses `InMemoryConfiguration`.
 Note that custom implementations of `Configuration` can easily be injected into `DefaultJaasAuthenticationProvider` as well.
 
-[source,xml]
+[source,java]
 ----
-<bean id="jaasAuthProvider"
-class="infra.security.authentication.jaas.DefaultJaasAuthenticationProvider">
-<property name="configuration">
-<bean class="infra.security.authentication.jaas.memory.InMemoryConfiguration">
-<constructor-arg>
-	<map>
-	<!--
-	SPRINGSECURITY is the default loginContextName
-	for AbstractJaasAuthenticationProvider
-	-->
-	<entry key="SPRINGSECURITY">
-	<array>
-	<bean class="javax.security.auth.login.AppConfigurationEntry">
-		<constructor-arg value="sample.SampleLoginModule" />
-		<constructor-arg>
-		<util:constant static-field=
-			"javax.security.auth.login.AppConfigurationEntry$LoginModuleControlFlag.REQUIRED"/>
-		</constructor-arg>
-		<constructor-arg>
-		<map></map>
-		</constructor-arg>
-		</bean>
-	</array>
-	</entry>
-	</map>
-	</constructor-arg>
-</bean>
-</property>
-<property name="authorityGranters">
-<list>
-	<!-- You will need to write your own implementation of AuthorityGranter -->
-	<bean class="jaas.authentication.infra.security.TestAuthorityGranter"/>
-</list>
-</property>
-</bean>
+@Bean
+DefaultJaasAuthenticationProvider jaasAuthProvider(AuthorityGranter granter) {
+    var entry = new AppConfigurationEntry("sample.SampleLoginModule",
+        AppConfigurationEntry.LoginModuleControlFlag.REQUIRED, Map.of());
+    var provider = new DefaultJaasAuthenticationProvider();
+    provider.setConfiguration(new InMemoryConfiguration(
+        Map.of("SPRINGSECURITY", new AppConfigurationEntry[] { entry })));
+    provider.setAuthorityGranters(new AuthorityGranter[] { granter });
+    return provider;
+}
 ----
-
 
 [[jaas-jaasauthenticationprovider]]
 == JaasAuthenticationProvider
@@ -127,30 +101,20 @@ JAASTest {
 };
 ----
 
-Like all INFRA Security beans, the `JaasAuthenticationProvider` is configured through the application context.
-The following definitions would correspond to the above JAAS login configuration file:
+To use this file, supply its location as a `Resource` and select the `JAASTest` login context:
 
-[source,xml]
+[source,java]
 ----
-
-<bean id="jaasAuthenticationProvider"
-class="infra.security.authentication.jaas.JaasAuthenticationProvider">
-<property name="loginConfig" value="/WEB-INF/login.conf"/>
-<property name="loginContextName" value="JAASTest"/>
-<property name="callbackHandlers">
-<list>
-<bean
-	class="infra.security.authentication.jaas.JaasNameCallbackHandler"/>
-<bean
-	class="infra.security.authentication.jaas.JaasPasswordCallbackHandler"/>
-</list>
-</property>
-<property name="authorityGranters">
-	<list>
-	<bean class="jaas.authentication.infra.security.TestAuthorityGranter"/>
-	</list>
-</property>
-</bean>
+@Bean
+JaasAuthenticationProvider jaasAuthenticationProvider(Resource loginConfig, AuthorityGranter granter) {
+    var provider = new JaasAuthenticationProvider();
+    provider.setLoginConfig(loginConfig);
+    provider.setLoginContextName("JAASTest");
+    provider.setCallbackHandlers(new JaasAuthenticationCallbackHandler[] {
+        new JaasNameCallbackHandler(), new JaasPasswordCallbackHandler() });
+    provider.setAuthorityGranters(new AuthorityGranter[] { granter });
+    return provider;
+}
 ----
 
 [[jaas-apiprovision]]
@@ -163,5 +127,5 @@ This means that the `Subject` can be accessed using:
 Subject subject = Subject.getSubject(AccessController.getContext());
 ----
 
-You can configure this integration by using the xref:servlet/appendix/namespace/http.adoc#nsa-http-jaas-api-provision[jaas-api-provision] attribute.
+To enable this integration, add `http.addFilter(new JaasApiIntegrationFilter())` to your security filter chain configuration.
 This feature is useful when integrating with legacy or external API's that rely on the JAAS Subject being populated.

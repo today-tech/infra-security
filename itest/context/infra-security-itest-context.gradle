@@ -5,11 +5,9 @@ apply plugin: 'test-compile-target-jdk25'
 dependencies {
   implementation platform(project(":infra-security-dependencies"))
   implementation project(':infra-security-core')
-  implementation 'org.python:jython'
   implementation 'cn.infra-tech:infra-aop'
   implementation 'cn.infra-tech:infra-beans'
   implementation 'cn.infra-tech:infra-context'
-  implementation 'cn.infra-tech:infra-tx'
 
   testImplementation project(':infra-security-config')
   testImplementation project(path: ':infra-security-web')
@@ -28,5 +26,3 @@ dependencies {
   testRuntimeOnly 'org.aspectj:aspectjweaver'
   testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
-
-System.setProperty('python.cachedir.skip', 'true')

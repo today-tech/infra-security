@@ -223,11 +223,7 @@ The default implementation of `AuthorizationRequestRepository` is `HttpSessionOA
 If you have a custom implementation of `AuthorizationRequestRepository`, you can configure it as follows:
 
 .AuthorizationRequestRepository Configuration
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -258,18 +254,6 @@ public class OAuth2ClientSecurityConfig {
 }
 ----
 
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<http>
-	<oauth2-client>
-		<authorization-code-grant authorization-request-repository-ref="authorizationRequestRepository"/>
-	</oauth2-client>
-</http>
-----
-======
-
 [[oauth2-client-authorization-code-access-token]]
 === Requesting an Access Token
 
@@ -295,11 +279,7 @@ include::partial$servlet/oauth2/client/rest-client-access-token-response-client.
 Whether you customize `{class-name}` or provide your own implementation of `OAuth2AccessTokenResponseClient`, you can configure it using the DSL (as an alternative to xref:servlet/oauth2/index.adoc#oauth2-client-customize-rest-client[publishing a bean]) as follows:
 
 .Access Token Response Configuration via DSL
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -318,18 +298,6 @@ public class OAuth2ClientSecurityConfig {
 	}
 }
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<http>
-	<oauth2-client>
-		<authorization-code-grant access-token-response-client-ref="accessTokenResponseClient"/>
-	</oauth2-client>
-</http>
-----
-======
 
 [[oauth2-client-refresh-token]]
 == [[oauth2Client-refresh-token-grant]]Refresh Token

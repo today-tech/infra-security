@@ -118,8 +118,7 @@ The main package is `infra.security.web`.
 
 [[infra-security-config]]
 == Config -- `infra-security-config.jar`
-This module contains the security namespace parsing code and Java configuration code.
-You need it if you use the INFRA Security XML namespace for configuration or INFRA Security's Java Configuration support.
+This module provides INFRA Security's xref:servlet/configuration/java.adoc[Java configuration] support.
 The main package is `infra.security.config`.
 None of the classes are intended for direct use in an application.
 
@@ -133,15 +132,15 @@ None of the classes are intended for direct use in an application.
 
 | infra-security-web
 |
-| Required if you are using any web-related namespace configuration (optional).
+| Required for web security configuration (optional).
 
 | infra-security-ldap
 |
-| Required if you are using the LDAP namespace options (optional).
+| Required for LDAP authentication (optional).
 
 | aspectjweaver
 | 1.6.10
-| Required if using the protect-pointcut namespace syntax (optional).
+| Required for AspectJ pointcut expressions (optional).
 |===
 
 [[infra-security-ldap]]

@@ -119,7 +119,6 @@
 *** xref:servlet/integrations/observability.adoc[Observability]
 ** Configuration
 *** xref:servlet/configuration/java.adoc[Java Configuration]
-*** xref:servlet/configuration/xml-namespace.adoc[Namespace Configuration]
 ** xref:servlet/test/index.adoc[Testing]
 *** xref:servlet/test/method.adoc[Method Security]
 *** xref:servlet/test/mockmvc/index.adoc[MockMvc Support]
@@ -136,12 +135,6 @@
 *** xref:servlet/test/mockmvc/result-handlers.adoc[Security ResultHandlers]
 ** xref:servlet/appendix/index.adoc[Appendix]
 *** xref:servlet/appendix/database-schema.adoc[Database Schemas]
-*** xref:servlet/appendix/namespace/index.adoc[XML Namespace]
-**** xref:servlet/appendix/namespace/authentication-manager.adoc[Authentication Services]
-**** xref:servlet/appendix/namespace/http.adoc[Web Security]
-**** xref:servlet/appendix/namespace/method-security.adoc[Method Security]
-**** xref:servlet/appendix/namespace/ldap.adoc[LDAP Security]
-**** xref:servlet/appendix/namespace/websocket.adoc[WebSocket Security]
 *** xref:servlet/appendix/proxy-server.adoc[Proxy Server Configuration]
 *** xref:servlet/appendix/faq.adoc[FAQ]
 

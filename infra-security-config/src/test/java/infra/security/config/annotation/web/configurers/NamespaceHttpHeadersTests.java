@@ -47,8 +47,6 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.header;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Tests to verify that all the functionality of &lt;headers&gt; attributes is present
- *
  * @author Rob Winch
  * @author Josh Cummings
  *
@@ -215,7 +213,6 @@ public class NamespaceHttpHeadersTests {
       // @formatter:off
 			http
 				.headers((headers) -> headers
-					// hsts@request-matcher-ref, hsts@max-age-seconds, hsts@include-subdomains
 					.defaultsDisabled()
 					.httpStrictTransportSecurity((hsts) -> hsts
 						.requestMatcher(AnyRequestMatcher.INSTANCE)
@@ -236,7 +233,6 @@ public class NamespaceHttpHeadersTests {
       // @formatter:off
 			http
 				.headers((headers) -> headers
-					// frame-options@policy=SAMEORIGIN
 					.defaultsDisabled()
 					.frameOptions((frameOptions) -> frameOptions.sameOrigin()));
 			return http.build();
@@ -254,7 +250,6 @@ public class NamespaceHttpHeadersTests {
       // @formatter:off
 			http
 				.headers((headers) -> headers
-					// frame-options@ref
 					.defaultsDisabled()
 					.addHeaderWriter(new XFrameOptionsHeaderWriter(
 						new StaticAllowFromStrategy(URI.create("https://example.com")))));
@@ -273,7 +268,6 @@ public class NamespaceHttpHeadersTests {
       // @formatter:off
 			http
 				.headers((headers) -> headers
-					// xss-protection
 					.defaultsDisabled()
 					.xssProtection(Customizer.withDefaults()));
 			return http.build();
@@ -291,7 +285,6 @@ public class NamespaceHttpHeadersTests {
       // @formatter:off
 			http
 				.headers((headers) -> headers
-					// xss-protection@enabled and xss-protection@block
 					.defaultsDisabled()
 					.xssProtection((xss) -> xss
 						.headerValue(XXssProtectionHeaderWriter.HeaderValue.ENABLED_MODE_BLOCK)));
@@ -310,7 +303,6 @@ public class NamespaceHttpHeadersTests {
       // @formatter:off
 			http
 				.headers((headers) -> headers
-					// content-type-options
 					.defaultsDisabled()
 					.contentTypeOptions(Customizer.withDefaults()));
 			return http.build();

@@ -44,9 +44,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
 /**
- * Tests to verify that all the functionality of &lt;access-denied-handler&gt; attributes
- * is present
- *
  * @author Rob Winch
  * @author Josh Cummings
  *

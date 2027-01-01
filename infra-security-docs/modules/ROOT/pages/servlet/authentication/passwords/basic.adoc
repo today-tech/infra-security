@@ -71,11 +71,7 @@ However, as soon as any servlet based configuration is provided, HTTP Basic must
 The following example shows a minimal, explicit configuration:
 
 .Explicit HTTP Basic Configuration
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public SecurityFilterChain filterChain(HttpSecurity http) {
@@ -85,14 +81,3 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
 	return http.build();
 }
 ----
-
-XML::
-+
-[source,xml,role="secondary"]
-----
-<http>
-	<!-- ... -->
-	<http-basic />
-</http>
-----
-======

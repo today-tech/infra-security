@@ -15,7 +15,6 @@
  */
 
 /**
- * Support classes for the INFRA Security namespace. None of the code in these packages
- * should be used directly in applications.
+ * Common interfaces for configuring INFRA Security.
  */
 package infra.security.config;

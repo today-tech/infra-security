@@ -69,11 +69,7 @@ However, as soon as any servlet-based configuration is provided, form based logi
 The following example shows a minimal, explicit Java configuration:
 
 .Form Login
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 public SecurityFilterChain filterChain(HttpSecurity http) {
 	http
@@ -82,17 +78,6 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
 }
 ----
 
-XML::
-+
-[source,xml,role="secondary"]
-----
-<http>
-	<!-- ... -->
-	<form-login />
-</http>
-----
-======
-
 In the preceding configuration, INFRA Security renders a default login page.
 Most production applications require a custom login form.
 
@@ -100,11 +85,7 @@ Most production applications require a custom login form.
 The following configuration demonstrates how to provide a custom login form.
 
 .Custom Login Form Configuration
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 public SecurityFilterChain filterChain(HttpSecurity http) {
 	http
@@ -115,18 +96,6 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
 	// ...
 }
 ----
-
-XML::
-+
-[source,xml,role="secondary"]
-----
-<http>
-	<!-- ... -->
-	<intercept-url pattern="/login" access="permitAll" />
-	<form-login login-page="/login" />
-</http>
-----
-======
 
 [NOTE]
 ====

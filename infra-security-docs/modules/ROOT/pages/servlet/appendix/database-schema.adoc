@@ -82,7 +82,7 @@ If you write your own or choose to implement `AuthenticationProvider` without a 
 
 == Persistent Login (Remember-Me) Schema
 This table stores the tokens used by the xref:servlet/authentication/rememberme.adoc#remember-me-persistent-token[persistent token] remember-me implementation.
-If you use `JdbcTokenRepositoryImpl` either directly or through the namespace, you need this table.
+`JdbcTokenRepositoryImpl` requires this table.
 Remember to adjust this schema to match the database dialect you use:
 
 [source]

@@ -25,25 +25,13 @@ This is helpful to ensure that your Security rules match the logic used to handl
 `PathPatternRequestMatcher` must use the same `PathPatternParser` as Web MVC.
 If you are not customizing the `PathPatternParser`, then you can do:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 PathPatternRequestMatcherBuilderFactoryBean usePathPattern() {
 	return new PathPatternRequestMatcherBuilderFactoryBean();
 }
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<b:bean class="infra.security.config.web.PathPatternRequestMatcherBuilderFactoryBean"/>
-----
-======
 
 and INFRA Security will find the appropriate Web MVC configuration for you.
 
@@ -65,16 +53,6 @@ Now that Web MVC is integrated with INFRA Security, you are ready to write some 
 
 INFRA Security provides `AuthenticationPrincipalArgumentResolver`, which can automatically resolve the current `Authentication.getPrincipal()` for Web MVC arguments.
 By using `@EnableWebSecurity`, you automatically have this added to your Web MVC configuration.
-If you use XML-based configuration, you must add this yourself:
-
-[source,xml]
-----
-<mvc:annotation-driven>
-		<mvc:argument-resolvers>
-				<bean class="infra.security.web.method.annotation.AuthenticationPrincipalArgumentResolver" />
-		</mvc:argument-resolvers>
-</mvc:annotation-driven>
-----
 
 Once you have properly configured `AuthenticationPrincipalArgumentResolver`, you can entirely decouple from INFRA Security in your Web MVC layer.
 
@@ -205,25 +183,13 @@ But, it is also limited to retrieving the `sub` claim.
 
 To make this more flexible, first publish the `AnnotationTemplateExpressionDefaults` bean like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public AnnotationTemplateExpressionDefaults templateDefaults() {
 	return new AnnotationTemplateExpressionDefaults();
 }
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<b:bean name="annotationExpressionTemplateDefaults" class="infra.security.core.annotation.AnnotationTemplateExpressionDefaults"/>
-----
-======
 
 and then you can supply a parameter to `@CurrentUser` like so:
 
@@ -254,16 +220,6 @@ public ModelAndView findMessagesForUser(@CurrentUser("user_id") String userId) {
 
 INFRA Security provides `CurrentSecurityContextArgumentResolver`, which can automatically resolve the current `SecurityContext` for Web MVC arguments.
 By using `@EnableWebSecurity`, you automatically have this added to your Web MVC configuration.
-If you use XML-based configuration, you must add this yourself:
-
-[source,xml]
-----
-<mvc:annotation-driven>
-		<mvc:argument-resolvers>
-				<bean class="infra.security.web.method.annotation.CurrentSecurityContextArgumentResolver" />
-		</mvc:argument-resolvers>
-</mvc:annotation-driven>
-----
 
 Once `CurrentSecurityContextArgumentResolver` is configured, you can access the `SecurityContext` directly:
 
@@ -371,7 +327,6 @@ The preceding example output HTMLs that is similar to the following:
 
 INFRA Security provides `CsrfTokenArgumentResolver`, which can automatically resolve the current `CsrfToken` for Web MVC arguments.
 By using xref:servlet/configuration/java.adoc#jc-hello-wsca[@EnableWebSecurity], you automatically have this added to your Web MVC configuration.
-If you use XML-based configuration, you must add this yourself.
 
 Once `CsrfTokenArgumentResolver` is properly configured, you can expose the `CsrfToken` to your static HTML based application:
 

@@ -20,25 +20,37 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import infra.beans.factory.annotation.Autowired;
-import infra.test.context.ContextConfiguration;
-import infra.test.context.junit.jupiter.InfraExtension;
 
+import infra.beans.factory.annotation.Autowired;
+import infra.context.annotation.Configuration;
+import infra.context.annotation.Import;
 import infra.security.access.AccessDeniedException;
 import infra.security.authentication.TestingAuthenticationToken;
+import infra.security.config.annotation.method.configuration.EnableMethodSecurity;
 import infra.security.core.context.SecurityContextHolder;
 import infra.security.integration.multiannotation.MultiAnnotationService;
+import infra.security.integration.multiannotation.MultiAnnotationServiceImpl;
 import infra.security.integration.multiannotation.PreAuthorizeService;
+import infra.security.integration.multiannotation.PreAuthorizeServiceImpl;
 import infra.security.integration.multiannotation.SecuredService;
+import infra.security.integration.multiannotation.SecuredServiceImpl;
+import infra.test.context.ContextConfiguration;
+import infra.test.context.junit.jupiter.InfraExtension;
 
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 /**
  * @author Luke Taylor
  */
-@ContextConfiguration(locations = { "/multi-sec-annotation-app-context.xml" })
+@ContextConfiguration
 @ExtendWith(InfraExtension.class)
 public class MultiAnnotationTests {
+
+  @Configuration(proxyBeanMethods = false)
+  @EnableMethodSecurity(securedEnabled = true)
+  @Import({ MultiAnnotationServiceImpl.class, PreAuthorizeServiceImpl.class, SecuredServiceImpl.class })
+  static class Config {
+  }
 
   private final TestingAuthenticationToken joe_a = new TestingAuthenticationToken("joe", "pass", "ROLE_A");
 
@@ -78,9 +90,8 @@ public class MultiAnnotationTests {
   }
 
   @Test
-  public void securedAnonymousIsAllowed() {
-    SecurityContextHolder.getContext().setAuthentication(this.joe_a);
-    this.service.securedAnonymousMethod();
+  public void permitAllAllowsAnonymousAccess() {
+    this.service.permitAllMethod();
   }
 
   @Test

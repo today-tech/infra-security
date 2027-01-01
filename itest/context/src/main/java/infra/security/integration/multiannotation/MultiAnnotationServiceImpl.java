@@ -27,7 +27,7 @@ public class MultiAnnotationServiceImpl implements MultiAnnotationService {
   }
 
   @Override
-  public void securedAnonymousMethod() {
+  public void permitAllMethod() {
   }
 
   @Override

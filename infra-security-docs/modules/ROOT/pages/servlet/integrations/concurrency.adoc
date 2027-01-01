@@ -28,7 +28,7 @@ try {
 
 While very simple, it makes it seamless to transfer the `SecurityContext` from one `Thread` to another.
 This is important since, in most cases, the `SecurityContextHolder` acts on a per-`Thread` basis.
-For example, you might have used INFRA Security's xref:servlet/appendix/namespace/method-security.adoc#nsa-global-method-security[`<global-method-security>`] support to secure one of your services.
+For example, you might use xref:servlet/authorization/method-security.adoc[method security] to protect one of your services.
 You can now transfer the `SecurityContext` of the current `Thread` to the `Thread` that invokes the secured service.
 The following example show how you might do so:
 

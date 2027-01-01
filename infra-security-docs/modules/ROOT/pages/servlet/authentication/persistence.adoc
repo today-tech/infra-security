@@ -87,11 +87,7 @@ When the error dispatch is made, there is no `SecurityContext` established.
 This means that the error page cannot use the `SecurityContext` for authorization or displaying the current user unless the `SecurityContext` is persisted somehow.
 
 .Use RequestAttributeSecurityContextRepository
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 public SecurityFilterChain filterChain(HttpSecurity http) {
 	http
@@ -103,18 +99,6 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
 }
 ----
 
-XML::
-+
-[source,xml,role="secondary"]
-----
-<http security-context-repository-ref="contextRepository">
-	<!-- ... -->
-</http>
-<b:bean name="contextRepository"
-	class="infra.security.web.context.RequestAttributeSecurityContextRepository" />
-----
-======
-
 [[delegatingsecuritycontextrepository]]
 === DelegatingSecurityContextRepository
 
@@ -123,11 +107,7 @@ The javadoc:infra.security.web.context.DelegatingSecurityContextRepository[] sav
 The most useful arrangement for this is configured with the following example, which allows the use of both xref:requestattributesecuritycontextrepository[`RequestAttributeSecurityContextRepository`] and xref:httpsecuritycontextrepository[`HttpSessionSecurityContextRepository`] simultaneously.
 
 .Configure DelegatingSecurityContextRepository
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -142,25 +122,6 @@ public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 	return http.build();
 }
 ----
-
-XML::
-+
-[source,xml,role="secondary"]
-----
-<http security-context-repository-ref="contextRepository">
-	<!-- ... -->
-</http>
-<bean name="contextRepository"
-	class="infra.security.web.context.DelegatingSecurityContextRepository">
-		<constructor-arg>
-			<bean class="infra.security.web.context.RequestAttributeSecurityContextRepository" />
-		</constructor-arg>
-		<constructor-arg>
-			<bean class="infra.security.web.context.HttpSessionSecurityContextRepository" />
-		</constructor-arg>
-</bean>
-----
-======
 
 [NOTE]
 ====

@@ -22,33 +22,24 @@ Classes can be authored more robustly if they know the `SecurityContextHolder` a
 
 [[anonymous-config]]
 == Configuration
-Anonymous authentication support is provided automatically when you use the HTTP configuration (introduced in INFRA Security 3.0).
-You can customize (or disable) it by using the `<anonymous>` element.
-You need not configure the beans described here unless you are using traditional bean configuration.
+`HttpSecurity` enables anonymous authentication by default.
+You can customize or disable it with `http.anonymous(...)`.
 
 Three classes work together to provide the anonymous authentication feature.
 `AnonymousAuthenticationToken` is an implementation of `Authentication` and stores the `GrantedAuthority` instances that apply to the anonymous principal.
 There is a corresponding `AnonymousAuthenticationProvider`, which is chained into the `ProviderManager` so that `AnonymousAuthenticationToken` instances are accepted.
 Finally, an `AnonymousAuthenticationFilter` is chained after the normal authentication mechanisms and automatically adds an `AnonymousAuthenticationToken` to the `SecurityContextHolder` if there is no existing `Authentication` held there.
-The filter and authentication provider is defined as follows:
+The following configuration sets the anonymous principal and its authority:
 
-[source,xml]
+[source,java]
 ----
-<bean id="anonymousAuthFilter"
-	class="infra.security.web.authentication.AnonymousAuthenticationFilter">
-<property name="key" value="foobar"/>
-<property name="userAttribute" value="anonymousUser,ROLE_ANONYMOUS"/>
-</bean>
-
-<bean id="anonymousAuthenticationProvider"
-	class="infra.security.authentication.AnonymousAuthenticationProvider">
-<property name="key" value="foobar"/>
-</bean>
+http.anonymous(anonymous -> anonymous
+    .principal("anonymousUser")
+    .authorities("ROLE_ANONYMOUS")
+);
 ----
 
-
-
-The `key` is shared between the filter and authentication provider, so that tokens created by the former are accepted by the latter
+The filter and authentication provider share a generated `key` so that the provider accepts the filter's tokens.
 
 [NOTE]
 ====
@@ -59,27 +50,14 @@ If the `key` is guessable or can be found out, the token would be accepted by th
 This is not a problem with normal usage. However, if you use RMI, you should use a customized `ProviderManager` that omits the anonymous provider rather than sharing the one you use for your HTTP authentication mechanisms.
 ====
 
-The `userAttribute` is expressed in the form of `usernameInTheAuthenticationToken,grantedAuthority[,grantedAuthority]`.
-The same syntax is used after the equals sign for the `userMap` property of `InMemoryDaoImpl`.
+You can apply authorization rules to all paths, including those that anonymous users can access:
 
-As explained earlier, the benefit of anonymous authentication is that all URI patterns can have security applied to them, as the following example shows:
-
-[source,xml]
+[source,java]
 ----
-<bean id="filterSecurityInterceptor"
-	class="infra.security.web.access.intercept.FilterSecurityInterceptor">
-<property name="authenticationManager" ref="authenticationManager"/>
-<property name="accessDecisionManager" ref="httpRequestAccessDecisionManager"/>
-<property name="securityMetadata">
-	<security:filter-security-metadata-source>
-	<security:intercept-url pattern='/index.jsp' access='ROLE_ANONYMOUS,ROLE_USER'/>
-	<security:intercept-url pattern='/hello.htm' access='ROLE_ANONYMOUS,ROLE_USER'/>
-	<security:intercept-url pattern='/logoff.jsp' access='ROLE_ANONYMOUS,ROLE_USER'/>
-	<security:intercept-url pattern='/login.jsp' access='ROLE_ANONYMOUS,ROLE_USER'/>
-	<security:intercept-url pattern='/**' access='ROLE_USER'/>
-	</security:filter-security-metadata-source>" +
-</property>
-</bean>
+http.authorizeHttpRequests(authorize -> authorize
+    .requestMatchers("/index.jsp", "/hello.htm", "/logoff.jsp", "/login.jsp").hasAnyRole("ANONYMOUS", "USER")
+    .anyRequest().hasRole("USER")
+);
 ----
 
 [[anonymous-auth-trust-resolver]]

@@ -5,24 +5,12 @@
 In addition to xref:servlet/authorization/authorize-http-requests.adoc[modeling authorization at the request level], INFRA Security also supports modeling at the method level.
 
 [[activate-method-security]]
-You can activate it in your application by annotating any `@Configuration` class with `@EnableMethodSecurity` or adding `<method-security>` to any  XML configuration file, like so:
+Add `@EnableMethodSecurity` to a `@Configuration` class to activate method security:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @EnableMethodSecurity
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<sec:method-security/>
-----
-======
 
 Then, you are immediately able to annotate any Spring-managed class or method with <<use-preauthorize, `@PreAuthorize`>>, <<use-postauthorize,`@PostAuthorize`>>, <<use-prefilter,`@PreFilter`>>, and <<use-postfilter,`@PostFilter`>> to authorize method invocations, including the input parameters and return values.
 
@@ -55,8 +43,6 @@ INFRA Security's method authorization support is handy for:
 * Stylistically favoring annotation-based over `HttpSecurity`-based configuration
 
 And since Method Security is built using {spring-framework-reference-url}core.html#aop-api[Infra AOP], you have access to all its expressive power to override INFRA Security's defaults as needed.
-
-As already mentioned, you begin by adding `@EnableMethodSecurity` to a `@Configuration` class or `<sec:method-security/>` in a Infra XML configuration file.
 
 Method authorization is a combination of before- and after-method authorization.
 Consider a service bean that is annotated in the following way:
@@ -170,28 +156,13 @@ Quite often it can be tempting to introduce a complicated SpEL expression like t
 However, you could instead grant `permission:read` to those with `ROLE_ADMIN`.
 One way to do this is with a `RoleHierarchy` like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 static RoleHierarchy roleHierarchy() {
     return RoleHierarchyImpl.fromHierarchy("ROLE_ADMIN > permission:read");
 }
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<bean id="roleHierarchy"
-        class="infra.security.access.hierarchicalroles.RoleHierarchyImpl" factory-method="fromHierarchy">
-    <constructor-arg value="ROLE_ADMIN > permission:read"/>
-</bean>
-----
-======
 
 and then <<customizing-expression-handling,set that in a `MethodSecurityExpressionHandler` instance>>.
 This then allows you to have a simpler <<use-preauthorize,`@PreAuthorize`>> expression like this one:
@@ -484,22 +455,10 @@ javadoc:infra.security.access.annotation.Secured[format=annotation] is a legacy 
 
 To use the `@Secured` annotation, you should first change your Method Security declaration to enable it like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @EnableMethodSecurity(securedEnabled = true)
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<sec:method-security secured-enabled="true"/>
-----
-======
 
 This will cause INFRA Security to publish <<annotation-method-interceptors,the corresponding method interceptor>> that authorizes methods, classes, and interfaces annotated with `@Secured`.
 
@@ -511,22 +470,10 @@ In case you would like to use https://jcp.org/en/jsr/detail?id=250[JSR-250] anno
 
 To use the JSR-250 annotations, you should first change your Method Security declaration to enable them like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @EnableMethodSecurity(jsr250Enabled = true)
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<sec:method-security jsr250-enabled="true"/>
-----
-======
 
 This will cause INFRA Security to publish <<annotation-method-interceptors,the corresponding method interceptor>> that authorizes methods, classes, and interfaces annotated with `@RolesAllowed`, `@PermitAll`, and `@DenyAll`.
 
@@ -679,11 +626,7 @@ Or you may simply want to only enable a specific annotation, like `@PostAuthoriz
 You can do this in the following way:
 
 .Only @PostAuthorize Configuration
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableMethodSecurity(prePostEnabled = false)
@@ -696,42 +639,7 @@ class MethodSecurityConfig {
 }
 ----
 
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<sec:method-security pre-post-enabled="false"/>
-
-<aop:config/>
-
-<bean id="postAuthorize"
-	class="infra.security.authorization.method.AuthorizationManagerBeforeMethodInterceptor"
-	factory-method="postAuthorize"/>
-----
-======
-
 The above snippet achieves this by first disabling Method Security's pre-configurations and then publishing <<annotation-method-interceptors, the `@PostAuthorize` interceptor>> itself.
-
-[[use-intercept-methods]]
-== Authorizing with `<intercept-methods>`
-
-While using INFRA Security's <<authorizing-with-annotations,annotation-based support>> is preferred for method security, you can also use XML to declare bean authorization rules.
-
-If you need to declare it in your XML configuration instead, you can use xref:servlet/appendix/namespace/method-security.adoc#nsa-intercept-methods[`<intercept-methods>`] like so:
-
-[source,xml]
-----
-<bean class="org.mycompany.MyController">
-    <intercept-methods>
-        <protect method="get*" access="hasAuthority('read')"/>
-        <protect method="*" access="hasAuthority('write')"/>
-    </intercept-methods>
-</bean>
-----
-
-[NOTE]
-This only supports matching method by prefix or by name.
-If your needs are more complex than that, <<authorizing-with-annotations,use annotation support>> instead.
 
 [[use-programmatic-authorization]]
 == Authorizing Methods Programmatically
@@ -833,11 +741,7 @@ Then, publish the method interceptor with a pointcut that corresponds to when yo
 For example, you could replace how `@PreAuthorize` and `@PostAuthorize` work like so:
 
 .Only @PreAuthorize and @PostAuthorize Configuration
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableMethodSecurity(prePostEnabled = false)
@@ -856,28 +760,6 @@ class MethodSecurityConfig {
 }
 ----
 
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<sec:method-security pre-post-enabled="false"/>
-
-<aop:config/>
-
-<bean id="preAuthorize"
-	class="infra.security.authorization.method.AuthorizationManagerBeforeMethodInterceptor"
-	factory-method="preAuthorize">
-    <constructor-arg ref="myPreAuthorizeAuthorizationManager"/>
-</bean>
-
-<bean id="postAuthorize"
-	class="infra.security.authorization.method.AuthorizationManagerAfterMethodInterceptor"
-	factory-method="postAuthorize">
-    <constructor-arg ref="myPostAuthorizeAuthorizationManager"/>
-</bean>
-----
-======
-
 [TIP]
 ====
 You can place your interceptor in between INFRA Security method interceptors using the order constants specified in `AuthorizationInterceptorsOrder`.
@@ -892,11 +774,7 @@ Or, third, you can customize how each SpEL expression is handled.
 To do that, you can expose a custom javadoc:infra.security.access.expression.method.MethodSecurityExpressionHandler[], like so:
 
 .Custom MethodSecurityExpressionHandler
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 static MethodSecurityExpressionHandler methodSecurityExpressionHandler(RoleHierarchy roleHierarchy) {
@@ -905,21 +783,6 @@ static MethodSecurityExpressionHandler methodSecurityExpressionHandler(RoleHiera
 	return handler;
 }
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<sec:method-security>
-	<sec:expression-handler ref="myExpressionHandler"/>
-</sec:method-security>
-
-<bean id="myExpressionHandler"
-		class="infra.security.messaging.access.expression.DefaultMessageSecurityExpressionHandler">
-	<property name="roleHierarchy" ref="roleHierarchy"/>
-</bean>
-----
-======
 
 [TIP]
 ====
@@ -1028,58 +891,32 @@ static SecurityHintsRegistrar registerTheseToo() {
 Being built on Infra AOP, you can declare patterns that are not related to annotations, similar to xref:servlet/authorization/authorize-http-requests.adoc[request-level authorization].
 This has the potential advantage of centralizing method-level authorization rules.
 
-For example, you can use publish your own `Advisor` or use xref:servlet/appendix/namespace/method-security.adoc#nsa-protect-pointcut[`<protect-pointcut>`] to match AOP expressions to authorization rules for your service layer like so:
+For example, publish an `Advisor` to apply an authorization rule to every service method matched by an AspectJ pointcut:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
-import static infra.security.authorization.AuthorityAuthorizationManager.hasRole
+import static infra.security.authorization.AuthorityAuthorizationManager.hasRole;
 
 @Bean
 @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
 static Advisor protectServicePointcut() {
-    AspectJExpressionPointcut pattern = new AspectJExpressionPointcut()
-    pattern.setExpression("execution(* com.mycompany.*Service.*(..))")
-    return new AuthorizationManagerBeforeMethodInterceptor(pattern, hasRole("USER"))
+    AspectJExpressionPointcut pattern = new AspectJExpressionPointcut();
+    pattern.setExpression("execution(* com.mycompany.*Service.*(..))");
+    return new AuthorizationManagerBeforeMethodInterceptor(pattern, hasRole("USER"));
 }
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<sec:method-security>
-    <protect-pointcut expression="execution(* com.mycompany.*Service.*(..))" access="hasRole('USER')"/>
-</sec:method-security>
-----
-======
 
 [[weave-aspectj]]
 === Integrate with AspectJ Byte-weaving
 
 Performance can at times be enhanced by using AspectJ to weave INFRA Security advice into the byte code of your beans.
 
-After setting up AspectJ, you can quite simply state in the `@EnableMethodSecurity` annotation or `<method-security>` element that you are using AspectJ:
+After setting up AspectJ, select the corresponding advice mode on `@EnableMethodSecurity`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @EnableMethodSecurity(mode=AdviceMode.ASPECTJ)
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<sec:method-security mode="aspectj"/>
-----
-======
 
 And the result will be that INFRA Security will publish its advisors as AspectJ advice so that they can be woven in accordingly.
 
@@ -1125,11 +962,7 @@ And here is a brief look at the most common fields:
 Having now learned the patterns, rules, and how they can be paired together, you should be able to understand what is going on in this more complex example:
 
 .Authorize Requests
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Component
 public class MyService {
@@ -1149,20 +982,6 @@ public class MyService {
     MyResource shareResource(...);
 }
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<sec:method-security>
-    <protect-pointcut expression="execution(* com.mycompany.*Service.myDeprecatedMethod(..))" access="denyAll"/> <1>
-    <protect-pointcut expression="execution(* com.mycompany.*Service.writeResource(..))" access="hasRole('ADMIN')"/> <2>
-    <protect-pointcut expression="execution(* com.mycompany.*Service.deleteResource(..))" access="hasAuthority('db') and hasRole('ADMIN')"/> <3>
-    <protect-pointcut expression="execution(* com.mycompany.*Service.readResource(..))" access="principal.claims['aud'] == 'my-audience'"/> <4>
-    <protect-pointcut expression="execution(* com.mycompany.*Service.shareResource(..))" access="@authz.check(#root)"/> <5>
-</sec:method-security>
-----
-======
 <1> This method may not be invoked by anyone for any reason
 <2> This method may only be invoked by ``Authentication``s granted the `ROLE_ADMIN` authority
 <3> This method may only be invoked by ``Authentication``s granted the `db` and `ROLE_ADMIN` authorities
@@ -1839,86 +1658,37 @@ Make sure to read the <<meta-annotations,Meta Annotations Support>> section for 
 == Migrating from `@EnableGlobalMethodSecurity`
 
 Replace `@EnableGlobalMethodSecurity` with javadoc:infra.security.config.annotation.method.configuration.EnableMethodSecurity[format=annotation].
-For XML configuration, replace xref:servlet/appendix/namespace/method-security.adoc#nsa-global-method-security[`<global-method-security>`] with xref:servlet/appendix/namespace/method-security.adoc#nsa-method-security[`<method-security>`].
-Both forms of configuration <<activate-method-security,enable pre- and post-invocation annotations>> by default and use `AuthorizationManager` internally.
+`@EnableMethodSecurity` <<activate-method-security,enables pre- and post-invocation annotations>> by default and uses `AuthorizationManager` internally.
 
 This means that the following two listings are functionally equivalent:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @EnableGlobalMethodSecurity(prePostEnabled = true)
 ----
 
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<global-method-security pre-post-enabled="true"/>
-----
-======
-
 and:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @EnableMethodSecurity
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<method-security/>
-----
-======
 
 For applications not using the pre-post annotations, make sure to turn it off to avoid activating unwanted behavior.
 
 For example, a listing like:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @EnableGlobalMethodSecurity(securedEnabled = true)
 ----
 
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<global-method-security secured-enabled="true"/>
-----
-======
-
 should change to:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @EnableMethodSecurity(securedEnabled = true, prePostEnabled = false)
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<method-security secured-enabled="true" pre-post-enabled="false"/>
-----
-======
 
 === Use a Custom `@Bean` instead of subclassing `DefaultMethodSecurityExpressionHandler`
 

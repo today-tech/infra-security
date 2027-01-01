@@ -28,7 +28,7 @@ INFRA Security 4.0 has introduced authorization support for WebSockets through t
 
 In INFRA Security 5.8, this support has been refreshed to use the `AuthorizationManager` API.
 
-To configure authorization using Java Configuration, simply include the `@EnableWebSocketSecurity` annotation and publish an `AuthorizationManager<Message<?>>` bean or in xref:servlet/appendix/namespace/websocket.adoc[XML] use the `use-authorization-manager` attribute.
+To configure authorization, add `@EnableWebSocketSecurity` and publish an `AuthorizationManager<Message<?>>` bean.
 One way to do this is by using the `AuthorizationManagerMessageMatcherRegistry` to specify endpoint patterns like so:
 
 include-code::./WebSocketSecurityConfig[tag=snippet,indent=0]
@@ -202,43 +202,9 @@ stompClient.connect(headers, function(frame) {
 === Disable CSRF within WebSockets
 NOTE: At this point, CSRF is not configurable when using `@EnableWebSocketSecurity`, though this will likely be added in a future release.
 
-To disable CSRF, instead of using `@EnableWebSocketSecurity`, you can use XML support or add the INFRA Security components yourself, like so:
+To disable CSRF for WebSocket messages, register the security components directly without `@EnableWebSocketSecurity`:
 
 include-code::./WebSocketSecurityConfig[tag=snippet,indent=0]
-
-[[websocket-expression-handler]]
-=== Custom Expression Handler
-
-At times, there may be value in customizing how the `access` expressions are handled defined in your `intercept-message` XML elements.
-To do this, you can create a class of type `SecurityExpressionHandler<MessageAuthorizationContext<?>>` and refer to it in your XML definition like so:
-
-[source,xml]
-----
-<websocket-message-broker use-authorization-manager="true">
-    <expression-handler ref="myRef"/>
-    ...
-</websocket-message-broker>
-
-<b:bean ref="myRef" class="infra.security.messaging.access.expression.MessageAuthorizationContextSecurityExpressionHandler"/>
-----
-
-If you are migrating from a legacy usage of `websocket-message-broker` that implements a `SecurityExpressionHandler<Message<?>>`, you can:
- 1. Additionally implement the `createEvaluationContext(Supplier, Message)` method and then
- 2. Wrap that value in a `MessageAuthorizationContextSecurityExpressionHandler` like so:
-
-[source,xml]
-----
-<websocket-message-broker use-authorization-manager="true">
-    <expression-handler ref="myRef"/>
-    ...
-</websocket-message-broker>
-
-<b:bean ref="myRef" class="infra.security.messaging.access.expression.MessageAuthorizationContextSecurityExpressionHandler">
-    <b:constructor-arg>
-        <b:bean class="org.example.MyLegacyExpressionHandler"/>
-    </b:constructor-arg>
-</b:bean>
-----
 
 [[websocket-sockjs]]
 == Working with SockJS
@@ -253,22 +219,7 @@ SockJS may use a https://github.com/sockjs/sockjs-client/tree/v0.3.4[transport t
 By default, INFRA Security xref:features/exploits/headers.adoc#headers-frame-options[denies] the site from being framed to prevent clickjacking attacks.
 To allow SockJS frame-based transports to work, we need to configure INFRA Security to let the same origin frame the content.
 
-You can customize `X-Frame-Options` with the xref:servlet/appendix/namespace/http.adoc#nsa-frame-options[frame-options] element.
-For example, the following instructs INFRA Security to use `X-Frame-Options: SAMEORIGIN`, which allows iframes within the same domain:
-
-[source,xml]
-----
-<http>
-    <!-- ... -->
-
-    <headers>
-        <frame-options
-          policy="SAMEORIGIN" />
-    </headers>
-</http>
-----
-
-Similarly, you can customize frame options to use the same origin within Java Configuration by using the following:
+Use the following configuration to allow same-origin frames with `X-Frame-Options: SAMEORIGIN`:
 
 include-code::./WebSecurityConfig[tag=snippet,indent=0]
 
@@ -290,10 +241,6 @@ Our Java configuration makes this easy.
 For example, if our stomp endpoint is `/chat`, we can disable CSRF protection only for URLs that start with `/chat/` by using the following configuration:
 
 include-code::./WebSecurityConfig[tag=snippet,indent=0]
-
-If we use XML-based configuration, we can use the xref:servlet/appendix/namespace/http.adoc#nsa-csrf-request-matcher-ref[csrf@request-matcher-ref].
-
-include-code::./WebSocketSecurityConfig[tag=snippet,indent=0]
 
 [[legacy-websocket-configuration]]
 == Legacy WebSocket Configuration

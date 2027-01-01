@@ -86,7 +86,7 @@ Suppose you are new to INFRA Security and need to build an application that supp
 
 You need an understanding of the technologies you intend to use before you can successfully build applications with them.
 Security is complicated.
-Setting up a simple configuration by using a login form and some hard-coded users with INFRA Security's namespace is reasonably straightforward.
+For an example with form login and in-memory users, see xref:servlet/configuration/java.adoc[Java Configuration].
 Moving to using a backed JDBC database is also easy enough.
 However, if you try to jump straight to a complicated deployment scenario like this scenario, you are almost certain to be frustrated.
 There is a big jump in the learning curve required to set up systems such as CAS, configure LDAP servers, and install SSL certificates properly.
@@ -140,11 +140,6 @@ If you use hashed passwords, make sure the value stored in your database is _exa
 A common user problem with infinite loop and redirecting to the login page is caused by accidentally configuring the login page as a "`secured`" resource.
 Make sure your configuration allows anonymous access to the login page.
 You can do so with the xref:servlet/authorization/authorize-http-requests.adoc[`authorizeHttpRequests`] DSL.
-
-[TIP]
-====
-When you use namespace- or DSL-based configuration, a check is made on loading the application context and a warning message logged if your login page appears to be protected.
-====
 
 [[appendix-faq-anon-access-denied]]
 === I get an exception with the message "Access is denied (user is anonymous);". What's wrong?
@@ -288,7 +283,7 @@ The following example adds a listener in a `web.xml` file:
 ----
 
 [[appendix-faq-unwanted-session-creation]]
-=== INFRA Security creates a session somewhere, even though I have configured it not to, by setting the create-session attribute to never. What is wrong?
+=== Why is a session created when I use `SessionCreationPolicy.NEVER`?
 
 This usually means that the user's application is creating a session somewhere but that they are not aware of it.
 The most common culprit is a JSP. Many people are not aware that JSPs create sessions by default.
@@ -309,14 +304,11 @@ If you really want the security filters to be applied to forwards or includes, y
 
 
 [[appendix-faq-method-security-in-web-context]]
-=== I have added INFRA Security's <global-method-security> element to my application context, but, if I add security annotations to my Web MVC controller beans (Struts actions etc.), they do not seem to have an effect. Why not?
+=== Why do method security annotations on my Web MVC controllers have no effect?
 
-In a Spring web application, the application context that holds the Web MVC beans for the dispatcher servlet is often separate from the main application context.
-It is often defined in a file called `myapp-servlet.xml`, where `myapp` is the name assigned to the Spring `DispatcherServlet` in the `web.xml` file. An application can have multiple `DispatcherServlet` instances, each with its own isolated application context.
-The beans in these "`child`" contexts are not visible to the rest of the application.
-The "`parent`" application context is loaded by the `ContextLoaderListener` you define in your `web.xml` file and is visible to all the child contexts.
-This parent context is usually where you define your security configuration, including the `<global-method-security>` element. As a result, any security constraints applied to methods in these web beans are not enforced, since the beans cannot be seen from the `DispatcherServlet` context.
-You need to either move the `<global-method-security>` declaration to the web context or move the beans you want secured into the main application context.
+A web application can have a parent application context and a separate child context for each `DispatcherServlet`.
+Method security applies to beans created in the context where you declare `@EnableMethodSecurity`.
+If a controller belongs to a child context, enable method security there or move the secured operations to a service in the parent context.
 
 Generally, we recommend applying method security at the service layer rather than on individual web controllers.
 
@@ -325,7 +317,7 @@ Generally, we recommend applying method security at the service layer rather tha
 === I have a user who has definitely been authenticated, but, when I try to access the SecurityContextHolder during some requests, the Authentication is null. Why can I not see the user information?
 Why can't I see the user information?
 
-If you have excluded the request from the security filter chain by using the `filters='none'` attribute in the `<intercept-url>` element that matches the URL pattern, the `SecurityContextHolder` is not populated for that request.
+If the request bypasses the security filter chain, the `SecurityContextHolder` is not populated for that request.
 Check the debug log to see whether the request is passing through the filter chain.
 (You are reading the debug log, right?)
 
@@ -340,7 +332,6 @@ Method security does not hide links when using the `url` attribute in `<sec:auth
 This section addresses common INFRA Security architecture questions:
 
 . <<appendix-faq-where-is-class-x>>
-. <<appendix-faq-namespace-to-bean-mapping>>
 . <<appendix-faq-role-prefix>>
 . <<appendix-faq-what-dependencies>>
 . <<appendix-faq-unboundid-deps>>
@@ -352,14 +343,6 @@ This section addresses common INFRA Security architecture questions:
 
 The best way of locating classes is by installing the INFRA Security source in your IDE. The distribution includes source jars for each of the modules the project is divided up into.
 Add these to your project source path, and then you can navigate directly to INFRA Security classes (`Ctrl-Shift-T` in Eclipse). This also makes debugging easier and lets you troubleshoot exceptions by looking directly at the code where they occur to see what is going on there.
-
-[[appendix-faq-namespace-to-bean-mapping]]
-=== How do the namespace elements map to conventional bean configurations?
-
-There is a general overview of what beans are created by the namespace in the namespace appendix of the reference guide.
-There is also a detailed blog article called "Behind the INFRA Security Namespace" on https://spring.io/blog/2010/03/06/behind-the-spring-security-namespace/[blog.springsource.com]. If you want to know the full details, then the code is in the `infra-security-config` module within the INFRA Security 3.0 distribution.
-You should probably read the chapters on namespace parsing in the standard Infra Framework reference documentation first.
-
 
 [[appendix-faq-role-prefix]]
 === What does "ROLE_" mean?
@@ -380,7 +363,7 @@ It depends on what features you are using and what type of application you are d
 With INFRA Security 3.0, the project jars are divided into clearly distinct areas of functionality, so it is straightforward to work out which INFRA Security jars you need from your application requirements.
 All applications need the `infra-security-core` jar.
 If you are developing a web application, you need the `infra-security-web` jar.
-If you are using security namespace configuration, you need the `infra-security-config` jar. For LDAP support, you need the `infra-security-ldap` jar. And so on.
+Java configuration requires `infra-security-config`. LDAP support also requires `infra-security-ldap`.
 
 For third-party jars, the situation is not always quite so obvious.
 A good starting point is to copy those from one of the pre-built sample applications `WEB-INF/lib` directories.
@@ -450,7 +433,6 @@ This section addresses common how-to questions about INFRA Security:
 . <<appendix-faq-password-in-user-service>>
 . <<appendix-faq-dynamic-url-metadata>>
 . <<appendix-faq-ldap-authorities>>
-. <<appendix-faq-namespace-post-processor>>
 
 
 [[appendix-faq-extra-login-fields]]
@@ -477,7 +459,7 @@ You cannot (without resorting to something like thread-local variables), since t
 Instead of implementing `UserDetailsService`, you should implement `AuthenticationProvider` directly and extract the information from the supplied `Authentication` token.
 
 In a standard web setup, the `getDetails()` method on the `Authentication` object will return an instance of `WebAuthenticationDetails`. If you need additional information, you can inject a custom `AuthenticationDetailsSource` into the authentication filter you are using.
-If you are using the namespace, for example with the `<form-login>` element, then you should remove this element and replace it with a `<custom-filter>` declaration pointing to an explicitly configured `UsernamePasswordAuthenticationFilter`.
+For form login, use `http.formLogin(form -> form.authenticationDetailsSource(detailsSource))`.
 
 
 [[appendix-faq-access-session-from-user-service]]
@@ -590,42 +572,4 @@ public class MyAuthoritiesPopulator implements LdapAuthoritiesPopulator {
 ----
 
 You would then add a bean of this type to your application context and inject it into the `LdapAuthenticationProvider`. This is covered in the section on configuring LDAP by using explicit Spring beans in the LDAP chapter of the reference manual.
-Note that you cannot use the namespace for configuration in this case.
 You should also consult the xref:attachment$api/java/index.html[Javadoc] for the relevant classes and interfaces.
-
-
-[[appendix-faq-namespace-post-processor]]
-=== I want to modify the property of a bean that is created by the namespace, but there is nothing in the schema to support it. What can I do short of abandoning namespace use?
-
-The namespace functionality is intentionally limited, so it does not cover everything that you can do with plain beans.
-If you want to do something simple, such as modifying a bean or injecting a different dependency, you can do so by adding a `BeanPostProcessor` to your configuration.
-You can find more information in the {spring-framework-reference-url}core/beans/factory-extension.html#beans-factory-extension-bpp[Spring Reference Manual]. To do so, you need to know a bit about which beans are created, so you should also read the blog article mentioned in the earlier question on <<appendix-faq-namespace-to-bean-mapping,how the namespace maps to Spring beans>>.
-
-Normally, you would add the functionality you require to the `postProcessBeforeInitialization` method of `BeanPostProcessor`. Suppose that you want to customize the `AuthenticationDetailsSource` used by the `UsernamePasswordAuthenticationFilter` (created by the `form-login` element). You want to extract a particular header called `CUSTOM_HEADER` from the request and use it while authenticating the user.
-The processor class would look like the following listing:
-
-[source,java]
-----
-public class CustomBeanPostProcessor implements BeanPostProcessor {
-
-		public Object postProcessAfterInitialization(Object bean, String name) {
-				if (bean instanceof UsernamePasswordAuthenticationFilter) {
-						System.out.println("********* Post-processing " + name);
-						((UsernamePasswordAuthenticationFilter)bean).setAuthenticationDetailsSource(
-										new AuthenticationDetailsSource() {
-												public Object buildDetails(Object context) {
-														return ((RequestContext)context).getHeader("CUSTOM_HEADER");
-												}
-										});
-				}
-				return bean;
-		}
-
-		public Object postProcessBeforeInitialization(Object bean, String name) {
-				return bean;
-		}
-}
-----
-
-You would then register this bean in your application context.
-Spring automatically invoke it on the beans defined in the application context.

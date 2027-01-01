@@ -50,9 +50,6 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.redirectedUrl;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 
 /**
- * Tests to verify that all the functionality of &lt;intercept-url&gt; attributes is
- * present
- *
  * @author Rob Winch
  * @author Josh Cummings
  *
@@ -118,26 +115,11 @@ public class NamespaceHttpInterceptUrlTests {
 
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-      http.authorizeHttpRequests((requests) -> requests.requestMatchers(
-                              // the line below is similar to intercept-url@pattern:
-                              //    <intercept-url pattern="/users**" access="hasRole('ROLE_ADMIN')"/>
-                              //" access="hasRole('ROLE_ADMIN')"/>
-                              "/users**", "/sessions/**").hasRole("ADMIN").requestMatchers(
-                              // the line below is similar to intercept-url@method:
-                              //    <intercept-url pattern="/admin/post" access="hasRole('ROLE_ADMIN')" method="POST"/>
-                              //" access="hasRole('ROLE_ADMIN')" method="POST"/>
-                              HttpMethod.POST, "/admin/post", "/admin/another-post/**").hasRole("ADMIN")
-                      .requestMatchers("/signup").permitAll()
-                      .anyRequest().hasRole("USER"))
-//              .redirectToHttps()
-//              .requiresChannel((channel) -> channel.requestMatchers("/login", "/secured/**")
-//                      // NOTE: channel security is configured separately of authorization (i.e. intercept-url@access
-//                      // the line below is similar to intercept-url@requires-channel="https":
-//                      //    <intercept-url pattern="/login" requires-channel="https"/>
-//                      //" requires-channel="https"/>
-//                      .requiresSecure().anyRequest().requiresInsecure());
-
-      ;
+      http.authorizeHttpRequests((requests) -> requests
+              .requestMatchers("/users**", "/sessions/**").hasRole("ADMIN")
+              .requestMatchers(HttpMethod.POST, "/admin/post", "/admin/another-post/**").hasRole("ADMIN")
+              .requestMatchers("/signup").permitAll()
+              .anyRequest().hasRole("USER"));
       return http.build();
     }
 

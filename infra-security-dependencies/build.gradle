@@ -45,7 +45,6 @@ dependencies {
     api 'org.instancio:instancio-junit:3.7.1'
     api "org.opensaml:opensaml-saml-api:$openSamlVersion"
     api "org.opensaml:opensaml-saml-impl:$openSamlVersion"
-    api 'org.python:jython:2.5.3'
     api 'org.skyscreamer:jsonassert:1.5.3'
     api 'org.synchronoss.cloud:nio-multipart-parser:1.1.0'
   }

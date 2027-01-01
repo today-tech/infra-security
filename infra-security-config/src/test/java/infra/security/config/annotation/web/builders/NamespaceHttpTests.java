@@ -69,9 +69,6 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 /**
- * Tests to verify that all the functionality of &lt;http&gt; attributes are present in
- * Java Config.
- *
  * @author Rob Winch
  * @author Joe Grandja
  */
@@ -83,7 +80,7 @@ public class NamespaceHttpTests {
   @Autowired
   private MockMvc mockMvc;
 
-  @Test // http@access-denied-page
+  @Test
   public void configureWhenAccessDeniedPageSetAndRequestForbiddenThenForwardedToAccessDeniedPage() throws Exception {
     this.infra.register(AccessDeniedPageConfig.class).autowire();
     this.mockMvc.perform(get("/admin").with(user(PasswordEncodedUser.user())))
@@ -91,7 +88,7 @@ public class NamespaceHttpTests {
             .andExpect(forwardedUrl("/AccessDeniedPage"));
   }
 
-  @Test // http@authentication-manager-ref
+  @Test
   public void configureWhenAuthenticationManagerProvidedThenVerifyUse() throws Exception {
     AuthenticationManagerRefConfig.AUTHENTICATION_MANAGER = mock(AuthenticationManager.class);
     this.infra.register(AuthenticationManagerRefConfig.class).autowire();
@@ -99,7 +96,7 @@ public class NamespaceHttpTests {
     verify(AuthenticationManagerRefConfig.AUTHENTICATION_MANAGER, times(1)).authenticate(any(Authentication.class));
   }
 
-  @Test // http@create-session=always
+  @Test
   public void configureWhenSessionCreationPolicyAlwaysThenSessionCreatedOnRequest() throws Exception {
     this.infra.register(CreateSessionAlwaysConfig.class).autowire();
     MvcResult mvcResult = this.mockMvc.perform(get("/")).andReturn();
@@ -108,7 +105,7 @@ public class NamespaceHttpTests {
     assertThat(session.isNew()).isTrue();
   }
 
-  @Test // http@create-session=stateless
+  @Test
   public void configureWhenSessionCreationPolicyStatelessThenSessionNotCreatedOnRequest() throws Exception {
     this.infra.register(CreateSessionStatelessConfig.class).autowire();
     MvcResult mvcResult = this.mockMvc.perform(get("/")).andReturn();
@@ -116,7 +113,7 @@ public class NamespaceHttpTests {
     assertThat(session).isNull();
   }
 
-  @Test // http@create-session=ifRequired
+  @Test
   public void configureWhenSessionCreationPolicyIfRequiredThenSessionCreatedWhenRequiredOnRequest() throws Exception {
     this.infra.register(IfRequiredConfig.class).autowire();
     MvcResult mvcResult = this.mockMvc.perform(get("/unsecure")).andReturn();
@@ -128,7 +125,7 @@ public class NamespaceHttpTests {
     assertThat(session.isNew()).isTrue();
   }
 
-  @Test // http@create-session=never
+  @Test
   public void configureWhenSessionCreationPolicyNeverThenSessionNotCreatedOnRequest() throws Exception {
     this.infra.register(CreateSessionNeverConfig.class).autowire();
     MvcResult mvcResult = this.mockMvc.perform(get("/")).andReturn();
@@ -136,7 +133,7 @@ public class NamespaceHttpTests {
     assertThat(session).isNull();
   }
 
-  @Test // http@entry-point-ref
+  @Test
   public void configureWhenAuthenticationEntryPointSetAndRequestUnauthorizedThenRedirectedToAuthenticationEntryPoint()
           throws Exception {
     this.infra.register(EntryPointRefConfig.class).autowire();
@@ -147,7 +144,7 @@ public class NamespaceHttpTests {
 		// @formatter:on
   }
 
-  @Test // http@jaas-api-provision
+  @Test
   public void configureWhenJaasApiIntegrationFilterAddedThenJaasSubjectObtained() throws Exception {
     LoginContext loginContext = mock(LoginContext.class);
     given(loginContext.getSubject()).willReturn(new Subject());
@@ -159,7 +156,7 @@ public class NamespaceHttpTests {
     verify(loginContext, times(1)).getSubject();
   }
 
-  @Test // http@realm
+  @Test
   public void configureWhenHttpBasicAndRequestUnauthorizedThenReturnWWWAuthenticateWithRealm() throws Exception {
     this.infra.register(RealmConfig.class).autowire();
     // @formatter:off
@@ -169,7 +166,7 @@ public class NamespaceHttpTests {
 		// @formatter:on
   }
 
-  @Test // http@request-matcher-ref ant
+  @Test
   public void configureWhenAntPatternMatchingThenPathPatternRequestMatcherUsed() {
     this.infra.register(RequestMatcherAntConfig.class).autowire();
     FilterChainProxy filterChainProxy = this.infra.getContext().getBean(FilterChainProxy.class);
@@ -179,7 +176,7 @@ public class NamespaceHttpTests {
     assertThat(securityFilterChain.getRequestMatcher()).isInstanceOf(PathPatternRequestMatcher.class);
   }
 
-  @Test // http@request-matcher-ref regex
+  @Test
   public void configureWhenRegexPatternMatchingThenRegexRequestMatcherUsed() {
     this.infra.register(RequestMatcherRegexConfig.class).autowire();
     FilterChainProxy filterChainProxy = this.infra.getContext().getBean(FilterChainProxy.class);
@@ -189,7 +186,7 @@ public class NamespaceHttpTests {
     assertThat(securityFilterChain.getRequestMatcher()).isInstanceOf(RegexRequestMatcher.class);
   }
 
-  @Test // http@request-matcher-ref
+  @Test
   public void configureWhenRequestMatcherProvidedThenRequestMatcherUsed() {
     this.infra.register(RequestMatcherRefConfig.class).autowire();
     FilterChainProxy filterChainProxy = this.infra.getContext().getBean(FilterChainProxy.class);
@@ -200,7 +197,7 @@ public class NamespaceHttpTests {
             .isInstanceOf(RequestMatcherRefConfig.MyRequestMatcher.class);
   }
 
-  @Test // http@security=none
+  @Test
   public void configureWhenIgnoredAntPatternsThenPathPatternRequestMatcherUsedWithNoFilters() {
     this.infra.register(SecurityNoneConfig.class).autowire();
     FilterChainProxy filterChainProxy = this.infra.getContext().getBean(FilterChainProxy.class);
@@ -217,7 +214,7 @@ public class NamespaceHttpTests {
     assertThat(securityFilterChain.getFilters()).isEmpty();
   }
 
-  @Test // http@security-context-repository-ref
+  @Test
   public void configureWhenNullSecurityContextRepositoryThenSecurityContextNotSavedInSession() throws Exception {
     this.infra.register(SecurityContextRepoConfig.class).autowire();
     MvcResult mvcResult = this.mockMvc.perform(formLogin()).andReturn();

@@ -32,8 +32,7 @@ import infra.logging.Logger;
 import infra.logging.LoggerFactory;
 
 /**
- * ContextSource implementation which uses Spring LDAP's <tt>LdapContextSource</tt> as a
- * base class. Used internally by the INFRA Security LDAP namespace configuration.
+ * LDAP context source for INFRA Security based on {@link LdapContextSource}.
  * <p>
  * From INFRA Security 3.0, Spring LDAP 1.3 is used and the <tt>ContextSource</tt>
  * interface provides support for binding with a username and password. As a result,

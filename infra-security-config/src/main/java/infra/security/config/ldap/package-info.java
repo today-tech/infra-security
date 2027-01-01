@@ -15,6 +15,6 @@
  */
 
 /**
- * Security namespace support for LDAP authentication.
+ * Factory classes for LDAP authentication and embedded LDAP servers.
  */
 package infra.security.config.ldap;

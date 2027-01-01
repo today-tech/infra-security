@@ -90,10 +90,8 @@ import infra.web.cors.CorsConfiguration;
 import infra.web.filter.CorsFilter;
 
 /**
- * A {@link HttpSecurity} is similar to INFRA Security's XML &lt;http&gt; element in the
- * namespace configuration. It allows configuring web based security for specific http
- * requests. By default it will be applied to all requests, but can be restricted using
- * {@link #authorizeHttpRequests(Customizer)} or other similar methods.
+ * Configures security for HTTP requests. By default the filter chain applies to all
+ * requests. Use {@link #securityMatcher(RequestMatcher)} to narrow its scope.
  *
  * <h2>Example Usage</h2>
  *

@@ -95,31 +95,6 @@ public class OAuth2LoginSecurityConfig {
 }
 ----
 
-In addition to the `oauth2Login()` DSL, XML configuration is also supported.
-
-The following code shows the complete configuration options available in the xref:servlet/appendix/namespace/http.adoc#nsa-oauth2-login[ security namespace]:
-
-.OAuth2 Login XML Configuration Options
-[source,xml]
-----
-<http>
-	<oauth2-login client-registration-repository-ref="clientRegistrationRepository"
-				  authorized-client-repository-ref="authorizedClientRepository"
-				  authorized-client-service-ref="authorizedClientService"
-				  authorization-request-repository-ref="authorizationRequestRepository"
-				  authorization-request-resolver-ref="authorizationRequestResolver"
-				  access-token-response-client-ref="accessTokenResponseClient"
-				  user-authorities-mapper-ref="userAuthoritiesMapper"
-				  user-service-ref="oauth2UserService"
-				  oidc-user-service-ref="oidcUserService"
-				  login-processing-url="/login/oauth2/code/*"
-				  login-page="/login"
-				  authentication-success-handler-ref="authenticationSuccessHandler"
-				  authentication-failure-handler-ref="authenticationFailureHandler"
-				  jwt-decoder-factory-ref="jwtDecoderFactory"/>
-</http>
-----
-
 The following sections go into more detail on each of the configuration options available:
 
 * <<oauth2login-advanced-login-page>>
@@ -157,11 +132,7 @@ To override the default login page, configure `oauth2Login().loginPage()` and (o
 The following listing shows an example:
 
 .OAuth2 Login Page Configuration
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -182,18 +153,6 @@ public class OAuth2LoginSecurityConfig {
 	}
 }
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<http>
-	<oauth2-login login-page="/login/oauth2"
-				  ...
-    />
-</http>
-----
-======
 
 [IMPORTANT]
 ====
@@ -229,11 +188,7 @@ The default Authorization Response `baseUri` (redirection endpoint) is `*/login/
 If you would like to customize the Authorization Response `baseUri`, configure it as follows:
 
 .Redirection Endpoint Configuration
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -252,18 +207,6 @@ public class OAuth2LoginSecurityConfig {
 	}
 }
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<http>
-	<oauth2-login login-processing-url="/login/oauth2/callback/*"
-				  ...
-    />
-</http>
-----
-======
 
 [IMPORTANT]
 =====
@@ -315,11 +258,7 @@ The `GrantedAuthoritiesMapper` is given a list of granted authorities which cont
 Provide an implementation of `GrantedAuthoritiesMapper` and configure it, as follows:
 
 .Granted Authorities Mapper Configuration
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -368,18 +307,6 @@ public class OAuth2LoginSecurityConfig {
 }
 ----
 
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<http>
-	<oauth2-login user-authorities-mapper-ref="userAuthoritiesMapper"
-				  ...
-    />
-</http>
-----
-======
-
 Alternatively, you can register a `GrantedAuthoritiesMapper` `@Bean` to have it automatically applied to the configuration, as follows:
 
 .Granted Authorities Mapper Bean Configuration
@@ -418,11 +345,7 @@ The `OAuth2UserRequest` (and `OidcUserRequest`) provides you access to the assoc
 The following example shows how to implement and configure a delegation-based strategy using an OpenID Connect 1.0 UserService:
 
 .OAuth2UserService Configuration
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -468,18 +391,6 @@ public class OAuth2LoginSecurityConfig {
 	}
 }
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<http>
-	<oauth2-login oidc-user-service-ref="oidcUserService"
-				  ...
-    />
-</http>
-----
-======
 
 
 [[oauth2login-advanced-oauth2-user-service]]

@@ -41,7 +41,7 @@ It will then invoke the configured `SessionAuthenticationStrategy`.
 
 If the user is not currently authenticated, the filter will check whether an invalid session ID has been requested (because of a timeout, for example) and will invoke the configured `InvalidSessionStrategy`, if one is set.
 The most common behaviour is just to redirect to a fixed URL and this is encapsulated in the standard implementation `SimpleRedirectInvalidSessionStrategy`.
-The XML namespace uses the same strategy when you configure xref:servlet/appendix/namespace/http.adoc#nsa-session-management-invalid-session-url[`invalid-session-url`].
+You can configure this strategy with `sessionManagement(session -> session.invalidSessionUrl("/invalid-session"))`.
 
 [[moving-away-from-sessionmanagementfilter]]
 ==== Moving Away From `SessionManagementFilter`
@@ -84,11 +84,7 @@ First, you need to create an implementation of `SecurityContextRepository` or us
 
 [[customizing-the-securitycontextrepository]]
 .Customizing the `SecurityContextRepository`
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public SecurityFilterChain filterChain(HttpSecurity http) {
@@ -101,17 +97,6 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
     return http.build();
 }
 ----
-
-XML::
-+
-[source,xml,role="secondary"]
-----
-<http security-context-repository-ref="repo">
-    <!-- ... -->
-</http>
-<bean name="repo" class="com.example.MyCustomSecurityContextRepository" />
-----
-======
 
 [NOTE]
 ====
@@ -177,11 +162,7 @@ Some authentication mechanisms like xref:servlet/authentication/passwords/basic.
 
 If you do not wish to create sessions, you can use `SessionCreationPolicy.STATELESS`, like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public SecurityFilterChain filterChain(HttpSecurity http) {
@@ -193,16 +174,6 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
     return http.build();
 }
 ----
-
-XML::
-+
-[source,xml,role="secondary"]
-----
-<http create-session="stateless">
-    <!-- ... -->
-</http>
-----
-======
 
 The above configuration is <<customizing-where-authentication-is-stored, configuring the `SecurityContextRepository`>> to use a `NullSecurityContextRepository` and is also xref:servlet/architecture.adoc#requestcache-prevent-saved-request[preventing the request from being saved in the session].
 
@@ -294,11 +265,7 @@ web.xml::
 
 Then add the following lines to your security configuration:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public SecurityFilterChain filterChain(HttpSecurity http) {
@@ -310,30 +277,13 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
 }
 ----
 
-XML::
-+
-[source,xml,role="secondary"]
-----
-<http>
-...
-<session-management>
-    <concurrency-control max-sessions="1" />
-</session-management>
-</http>
-----
-======
-
 
 This will prevent a user from logging in multiple times - a second login will cause the first to be invalidated.
 
 You can also adjust this based on who the user is.
 For example, administrators may be able to have more than one session:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public SecurityFilterChain filterChain(HttpSecurity http) {
@@ -345,21 +295,6 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
     return http.build();
 }
 ----
-
-XML::
-+
-[source,xml,role="secondary"]
-----
-<http>
-...
-<session-management>
-    <concurrency-control max-sessions-ref="sessionLimit" />
-</session-management>
-</http>
-
-<b:bean id="sessionLimit" class="my.SessionLimitImplementation"/>
-----
-======
 
 Using Spring Boot, you can test the above configurations in the following way:
 
@@ -397,11 +332,7 @@ You can try it using the {gh-samples-url}/servlet/spring-boot/java/session-manag
 
 It is also common that you would prefer to prevent a second login, in which case you can use:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public SecurityFilterChain filterChain(HttpSecurity http) {
@@ -414,23 +345,11 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
 }
 ----
 
-XML::
-+
-[source,xml,role="secondary"]
-----
-<http>
-<session-management>
-    <concurrency-control max-sessions="1" error-if-maximum-exceeded="true" />
-</session-management>
-</http>
-----
-======
-
 
 The second login will then be rejected.
-By "rejected", we mean that the user will be sent to the `authentication-failure-url` if form-based login is being used.
+With form login, the user is sent to the configured failure URL.
 If the second authentication takes place through another non-interactive mechanism, such as "remember-me", an "unauthorized" (401) error will be sent to the client.
-If instead you want to use an error page, you can add the attribute `session-authentication-error-url` to the `session-management` element.
+Use `sessionManagement(session -> session.sessionAuthenticationErrorUrl("/session-error"))` to configure an error page.
 
 Using Spring Boot, you can test the above configuration the following way:
 
@@ -482,11 +401,7 @@ That said, INFRA Security can detect when a session has expired and take specifi
 For example, you may want to redirect to a specific endpoint when a user makes a request with an already-expired session.
 This is achieved through the `invalidSessionUrl` in `HttpSecurity`:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public SecurityFilterChain filterChain(HttpSecurity http) {
@@ -498,17 +413,6 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
 }
 ----
 
-XML::
-+
-[source,xml,role="secondary"]
-----
-<http>
-...
-<session-management invalid-session-url="/invalidSession" />
-</http>
-----
-======
-
 Note that if you use this mechanism to detect session timeouts, it may falsely report an error if the user logs out and then logs back in without closing the browser.
 This is because the session cookie is not cleared when you invalidate the session and will be resubmitted even if the user has logged out.
 If that is your case, you might want to <<clearing-session-cookie-on-logout,configure logout to clear the session cookie>>.
@@ -518,11 +422,7 @@ If that is your case, you might want to <<clearing-session-cookie-on-logout,conf
 The `invalidSessionUrl` is a convenience method for setting the `InvalidSessionStrategy` using the javadoc:infra.security.web.session.SimpleRedirectInvalidSessionStrategy[`SimpleRedirectInvalidSessionStrategy` implementation].
 If you want to customize the behavior, you can implement the javadoc:infra.security.web.session.InvalidSessionStrategy[] interface and configure it using the `invalidSessionStrategy` method:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public SecurityFilterChain filterChain(HttpSecurity http) {
@@ -534,28 +434,12 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
 }
 ----
 
-XML::
-+
-[source,xml,role="secondary"]
-----
-<http>
-...
-<session-management invalid-session-strategy-ref="myCustomInvalidSessionStrategy" />
-<bean name="myCustomInvalidSessionStrategy" class="com.example.MyCustomInvalidSessionStrategy" />
-</http>
-----
-======
-
 [[clearing-session-cookie-on-logout]]
 == Clearing Session Cookies on Logout
 
 You can explicitly delete the JSESSIONID cookie on logging out, for example by using the https://w3c.github.io/webappsec-clear-site-data/[`Clear-Site-Data` header] in the logout handler:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public SecurityFilterChain filterChain(HttpSecurity http) {
@@ -567,36 +451,11 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
 }
 ----
 
-XML::
-+
-[source,xml,role="secondary"]
-----
-<http>
-<logout success-handler-ref="clearSiteDataHandler" />
-<b:bean id="clearSiteDataHandler" class="infra.security.web.authentication.logout.HeaderWriterLogoutHandler">
-    <b:constructor-arg>
-        <b:bean class="infra.security.web.header.writers.ClearSiteDataHeaderWriter">
-            <b:constructor-arg>
-                <b:list>
-                    <b:value>COOKIES</b:value>
-                </b:list>
-            </b:constructor-arg>
-        </b:bean>
-    </b:constructor-arg>
-</b:bean>
-</http>
-----
-======
-
 This has the advantage of being container agnostic and will work with any container that supports the `Clear-Site-Data` header.
 
 As an alternative, you can also use the following syntax in the logout handler:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public SecurityFilterChain filterChain(HttpSecurity http) {
@@ -607,16 +466,6 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
     return http.build();
 }
 ----
-
-XML::
-+
-[source,xml,role="secondary"]
-----
-<http>
-  <logout delete-cookies="JSESSIONID" />
-</http>
-----
-======
 
 Unfortunately, this cannot be guaranteed to work with every servlet container, so you need to test it in your environment.
 
@@ -660,11 +509,7 @@ This is the default in Servlet 3.0 or older containers.
 
 You can configure the session fixation protection by doing:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public SecurityFilterChain filterChain(HttpSecurity http) {
@@ -677,16 +522,6 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
     return http.build();
 }
 ----
-
-XML::
-+
-[source,xml,role="secondary"]
-----
-<http>
-  <session-management session-fixation-protection="newSession" />
-</http>
-----
-======
 
 When session fixation protection occurs, it results in a `SessionFixationProtectionEvent` being published in the application context.
 If you use `changeSessionId`, this protection will __also__ result in any  ``jakarta.servlet.http.HttpSessionIdListener``s being notified, so use caution if your code listens for both events.
@@ -754,11 +589,7 @@ public class SomeClass {
 At times, it can be valuable to eagerly create sessions.
 This can be done by using the javadoc:infra.security.web.session.ForceEagerSessionCreationFilter[] which can be configured using:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public SecurityFilterChain filterChain(HttpSecurity http) {
@@ -769,16 +600,6 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
     return http.build();
 }
 ----
-
-XML::
-+
-[source,xml,role="secondary"]
-----
-<http create-session="ALWAYS">
-
-</http>
-----
-======
 
 
 

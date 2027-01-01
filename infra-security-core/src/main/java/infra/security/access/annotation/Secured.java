@@ -28,8 +28,7 @@ import java.lang.annotation.Target;
  *
  * <p>
  * The <code>Secured</code> annotation is used to define a list of security configuration
- * attributes for business methods. This annotation can be used as a Java 5 alternative to
- * XML configuration.
+ * attributes for business methods.
  * <p>
  * For example:
  *

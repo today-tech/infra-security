@@ -38,9 +38,6 @@ import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
 import static infra.test.web.mock.result.MockMvcResultMatchers.redirectedUrl;
 
 /**
- * Tests to verify that all the functionality of &lt;port-mappings&gt; attributes is
- * present
- *
  * @author Rob Winch
  * @author Josh Cummings
  *

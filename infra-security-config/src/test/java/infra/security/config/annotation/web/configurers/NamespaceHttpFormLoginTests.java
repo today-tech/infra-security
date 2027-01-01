@@ -49,8 +49,6 @@ import static infra.test.web.mock.request.MockMvcRequestBuilders.post;
 import static infra.test.web.mock.result.MockMvcResultMatchers.redirectedUrl;
 
 /**
- * Tests to verify that all the functionality of &lt;form-login&gt; attributes is present
- *
  * @author Rob Winch
  * @author Josh Cummings
  *
@@ -146,13 +144,13 @@ public class NamespaceHttpFormLoginTests {
 				.authorizeHttpRequests((requests) -> requests
 					.anyRequest().hasRole("USER"))
 				.formLogin((login) -> login
-					.usernameParameter("username") // form-login@username-parameter
-					.passwordParameter("password") // form-login@password-parameter
-					.loginPage("/authentication/login") // form-login@login-page
-					.failureUrl("/authentication/login?failed") // form-login@authentication-failure-url
-					.loginProcessingUrl("/authentication/login/process") // form-login@login-processing-url
+					.usernameParameter("username")
+					.passwordParameter("password")
+					.loginPage("/authentication/login")
+					.failureUrl("/authentication/login?failed")
+					.loginProcessingUrl("/authentication/login/process")
 					.defaultSuccessUrl("/default", alwaysUseDefaultSuccess));
-			return http.build(); // form-login@default-target-url / form-login@always-use-default-target
+			return http.build();
 			// @formatter:on
 		}
 
@@ -172,8 +170,8 @@ public class NamespaceHttpFormLoginTests {
 					.anyRequest().hasRole("USER"))
 				.formLogin((login) -> login
 					.loginPage("/login")
-					.failureHandler(new SimpleUrlAuthenticationFailureHandler("/custom/failure")) // form-login@authentication-failure-handler-ref
-					.successHandler(successHandler) // form-login@authentication-success-handler-ref
+					.failureHandler(new SimpleUrlAuthenticationFailureHandler("/custom/failure"))
+					.successHandler(successHandler)
 					.authenticationDetailsSource(authenticationDetailsSource()));
 			return http.build();
 			// @formatter:on

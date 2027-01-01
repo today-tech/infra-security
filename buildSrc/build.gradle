@@ -70,7 +70,6 @@ dependencies {
 	implementation localGroovy()
 	implementation 'io.freefair.gradle:aspectj-plugin:8.14.4'
 	implementation 'io.github.gradle-nexus:publish-plugin:2.0.0'
-	implementation 'org.hidetake:gradle-ssh-plugin:2.10.1'
 	implementation 'org.jfrog.buildinfo:build-info-extractor-gradle:6.0.4'
 	implementation 'org.sonarsource.scanner.gradle:sonarqube-gradle-plugin:2.8.0.1969'
 

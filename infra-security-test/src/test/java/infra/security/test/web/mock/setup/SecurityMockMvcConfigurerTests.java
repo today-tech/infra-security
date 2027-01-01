@@ -24,7 +24,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import infra.context.ApplicationContext;
-import infra.security.config.BeanIds;
+import infra.security.config.annotation.web.configuration.WebSecurityConfiguration;
 import infra.test.web.mock.setup.ConfigurableMockMvcBuilder;
 import infra.web.Filter;
 import infra.web.mock.DefaultMockContext;
@@ -63,7 +63,7 @@ public class SecurityMockMvcConfigurerTests {
 		configurer.afterConfigurerAdded(this.builder);
 		assertThat(configurer.beforeMockMvcCreated(this.builder, this.mockContext)).isNotNull();
 		assertFilterAdded(this.filter);
-		verify(this.context, never()).getBean(BeanIds.INFRA_SECURITY_FILTER_CHAIN, Filter.class);
+		verify(this.context, never()).getBean(WebSecurityConfiguration.DEFAULT_FILTER_NAME, Filter.class);
 	}
 
 	@Test
@@ -98,8 +98,8 @@ public class SecurityMockMvcConfigurerTests {
 	}
 
 	private void returnFilterBean() {
-		given(this.context.containsBean(BeanIds.INFRA_SECURITY_FILTER_CHAIN)).willReturn(true);
-		given(this.context.getBean(BeanIds.INFRA_SECURITY_FILTER_CHAIN, Filter.class)).willReturn(this.beanFilter);
+		given(this.context.containsBean(WebSecurityConfiguration.DEFAULT_FILTER_NAME)).willReturn(true);
+		given(this.context.getBean(WebSecurityConfiguration.DEFAULT_FILTER_NAME, Filter.class)).willReturn(this.beanFilter);
 	}
 
 }

@@ -58,15 +58,6 @@ public class X509ConfigurationTests {
 	}
 
 	@Test
-	void x509WhenDefaultX509ConfigurationXml() throws Exception {
-		this.infra.testConfigLocations("DefaultX509Configuration.xml").autowire();
-		// @formatter:off
-		this.mockMvc.perform(get("/").with(x509("rod.cer")))
-			.andExpect(authenticated().withUsername("rod"));
-		// @formatter:on
-	}
-
-	@Test
 	void x509WhenCustomX509Configuration() throws Exception {
 		this.infra.register(CustomX509Configuration.class, Http200Controller.class).autowire();
 		X509Certificate certificate = X509TestUtils.buildTestCertificate();

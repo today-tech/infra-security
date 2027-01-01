@@ -49,12 +49,9 @@ import static infra.http.HttpMethod.GET;
  *
  * <h2>Configuration</h2>
  * <p>
- * The names "filter1", "filter2", "filter3" should be the bean names of {@code Filter}
- * instances defined in the application context. The order of the names defines the order
- * in which the filters will be applied. As shown above, use of the value "none" for the
- * "filters" can be used to exclude a request pattern from the security filter chain
- * entirely. Please consult the security namespace schema file for a full list of
- * available configuration options.
+ * Each {@link SecurityFilterChain} specifies which requests it matches and the order
+ * in which its filters run. A chain with no filters excludes matching requests from
+ * subsequent security filter chains.
  *
  * <h2>Request Handling</h2>
  * <p>

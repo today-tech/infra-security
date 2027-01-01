@@ -16,7 +16,7 @@ In some cases, the external mechanism may supply role and authority information 
 == Pre-Authentication Framework Classes
 Because most pre-authentication mechanisms follow the same pattern, INFRA Security has a set of classes that provide an internal framework for implementing pre-authenticated authentication providers.
 This removes duplication and lets new implementations be added in a structured fashion, without having to write everything from scratch.
-You need not know about these classes if you want to use something like xref:servlet/authentication/x509.adoc[X.509 authentication], as it already has a namespace configuration option which is simpler to use and get started with.
+For xref:servlet/authentication/x509.adoc[X.509 authentication], `HttpSecurity.x509` configures these components for you.
 If you need to use explicit bean configuration or are planning on writing your own implementation, you need an understanding of how the provided implementations work.
 You can find the classes under the `infra.security.web.authentication.preauth`.
 We provide only an outline here, so you should consult the Javadoc and source where appropriate.
@@ -98,32 +98,20 @@ If an attacker is able to forge the headers in their original request without th
 ==== Siteminder Example Configuration
 The following example shows a typical configuration that uses this filter:
 
-[source,xml]
+[source,java]
 ----
-<security:http>
-<!-- Additional http configuration omitted -->
-<security:custom-filter position="PRE_AUTH_FILTER" ref="siteminderFilter" />
-</security:http>
-
-<bean id="siteminderFilter" class="infra.security.web.authentication.preauth.RequestHeaderAuthenticationFilter">
-<property name="principalRequestHeader" value="SM_USER"/>
-<property name="authenticationManager" ref="authenticationManager" />
-</bean>
-
-<bean id="preauthAuthProvider" class="infra.security.web.authentication.preauth.PreAuthenticatedAuthenticationProvider">
-<property name="preAuthenticatedUserDetailsService">
-	<bean id="userDetailsServiceWrapper"
-		class="infra.security.core.userdetails.UserDetailsByNameServiceWrapper">
-	<property name="userDetailsService" ref="userDetailsService"/>
-	</bean>
-</property>
-</bean>
-
-<security:authentication-manager alias="authenticationManager">
-<security:authentication-provider ref="preauthAuthProvider" />
-</security:authentication-manager>
+@Bean
+SecurityFilterChain filterChain(HttpSecurity http, UserDetailsService users) throws Exception {
+    var provider = new PreAuthenticatedAuthenticationProvider();
+    provider.setPreAuthenticatedUserDetailsService(new UserDetailsByNameServiceWrapper<>(users));
+    var filter = new RequestHeaderAuthenticationFilter();
+    filter.setPrincipalRequestHeader("SM_USER");
+    filter.setAuthenticationManager(new ProviderManager(provider));
+    http.addFilter(filter)
+        .authorizeHttpRequests(authorize -> authorize.anyRequest().authenticated());
+    return http.build();
+}
 ----
 
-We've assumed here that the xref:servlet/configuration/xml-namespace.adoc[security namespace] is being used for configuration.
-It's also assumed that you have added a `UserDetailsService` (called "userDetailsService") to your configuration to load the user's roles.
+The `UserDetailsService` bean loads the roles for the user identified by the trusted header.
 

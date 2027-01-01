@@ -50,52 +50,9 @@ import infra.web.filter.GenericFilterBean;
  * {@link AuthenticationManager}.
  *
  * <p>
- * A typical INFRA Security configuration might look like this:
- * </p>
- *
- * <pre>
- * &lt;beans xmlns=&quot;https://www.springframework.org/schema/beans&quot;
- * xmlns:xsi=&quot;https://www.w3.org/2001/XMLSchema-instance&quot; xmlns:sec=&quot;https://www.springframework.org/schema/security&quot;
- * xsi:schemaLocation=&quot;https://www.springframework.org/schema/beans https://www.springframework.org/schema/beans/spring-beans-2.0.xsd
- * 	https://www.springframework.org/schema/security https://www.springframework.org/schema/security/spring-security-3.0.xsd&quot;&gt;
- *
- * &lt;sec:http entry-point-ref=&quot;spnegoEntryPoint&quot;&gt;
- * 	&lt;sec:intercept-url pattern=&quot;/secure/**&quot; access=&quot;IS_AUTHENTICATED_FULLY&quot; /&gt;
- * 	&lt;sec:custom-filter ref=&quot;spnegoAuthenticationProcessingFilter&quot; position=&quot;BASIC_AUTH_FILTER&quot; /&gt;
- * &lt;/sec:http&gt;
- *
- * &lt;bean id=&quot;spnegoEntryPoint&quot; class=&quot;authentication.web.infra.security.kerberos.SpnegoEntryPoint&quot; /&gt;
- *
- * &lt;bean id=&quot;spnegoAuthenticationProcessingFilter&quot;
- * 	class=&quot;authentication.web.infra.security.kerberos.SpnegoAuthenticationProcessingFilter&quot;&gt;
- * 	&lt;property name=&quot;authenticationManager&quot; ref=&quot;authenticationManager&quot; /&gt;
- * &lt;/bean&gt;
- *
- * &lt;sec:authentication-manager alias=&quot;authenticationManager&quot;&gt;
- * 	&lt;sec:authentication-provider ref=&quot;kerberosServiceAuthenticationProvider&quot; /&gt;
- * &lt;/sec:authentication-manager&gt;
- *
- * &lt;bean id=&quot;kerberosServiceAuthenticationProvider&quot;
- * 	class=&quot;authentication.infra.security.kerberos.KerberosServiceAuthenticationProvider&quot;&gt;
- * 	&lt;property name=&quot;ticketValidator&quot;&gt;
- * 		&lt;bean class=&quot;sun.authentication.infra.security.kerberos.SunJaasKerberosTicketValidator&quot;&gt;
- * 			&lt;property name=&quot;servicePrincipal&quot; value=&quot;HTTP/web.springsource.com&quot; /&gt;
- * 			&lt;property name=&quot;keyTabLocation&quot; value=&quot;classpath:http-java.keytab&quot; /&gt;
- * 		&lt;/bean&gt;
- * 	&lt;/property&gt;
- * 	&lt;property name=&quot;userDetailsService&quot; ref=&quot;inMemoryUserDetailsService&quot; /&gt;
- * &lt;/bean&gt;
- *
- * &lt;bean id=&quot;inMemoryUserDetailsService&quot;
- * 	class=&quot;infra.security.core.userdetails.memory.InMemoryDaoImpl&quot;&gt;
- * 	&lt;property name=&quot;userProperties&quot;&gt;
- * 		&lt;value&gt;
- * 			mike@SECPOD.DE=notUsed,ROLE_ADMIN
- * 		&lt;/value&gt;
- * 	&lt;/property&gt;
- * &lt;/bean&gt;
- * &lt;/beans&gt;
- * </pre>
+ * Configure the {@link AuthenticationManager} with a {@link KerberosServiceAuthenticationProvider}
+ * and register this filter before the basic authentication filter. Use a
+ * {@link SpnegoEntryPoint} to start negotiation with the browser.
  *
  * <p>
  * If you get a "GSSException: Channel binding mismatch (Mechanism level:ChannelBinding

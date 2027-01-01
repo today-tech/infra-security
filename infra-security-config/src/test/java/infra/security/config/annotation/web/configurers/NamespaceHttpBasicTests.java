@@ -47,8 +47,6 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.header;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 
 /**
- * Tests to verify that all the functionality of &lt;http-basic&gt; attributes is present
- *
  * @author Rob Winch
  * @author Josh Cummings
  */
@@ -60,9 +58,6 @@ public class NamespaceHttpBasicTests {
 	@Autowired
 	MockMvc mvc;
 
-	/**
-	 * http/http-basic equivalent
-	 */
 	@Test
 	public void basicAuthenticationWhenUsingDefaultsThenMatchesNamespace() throws Exception {
 		this.infra.register(HttpBasicConfig.class, UserConfig.class).autowire();
@@ -91,9 +86,6 @@ public class NamespaceHttpBasicTests {
 		this.mvc.perform(requestWithValidPassword).andExpect(status().isNotFound());
 	}
 
-	/**
-	 * http@realm equivalent
-	 */
 	@Test
 	public void basicAuthenticationWhenUsingCustomRealmThenMatchesNamespace() throws Exception {
 		this.infra.register(CustomHttpBasicConfig.class, UserConfig.class).autowire();
@@ -116,9 +108,6 @@ public class NamespaceHttpBasicTests {
 		// @formatter:on
 	}
 
-	/**
-	 * http/http-basic@authentication-details-source-ref equivalent
-	 */
 	@Test
 	public void basicAuthenticationWhenUsingAuthenticationDetailsSourceRefThenMatchesNamespace() throws Exception {
 		this.infra.register(AuthenticationDetailsSourceHttpBasicConfig.class, UserConfig.class).autowire();
@@ -138,9 +127,6 @@ public class NamespaceHttpBasicTests {
 		verify(source).buildDetails(any(ServerHttpExchange.class));
 	}
 
-	/**
-	 * http/http-basic@entry-point-ref
-	 */
 	@Test
 	public void basicAuthenticationWhenUsingEntryPointRefThenMatchesNamespace() throws Exception {
 		this.infra.register(EntryPointRefHttpBasicConfig.class, UserConfig.class).autowire();

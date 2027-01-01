@@ -13,24 +13,12 @@ This is only used if the `AuthenticationManagerBuilder` has not been populated a
 ====
 
 .Custom UserDetailsService Bean
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 CustomUserDetailsService customUserDetailsService() {
 	return new CustomUserDetailsService();
 }
 ----
-
-XML::
-+
-[source,xml,role="secondary"]
-----
-<b:bean class="example.CustomUserDetailsService"/>
-----
-======
 
 // FIXME: Add CustomUserDetails example with links to @AuthenticationPrincipal

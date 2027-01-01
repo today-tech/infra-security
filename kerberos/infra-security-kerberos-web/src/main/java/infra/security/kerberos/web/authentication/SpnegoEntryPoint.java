@@ -47,11 +47,6 @@ import infra.web.ServerHttpExchange;
  * based LDAP login.
  * </p>
  *
- * <p>
- * See <code>spnego-with-form-login.xml</code> in spring-security-kerberos-sample for
- * details
- * </p>
- *
  * @author Mike Wiesner
  * @author Andre Schaefer, Namics AG
  * @see SpnegoAuthenticationProcessingFilter

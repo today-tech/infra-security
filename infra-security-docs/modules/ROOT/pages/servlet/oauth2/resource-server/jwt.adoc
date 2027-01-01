@@ -233,44 +233,13 @@ If the application doesn't expose a `JwtDecoder` bean, then Spring Boot will exp
 
 And its configuration can be overridden using `jwkSetUri()` or replaced using `decoder()`.
 
-Or, if you're not using Spring Boot at all, then both of these components - the filter chain and a `JwtDecoder` can be specified in XML.
-
-The filter chain is specified like so:
-
-.Default JWT Configuration
-[source,xml]
-----
-<http>
-    <intercept-uri pattern="/**" access="authenticated"/>
-    <oauth2-resource-server>
-        <jwt decoder-ref="jwtDecoder"/>
-    </oauth2-resource-server>
-</http>
-----
-
-And the `JwtDecoder` like so:
-
-.JWT Decoder
-[source,xml]
-----
-<bean id="jwtDecoder"
-        class="infra.security.oauth2.jwt.JwtDecoders"
-        factory-method="fromIssuerLocation">
-    <constructor-arg value="${infra.security.oauth2.resourceserver.jwt.jwk-set-uri}"/>
-</bean>
-----
-
 [[oauth2resourceserver-jwt-jwkseturi-dsl]]
 === Using `jwkSetUri()`
 
 An authorization server's JWK Set Uri can be configured <<oauth2resourceserver-jwt-jwkseturi,as a configuration property>> or it can be supplied in the DSL:
 
 .JWK Set Uri Configuration
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -291,19 +260,6 @@ public class DirectlyConfiguredJwkSetUri {
 }
 ----
 
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<http>
-    <intercept-uri pattern="/**" access="authenticated"/>
-    <oauth2-resource-server>
-        <jwt jwk-set-uri="https://idp.example.com/.well-known/jwks.json"/>
-    </oauth2-resource-server>
-</http>
-----
-======
-
 Using `jwkSetUri()` takes precedence over any configuration property.
 
 [[oauth2resourceserver-jwt-decoder-dsl]]
@@ -312,11 +268,7 @@ Using `jwkSetUri()` takes precedence over any configuration property.
 More powerful than `jwkSetUri()` is `decoder()`, which will completely replace any Boot auto configuration of <<oauth2resourceserver-jwt-architecture-jwtdecoder,`JwtDecoder`>>:
 
 .JWT Decoder Configuration
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -336,19 +288,6 @@ public class DirectlyConfiguredJwtDecoder {
     }
 }
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<http>
-    <intercept-uri pattern="/**" access="authenticated"/>
-    <oauth2-resource-server>
-        <jwt decoder-ref="myCustomDecoder"/>
-    </oauth2-resource-server>
-</http>
-----
-======
 
 This is handy when deeper configuration, like <<oauth2resourceserver-jwt-validation,validation>>, <<oauth2resourceserver-jwt-claimsetmapping,mapping>>, or <<oauth2resourceserver-jwt-timeouts,request timeouts>>, is necessary.
 
@@ -568,11 +507,7 @@ When this is the case, Resource Server will attempt to coerce these scopes into 
 This means that to protect an endpoint or method with a scope derived from a JWT, the corresponding expressions should include this prefix:
 
 .Authorization Configuration
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 import static infra.security.oauth2.core.authorization.OAuth2AuthorizationManagers.hasScope;
 
@@ -594,20 +529,6 @@ public class DirectlyConfiguredJwkSetUri {
     }
 }
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<http>
-    <intercept-uri pattern="/contacts/**" access="hasAuthority('SCOPE_contacts')"/>
-    <intercept-uri pattern="/messages/**" access="hasAuthority('SCOPE_messages')"/>
-    <oauth2-resource-server>
-        <jwt jwk-set-uri="https://idp.example.org/.well-known/jwks.json"/>
-    </oauth2-resource-server>
-</http>
-----
-======
 
 Or similarly with method security:
 
@@ -652,11 +573,7 @@ Let's say that your authorization server communicates authorities in a custom cl
 In that case, you can configure the claim that <<oauth2resourceserver-jwt-architecture-jwtauthenticationconverter,`JwtAuthenticationConverter`>> should inspect, like so:
 
 .Authorities Claim Configuration
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public JwtAuthenticationConverter jwtAuthenticationConverter() {
@@ -669,31 +586,6 @@ public JwtAuthenticationConverter jwtAuthenticationConverter() {
 }
 ----
 
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<http>
-    <intercept-uri pattern="/contacts/**" access="hasAuthority('SCOPE_contacts')"/>
-    <intercept-uri pattern="/messages/**" access="hasAuthority('SCOPE_messages')"/>
-    <oauth2-resource-server>
-        <jwt jwk-set-uri="https://idp.example.org/.well-known/jwks.json"
-                jwt-authentication-converter-ref="jwtAuthenticationConverter"/>
-    </oauth2-resource-server>
-</http>
-
-<bean id="jwtAuthenticationConverter"
-        class="infra.security.oauth2.server.resource.authentication.JwtAuthenticationConverter">
-    <property name="jwtGrantedAuthoritiesConverter" ref="jwtGrantedAuthoritiesConverter"/>
-</bean>
-
-<bean id="jwtGrantedAuthoritiesConverter"
-        class="infra.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter">
-    <property name="authoritiesClaimName" value="authorities"/>
-</bean>
-----
-======
-
 [[jwt-granted-authorities-custom-scope-prefix]]
 ==== Using a Custom Scope Prefix
 
@@ -701,11 +593,7 @@ You can also configure the authority prefix to be different as well.
 Instead of prefixing each authority with `SCOPE_`, you can change it to `ROLE_` like so:
 
 .Authorities Prefix Configuration
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public JwtAuthenticationConverter jwtAuthenticationConverter() {
@@ -717,31 +605,6 @@ public JwtAuthenticationConverter jwtAuthenticationConverter() {
     return jwtAuthenticationConverter;
 }
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<http>
-    <intercept-uri pattern="/contacts/**" access="hasAuthority('SCOPE_contacts')"/>
-    <intercept-uri pattern="/messages/**" access="hasAuthority('SCOPE_messages')"/>
-    <oauth2-resource-server>
-        <jwt jwk-set-uri="https://idp.example.org/.well-known/jwks.json"
-                jwt-authentication-converter-ref="jwtAuthenticationConverter"/>
-    </oauth2-resource-server>
-</http>
-
-<bean id="jwtAuthenticationConverter"
-        class="infra.security.oauth2.server.resource.authentication.JwtAuthenticationConverter">
-    <property name="jwtGrantedAuthoritiesConverter" ref="jwtGrantedAuthoritiesConverter"/>
-</bean>
-
-<bean id="jwtGrantedAuthoritiesConverter"
-        class="infra.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter">
-    <property name="authorityPrefix" value="ROLE_"/>
-</bean>
-----
-======
 
 Or, you can remove the prefix altogether by calling `JwtGrantedAuthoritiesConverter#setAuthorityPrefix("")`.
 

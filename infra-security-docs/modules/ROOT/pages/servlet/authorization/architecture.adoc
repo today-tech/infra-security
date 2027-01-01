@@ -44,27 +44,13 @@ You can customize this with `GrantedAuthorityDefaults`.
 You can configure the authorization rules to use a different prefix by exposing a `GrantedAuthorityDefaults` bean, like so:
 
 .Custom MethodSecurityExpressionHandler
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 static GrantedAuthorityDefaults grantedAuthorityDefaults() {
 	return new GrantedAuthorityDefaults("MYPREFIX_");
 }
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<bean id="grantedAuthorityDefaults" class="infra.security.config.core.GrantedAuthorityDefaults">
-	<constructor-arg value="MYPREFIX_"/>
-</bean>
-----
-======
 
 [TIP]
 ====
@@ -274,11 +260,7 @@ This is supported for filter-based authorization in `HttpSecurity#authorizeHttpR
 You can configure the behavior for all of them at once in the following way:
 
 .Hierarchical Roles Configuration
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 static RoleHierarchy roleHierarchy() {
@@ -297,29 +279,6 @@ static MethodSecurityExpressionHandler methodSecurityExpressionHandler(RoleHiera
 	return expressionHandler;
 }
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<bean id="roleHierarchy"
-		class="infra.security.access.hierarchicalroles.RoleHierarchyImpl" factory-method="fromHierarchy">
-	<constructor-arg>
-		<value>
-			ROLE_ADMIN > ROLE_STAFF
-			ROLE_STAFF > ROLE_USER
-			ROLE_USER > ROLE_GUEST
-		</value>
-	</constructor-arg>
-</bean>
-
-<!-- and, if using method security also add -->
-<bean id="methodSecurityExpressionHandler"
-        class="infra.security.method.expression.access.MethodSecurityExpressionHandler">
-    <property ref="roleHierarchy"/>
-</bean>
-----
-======
 
 Here we have four roles in a hierarchy `ROLE_ADMIN => ROLE_STAFF => ROLE_USER => ROLE_GUEST`.
 A user who is authenticated with `ROLE_ADMIN`, will behave as if they have all four roles when security constraints are evaluated against any filter- or method-based rules.

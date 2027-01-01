@@ -15,6 +15,6 @@
  */
 
 /**
- * Parsing of the &lt;http&gt; namespace element.
+ * HTTP security configuration policies.
  */
 package infra.security.config.http;

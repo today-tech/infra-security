@@ -60,9 +60,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
 /**
- * Tests to verify that all the functionality of &lt;x509&gt; attributes is present in
- * Java config
- *
  * @author Rob Winch
  * @author Josh Cummings
  *

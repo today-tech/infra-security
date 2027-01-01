@@ -26,10 +26,7 @@ import java.util.function.Consumer;
 import infra.beans.factory.annotation.AutowiredAnnotationBeanPostProcessor;
 import infra.context.ConfigurableApplicationContext;
 import infra.context.annotation.AnnotationConfigApplicationContext;
-import infra.context.support.ClassPathXmlApplicationContext;
-import infra.security.config.BeanIds;
-import infra.security.config.util.InMemoryXmlWebApplicationContext;
-import infra.test.context.web.GenericXmlWebContextLoader;
+import infra.security.config.annotation.web.configuration.WebSecurityConfiguration;
 import infra.test.web.mock.MockMvc;
 import infra.test.web.mock.request.MockRequestCustomizer;
 import infra.test.web.mock.setup.ConfigurableMockMvcBuilder;
@@ -87,24 +84,6 @@ public class InfraTestContext implements Closeable {
     return this;
   }
 
-  public InfraTestContext testConfigLocations(String... configLocations) {
-    GenericXmlWebContextLoader loader = new GenericXmlWebContextLoader();
-    String[] locations = loader.processLocations(this.test.getClass(), configLocations);
-    return configLocations(locations);
-  }
-
-  public InfraTestContext configLocations(String... configLocations) {
-    ClassPathXmlApplicationContext context = new ClassPathXmlApplicationContext();
-    context.setConfigLocations(configLocations);
-    this.context = context;
-    return this;
-  }
-
-  public InfraTestContext context(String configuration) {
-    this.context = new InMemoryXmlWebApplicationContext(configuration);
-    return this;
-  }
-
   public InfraTestContext postProcessor(Consumer<ConfigurableApplicationContext> contextConsumer) {
     this.postProcessors.add(contextConsumer);
     return this;
@@ -137,7 +116,7 @@ public class InfraTestContext implements Closeable {
       postProcessor.accept(this.context);
     }
     this.context.refresh();
-    if (this.context.containsBean(BeanIds.INFRA_SECURITY_FILTER_CHAIN)) {
+    if (this.context.containsBean(WebSecurityConfiguration.DEFAULT_FILTER_NAME)) {
       MockMvc mockMvc = MockMvcBuilders.webAppContextSetup(this.context)
               .addFilters(this.filters.toArray(new Filter[0]))
               .apply(infraSecurity())

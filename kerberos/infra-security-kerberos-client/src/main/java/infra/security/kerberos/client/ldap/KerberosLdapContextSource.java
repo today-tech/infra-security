@@ -44,22 +44,12 @@ import infra.security.ldap.DefaultInfraSecurityContextSource;
  * Example usage:
  *
  * <pre>
- *  &lt;bean id=&quot;authorizationContextSource&quot; class=&quot;infra.security.kerberos.ldap.KerberosLdapContextSource&quot;&gt;
- *      &lt;constructor-arg value=&quot;${authentication.ldap.ldapUrl}&quot; /&gt;
- *      &lt;property name=&quot;referral&quot; value=&quot;ignore&quot; /&gt;
- *
- *       &lt;property name=&quot;loginConfig&quot;&gt;
- *           &lt;bean class=&quot;config.infra.security.kerberos.client.SunJaasKrb5LoginConfig&quot;&gt;
- *               &lt;property name=&quot;servicePrincipal&quot; value=&quot;${authentication.ldap.servicePrincipal}&quot; /&gt;
- *               &lt;property name=&quot;useTicketCache&quot; value=&quot;true&quot; /&gt;
- *               &lt;property name=&quot;isInitiator&quot; value=&quot;true&quot; /&gt;
- *               &lt;property name=&quot;debug&quot; value=&quot;false&quot; /&gt;
- *           &lt;/bean&gt;
- *       &lt;/property&gt;
- *   &lt;/bean&gt;
- *
- *   &lt;sec:ldap-user-service id=&quot;ldapUserService&quot; server-ref=&quot;authorizationContextSource&quot; user-search-filter=&quot;(| (userPrincipalName={0}) (sAMAccountName={0}))&quot;
- *       group-search-filter=&quot;(member={0})&quot; group-role-attribute=&quot;cn&quot; role-prefix=&quot;none&quot; /&gt;
+ * SunJaasKrb5LoginConfig login = new SunJaasKrb5LoginConfig();
+ * login.setServicePrincipal(servicePrincipal);
+ * login.setUseTicketCache(true);
+ * login.setIsInitiator(true);
+ * KerberosLdapContextSource source = new KerberosLdapContextSource(ldapUrl);
+ * source.setLoginConfig(login);
  * </pre>
  *
  * @author Nelson Rodrigues

@@ -1,9 +1,5 @@
 .`RequestCache` Only Checks for Saved Requests if `continue` Parameter Present
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 DefaultSecurityFilterChain infraSecurity(HttpSecurity http) throws Exception {
@@ -17,17 +13,3 @@ DefaultSecurityFilterChain infraSecurity(HttpSecurity http) throws Exception {
 	return http.build();
 }
 ----
-
-XML::
-+
-[source,xml,role="secondary"]
-----
-<http auto-config="true">
-	<!-- ... -->
-	<request-cache ref="requestCache"/>
-</http>
-
-<b:bean id="requestCache" class="infra.security.web.savedrequest.HttpSessionRequestCache"
-	p:matchingRequestParameterName="continue"/>
-----
-======

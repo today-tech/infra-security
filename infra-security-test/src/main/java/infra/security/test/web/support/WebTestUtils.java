@@ -22,7 +22,6 @@ import java.util.List;
 
 import infra.beans.factory.NoSuchBeanDefinitionException;
 import infra.context.ApplicationContext;
-import infra.security.config.BeanIds;
 import infra.security.config.annotation.web.configuration.WebSecurityConfiguration;
 import infra.security.web.context.HttpSessionSecurityContextRepository;
 import infra.security.web.context.SecurityContextHolderFilter;
@@ -156,7 +155,7 @@ public abstract class WebTestUtils {
   }
 
   private static @Nullable Filter getInfraSecurityFilterChain(ServerHttpExchange request) {
-    Filter result = (Filter) request.getAttribute(BeanIds.INFRA_SECURITY_FILTER_CHAIN);
+    Filter result = (Filter) request.getAttribute(WebSecurityConfiguration.DEFAULT_FILTER_NAME);
     if (result != null) {
       return result;
     }

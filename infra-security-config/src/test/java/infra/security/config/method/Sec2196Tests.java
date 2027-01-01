@@ -18,13 +18,18 @@ package infra.security.config.method;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
-import infra.context.ConfigurableApplicationContext;
+import infra.beans.factory.annotation.Autowired;
+import infra.context.annotation.Configuration;
+import infra.context.annotation.Import;
 import infra.security.access.AccessDeniedException;
 import infra.security.access.prepost.PreAuthorize;
 import infra.security.authentication.TestingAuthenticationToken;
-import infra.security.config.util.InMemoryXmlApplicationContext;
+import infra.security.config.annotation.method.configuration.EnableMethodSecurity;
 import infra.security.core.context.SecurityContextHolder;
+import infra.test.context.ContextConfiguration;
+import infra.test.context.junit.jupiter.InfraExtension;
 
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
@@ -32,40 +37,35 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
  * @author Rob Winch
  *
  */
+@ExtendWith(InfraExtension.class)
+@ContextConfiguration
 public class Sec2196Tests {
 
-	private ConfigurableApplicationContext context;
+	@Autowired
+	private Service service;
+
+	@Configuration(proxyBeanMethods = false)
+	@EnableMethodSecurity(securedEnabled = true)
+	@Import(Service.class)
+	static class Config {
+	}
 
 	@Test
 	public void genericMethodsProtected() {
-		loadContext("<global-method-security secured-annotations=\"enabled\" pre-post-annotations=\"enabled\"/>"
-				+ "<b:bean class='" + Service.class.getName() + "'/>");
 		SecurityContextHolder.getContext()
 			.setAuthentication(new TestingAuthenticationToken("test", "pass", "ROLE_USER"));
-		Service service = this.context.getBean(Service.class);
-		assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(() -> service.save(new User()));
+		assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(() -> this.service.save(new User()));
 	}
 
 	@Test
 	public void genericMethodsAllowed() {
-		loadContext("<global-method-security secured-annotations=\"enabled\" pre-post-annotations=\"enabled\"/>"
-				+ "<b:bean class='" + Service.class.getName() + "'/>");
 		SecurityContextHolder.getContext()
 			.setAuthentication(new TestingAuthenticationToken("test", "pass", "saveUsers"));
-		Service service = this.context.getBean(Service.class);
-		service.save(new User());
-	}
-
-	private void loadContext(String context) {
-		this.context = new InMemoryXmlApplicationContext(context);
+		this.service.save(new User());
 	}
 
 	@AfterEach
-	public void closeAppContext() {
-		if (this.context != null) {
-			this.context.close();
-			this.context = null;
-		}
+	public void clearContext() {
 		SecurityContextHolder.clearContext();
 	}
 

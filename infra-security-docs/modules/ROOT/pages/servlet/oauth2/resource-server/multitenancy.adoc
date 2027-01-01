@@ -25,11 +25,7 @@ NOTE: The implementation of `useJwt(RequestContext)` will likely depend on custo
 And then specify this `AuthenticationManagerResolver` in the DSL:
 
 .Authentication Manager Resolver
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 http
     .authorizeHttpRequests((authorize) -> authorize
@@ -39,16 +35,6 @@ http
         .authenticationManagerResolver(this.tokenAuthenticationManagerResolver)
     );
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<http>
-    <oauth2-resource-server authentication-manager-resolver-ref="tokenAuthenticationManagerResolver"/>
-</http>
-----
-======
 
 [[oauth2resourceserver-multitenancy]]
 == Multi-tenancy
@@ -68,11 +54,7 @@ In each case, there are two things that need to be done and trade-offs associate
 One way to differentiate tenants is by the issuer claim. Since the issuer claim accompanies signed JWTs, this can be done with the `JwtIssuerAuthenticationManagerResolver`, like so:
 
 .Multi-tenancy Tenant by JWT Claim
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 JwtIssuerAuthenticationManagerResolver authenticationManagerResolver = JwtIssuerAuthenticationManagerResolver
     .fromTrustedIssuers("https://idp.example.org/issuerOne", "https://idp.example.org/issuerTwo");
@@ -85,26 +67,6 @@ http
         .authenticationManagerResolver(authenticationManagerResolver)
     );
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<http>
-    <oauth2-resource-server authentication-manager-resolver-ref="authenticationManagerResolver"/>
-</http>
-
-<bean id="authenticationManagerResolver"
-        class="infra.security.oauth2.server.resource.authentication.JwtIssuerAuthenticationManagerResolver">
-    <constructor-arg>
-        <list>
-            <value>https://idp.example.org/issuerOne</value>
-            <value>https://idp.example.org/issuerTwo</value>
-        </list>
-    </constructor-arg>
-</bean>
-----
-======
 
 This is nice because the issuer endpoints are loaded lazily.
 In fact, the corresponding `JwtAuthenticationProvider` is instantiated only when the first request with the corresponding issuer is sent.

@@ -16,10 +16,12 @@
 
 package infra.security.config.method.sec2499;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-import infra.context.support.GenericXmlApplicationContext;
+import infra.context.annotation.AnnotationConfigApplicationContext;
+import infra.context.annotation.Configuration;
+import infra.security.access.expression.method.DefaultMethodSecurityExpressionHandler;
+import infra.security.config.annotation.method.configuration.EnableMethodSecurity;
 
 /**
  * @author Rob Winch
@@ -27,27 +29,19 @@ import infra.context.support.GenericXmlApplicationContext;
  */
 public class Sec2499Tests {
 
-	private GenericXmlApplicationContext parent;
-
-	private GenericXmlApplicationContext child;
-
-	@AfterEach
-	public void cleanup() {
-		if (this.parent != null) {
-			this.parent.close();
-		}
-		if (this.child != null) {
-			this.child.close();
+	@Test
+	public void methodExpressionHandlerInParentContextLoads() {
+		try (var parent = new AnnotationConfigApplicationContext(DefaultMethodSecurityExpressionHandler.class);
+				var child = new AnnotationConfigApplicationContext()) {
+			child.setParent(parent);
+			child.register(Config.class);
+			child.refresh();
 		}
 	}
 
-	@Test
-	public void methodExpressionHandlerInParentContextLoads() {
-		this.parent = new GenericXmlApplicationContext("infra/security/config/method/sec2499/parent.xml");
-		this.child = new GenericXmlApplicationContext();
-		this.child.load("infra/security/config/method/sec2499/child.xml");
-		this.child.setParent(this.parent);
-		this.child.refresh();
+	@Configuration(proxyBeanMethods = false)
+	@EnableMethodSecurity
+	static class Config {
 	}
 
 }

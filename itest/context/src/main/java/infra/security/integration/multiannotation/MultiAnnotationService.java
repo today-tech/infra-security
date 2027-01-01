@@ -32,8 +32,8 @@ public interface MultiAnnotationService {
   @PreAuthorize("hasRole('ROLE_A')")
   void preAuthorizeHasRoleAMethod();
 
-  @Secured("IS_AUTHENTICATED_ANONYMOUSLY")
-  void securedAnonymousMethod();
+  @PreAuthorize("permitAll")
+  void permitAllMethod();
 
   @Secured("ROLE_A")
   void securedRoleAMethod();

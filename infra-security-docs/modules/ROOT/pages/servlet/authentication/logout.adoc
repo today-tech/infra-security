@@ -50,23 +50,11 @@ Thus, only <<permit-logout-endpoints,custom logout endpoints>> that you create y
 For example, if you want to simply change the URI that INFRA Security is matching, you can do so in the `logout` DSL in following way:
 
 .Custom Logout Uri
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 http
     .logout((logout) -> logout.logoutUrl("/my/logout/uri"))
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<logout logout-url="/my/logout/uri"/>
-----
-======
 
 and no authorization changes are necessary since it simply adjusts the `LogoutFilter`.
 
@@ -80,14 +68,10 @@ If you want either URI to live under your application servlet's base path, inclu
 However, if you stand up your own logout success endpoint (or in a rare case, <<creating-custom-logout-endpoint, your own logout endpoint>>), say using {spring-framework-reference-url}web.html#spring-web[Web MVC], you will need to permit it in INFRA Security.
 This is because Web MVC processes your request after INFRA Security does.
 
-You can do this using `authorizeHttpRequests` or `<intercept-url>` like so:
+You can do this using `authorizeHttpRequests` like so:
 
 .Custom Logout Endpoint
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 http
     .authorizeHttpRequests((authorize) -> authorize
@@ -96,17 +80,6 @@ http
     )
     .logout((logout) -> logout.logoutSuccessUrl("/my/success/endpoint"))
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<http>
-    <filter-url pattern="/my/success/endpoint" access="permitAll"/>
-    <logout logout-success-url="/my/success/endpoint"/>
-</http>
-----
-======
 
 In this example, you tell the `LogoutFilter` to redirect to `/my/success/endpoint` when it is done.
 And, you explicitly permit the `/my/success/endpoint` endpoint in xref:servlet/authorization/authorize-http-requests.adoc[the `AuthorizationFilter`].
@@ -148,7 +121,7 @@ Because javadoc:infra.security.web.authentication.logout.LogoutHandler[] instanc
 [TIP]
 Since javadoc:infra.security.web.authentication.logout.LogoutHandler[] is a functional interface, you can provide a custom one as a lambda.
 
-Some logout handler configurations are common enough that they are exposed directly in the `logout` DSL and `<logout>` element.
+The `logout` DSL exposes several common logout handler options directly.
 One example is configuring session invalidation and another is which additional cookies should be deleted.
 
 For example, you can configure the javadoc:infra.security.web.authentication.logout.CookieClearingLogoutHandler[] as seen above.
@@ -156,25 +129,11 @@ For example, you can configure the javadoc:infra.security.web.authentication.log
 [[delete-cookies]]
 Or you can instead set the appropriate configuration value like so:
 
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 http
     .logout((logout) -> logout.deleteCookies("our-custom-cookie"))
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<http>
-    <logout delete-cookies="our-custom-cookie"/>
-</http>
-----
-======
 
 [NOTE]
 Specifying that the `JSESSIONID` cookie is not necessary since javadoc:infra.security.web.authentication.logout.SecurityContextLogoutHandler[] removes it by virtue of invalidating the session.
@@ -217,26 +176,11 @@ For example, instead of redirecting, you may want to only return a status code.
 In this case, you can provide a success handler instance, like so:
 
 .Customizing Logout Success to Return HTTP Status Code
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 http
     .logout((logout) -> logout.logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler()))
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<bean name="mySuccessHandlerBean" class="infra.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler"/>
-<http>
-    <logout success-handler-ref="mySuccessHandlerBean"/>
-</http>
-----
-======
 
 [TIP]
 Since javadoc:infra.security.web.authentication.logout.LogoutSuccessHandler[] is a functional interface, you can provide a custom one as a lambda.
@@ -296,4 +240,3 @@ Once you have logout configured you can test it using xref:servlet/test/mockmvc/
 - xref:servlet/authentication/rememberme.adoc#remember-me-impls[Remember-Me Interfaces and Implementations]
 - xref:servlet/exploits/csrf.adoc#csrf-considerations-logout[Logging Out] in section CSRF Caveats
 - Section xref:servlet/authentication/cas.adoc#cas-singlelogout[Single Logout] (CAS protocol)
-- Documentation for the xref:servlet/appendix/namespace/http.adoc#nsa-logout[logout element] in the INFRA Security XML Namespace section

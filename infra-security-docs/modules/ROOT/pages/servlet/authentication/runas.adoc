@@ -42,20 +42,6 @@ The `RunAsImplAuthenticationProvider` performs such authentication.
 It accepts as valid any `RunAsUserToken` presented.
 
 To ensure malicious code does not create a `RunAsUserToken` and present it for guaranteed acceptance by the `RunAsImplAuthenticationProvider`, the hash of a key is stored in all generated tokens.
-The `RunAsManagerImpl` and `RunAsImplAuthenticationProvider` is created in the bean context with the same key:
-
-[source,xml]
-----
-<bean id="runAsManager"
-	class="infra.security.access.intercept.RunAsManagerImpl">
-<property name="key" value="my_run_as_password"/>
-</bean>
-
-<bean id="runAsAuthenticationProvider"
-	class="infra.security.access.intercept.RunAsImplAuthenticationProvider">
-<property name="key" value="my_run_as_password"/>
-</bean>
-----
-
+Configure `RunAsManagerImpl` and `RunAsImplAuthenticationProvider` with the same key.
 By using the same key, each `RunAsUserToken` can be validated because it was created by an approved `RunAsManagerImpl`.
 The `RunAsUserToken` is immutable after creation, for security reasons.

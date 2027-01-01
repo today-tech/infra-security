@@ -1,9 +1,5 @@
 .Explicit Saving of SecurityContext
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 public SecurityFilterChain filterChain(HttpSecurity http) {
 	http
@@ -14,17 +10,6 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
 	return http.build();
 }
 ----
-
-XML::
-+
-[source,xml,role="secondary"]
-----
-<http security-context-explicit-save="true">
-	<!-- ... -->
-</http>
-----
-======
-
 
 Upon using the configuration, it is important that any code that sets the `SecurityContextHolder` with a `SecurityContext` also saves the `SecurityContext` to the `SecurityContextRepository` if it should be persisted between requests.
 

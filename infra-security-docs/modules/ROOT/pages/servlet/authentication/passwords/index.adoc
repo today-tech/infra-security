@@ -10,11 +10,7 @@ INFRA Security provides comprehensive support for authenticating with a username
 You can configure username and password authentication using the following:
 
 .Simple Username/Password Example
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -46,24 +42,6 @@ public class SecurityConfig {
 }
 ----
 
-XML::
-+
-[source,xml,role="secondary"]
-----
-<http>
-	<intercept-url pattern="/**" access="authenticated"/>
-	<form-login />
-	<http-basic />
-
-	<user-service>
-		<user name="user"
-			password="{noop}password"
-			authorities="ROLE_USER" />
-	</user-service>
-</http>
-----
-=====
-
 [WARNING]
 `User#withDefaultPasswordEncoder` is considered unsafe for production and is only intended for sample applications. See javadoc:infra.security.core.userdetails.User#withDefaultPasswordEncoder()[User#withDefaultPasswordEncoder] for more details.
 
@@ -89,11 +67,7 @@ For example, you may want to authenticate users via a REST API instead of using 
 You can publish such an `AuthenticationManager` for custom authentication scenarios using the following configuration:
 
 .Publish `AuthenticationManager` bean for Custom Authentication
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -138,36 +112,6 @@ public class SecurityConfig {
 
 }
 ----
-
-XML::
-+
-[source,xml,role="secondary"]
-----
-<http>
-	<intercept-url pattern="/login" access="permitAll"/>
-	<intercept-url pattern="/**" access="authenticated"/>
-
-	<bean id="authenticationManager"
-			class="infra.security.authentication.ProviderManager">
-		<constructor-arg>
-			<bean class="infra.security.authentication.dao.DaoAuthenticationProvider">
-				<constructor-arg name="userDetailsService" ref="userDetailsService" />
-				<property name="passwordEncoder" ref="passwordEncoder" />
-			</bean>
-		</constructor-arg>
-	</bean>
-
-	<user-service id="userDetailsService">
-		<user name="user"
-			password="{noop}password"
-			authorities="ROLE_USER" />
-	</user-service>
-
-	<bean id="passwordEncoder"
-			class="infra.security.crypto.factory.PasswordEncoderFactories" factory-method="createDelegatingPasswordEncoder"/>
-</http>
-----
-=====
 
 With the preceding configuration in place, you can create a `@RestController` that uses the `AuthenticationManager` as follows:
 
@@ -245,11 +189,7 @@ public class SecurityConfig {
 Alternatively, you may configure a local `AuthenticationManager` to override the global one.
 
 .Configure local `AuthenticationManager` for INFRA Security
-[tabs]
-=====
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -294,35 +234,4 @@ public class SecurityConfig {
 
 }
 ----
-
-XML::
-+
-[source,xml,role="secondary"]
-----
-<http authentication-manager-ref="authenticationManager">
-	<intercept-url pattern="/**" access="authenticated"/>
-	<form-login />
-	<http-basic />
-
-	<bean id="authenticationManager"
-			class="infra.security.authentication.ProviderManager">
-		<constructor-arg>
-			<bean class="infra.security.authentication.dao.DaoAuthenticationProvider">
-				<constructor-arg name="userDetailsService" ref="userDetailsService" />
-				<property name="passwordEncoder" ref="passwordEncoder" />
-			</bean>
-		</constructor-arg>
-	</bean>
-
-	<user-service id="userDetailsService">
-		<user name="user"
-			password="{noop}password"
-			authorities="ROLE_USER" />
-	</user-service>
-
-	<bean id="passwordEncoder"
-			class="infra.security.crypto.factory.PasswordEncoderFactories" factory-method="createDelegatingPasswordEncoder"/>
-</http>
-----
-=====
 

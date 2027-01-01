@@ -213,55 +213,13 @@ And its configuration can be overridden using `introspectionUri()` and `introspe
 
 If the application doesn't expose an `OpaqueTokenAuthenticationConverter` bean, then spring-security will build `BearerTokenAuthentication`.
 
-Or, if you're not using Spring Boot at all, then all of these components - the filter chain, an <<oauth2resourceserver-opaque-architecture-introspector,`OpaqueTokenIntrospector`>> and an `OpaqueTokenAuthenticationConverter` can be specified in XML.
-
-The filter chain is specified like so:
-
-.Default Opaque Token Configuration
-[source,xml]
-----
-<http>
-    <intercept-uri pattern="/**" access="authenticated"/>
-    <oauth2-resource-server>
-        <opaque-token introspector-ref="opaqueTokenIntrospector"
-                authentication-converter-ref="opaqueTokenAuthenticationConverter"/>
-    </oauth2-resource-server>
-</http>
-----
-
-And the <<oauth2resourceserver-opaque-architecture-introspector,`OpaqueTokenIntrospector`>> like so:
-
-.Opaque Token Introspector
-[source,xml]
-----
-<bean id="opaqueTokenIntrospector"
-        class="infra.security.oauth2.server.resource.introspection.InfraOpaqueTokenIntrospector">
-    <constructor-arg value="${infra.security.oauth2.resourceserver.opaquetoken.introspection_uri}"/>
-    <constructor-arg value="${infra.security.oauth2.resourceserver.opaquetoken.client_id}"/>
-    <constructor-arg value="${infra.security.oauth2.resourceserver.opaquetoken.client_secret}"/>
-</bean>
-----
-
-And the `OpaqueTokenAuthenticationConverter` like so:
-
-.Opaque Token Authentication Converter
-[source,xml]
-----
-<bean id="opaqueTokenAuthenticationConverter"
-        class="com.example.CustomOpaqueTokenAuthenticationConverter"/>
-----
-
 [[oauth2resourceserver-opaque-introspectionuri-dsl]]
 === Using `introspectionUri()`
 
 An authorization server's Introspection Uri can be configured <<oauth2resourceserver-opaque-introspectionuri,as a configuration property>> or it can be supplied in the DSL:
 
 .Introspection URI Configuration
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -283,19 +241,6 @@ public class DirectlyConfiguredIntrospectionUri {
 }
 ----
 
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<bean id="opaqueTokenIntrospector"
-        class="infra.security.oauth2.server.resource.introspection.InfraOpaqueTokenIntrospector">
-    <constructor-arg value="https://idp.example.com/introspect"/>
-    <constructor-arg value="client"/>
-    <constructor-arg value="secret"/>
-</bean>
-----
-======
-
 Using `introspectionUri()` takes precedence over any configuration property.
 
 [[oauth2resourceserver-opaque-introspector-dsl]]
@@ -304,11 +249,7 @@ Using `introspectionUri()` takes precedence over any configuration property.
 More powerful than `introspectionUri()` is `introspector()`, which will completely replace any Boot auto configuration of <<oauth2resourceserver-opaque-architecture-introspector,`OpaqueTokenIntrospector`>>:
 
 .Introspector Configuration
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -328,19 +269,6 @@ public class DirectlyConfiguredIntrospector {
     }
 }
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<http>
-    <intercept-uri pattern="/**" access="authenticated"/>
-    <oauth2-resource-server>
-        <opaque-token introspector-ref="myCustomIntrospector"/>
-    </oauth2-resource-server>
-</http>
-----
-======
 
 This is handy when deeper configuration, like <<oauth2resourceserver-opaque-authorization-extraction,authority mapping>>, <<oauth2resourceserver-opaque-jwt-introspector,JWT revocation>>, or <<oauth2resourceserver-opaque-timeouts,request timeouts>>, is necessary.
 
@@ -370,11 +298,7 @@ When this is the case, Resource Server will attempt to coerce these scopes into 
 This means that to protect an endpoint or method with a scope derived from an Opaque Token, the corresponding expressions should include this prefix:
 
 .Authorization Opaque Token Configuration
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 import static infra.security.oauth2.core.authorization.OAuth2AuthorizationManagers.hasScope;
 
@@ -396,20 +320,6 @@ public class MappedAuthorities {
     }
 }
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<http>
-    <intercept-uri pattern="/contacts/**" access="hasAuthority('SCOPE_contacts')"/>
-    <intercept-uri pattern="/messages/**" access="hasAuthority('SCOPE_messages')"/>
-    <oauth2-resource-server>
-        <opaque-token introspector-ref="opaqueTokenIntrospector"/>
-    </oauth2-resource-server>
-</http>
-----
-======
 
 Or similarly with method security:
 

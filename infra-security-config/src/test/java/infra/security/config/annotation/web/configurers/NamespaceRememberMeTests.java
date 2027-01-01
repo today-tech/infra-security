@@ -64,8 +64,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 /**
- * Tests to verify that all the functionality of &lt;anonymous&gt; attributes is present
- *
  * @author Rob Winch
  * @author Josh Cummings
  *
@@ -157,10 +155,6 @@ public class NamespaceRememberMeTests {
 		// @formatter:on
   }
 
-  // http/remember-me@services-alias is not supported use standard aliasing instead
-  // (i.e. @Bean("alias"))
-  // http/remember-me@data-source-ref is not supported directly. Instead use
-  // http/remember-me@token-repository-ref example
   @Test
   public void rememberMeLoginWhenDeclaredTokenRepositoryThenMatchesNamespace() throws Exception {
     TokenRepositoryRefConfig.TOKEN_REPOSITORY = mock(PersistentTokenRepository.class);

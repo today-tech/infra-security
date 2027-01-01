@@ -90,7 +90,7 @@ Let's now look at how this is configured
 == Configuration of CAS Client
 The web application side of CAS is made easy due to INFRA Security.
 It is assumed you already know the basics of using INFRA Security, so these are not covered again below.
-We'll assume a namespace based configuration is being used and add in the CAS beans as required.
+The examples below add CAS to a Java security configuration.
 Each section builds upon the previous section.
 A full CAS sample application can be found in the INFRA Security xref:samples.adoc[Samples].
 
@@ -102,14 +102,14 @@ Often times this is all a web application requires.
 You will need to add a `ServiceProperties` bean to your application context.
 This represents your CAS service:
 
-[source,xml]
+[source,java]
 ----
-<bean id="serviceProperties"
-	class="infra.security.cas.ServiceProperties">
-<property name="service"
-	value="https://localhost:8443/cas-sample/login/cas"/>
-<property name="sendRenew" value="false"/>
-</bean>
+@Bean
+ServiceProperties serviceProperties() {
+    ServiceProperties properties = new ServiceProperties();
+    properties.setService("https://localhost:8443/cas-sample/login/cas");
+    return properties;
+}
 ----
 
 The `service` must equal a URL that will be monitored by the `CasAuthenticationFilter`.
@@ -117,157 +117,69 @@ The `sendRenew` defaults to false, but should be set to true if your application
 What this parameter does is tell the CAS login service that a single sign on login is unacceptable.
 Instead, the user will need to re-enter their username and password in order to gain access to the service.
 
-The following beans should be configured to commence the CAS authentication process (assuming you're using a namespace configuration):
+Configure a `CasAuthenticationEntryPoint` to redirect unauthenticated users to the CAS login server.
+Register a `CasAuthenticationFilter` to process tickets on the return path:
 
-[source,xml]
+[source,java]
 ----
-<security:http entry-point-ref="casEntryPoint">
-...
-<security:custom-filter position="CAS_FILTER" ref="casFilter" />
-</security:http>
+@Bean
+SecurityFilterChain filterChain(HttpSecurity http, ServiceProperties properties,
+        CasAuthenticationProvider provider) throws Exception {
+    CasAuthenticationEntryPoint entryPoint = new CasAuthenticationEntryPoint();
+    entryPoint.setLoginUrl("https://localhost:9443/cas/login");
+    entryPoint.setServiceProperties(properties);
 
-<bean id="casFilter"
-	class="infra.security.cas.web.CasAuthenticationFilter">
-<property name="authenticationManager" ref="authenticationManager"/>
-</bean>
-
-<bean id="casEntryPoint"
-	class="infra.security.cas.web.CasAuthenticationEntryPoint">
-<property name="loginUrl" value="https://localhost:9443/cas/login"/>
-<property name="serviceProperties" ref="serviceProperties"/>
-</bean>
+    CasAuthenticationFilter filter = new CasAuthenticationFilter();
+    filter.setServiceProperties(properties);
+    filter.setAuthenticationManager(new ProviderManager(provider));
+    http.authorizeHttpRequests(authorize -> authorize.anyRequest().authenticated())
+        .exceptionHandling(exceptions -> exceptions.authenticationEntryPoint(entryPoint))
+        .addFilter(filter);
+    return http.build();
+}
 ----
-
-For CAS to operate, the `ExceptionTranslationFilter` must have its `authenticationEntryPoint` property set to the `CasAuthenticationEntryPoint` bean.
-This can easily be done using xref:servlet/appendix/namespace/http.adoc#nsa-http-entry-point-ref[entry-point-ref] as is done in the example above.
-The `CasAuthenticationEntryPoint` must refer to the `ServiceProperties` bean (discussed above), which provides the URL to the enterprise's CAS login server.
-This is where the user's browser will be redirected.
 
 The `CasAuthenticationFilter` has very similar properties to the `UsernamePasswordAuthenticationFilter` (used for form-based logins).
 You can use these properties to customize things like behavior for authentication success and failure.
 
-Next you need to add a `CasAuthenticationProvider` and its collaborators:
+Configure the provider to validate the ticket with CAS and load the user's authorities from your `UserDetailsService`:
 
-[source,xml,attrs="-attributes"]
+[source,java]
 ----
-<security:authentication-manager alias="authenticationManager">
-<security:authentication-provider ref="casAuthenticationProvider" />
-</security:authentication-manager>
-
-<bean id="casAuthenticationProvider"
-	class="infra.security.cas.authentication.CasAuthenticationProvider">
-<property name="authenticationUserDetailsService">
-	<bean class="infra.security.core.userdetails.UserDetailsByNameServiceWrapper">
-	<constructor-arg ref="userService" />
-	</bean>
-</property>
-<property name="serviceProperties" ref="serviceProperties" />
-<property name="ticketValidator">
-	<bean class="org.apereo.cas.client.validation.Cas20ServiceTicketValidator">
-	<constructor-arg index="0" value="https://localhost:9443/cas" />
-	</bean>
-</property>
-<property name="key" value="an_id_for_this_auth_provider_only"/>
-</bean>
-
-<security:user-service id="userService">
-<!-- Password is prefixed with {noop} to indicate to DelegatingPasswordEncoder that
-NoOpPasswordEncoder should be used.
-This is not safe for production, but makes reading
-in samples easier.
-Normally passwords should be hashed using BCrypt -->
-<security:user name="joe" password="{noop}joe" authorities="ROLE_USER" />
-...
-</security:user-service>
+@Bean
+CasAuthenticationProvider casAuthenticationProvider(ServiceProperties properties, UserDetailsService users) {
+    CasAuthenticationProvider provider = new CasAuthenticationProvider();
+    provider.setServiceProperties(properties);
+    provider.setTicketValidator(new Cas20ServiceTicketValidator("https://localhost:9443/cas"));
+    provider.setUserDetailsService(users);
+    provider.setKey("cas-sample");
+    return provider;
+}
 ----
 
-The `CasAuthenticationProvider` uses a `UserDetailsService` instance to load the authorities for a user, once they have been authenticated by CAS.
-We've shown a simple in-memory setup here.
-Note that the `CasAuthenticationProvider` does not actually use the password for authentication, but it does use the authorities.
-
-The beans are all reasonably self-explanatory if you refer back to the <<cas-how-it-works,How CAS Works>> section.
-
-This completes the most basic configuration for CAS.
-If you haven't made any mistakes, your web application should happily work within the framework of CAS single sign on.
-No other parts of INFRA Security need to be concerned about the fact CAS handled authentication.
+CAS authenticates the user, so the provider does not need the password stored in `UserDetailsService`.
+See <<cas-how-it-works,How CAS Works>> for the full authentication flow.
 In the following sections we will discuss some (optional) more advanced configurations.
 
 
 [[cas-singlelogout]]
 === Single Logout
-The CAS protocol supports Single Logout and can be easily added to your INFRA Security configuration.
-Below are updates to the INFRA Security configuration that handle Single Logout
+A local logout ends the application's session. To sign out of all participating services, the browser must also visit the CAS logout URL.
+You can configure a local logout success page that offers this option:
 
-[source,xml]
+[source,java]
 ----
-<security:http entry-point-ref="casEntryPoint">
-...
-<security:logout logout-success-url="/cas-logout.jsp"/>
-<security:custom-filter ref="requestSingleLogoutFilter" before="LOGOUT_FILTER"/>
-<security:custom-filter ref="singleLogoutFilter" before="CAS_FILTER"/>
-</security:http>
-
-<!-- This filter handles a Single Logout Request from the CAS Server -->
-<bean id="singleLogoutFilter" class="org.apereo.cas.client.session.SingleSignOutFilter"/>
-
-<!-- This filter redirects to the CAS Server to signal Single Logout should be performed -->
-<bean id="requestSingleLogoutFilter"
-	class="infra.security.web.authentication.logout.LogoutFilter">
-<constructor-arg value="https://localhost:9443/cas/logout"/>
-<constructor-arg>
-	<bean class=
-		"infra.security.web.authentication.logout.SecurityContextLogoutHandler"/>
-</constructor-arg>
-<property name="filterProcessesUrl" value="/logout/cas"/>
-</bean>
+http.logout(logout -> logout.logoutSuccessUrl("/cas-logout.jsp").permitAll());
 ----
 
-The `logout` element logs the user out of the local application, but does not end the session with the CAS server or any other applications that have been logged into.
-The `requestSingleLogoutFilter` filter will allow the URL of `/infra_security_cas_logout` to be requested to redirect the application to the configured CAS Server logout URL.
-Then the CAS Server will send a Single Logout request to all the services that were signed into.
-The `singleLogoutFilter` handles the Single Logout request by looking up the `Session` in a static `Map` and then invalidating it.
+Configure your CAS client's single sign-out support to associate each service ticket with its local session and invalidate that session when CAS sends a logout request.
+The flow is as follows:
 
-It might be confusing why both the `logout` element and the `singleLogoutFilter` are needed.
-It is considered best practice to logout locally first since the `SingleSignOutFilter` just stores the `Session` in a static `Map` in order to call invalidate on it.
-With the configuration above, the flow of logout would be:
+* The user submits a logout request to `/logout`. The application ends the local session and displays the logout success page.
+* On `/cas-logout.jsp`, the user can follow a link to the CAS server's logout URL (`https://localhost:9443/cas/logout`).
+* CAS sends a logout request to each participating service, which invalidates its local session.
 
-* The user requests `/logout` which would log the user out of the local application and send the user to the logout success page.
-* The logout success page, `/cas-logout.jsp`, should instruct the user to click a link pointing to `/logout/cas` in order to logout out of all applications.
-* When the user clicks the link, the user is redirected to the CAS single logout URL (https://localhost:9443/cas/logout).
-* On the CAS Server side, the CAS single logout URL then submits single logout requests to all the CAS Services.
-On the CAS Service side, Apereo's `SingleSignOutFilter` processes the logout request by invalidating the original session.
-
-
-
-The next step is to add the following to your web.xml
-
-[source,xml]
-----
-<filter>
-<filter-name>characterEncodingFilter</filter-name>
-<filter-class>
-	infra.web.filter.CharacterEncodingFilter
-</filter-class>
-<init-param>
-	<param-name>encoding</param-name>
-	<param-value>UTF-8</param-value>
-</init-param>
-</filter>
-<filter-mapping>
-<filter-name>characterEncodingFilter</filter-name>
-<url-pattern>/*</url-pattern>
-</filter-mapping>
-<listener>
-<listener-class>
-	org.apereo.cas.client.session.SingleSignOutHttpSessionListener
-</listener-class>
-</listener>
-----
-
-When using the SingleSignOutFilter you might encounter some encoding issues.
-Therefore it is recommended to add the `CharacterEncodingFilter` to ensure that the character encoding is correct when using the `SingleSignOutFilter`.
-Again, refer to Apereo CAS's documentation for details.
-The `SingleSignOutHttpSessionListener` ensures that when an `Session` expires, the mapping used for single logout is removed.
+See the Apereo CAS client documentation for session tracking and cleanup requirements in your environment.
 
 
 [[cas-pt-client]]
@@ -280,21 +192,21 @@ The next section describes how to setup a stateless service to Authenticate usin
 [[cas-pt-client-config]]
 ==== Configuring CAS to Obtain Proxy Granting Tickets
 In order to authenticate to a stateless service, the application needs to obtain a proxy granting ticket (PGT).
-This section describes how to configure INFRA Security to obtain a PGT building upon thencas-st[Service Ticket Authentication] configuration.
+This section builds on the <<cas-st,Service Ticket Authentication>> configuration.
 
 The first step is to include a `ProxyGrantingTicketStorage` in your INFRA Security configuration.
 This is used to store PGT's that are obtained by the `CasAuthenticationFilter` so that they can be used to obtain proxy tickets.
-An example configuration is shown below
+For example, you can use in-memory storage during development:
 
-[source,xml]
+[source,java]
 ----
-<!--
-NOTE: In a real application you should not use an in memory implementation.
-You will also want to ensure to clean up expired tickets by calling
-ProxyGrantingTicketStorage.cleanup()
--->
-<bean id="pgtStorage" class="org.apereo.cas.client.proxy.ProxyGrantingTicketStorageImpl"/>
+@Bean
+ProxyGrantingTicketStorage pgtStorage() {
+    return new ProxyGrantingTicketStorageImpl();
+}
 ----
+
+In production, choose storage appropriate for your deployment and schedule `ProxyGrantingTicketStorage.cleanup()` to remove expired tickets.
 
 The next step is to update the `CasAuthenticationProvider` to be able to obtain proxy tickets.
 To do this replace the `Cas20ServiceTicketValidator` with a `Cas20ProxyTicketValidator`.
@@ -302,36 +214,22 @@ The `proxyCallbackUrl` should be set to a URL that the application will receive 
 Last, the configuration should also reference the `ProxyGrantingTicketStorage` so it can use a PGT to obtain proxy tickets.
 You can find an example of the configuration changes that should be made below.
 
-[source,xml]
+[source,java]
 ----
-<bean id="casAuthenticationProvider"
-	class="infra.security.cas.authentication.CasAuthenticationProvider">
-...
-<property name="ticketValidator">
-	<bean class="org.apereo.cas.client.validation.Cas20ProxyTicketValidator">
-	<constructor-arg value="https://localhost:9443/cas"/>
-		<property name="proxyCallbackUrl"
-		value="https://localhost:8443/cas-sample/login/cas/proxyreceptor"/>
-	<property name="proxyGrantingTicketStorage" ref="pgtStorage"/>
-	</bean>
-</property>
-</bean>
+var validator = new Cas20ProxyTicketValidator("https://localhost:9443/cas");
+validator.setProxyCallbackUrl("https://localhost:8443/cas-sample/login/cas/proxyreceptor");
+validator.setProxyGrantingTicketStorage(pgtStorage);
+provider.setTicketValidator(validator);
 ----
 
 The last step is to update the `CasAuthenticationFilter` to accept PGT and to store them in the `ProxyGrantingTicketStorage`.
 It is important the `proxyReceptorUrl` matches the `proxyCallbackUrl` of the `Cas20ProxyTicketValidator`.
 An example configuration is shown below.
 
-[source,xml]
+[source,java]
 ----
-
-<bean id="casFilter"
-		class="infra.security.cas.web.CasAuthenticationFilter">
-	...
-	<property name="proxyGrantingTicketStorage" ref="pgtStorage"/>
-	<property name="proxyReceptorUrl" value="/login/cas/proxyreceptor"/>
-</bean>
-
+filter.setProxyGrantingTicketStorage(pgtStorage);
+filter.setProxyReceptorUrl("/login/cas/proxyreceptor");
 ----
 
 [[cas-pt-client-sample]]
@@ -378,13 +276,9 @@ Once authenticated, the proxy ticket could be used for URLs other than the origi
 This section builds upon the previous sections to accommodate proxy ticket authentication.
 The first step is to specify to authenticate all artifacts as shown below.
 
-[source,xml]
+[source,java]
 ----
-<bean id="serviceProperties"
-	class="infra.security.cas.ServiceProperties">
-...
-<property name="authenticateAllArtifacts" value="true"/>
-</bean>
+properties.setAuthenticateAllArtifacts(true);
 ----
 
 The next step is to specify `serviceProperties` and the `authenticationDetailsSource` for the `CasAuthenticationFilter`.
@@ -392,52 +286,19 @@ The `serviceProperties` property instructs the `CasAuthenticationFilter` to atte
 The `ServiceAuthenticationDetailsSource` creates a `ServiceAuthenticationDetails` that ensures the current URL, based upon the `RequestContext`, is used as the service URL when validating the ticket.
 The method for generating the service URL can be customized by injecting a custom `AuthenticationDetailsSource` that returns a custom `ServiceAuthenticationDetails`.
 
-[source,xml]
+[source,java]
 ----
-<bean id="casFilter"
-	class="infra.security.cas.web.CasAuthenticationFilter">
-...
-<property name="serviceProperties" ref="serviceProperties"/>
-<property name="authenticationDetailsSource">
-	<bean class=
-	"infra.security.cas.web.authentication.ServiceAuthenticationDetailsSource">
-	<constructor-arg ref="serviceProperties"/>
-	</bean>
-</property>
-</bean>
+filter.setServiceProperties(properties);
+filter.setAuthenticationDetailsSource(new ServiceAuthenticationDetailsSource(properties));
 ----
 
 You will also need to update the `CasAuthenticationProvider` to handle proxy tickets.
 To do this replace the `Cas20ServiceTicketValidator` with a `Cas20ProxyTicketValidator`.
 You will need to configure the `statelessTicketCache` and which proxies you want to accept.
-You can find an example of the updates required to accept all proxies below.
+Use a validator configured for your trusted proxies and an `infra.cache.Cache` with an appropriate expiration policy:
 
-[source,xml]
+[source,java]
 ----
-
-<bean id="casAuthenticationProvider"
-	class="infra.security.cas.authentication.CasAuthenticationProvider">
-...
-<property name="ticketValidator">
-	<bean class="org.apereo.cas.client.validation.Cas20ProxyTicketValidator">
-	<constructor-arg value="https://localhost:9443/cas"/>
-	<property name="acceptAnyProxy" value="true"/>
-	</bean>
-</property>
-<property name="statelessTicketCache">
-	<bean class="infra.security.cas.authentication.InfraCacheBasedTicketCache">
-	<property name="cache">
-		<bean class="net.sf.ehcache.Cache"
-			init-method="initialise" destroy-method="dispose">
-		<constructor-arg value="casTickets"/>
-		<constructor-arg value="50"/>
-		<constructor-arg value="true"/>
-		<constructor-arg value="false"/>
-		<constructor-arg value="3600"/>
-		<constructor-arg value="900"/>
-		</bean>
-	</property>
-	</bean>
-</property>
-</bean>
+provider.setTicketValidator(proxyTicketValidator);
+provider.setStatelessTicketCache(new InfraCacheBasedTicketCache(ticketCache));
 ----

@@ -52,8 +52,6 @@ import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Tests to verify that all the functionality of &lt;logout&gt; attributes is present
- *
  * @author Rob Winch
  * @author Josh Cummings
  */
@@ -66,9 +64,6 @@ public class NamespaceHttpLogoutTests {
   @Autowired
   MockMvc mvc;
 
-  /**
-   * http/logout equivalent
-   */
   @Test
   @WithMockUser
   public void logoutWhenUsingDefaultsThenMatchesNamespace() throws Exception {
@@ -90,9 +85,6 @@ public class NamespaceHttpLogoutTests {
     this.mvc.perform(logoutRequest).andExpect(status().isNotFound());
   }
 
-  /**
-   * http/logout custom
-   */
   @Test
   @WithMockUser
   public void logoutWhenUsingVariousCustomizationsMatchesNamespace() throws Exception {
@@ -121,9 +113,6 @@ public class NamespaceHttpLogoutTests {
 		// @formatter:on
   }
 
-  /**
-   * http/logout@success-handler-ref
-   */
   @Test
   @WithMockUser
   public void logoutWhenUsingSuccessHandlerRefThenMatchesNamespace() throws Exception {
@@ -197,11 +186,11 @@ public class NamespaceHttpLogoutTests {
       // @formatter:off
 			http
 				.logout((logout) -> logout
-					.deleteCookies("remove") // logout@delete-cookies
-					.invalidateSession(false) // logout@invalidate-session=false (default is true)
-					.logoutUrl("/custom-logout") // logout@logout-url (default is /logout)
+					.deleteCookies("remove")
+					.invalidateSession(false)
+					.logoutUrl("/custom-logout")
 					.logoutSuccessUrl("/logout-success"));
-			return http.build(); // logout@success-url (default is /login?logout)
+			return http.build();
 			// @formatter:on
     }
 

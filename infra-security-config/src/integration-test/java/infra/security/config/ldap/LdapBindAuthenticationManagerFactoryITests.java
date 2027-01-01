@@ -133,6 +133,30 @@ public class LdapBindAuthenticationManagerFactoryITests {
 			.andExpect(authenticated().withUsername("bob"));
 	}
 
+	@Test
+	public void authenticationManagerWhenSearchingGroupSubtreeThenIncludesNestedGroups() throws Exception {
+		this.context.register(GroupSearchConfig.class).autowire();
+
+		this.mockMvc.perform(formLogin().user("otherben").password("otherbenspassword"))
+			.andExpect(authenticated().withUsername("otherben").withRoles("DEVELOPERS", "MANAGERS", "SUBMANAGERS"));
+	}
+
+	@Configuration(proxyBeanMethods = false)
+	static class GroupSearchConfig extends BaseLdapServerConfig {
+
+		@Bean
+		AuthenticationManager authenticationManager(BaseLdapPathContextSource contextSource) {
+			DefaultLdapAuthoritiesPopulator groups = new DefaultLdapAuthoritiesPopulator(contextSource, "");
+			groups.setGroupSearchFilter("(member={0})");
+			groups.setSearchSubtree(true);
+			LdapBindAuthenticationManagerFactory factory = new LdapBindAuthenticationManagerFactory(contextSource);
+			factory.setUserSearchFilter("(uid={0})");
+			factory.setLdapAuthoritiesPopulator(groups);
+			return factory.createAuthenticationManager();
+		}
+
+	}
+
 	@Configuration
 	@EnableWebSecurity
 	static class FromContextSourceConfig extends BaseLdapServerConfig {

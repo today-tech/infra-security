@@ -51,8 +51,7 @@ import infra.util.CollectionUtils;
  * <code>Authentication</code>, the <code>ProviderManager</code> will throw a
  * <code>ProviderNotFoundException</code>. A parent {@code AuthenticationManager} can also
  * be set, and this will also be tried if none of the configured providers can perform the
- * authentication. This is intended to support namespace configuration options though and
- * is not a feature that should normally be required.
+ * authentication.
  * <p>
  * The exception to this process is when a provider throws an
  * {@link AccountStatusException}, in which case no further providers in the list will be
@@ -73,10 +72,7 @@ import infra.util.CollectionUtils;
  * {@link DefaultAuthenticationEventPublisher} which maps common exceptions to events (in
  * the case of authentication failure) and publishes an
  * {@link AuthenticationSuccessEvent
- * AuthenticationSuccessEvent} if authentication succeeds. If you are using the namespace
- * then an instance of this bean will be used automatically by the <tt>&lt;http&gt;</tt>
- * configuration, so you will receive events from the web part of your application
- * automatically.
+ * AuthenticationSuccessEvent} if authentication succeeds.
  * <p>
  * Note that the implementation also publishes authentication failure events when it
  * obtains an authentication result (or an exception) from the "parent"

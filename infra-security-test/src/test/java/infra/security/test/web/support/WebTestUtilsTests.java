@@ -27,9 +27,9 @@ import infra.context.ConfigurableApplicationContext;
 import infra.context.annotation.AnnotationConfigApplicationContext;
 import infra.context.annotation.Bean;
 import infra.context.annotation.Configuration;
-import infra.security.config.BeanIds;
 import infra.security.config.annotation.web.builders.HttpSecurity;
 import infra.security.config.annotation.web.configuration.EnableWebSecurity;
+import infra.security.config.annotation.web.configuration.WebSecurityConfiguration;
 import infra.security.web.DefaultSecurityFilterChain;
 import infra.security.web.FilterChainProxy;
 import infra.security.web.SecurityFilterChain;
@@ -147,7 +147,7 @@ public class WebTestUtilsTests {
     CsrfFilter toFind = new CsrfFilter(new HttpSessionCsrfTokenRepository());
     FilterChainProxy infraSecurityFilterChain = new FilterChainProxy(
             new DefaultSecurityFilterChain(AnyRequestMatcher.INSTANCE, toFind));
-    this.request.setAttribute(BeanIds.INFRA_SECURITY_FILTER_CHAIN, infraSecurityFilterChain);
+    this.request.setAttribute(WebSecurityConfiguration.DEFAULT_FILTER_NAME, infraSecurityFilterChain);
     assertThat(WebTestUtils.findFilter(this.request, toFind.getClass())).isEqualTo(toFind);
   }
 
@@ -157,7 +157,7 @@ public class WebTestUtilsTests {
     CsrfFilter toFind = new CsrfFilter(new HttpSessionCsrfTokenRepository());
     FilterChainProxy infraSecurityFilterChain = new FilterChainProxy(
             new DefaultSecurityFilterChain(AnyRequestMatcher.INSTANCE, toFind));
-    this.request.setAttribute(BeanIds.INFRA_SECURITY_FILTER_CHAIN, infraSecurityFilterChain);
+    this.request.setAttribute(WebSecurityConfiguration.DEFAULT_FILTER_NAME, infraSecurityFilterChain);
     assertThat(WebTestUtils.findFilter(this.request, toFind.getClass())).isSameAs(toFind);
   }
 

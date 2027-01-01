@@ -12,11 +12,7 @@ For example, you may have a need to read the bearer token from a custom header.
 To achieve this, you can expose a `DefaultBearerTokenResolver` as a bean, or wire an instance into the DSL, as you can see in the following example:
 
 .Custom Bearer Token Header
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 BearerTokenResolver bearerTokenResolver() {
@@ -26,21 +22,6 @@ BearerTokenResolver bearerTokenResolver() {
 }
 ----
 
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<http>
-    <oauth2-resource-server bearer-token-resolver-ref="bearerTokenResolver"/>
-</http>
-
-<bean id="bearerTokenResolver"
-        class="infra.security.oauth2.server.resource.web.DefaultBearerTokenResolver">
-    <property name="bearerTokenHeaderName" value="Proxy-Authorization"/>
-</bean>
-----
-======
-
 Or, in circumstances where a provider is using both a custom header and value, you can use `HeaderBearerTokenResolver` instead.
 
 === Reading the Bearer Token from a Form Parameter
@@ -48,11 +29,7 @@ Or, in circumstances where a provider is using both a custom header and value, y
 Or, you may wish to read the token from a form parameter, which you can do by configuring the `DefaultBearerTokenResolver`, as you can see below:
 
 .Form Parameter Bearer Token
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 DefaultBearerTokenResolver resolver = new DefaultBearerTokenResolver();
 resolver.setAllowFormEncodedBodyParameter(true);
@@ -61,21 +38,6 @@ http
         .bearerTokenResolver(resolver)
     );
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<http>
-    <oauth2-resource-server bearer-token-resolver-ref="bearerTokenResolver"/>
-</http>
-
-<bean id="bearerTokenResolver"
-        class="infra.security.oauth2.server.resource.web.HeaderBearerTokenResolver">
-    <property name="allowFormEncodedBodyParameter" value="true"/>
-</bean>
-----
-======
 
 == Bearer Token Propagation
 

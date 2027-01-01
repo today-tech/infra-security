@@ -19,7 +19,7 @@ package infra.security.test.web.mock.setup;
 import org.jspecify.annotations.Nullable;
 
 import infra.context.ApplicationContext;
-import infra.security.config.BeanIds;
+import infra.security.config.annotation.web.configuration.WebSecurityConfiguration;
 import infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers;
 import infra.test.web.mock.request.MockRequestCustomizer;
 import infra.test.web.mock.setup.ConfigurableMockMvcBuilder;
@@ -66,7 +66,7 @@ final class SecurityMockMvcConfigurer implements MockMvcConfigurer {
 
   @Override
   public MockRequestCustomizer beforeMockMvcCreated(ConfigurableMockMvcBuilder<?> builder, MockContext mockContext) {
-    String securityBeanId = BeanIds.INFRA_SECURITY_FILTER_CHAIN;
+    String securityBeanId = WebSecurityConfiguration.DEFAULT_FILTER_NAME;
     ApplicationContext context = mockContext.getApplicationContext();
     if (getInfraSecurityFilterChain() == null && context.containsBean(securityBeanId)) {
       setInfraSecurityFilterChain(context.getBean(securityBeanId, Filter.class));
@@ -114,7 +114,7 @@ final class SecurityMockMvcConfigurer implements MockMvcConfigurer {
     Filter getDelegate() {
       Filter result = this.delegate;
       Assert.state(result != null,
-              () -> "delegate cannot be null. Ensure a Bean with the name " + BeanIds.INFRA_SECURITY_FILTER_CHAIN
+              () -> "delegate cannot be null. Ensure a Bean with the name " + WebSecurityConfiguration.DEFAULT_FILTER_NAME
                       + " implementing Filter is present or inject the Filter to be used.");
       return result;
     }

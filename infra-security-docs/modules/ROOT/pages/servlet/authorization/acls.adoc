@@ -125,10 +125,6 @@ Note that our `AclService` and related database classes all use ANSI SQL.
 This should therefore work with all major databases.
 At the time of writing, the system had been successfully tested with Hypersonic SQL, PostgreSQL, Microsoft SQL Server, and Oracle.
 
-Two samples ship with INFRA Security that demonstrate the ACL module.
-The first is the {gh-samples-url}/servlet/xml/java/contacts[Contacts Sample], and the other is the {gh-samples-url}/servlet/xml/java/dms[Document Management System (DMS) Sample].
-We suggest taking a look at these examples.
-
 [[domain-acls-getting-started]]
 == Getting Started
 To get starting with INFRA Security's ACL capability, you need to store your ACL information somewhere.

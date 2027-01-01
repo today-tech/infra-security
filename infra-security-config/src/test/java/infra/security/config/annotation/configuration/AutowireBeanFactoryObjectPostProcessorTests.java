@@ -24,6 +24,8 @@ import org.mockito.Mockito;
 import java.lang.reflect.Modifier;
 
 import infra.aop.framework.ProxyFactory;
+import infra.aop.framework.autoproxy.BeanNameAutoProxyCreator;
+import infra.aop.support.NameMatchMethodPointcutAdvisor;
 import infra.beans.factory.BeanClassLoaderAware;
 import infra.beans.factory.BeanFactoryAware;
 import infra.beans.factory.DisposableBean;
@@ -126,7 +128,7 @@ public class AutowireBeanFactoryObjectPostProcessorTests {
   @Test
   // SEC-2382
   public void autowireBeanFactoryWhenBeanNameAutoProxyCreatorThenWorks() {
-    this.infra.testConfigLocations("AutowireBeanFactoryObjectPostProcessorTests-aopconfig.xml").autowire();
+    this.infra.register(WithBeanNameAutoProxyCreatorConfig.class).autowire();
     MyAdvisedBean bean = this.infra.getContext().getBean(MyAdvisedBean.class);
     assertThat(bean.doStuff()).isEqualTo("null");
   }
@@ -208,6 +210,31 @@ public class AutowireBeanFactoryObjectPostProcessorTests {
 
   @Configuration
   static class WithBeanNameAutoProxyCreatorConfig {
+
+    @Bean
+    static BeanNameAutoProxyCreator autoProxy() {
+      BeanNameAutoProxyCreator creator = new BeanNameAutoProxyCreator();
+      creator.setBeanNames("myBean");
+      creator.setInterceptorNames("interceptor");
+      return creator;
+    }
+
+    @Bean
+    MyAdvisedBean myBean() {
+      return new MyAdvisedBean();
+    }
+
+    @Bean
+    AroundMethodInterceptor interceptor() {
+      return new AroundMethodInterceptor();
+    }
+
+    @Bean
+    NameMatchMethodPointcutAdvisor pointcutAdvisor(AroundMethodInterceptor interceptor) {
+      NameMatchMethodPointcutAdvisor advisor = new NameMatchMethodPointcutAdvisor(interceptor);
+      advisor.setMappedName("doStuff");
+      return advisor;
+    }
 
     @Bean
     ObjectPostProcessor objectPostProcessor(AutowireCapableBeanFactory beanFactory) {

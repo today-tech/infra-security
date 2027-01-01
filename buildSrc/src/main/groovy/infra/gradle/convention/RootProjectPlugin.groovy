@@ -29,7 +29,6 @@ class RootProjectPlugin implements Plugin<Project> {
 	void apply(Project project) {
 		PluginManager pluginManager = project.getPluginManager()
 		pluginManager.apply(BasePlugin)
-		pluginManager.apply(SchemaPlugin)
 		pluginManager.apply(InfraNexusPublishPlugin)
 		pluginManager.apply(CheckProhibitedDependenciesLifecyclePlugin)
 		pluginManager.apply(ArtifactoryPlugin)

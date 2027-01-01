@@ -47,14 +47,12 @@ public class NamespaceAuthenticationProviderTests {
 	private MockMvc mockMvc;
 
 	@Test
-	// authentication-provider@ref
 	public void authenticationProviderRef() throws Exception {
 		this.infra.register(AuthenticationProviderRefConfig.class).autowire();
 		this.mockMvc.perform(formLogin()).andExpect(authenticated().withUsername("user"));
 	}
 
 	@Test
-	// authentication-provider@user-service-ref
 	public void authenticationProviderUserServiceRef() throws Exception {
 		this.infra.register(AuthenticationProviderRefConfig.class).autowire();
 		this.mockMvc.perform(formLogin()).andExpect(authenticated().withUsername("user"));

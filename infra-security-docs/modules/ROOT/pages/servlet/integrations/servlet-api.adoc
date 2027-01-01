@@ -121,7 +121,7 @@ async.start(new Runnable() {
 [[servletapi-async]]
 === Async Servlet Support
 If you use Java-based configuration, you are ready to go.
-If you use XML configuration, a few updates are necessary.
+If you register filters in `web.xml`, a few updates are necessary.
 The first step is to ensure that you have updated your `web.xml` file to use at least the 3.0 schema:
 
 [source,xml]

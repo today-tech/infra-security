@@ -26,19 +26,6 @@ UrlBasedCorsConfigurationSource corsConfigurationSource() {
 }
 ----
 
-The following listing does the same thing in XML:
-
-[source,xml]
-----
-<http>
-	<cors configuration-source-ref="corsSource"/>
-	...
-</http>
-<b:bean id="corsSource" class="infra.web.cors.UrlBasedCorsConfigurationSource">
-	...
-</b:bean>
-----
-
 [[cors-spring-mvc-integration]]
 == Web MVC Integration
 
@@ -60,17 +47,6 @@ public class WebSecurityConfig {
 		return http.build();
 	}
 }
-----
-
-The following listing does the same thing in XML:
-
-[source,xml]
-----
-<http>
-	<!-- Default to Web MVC's CORS configuration -->
-	<cors />
-	...
-</http>
 ----
 
 [[cors-per-chain-configuration]]

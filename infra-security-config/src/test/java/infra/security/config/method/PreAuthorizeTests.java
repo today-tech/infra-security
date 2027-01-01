@@ -21,8 +21,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import infra.beans.factory.annotation.Autowired;
+import infra.context.annotation.Configuration;
+import infra.context.annotation.Import;
 import infra.security.access.AccessDeniedException;
 import infra.security.authentication.TestingAuthenticationToken;
+import infra.security.config.annotation.method.configuration.EnableMethodSecurity;
 import infra.security.core.context.SecurityContextHolder;
 import infra.test.context.ContextConfiguration;
 import infra.test.context.junit.jupiter.InfraExtension;
@@ -36,6 +39,12 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 @ExtendWith(InfraExtension.class)
 @ContextConfiguration
 public class PreAuthorizeTests {
+
+	@Configuration(proxyBeanMethods = false)
+	@EnableMethodSecurity
+	@Import(PreAuthorizeServiceImpl.class)
+	static class Config {
+	}
 
 	@Autowired
 	PreAuthorizeServiceImpl service;

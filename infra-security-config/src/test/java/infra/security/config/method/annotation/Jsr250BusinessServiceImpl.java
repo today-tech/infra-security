@@ -30,22 +30,22 @@ import jakarta.annotation.security.RolesAllowed;
 public class Jsr250BusinessServiceImpl implements BusinessService {
 
   @Override
-  @RolesAllowed("ROLE_USER")
+  @RolesAllowed("USER")
   public void someUserMethod1() {
   }
 
   @Override
-  @RolesAllowed("ROLE_USER")
+  @RolesAllowed("USER")
   public void someUserMethod2() {
   }
 
   @Override
-  @RolesAllowed({ "ROLE_USER", "ROLE_ADMIN" })
+  @RolesAllowed({ "USER", "ADMIN" })
   public void someUserAndAdminMethod() {
   }
 
   @Override
-  @RolesAllowed("ROLE_ADMIN")
+  @RolesAllowed("ADMIN")
   public void someAdminMethod() {
   }
 

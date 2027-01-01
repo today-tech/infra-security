@@ -40,9 +40,7 @@ import infra.web.ServerHttpExchange;
 import infra.web.filter.GenericFilterBean;
 
 /**
- * For internal use with namespace configuration in the case where a user doesn't
- * configure a login page. The configuration code will insert this filter in the chain
- * instead.
+ * Generates the default login page when the application has not configured its own.
  * <p>
  * Will only work if a redirect is used to the login page.
  *

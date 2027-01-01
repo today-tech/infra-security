@@ -15,7 +15,7 @@
  */
 
 /**
- * Embedded UnboundID Server implementation, as used by the configuration namespace.
+ * Embedded UnboundID LDAP server support.
  */
 @NullMarked
 package infra.security.ldap.server;

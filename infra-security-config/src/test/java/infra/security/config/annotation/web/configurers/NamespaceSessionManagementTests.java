@@ -289,13 +289,13 @@ public class NamespaceSessionManagementTests {
 					.anyRequest().authenticated())
 				.httpBasic(withDefaults())
 				.sessionManagement((management) -> management
-					.invalidSessionUrl("/invalid-session") // session-management@invalid-session-url
-					.sessionAuthenticationErrorUrl("/session-auth-error") // session-management@session-authentication-error-url
-					.maximumSessions(1) // session-management/concurrency-control@max-sessions
-					.maxSessionsPreventsLogin(true) // session-management/concurrency-control@error-if-maximum-exceeded
-					.expiredUrl("/expired-session") // session-management/concurrency-control@expired-url
+					.invalidSessionUrl("/invalid-session")
+					.sessionAuthenticationErrorUrl("/session-auth-error")
+					.maximumSessions(1)
+					.maxSessionsPreventsLogin(true)
+					.expiredUrl("/expired-session")
 					.sessionRegistry(sessionRegistry()));
-			return http.build(); // session-management/concurrency-control@session-registry-ref
+			return http.build();
 			// @formatter:on
     }
 

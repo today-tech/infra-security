@@ -355,11 +355,7 @@ public class OAuth2LoginConfig {
 If you are not able to use Spring Boot and would like to configure one of the pre-defined providers in `CommonOAuth2Provider` (for example, Google), apply the following configuration:
 
 .OAuth2 Login Configuration
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Configuration
 @EnableWebSecurity
@@ -400,30 +396,3 @@ public class OAuth2LoginConfig {
 	}
 }
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<http auto-config="true">
-	<intercept-url pattern="/**" access="authenticated"/>
-	<oauth2-login authorized-client-repository-ref="authorizedClientRepository"/>
-</http>
-
-<client-registrations>
-	<client-registration registration-id="google"
-						 client-id="google-client-id"
-						 client-secret="google-client-secret"
-						 provider-id="google"/>
-</client-registrations>
-
-<b:bean id="authorizedClientService"
-		class="infra.security.oauth2.client.InMemoryOAuth2AuthorizedClientService"
-		autowire="constructor"/>
-
-<b:bean id="authorizedClientRepository"
-		class="infra.security.oauth2.client.web.AuthenticatedPrincipalOAuth2AuthorizedClientRepository">
-	<b:constructor-arg ref="authorizedClientService"/>
-</b:bean>
-----
-======

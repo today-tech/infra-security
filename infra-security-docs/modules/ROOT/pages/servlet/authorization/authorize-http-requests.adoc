@@ -12,27 +12,13 @@ That said, any time you use xref:servlet/configuration/java.adoc#jc-httpsecurity
 Whenever you have an `HttpSecurity` instance, you should at least do:
 
 .Use authorizeHttpRequests
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 http
     .authorizeHttpRequests((authorize) -> authorize
         .anyRequest().authenticated()
     )
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<http>
-    <intercept-url pattern="/**" access="authenticated"/>
-</http>
-----
-======
 
 This tells INFRA Security that any endpoint in your application requires that the security context at a minimum be authenticated in order to allow it.
 
@@ -133,11 +119,7 @@ You can configure INFRA Security to have different rules by adding more rules in
 If you want to require that `/endpoint` only be accessible by end users with the `USER` authority, then you can do:
 
 .Authorize an Endpoint
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 @Bean
 public SecurityFilterChain web(HttpSecurity http) throws Exception {
@@ -151,17 +133,6 @@ public SecurityFilterChain web(HttpSecurity http) throws Exception {
     return http.build();
 }
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<http>
-    <intercept-url pattern="/endpoint" access="hasAuthority('USER')"/>
-    <intercept-url pattern="/**" access="authenticated"/>
-</http>
-----
-======
 
 As you can see, the declaration can be broken up in to pattern/rule pairs.
 
@@ -218,11 +189,7 @@ Let's say that you instead of wanting to match the `/endpoint` endpoint, you wan
 In that case, you can do something like the following:
 
 .Match with Ant
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 http
     .authorizeHttpRequests((authorize) -> authorize
@@ -231,27 +198,12 @@ http
     )
 ----
 
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<http>
-    <intercept-url pattern="/resource/**" access="hasAuthority('USER')"/>
-    <intercept-url pattern="/**" access="authenticated"/>
-</http>
-----
-======
-
 The way to read this is "if the request is `/resource` or some subdirectory, require the `USER` authority; otherwise, only require authentication"
 
 You can also extract path values from the request, as seen below:
 
 .Authorize and Extract
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 http
     .authorizeHttpRequests((authorize) -> authorize
@@ -259,17 +211,6 @@ http
         .anyRequest().authenticated()
     )
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<http>
-    <intercept-url pattern="/resource/{name}" access="#name == authentication.name"/>
-    <intercept-url pattern="/**" access="authenticated"/>
-</http>
-----
-======
 
 Once authorized, you can test it using xref:servlet/test/method.adoc#test-method-withmockuser[Security's test support] in the following way:
 
@@ -310,11 +251,7 @@ For example, consider a path that contains the username and the rule that all us
 You can use javadoc:infra.security.web.util.matcher.RegexRequestMatcher[] to respect this rule, like so:
 
 .Match with Regex
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 http
     .authorizeHttpRequests((authorize) -> authorize
@@ -322,17 +259,6 @@ http
         .anyRequest().denyAll()
     )
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<http>
-    <intercept-url request-matcher="regex" pattern="/resource/[A-Za-z0-9]+" access="hasAuthority('USER')"/>
-    <intercept-url pattern="/**" access="denyAll"/>
-</http>
-----
-======
 
 [[match-by-httpmethod]]
 === Matching By Http Method
@@ -343,11 +269,7 @@ One place where this is handy is when authorizing by permissions granted, like b
 To require all ``GET``s to have the `read` permission and all ``POST``s to have the `write` permission, you can do something like this:
 
 .Match by HTTP Method
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 http
     .authorizeHttpRequests((authorize) -> authorize
@@ -356,18 +278,6 @@ http
         .anyRequest().denyAll()
     )
 ----
-
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<http>
-    <intercept-url http-method="GET" pattern="/**" access="hasAuthority('read')"/>
-    <intercept-url http-method="POST" pattern="/**" access="hasAuthority('write')"/>
-    <intercept-url pattern="/**" access="denyAll"/>
-</http>
-----
-======
 
 These authorization rules should read as: "if the request is a GET, then require `read` permission; else, if the request is a POST, then require `write` permission; else, deny the request"
 
@@ -411,9 +321,6 @@ void postWhenNoWriteAuthorityThenForbidden() {
 [[match-by-dispatcher-type]]
 === Matching By Dispatcher Type
 
-[NOTE]
-This feature is not currently supported in XML
-
 As stated earlier, INFRA Security <<_all_dispatches_are_authorized, authorizes all dispatcher types by default>>.
 And even though xref:servlet/authentication/architecture.adoc#servlet-authentication-securitycontext[the security context] established on the `REQUEST` dispatch carries over to subsequent dispatches, subtle mismatches can sometimes cause an unexpected `AccessDeniedException`.
 
@@ -438,11 +345,7 @@ Generally speaking, you can use `requestMatchers(String)` as demonstrated above.
 However, if you have authorization rules from multiple servlets, you need to specify those:
 
 .Match by PathPatternRequestMatcher
-[tabs]
-======
-Java::
-+
-[source,java,role="primary"]
+[source,java]
 ----
 import static infra.security.web.util.matcher.PathPatternRequestMatcher.withDefaults;
 
@@ -460,18 +363,6 @@ SecurityFilterChain appEndpoints(HttpSecurity http) {
 }
 ----
 
-Xml::
-+
-[source,xml,role="secondary"]
-----
-<http>
-    <intercept-url pattern="/spring-mvc/admin/**" access="hasAuthority('admin')"/>
-    <intercept-url pattern="/spring-mvc/my/controller/**" access="hasAuthority('controller')"/>
-    <intercept-url pattern="/**" access="authenticated"/>
-</http>
-----
-======
-
 This is because INFRA Security requires all URIs to be absolute (minus the context path).
 
 [TIP]
@@ -483,9 +374,6 @@ If most of your authorization rules sit under the same servlet path, you can xre
 
 [[match-by-custom]]
 === Using a Custom Matcher
-
-[NOTE]
-This feature is not currently supported in XML
 
 In Java configuration, you can create your own javadoc:infra.security.web.util.matcher.RequestMatcher[] and supply it to the DSL like so:
 
@@ -600,10 +488,7 @@ See <<remote-authorization-manager>> for an example.
 [[authorization-expressions]]
 == Expressing Authorization with SpEL
 
-While using a concrete `AuthorizationManager` is recommended, there are some cases where an expression is necessary, like with `<intercept-url>` or with JSP Taglibs.
-For that reason, this section will focus on examples from those domains.
-
-Given that, let's cover INFRA Security's Web Security Authorization SpEL API a bit more in depth.
+Use `WebExpressionAuthorizationManager` to evaluate a SpEL expression for a request.
 
 INFRA Security encapsulates all of its authorization fields and methods in a set of root objects.
 The most generic root object is called `SecurityExpressionRoot` and it forms the basis for `WebSecurityExpressionRoot`.
@@ -631,14 +516,15 @@ And here is a brief look at the most common fields:
 Having now learned the patterns, rules, and how they can be paired together, you should be able to understand what is going on in this more complex example:
 
 .Authorize Requests Using SpEL
-[source,xml]
+[source,java]
 ----
-<http>
-    <intercept-url pattern="/static/**" access="permitAll"/> <1>
-    <intercept-url pattern="/admin/**" access="hasRole('ADMIN')"/> <2>
-    <intercept-url pattern="/db/**" access="hasAuthority('db') and hasRole('ADMIN')"/> <3>
-    <intercept-url pattern="/**" access="denyAll"/> <4>
-</http>
+var expressions = WebExpressionAuthorizationManager.withDefaults();
+http.authorizeHttpRequests(authorize -> authorize
+    .requestMatchers("/static/**").permitAll() // <1>
+    .requestMatchers("/admin/**").hasRole("ADMIN") // <2>
+    .requestMatchers("/db/**").access(expressions.expression("hasAuthority('db') and hasRole('ADMIN')")) // <3>
+    .anyRequest().denyAll() // <4>
+);
 ----
 <1> We specified a URL pattern that any user can access.
 Specifically, any user can access a request if the URL starts with "/static/".
@@ -657,12 +543,13 @@ Additionally, INFRA Security provides a mechanism for discovering path parameter
 For example, you can access a path parameter in your SpEL expression in the following way:
 
 .Authorize Request using SpEL path variable
-[source,xml]
+[source,java]
 ----
-<http>
-    <intercept-url pattern="/resource/{name}" access="#name == authentication.name"/>
-    <intercept-url pattern="/**" access="authenticated"/>
-</http>
+var expressions = WebExpressionAuthorizationManager.withDefaults();
+http.authorizeHttpRequests(authorize -> authorize
+    .requestMatchers("/resource/{name}").access(expressions.expression("#name == authentication.name"))
+    .anyRequest().authenticated()
+);
 ----
 
 This expression refers to the path variable after `/resource/` and requires that it is equal to `Authentication#getName`.

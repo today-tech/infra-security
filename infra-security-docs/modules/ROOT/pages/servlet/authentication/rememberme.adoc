@@ -35,31 +35,27 @@ If a principal is aware that a token has been captured, they can easily change t
 If more significant security is needed, you should use the approach described in the next section.
 Alternatively, remember-me services should not be used at all.
 
-If you are familiar with the topics discussed in the chapter on xref:servlet/configuration/xml-namespace.adoc[namespace configuration], you can enable remember-me authentication by adding the `<remember-me>` element:
+Enable remember-me authentication with `HttpSecurity`. Supply the key from your application's secret configuration:
 
-[source,xml]
+[source,java]
 ----
-<http>
-...
-<remember-me key="myAppKey"/>
-</http>
+http.rememberMe(remember -> remember.key(rememberMeKey));
 ----
 
 The `UserDetailsService` is normally selected automatically.
-If you have more than one in your application context, you need to specify which one should be used with the `user-service-ref` attribute, where the value is the name of your `UserDetailsService` bean.
+If you have more than one in your application context, specify the service with `remember.userDetailsService(userDetailsService)`.
 
 [[remember-me-persistent-token]]
 == Persistent Token Approach
 This approach is based on the article https://web.archive.org/web/20180819014446/http://jaspan.com/improved_persistent_login_cookie_best_practice[Improved Persistent Login Cookie Best Practice] with some minor modifications  footnote:[Essentially, the username is not included in the cookie, to prevent exposing a valid login name unnecessarily.
 There is a discussion on this in the comments section of this article.].
-To use this approach with namespace configuration, you would supply a datasource reference:
+To persist tokens with JDBC, configure a `JdbcTokenRepositoryImpl` with your application's `DataSource`:
 
-[source,xml]
+[source,java]
 ----
-<http>
-...
-<remember-me data-source-ref="someDataSource"/>
-</http>
+JdbcTokenRepositoryImpl tokens = new JdbcTokenRepositoryImpl();
+tokens.setDataSource(dataSource);
+http.rememberMe(remember -> remember.tokenRepository(tokens));
 ----
 
 The database should contain a `persistent_logins` table, created by using the following SQL (or equivalent):
