@@ -33,13 +33,13 @@ import infra.security.web.authentication.AuthenticationFailureHandler;
 import infra.security.web.authentication.session.SessionAuthenticationException;
 import infra.security.web.authentication.session.SessionAuthenticationStrategy;
 import infra.security.web.context.SecurityContextRepository;
-import infra.session.Session;
+import infra.session.config.CookieProperties;
 import infra.web.FilterChain;
 import infra.web.ServerHttpExchange;
 import infra.web.mock.MockFilterChain;
-import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
-import infra.web.mock.MockResponse;
+import infra.web.mock.MockServerHttpExchange;
+import infra.web.mock.api.Cookie;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
@@ -48,6 +48,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.withSettings;
 
@@ -68,10 +69,32 @@ class SessionManagementFilterTests {
   public void newSessionShouldNotBeCreatedIfSessionExistsAndUserIsNotAuthenticated() throws Exception {
     SecurityContextRepository repo = mock(SecurityContextRepository.class);
     SessionManagementFilter filter = new SessionManagementFilter(repo);
+    InvalidSessionStrategy invalidSessionStrategy = mock(InvalidSessionStrategy.class);
+    filter.setInvalidSessionStrategy(invalidSessionStrategy);
     ServerHttpExchange request = new MockServerHttpExchange();
     String sessionId = request.getSession().getId();
-    filter.doFilter(request, new MockFilterChain());
-    assertThat(request.getSession().getId()).isEqualTo(sessionId);
+    FilterChain chain = mock(FilterChain.class);
+    filter.doFilter(request, chain);
+    verify(chain).doFilter(request);
+    verifyNoInteractions(invalidSessionStrategy);
+    assertThat(request.getSession(false).getId()).isEqualTo(sessionId);
+  }
+
+  @Test
+  void sessionCookieWithoutMatchingSessionDoesNotTriggerExpiredSessionHandling() throws Exception {
+    SessionManagementFilter filter = new SessionManagementFilter(mock(SecurityContextRepository.class));
+    InvalidSessionStrategy invalidSessionStrategy = mock(InvalidSessionStrategy.class);
+    filter.setInvalidSessionStrategy(invalidSessionStrategy);
+    MockRequest request = new MockRequest("GET", "/requested");
+    request.setCookies(new Cookie(CookieProperties.DEFAULT_COOKIE_NAME, "unknown"));
+    MockServerHttpExchange exchange = new MockServerHttpExchange(request);
+    FilterChain chain = mock(FilterChain.class);
+
+    filter.doFilter(exchange, chain);
+
+    verify(chain).doFilter(exchange);
+    verifyNoInteractions(invalidSessionStrategy);
+    assertThat(exchange.getSession(false)).isNull();
   }
 
   @Test
@@ -122,7 +145,6 @@ class SessionManagementFilterTests {
     SessionManagementFilter filter = new SessionManagementFilter(repo, strategy);
     filter.setAuthenticationFailureHandler(failureHandler);
     ServerHttpExchange request = new MockServerHttpExchange();
-    MockResponse response = new MockResponse();
     FilterChain fc = mock(FilterChain.class);
     authenticateUser();
     SessionAuthenticationException exception = new SessionAuthenticationException("Failure");
@@ -134,73 +156,45 @@ class SessionManagementFilterTests {
   }
 
   @Test
-  public void responseIsRedirectedToTimeoutUrlIfSetAndSessionIsInvalid() throws Exception {
-    SecurityContextRepository repo = mock(SecurityContextRepository.class);
-    // repo will return false to containsContext()
-    SessionAuthenticationStrategy strategy = mock(SessionAuthenticationStrategy.class);
-    SessionManagementFilter filter = new SessionManagementFilter(repo, strategy);
-    MockRequest request = new MockRequest();
-    request.setRequestedSessionId("xxx");
-    request.setRequestedSessionIdValid(false);
-    MockResponse response = new MockResponse();
-    MockServerHttpExchange context = new MockServerHttpExchange(request, response);
-    filter.doFilter(context, new MockFilterChain());
-    assertThat(response.getRedirectedUrl()).isNull();
-    // Now set a redirect URL
-    request = new MockRequest();
-    request.setRequestedSessionId("xxx");
-    request.setRequestedSessionIdValid(false);
-    SimpleRedirectInvalidSessionStrategy iss = new SimpleRedirectInvalidSessionStrategy("/timedOut");
-    iss.setCreateNewSession(true);
-    filter.setInvalidSessionStrategy(iss);
-    FilterChain fc = mock(FilterChain.class);
+  void expiredSessionWithoutInvalidSessionStrategyContinuesFilterChain() throws Exception {
+    SessionManagementFilter filter = new SessionManagementFilter(mock(SecurityContextRepository.class));
+    MockServerHttpExchange exchange = exchangeWithExpiredSession("/requested");
+    FilterChain chain = mock(FilterChain.class);
 
-    context = new MockServerHttpExchange(request, response);
+    filter.doFilter(exchange, chain);
 
-    Session session = context.getSession();
-    session.setMaxIdleTime(Duration.ZERO);
-    filter.doFilter(context, fc);
-
-    verifyNoMoreInteractions(fc);
-    assertThat(response.getRedirectedUrl()).isEqualTo("/timedOut");
+    verify(chain).doFilter(exchange);
+    assertThat(exchange.getResponse().getRedirectedUrl()).isNull();
   }
 
   @Test
-  public void responseIsRedirectedToRequestedUrlIfSetAndSessionIsInvalid() throws Exception {
-    SecurityContextRepository repo = mock(SecurityContextRepository.class);
-    // repo will return false to containsContext()
-    SessionAuthenticationStrategy strategy = mock(SessionAuthenticationStrategy.class);
-    SessionManagementFilter filter = new SessionManagementFilter(repo, strategy);
-    MockRequest request = new MockRequest();
-    request.setRequestedSessionId("xxx");
-    request.setRequestedSessionIdValid(false);
-    MockResponse response = new MockResponse();
-    MockServerHttpExchange context = new MockServerHttpExchange(request, response);
-    filter.doFilter(context, new MockFilterChain());
-    assertThat(response.getRedirectedUrl()).isNull();
-    // Now set a redirect URL
-    request = new MockRequest();
-    request.setRequestedSessionId("xxx");
-    request.setRequestedSessionIdValid(false);
-    request.setRequestURI("/requested");
-    RequestedUrlRedirectInvalidSessionStrategy iss = new RequestedUrlRedirectInvalidSessionStrategy();
-    iss.setCreateNewSession(true);
-    filter.setInvalidSessionStrategy(iss);
-    FilterChain fc = mock(FilterChain.class);
+  void expiredSessionRedirectsToConfiguredTimeoutUrl() throws Exception {
+    SessionManagementFilter filter = new SessionManagementFilter(mock(SecurityContextRepository.class));
+    filter.setInvalidSessionStrategy(new SimpleRedirectInvalidSessionStrategy("/timedOut"));
+    MockServerHttpExchange exchange = exchangeWithExpiredSession("/requested");
+    FilterChain chain = mock(FilterChain.class);
 
-    context = new MockServerHttpExchange(request, response);
+    filter.doFilter(exchange, chain);
 
-    Session session = context.getSession();
-    session.setMaxIdleTime(Duration.ZERO);
-    filter.doFilter(context, fc);
-
-    context.flush();
-    verifyNoMoreInteractions(fc);
-    assertThat(response.getRedirectedUrl()).isEqualTo("/requested");
+    verifyNoInteractions(chain);
+    assertThat(exchange.getResponse().getRedirectedUrl()).isEqualTo("/timedOut");
   }
 
   @Test
-  public void responseIsRedirectedToRequestedUrlIfContextPathIsSetAndSessionIsInvalid() throws Exception {
+  void expiredSessionRedirectsToRequestedUrl() throws Exception {
+    SessionManagementFilter filter = new SessionManagementFilter(mock(SecurityContextRepository.class));
+    filter.setInvalidSessionStrategy(new RequestedUrlRedirectInvalidSessionStrategy());
+    MockServerHttpExchange exchange = exchangeWithExpiredSession("/requested");
+    FilterChain chain = mock(FilterChain.class);
+
+    filter.doFilter(exchange, chain);
+
+    verifyNoInteractions(chain);
+    assertThat(exchange.getResponse().getRedirectedUrl()).isEqualTo("/requested");
+  }
+
+  @Test
+  void expiredSessionPreservesRequestPathWithContextRelativeRedirect() throws Exception {
     // given
     DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
     redirectStrategy.setContextRelative(true);
@@ -212,26 +206,18 @@ class SessionManagementFilterTests {
     SessionManagementFilter filter = new SessionManagementFilter(securityContextRepository,
             sessionAuthenticationStrategy);
     filter.setInvalidSessionStrategy(invalidSessionStrategy);
-    MockRequest request = new MockRequest();
-    request.setRequestedSessionId("xxx");
-    request.setRequestedSessionIdValid(false);
-    request.setRequestURI("/context/requested");
-    MockResponse response = new MockResponse();
+    MockServerHttpExchange context = exchangeWithExpiredSession("/context/requested");
     FilterChain chain = mock(FilterChain.class);
 
     // when
-    MockServerHttpExchange context = new MockServerHttpExchange(request, response);
-
-    Session session = context.getSession();
-    session.setMaxIdleTime(Duration.ZERO);
     filter.doFilter(context, chain);
 
     // then
     verify(securityContextRepository).containsContext(context);
     verifyNoMoreInteractions(securityContextRepository, sessionAuthenticationStrategy, chain);
-    assertThat(response.isCommitted()).isTrue();
-    assertThat(response.getRedirectedUrl()).isEqualTo("/context/requested");
-    assertThat(response.getStatus()).isEqualTo(302);
+    assertThat(context.getResponse().isCommitted()).isTrue();
+    assertThat(context.getResponse().getRedirectedUrl()).isEqualTo("/context/requested");
+    assertThat(context.getResponse().getStatus()).isEqualTo(302);
   }
 
   @Test
@@ -246,25 +232,17 @@ class SessionManagementFilterTests {
     SessionAuthenticationStrategy sessionAuthenticationStrategy = mock(SessionAuthenticationStrategy.class);
     SessionManagementFilter filter = new SessionManagementFilter(securityContextRepository, sessionAuthenticationStrategy);
     filter.setInvalidSessionStrategy(invalidSessionStrategy);
-    MockRequest request = new MockRequest();
-    request.setRequestedSessionId("xxx");
-    request.setRequestedSessionIdValid(false);
-    request.setRequestURI("/requested");
-    MockResponse response = new MockResponse();
+    MockServerHttpExchange context = exchangeWithExpiredSession("/requested");
     FilterChain chain = mock(FilterChain.class);
 
     // when
-    MockServerHttpExchange context = new MockServerHttpExchange(request, response);
-
-    Session session = context.getSession();
-    session.setMaxIdleTime(Duration.ZERO);
     filter.doFilter(context, chain);
 
     // then
     verify(securityContextRepository).containsContext(context);
     verifyNoMoreInteractions(securityContextRepository, sessionAuthenticationStrategy, chain);
-    assertThat(response.getRedirectedUrl()).isEqualTo("/requested");
-    assertThat(response.getStatus()).isEqualTo(307);
+    assertThat(context.getResponse().getRedirectedUrl()).isEqualTo("/requested");
+    assertThat(context.getResponse().getStatus()).isEqualTo(307);
   }
 
   @Test
@@ -285,6 +263,12 @@ class SessionManagementFilterTests {
     SecurityContextRepository repo = mock(SecurityContextRepository.class);
     SessionManagementFilter filter = new SessionManagementFilter(repo);
     assertThatIllegalArgumentException().isThrownBy(() -> filter.setTrustResolver(null));
+  }
+
+  private static MockServerHttpExchange exchangeWithExpiredSession(String uri) {
+    MockServerHttpExchange exchange = new MockServerHttpExchange(new MockRequest("GET", uri));
+    exchange.getSession().setMaxIdleTime(Duration.ZERO);
+    return exchange;
   }
 
   private void authenticateUser() {

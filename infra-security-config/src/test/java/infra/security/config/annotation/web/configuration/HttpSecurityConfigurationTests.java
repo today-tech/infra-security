@@ -20,6 +20,7 @@ import com.google.common.net.HttpHeaders;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Answers;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.Mock;
@@ -39,7 +40,7 @@ import infra.context.annotation.Import;
 import infra.context.event.EventListener;
 import infra.core.Ordered;
 import infra.core.annotation.Order;
-import infra.security.access.AccessDeniedException;
+import infra.http.ResponseEntity;
 import infra.security.authentication.AuthenticationEventPublisher;
 import infra.security.authentication.AuthenticationProvider;
 import infra.security.authentication.TestingAuthenticationProvider;
@@ -51,7 +52,6 @@ import infra.security.authentication.password.CompromisedPasswordChecker;
 import infra.security.authentication.password.CompromisedPasswordDecision;
 import infra.security.authentication.password.CompromisedPasswordException;
 import infra.security.config.Customizer;
-import infra.security.config.annotation.SecurityContextChangedListenerConfig;
 import infra.security.config.annotation.web.builders.HttpSecurity;
 import infra.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import infra.security.config.annotation.web.configurers.AnonymousConfigurer;
@@ -61,6 +61,7 @@ import infra.security.config.test.InfraTestContext;
 import infra.security.config.test.InfraTestContextExtension;
 import infra.security.core.Authentication;
 import infra.security.core.AuthenticationException;
+import infra.security.core.context.SecurityContextHolder;
 import infra.security.core.context.SecurityContextHolderStrategy;
 import infra.security.core.userdetails.User;
 import infra.security.core.userdetails.UserDetails;
@@ -127,9 +128,6 @@ public class HttpSecurityConfigurationTests {
   @Autowired
   private MockMvc mockMvc;
 
-  @Mock
-  private MockedStatic<InfraStrategies> mockedStatic;
-
   @Test
   public void postWhenDefaultFilterChainBeanThenRespondsWithForbidden() throws Exception {
     this.infra.register(DefaultWithFilterChainConfig.class).autowire();
@@ -170,33 +168,27 @@ public class HttpSecurityConfigurationTests {
   @Test
   public void loadConfigWhenDefaultConfigThenWebAsyncManagerIntegrationFilterAdded() throws Exception {
     this.infra.register(DefaultWithFilterChainConfig.class, NameController.class).autowire();
-    // @formatter:off
-		MockHttpRequestBuilder requestWithBob = get("/name").with(user("Bob"));
-		MvcResult mvcResult = this.mockMvc.perform(requestWithBob)
-				.andExpect(request().asyncStarted())
-				.andReturn();
-		this.mockMvc.perform(asyncDispatch(mvcResult))
-				.andExpect(status().isOk())
-				.andExpect(content().string("Bob"));
-		// @formatter:on
+    assertAsyncAuthentication();
   }
 
   @Test
-  public void asyncDispatchWhenCustomSecurityContextHolderStrategyThenUses() throws Exception {
-    this.infra
-            .register(DefaultWithFilterChainConfig.class, SecurityContextChangedListenerConfig.class,
-                    NameController.class)
+  public void asyncRequestUsesConfiguredSecurityContextHolderStrategy() throws Exception {
+    SecurityContextHolderStrategy strategy = Mockito.spy(SecurityContextHolder.getContextHolderStrategy());
+    this.infra.register(DefaultWithFilterChainConfig.class, NameController.class)
+            .postProcessor(context -> context.getBeanFactory()
+                    .registerSingleton("securityContextHolderStrategy", strategy))
             .autowire();
-    // @formatter:off
-		MockHttpRequestBuilder requestWithBob = get("/name").with(user("Bob"));
-		MvcResult mvcResult = this.mockMvc.perform(requestWithBob)
-				.andExpect(request().asyncStarted())
-				.andReturn();
-		this.mockMvc.perform(asyncDispatch(mvcResult))
-				.andExpect(status().isOk())
-				.andExpect(content().string("Bob"));
-		// @formatter:on
-    verify(this.infra.getContext().getBean(SecurityContextHolderStrategy.class), atLeastOnce()).getContext();
+    assertAsyncAuthentication();
+    verify(strategy).setContext(any());
+  }
+
+  private void assertAsyncAuthentication() throws Exception {
+    MvcResult result = this.mockMvc.perform(get("/name").with(user("Bob")))
+            .andExpect(request().asyncStarted())
+            .andReturn();
+    this.mockMvc.perform(asyncDispatch(result, 5000))
+            .andExpect(status().isOk())
+            .andExpect(content().string("Bob"));
   }
 
   @Test
@@ -317,9 +309,10 @@ public class HttpSecurityConfigurationTests {
   }
 
   @Test
-  public void configureWhenDefaultConfigurerAsSpringFactoryThenDefaultConfigurerApplied() {
+  public void configureWhenDefaultConfigurerAsSpringFactoryThenDefaultConfigurerApplied(
+          @Mock(answer = Answers.CALLS_REAL_METHODS) MockedStatic<InfraStrategies> strategies) {
     DefaultConfigurer configurer = new DefaultConfigurer();
-    this.mockedStatic
+    strategies
             .when(() -> InfraStrategies.find(AbstractHttpConfigurer.class, getClass().getClassLoader()))
             .thenReturn(Arrays.asList(configurer));
     this.infra.register(DefaultWithFilterChainConfig.class).autowire();
@@ -385,8 +378,9 @@ public class HttpSecurityConfigurationTests {
   }
 
   @Test
-  public void configureWhenCustomDslAddedFromFactoriesAndDisablingUsingWithThenNotApplied() throws Exception {
-    this.mockedStatic
+  public void configureWhenCustomDslAddedFromFactoriesAndDisablingUsingWithThenNotApplied(
+          @Mock(answer = Answers.CALLS_REAL_METHODS) MockedStatic<InfraStrategies> strategies) throws Exception {
+    strategies
             .when(() -> InfraStrategies.find(AbstractHttpConfigurer.class, getClass().getClassLoader()))
             .thenReturn(List.of(new WithCustomDsl()));
     this.infra.register(WithCustomDslDisabledConfig.class, UserDetailsConfig.class).autowire();
@@ -506,8 +500,8 @@ public class HttpSecurityConfigurationTests {
   static class NameController {
 
     @GetMapping("/name")
-    Callable<String> name(Authentication authentication) {
-      return () -> authentication.getName();
+    Callable<ResponseEntity<String>> name() {
+      return () -> ResponseEntity.ok(SecurityContextHolder.getContext().getAuthentication().getName());
     }
 
   }

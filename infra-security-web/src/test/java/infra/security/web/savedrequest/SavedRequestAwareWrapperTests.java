@@ -44,12 +44,8 @@ class SavedRequestAwareWrapperTests {
     assertThat(wrapper.getCookies()[0].getValue()).isEqualTo("fromnew");
   }
 
+  // SEC-830: A parameter supplied on a forward takes precedence over the saved value.
   @Test
-  /*
-   * SEC-830. Assume we have a request to /someUrl?action=foo (the saved request) and
-   * then RequestDispatcher.forward() it to /someUrl?action=bar. What should action
-   * parameter be before and during the forward?
-   */
   public void wrappedRequestParameterTakesPrecedenceOverSavedRequest() {
     MockRequest savedRequest = new MockRequest();
     savedRequest.setParameter("action", "foo");
@@ -60,9 +56,7 @@ class SavedRequestAwareWrapperTests {
     wrappedRequest.setParameter("action", "bar");
     wrapper = createWrapper(savedRequest, wrappedRequest);
     assertThat(wrapper.getParameter("action")).isEqualTo("bar");
-    // Both values should be set, but "bar" should be first
-    assertThat(wrapper.getParameterValues("action")).hasSize(2);
-    assertThat(wrapper.getParameterValues("action")[0]).isEqualTo("bar");
+    assertThat(wrapper.getParameterValues("action")).containsExactly("bar", "foo");
   }
 
   @Test

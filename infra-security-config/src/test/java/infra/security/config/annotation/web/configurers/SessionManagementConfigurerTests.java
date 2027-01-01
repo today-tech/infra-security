@@ -90,8 +90,8 @@ public class SessionManagementConfigurerTests {
   @Test
   public void sessionManagementWhenConfiguredThenDoesNotOverrideRequestCache() throws Exception {
     SessionManagementRequestCacheConfig.REQUEST_CACHE = mock(RequestCache.class);
-    this.infra.register(SessionManagementRequestCacheConfig.class).autowire();
-    this.mvc.perform(get("/"));
+    this.infra.register(SessionManagementRequestCacheConfig.class).mockMvcAfterInfraSecurityOk().autowire();
+    this.mvc.perform(get("/")).andExpect(status().isOk());
     verify(SessionManagementRequestCacheConfig.REQUEST_CACHE).getMatchingRequest(any(ServerHttpExchange.class));
   }
 
@@ -371,9 +371,9 @@ public class SessionManagementConfigurerTests {
   @Test
   public void whenOneSessionRegistryBeanThenUseIt() throws Exception {
     SessionRegistryOneBeanConfig.SESSION_REGISTRY = mock(SessionRegistry.class);
-    this.infra.register(SessionRegistryOneBeanConfig.class).autowire();
+    this.infra.register(SessionRegistryOneBeanConfig.class).mockMvcAfterInfraSecurityOk().autowire();
     MockSession session = new MockSession();
-    this.mvc.perform(get("/").session(session));
+    this.mvc.perform(get("/").session(session)).andExpect(status().isOk());
     verify(SessionRegistryOneBeanConfig.SESSION_REGISTRY).getSessionInformation(session.getId());
   }
 
@@ -381,9 +381,9 @@ public class SessionManagementConfigurerTests {
   public void whenTwoSessionRegistryBeansThenUseNeither() throws Exception {
     SessionRegistryTwoBeansConfig.SESSION_REGISTRY_ONE = mock(SessionRegistry.class);
     SessionRegistryTwoBeansConfig.SESSION_REGISTRY_TWO = mock(SessionRegistry.class);
-    this.infra.register(SessionRegistryTwoBeansConfig.class).autowire();
+    this.infra.register(SessionRegistryTwoBeansConfig.class).mockMvcAfterInfraSecurityOk().autowire();
     MockSession session = new MockSession();
-    this.mvc.perform(get("/").session(session));
+    this.mvc.perform(get("/").session(session)).andExpect(status().isOk());
     verifyNoInteractions(SessionRegistryTwoBeansConfig.SESSION_REGISTRY_ONE);
     verifyNoInteractions(SessionRegistryTwoBeansConfig.SESSION_REGISTRY_TWO);
   }

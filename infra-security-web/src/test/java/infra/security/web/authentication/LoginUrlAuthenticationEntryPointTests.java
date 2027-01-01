@@ -66,7 +66,7 @@ public class LoginUrlAuthenticationEntryPointTests {
 
   @Test
   public void testHttpsOperationFromOriginalHttpUrl() throws Exception {
-    MockRequest request = get("http://127.0.0.1").requestUri("/bigWebApp", "/some_path", null).build();
+    MockRequest request = get("http://127.0.0.1/bigWebApp/some_path").build();
     MockResponse response = new MockResponse();
     PortMapperImpl portMapper = new PortMapperImpl();
     LoginUrlAuthenticationEntryPoint ep = new LoginUrlAuthenticationEntryPoint("/bigWebApp/hello");
@@ -129,7 +129,7 @@ public class LoginUrlAuthenticationEntryPointTests {
     LoginUrlAuthenticationEntryPoint ep = new LoginUrlAuthenticationEntryPoint("/bigWebApp/hello");
     ep.setPortMapper(new PortMapperImpl());
     ep.afterPropertiesSet();
-    MockRequest request = get().requestUri("/bigWebApp", "/some_path", null).build();
+    MockRequest request = get("/bigWebApp/some_path").build();
     MockResponse response = new MockResponse();
     ep.commence(new MockServerHttpExchange(request, response), null);
     assertThat(response.getRedirectedUrl()).isEqualTo("/bigWebApp/hello");
@@ -155,7 +155,7 @@ public class LoginUrlAuthenticationEntryPointTests {
     LoginUrlAuthenticationEntryPoint ep = new LoginUrlAuthenticationEntryPoint("/hello");
     ep.setUseForward(true);
     ep.afterPropertiesSet();
-    MockRequest request = get().requestUri("/bigWebApp", "/some_path", null).build();
+    MockRequest request = get("/bigWebApp/some_path").build();
     MockResponse response = new MockResponse();
     ep.commence(new MockServerHttpExchange(request, response), null);
     assertThat(response.getForwardedUrl()).isEqualTo("/hello");

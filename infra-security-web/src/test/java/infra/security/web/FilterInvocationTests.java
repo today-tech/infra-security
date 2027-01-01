@@ -43,8 +43,7 @@ public class FilterInvocationTests {
 
   @Test
   public void testGettersAndStringMethods() {
-    MockRequest request = get().requestUri("/mycontext", "/HelloWorld", "/some/more/segments.html")
-            .build();
+    MockRequest request = get("/mycontext/HelloWorld/some/more/segments.html").build();
     MockResponse response = new MockResponse();
     FilterChain chain = mock(FilterChain.class);
     MockServerHttpExchange context = new MockServerHttpExchange(request, response);
@@ -65,9 +64,7 @@ public class FilterInvocationTests {
 
   @Test
   public void testStringMethodsWithAQueryString() {
-    MockRequest request = get().requestUri("/mycontext", "/HelloWorld", null)
-            .queryString("foo=bar")
-            .build();
+    MockRequest request = get("/mycontext/HelloWorld?foo=bar").build();
     MockResponse response = new MockResponse();
     FilterInvocation fi = new FilterInvocation(new MockServerHttpExchange(request, response), mock(FilterChain.class));
     assertThat(fi.getRequestUrl()).isEqualTo("/mycontext/HelloWorld?foo=bar");
@@ -77,7 +74,7 @@ public class FilterInvocationTests {
 
   @Test
   public void testStringMethodsWithoutAnyQueryString() {
-    MockRequest request = get().requestUri("/mycontext", "/HelloWorld", null).build();
+    MockRequest request = get("/mycontext/HelloWorld").build();
     MockResponse response = new MockResponse();
     FilterInvocation fi = new FilterInvocation(new MockServerHttpExchange(request, response), mock(FilterChain.class));
     assertThat(fi.getRequestUrl()).isEqualTo("/mycontext/HelloWorld");

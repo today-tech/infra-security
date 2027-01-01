@@ -50,6 +50,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -190,15 +191,17 @@ public class AuthorizationFilterTests {
   }
 
   @Test
-  public void doFilterWhenErrorThenDoFilter() throws Exception {
-    AuthorizationManager<ServerHttpExchange> authorizationManager = mock(AuthorizationManager.class);
-    AuthorizationFilter authorizationFilter = new AuthorizationFilter(authorizationManager);
-    MockRequest mockRequest = new MockRequest(null, "/path");
-    MockResponse mockResponse = new MockResponse();
-    FilterChain mockFilterChain = mock(FilterChain.class);
-    MockServerHttpExchange request = new MockServerHttpExchange(mockRequest, mockResponse);
-    authorizationFilter.doFilter(request, mockFilterChain);
-    verify(authorizationManager).authorize(any(Supplier.class), eq(request));
+  public void errorRequestRequiresItsOwnAuthorization() throws Exception {
+    MockServerHttpExchange initial = new MockServerHttpExchange(new MockRequest("GET", "/path"));
+    MockServerHttpExchange error = new MockServerHttpExchange(new MockRequest("GET", "/error"));
+    given(this.authorizationManager.authorize(any(), eq(initial))).willReturn(new AuthorizationDecision(true));
+    given(this.authorizationManager.authorize(any(), eq(error))).willReturn(new AuthorizationDecision(false));
+    FilterChain chain = mock(FilterChain.class);
+
+    this.filter.doFilter(initial, chain);
+    verify(chain).doFilter(initial);
+    assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(() -> this.filter.doFilter(error, chain));
+    verify(chain, never()).doFilter(error);
   }
 
   @Test
@@ -240,9 +243,18 @@ public class AuthorizationFilterTests {
   }
 
   @Test
-  public void doFilterWhenFilterAsyncDispatchTrueAndIsAsyncThenInvoked() throws Exception {
-    this.filter.doFilter(new MockServerHttpExchange(this.request, this.response), this.chain);
-    verify(this.authorizationManager).authorize(any(), any());
+  public void authorizesExchangeDuringAsyncProcessing() throws Exception {
+    this.request.setAsyncSupported(true);
+    MockServerHttpExchange exchange = new MockServerHttpExchange(this.request, this.response);
+    exchange.asyncRequest().startAsync();
+    try {
+      assertThat(exchange.isConcurrentHandlingStarted()).isTrue();
+      this.filter.doFilter(exchange, this.chain);
+      verify(this.authorizationManager).authorize(any(), eq(exchange));
+    }
+    finally {
+      this.request.getAsyncContext().complete();
+    }
   }
 
   @Test

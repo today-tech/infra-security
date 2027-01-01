@@ -19,7 +19,7 @@ package infra.security.config.annotation.web.configurers;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.security.Principal;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -34,6 +34,7 @@ import infra.security.config.annotation.web.configuration.EnableWebSecurity;
 import infra.security.config.test.InfraTestContext;
 import infra.security.config.test.InfraTestContextExtension;
 import infra.security.core.Authentication;
+import infra.security.core.context.SecurityContextHolder;
 import infra.security.core.session.SessionInformation;
 import infra.security.core.session.SessionRegistry;
 import infra.security.core.session.SessionRegistryImpl;
@@ -46,24 +47,25 @@ import infra.security.web.authentication.session.SessionAuthenticationException;
 import infra.security.web.authentication.session.SessionAuthenticationStrategy;
 import infra.security.web.authentication.session.SessionFixationProtectionEvent;
 import infra.security.web.session.InvalidSessionStrategy;
+import infra.session.Session;
 import infra.test.web.mock.MockMvc;
 import infra.test.web.mock.MvcResult;
-import infra.test.web.mock.ResultMatcher;
 import infra.test.web.mock.request.MockHttpRequestBuilder;
 import infra.web.ServerHttpExchange;
 import infra.web.annotation.GetMapping;
 import infra.web.annotation.RestController;
-import infra.web.mock.MockRequest;
 import infra.web.mock.MockSession;
 
 import static infra.security.config.Customizer.withDefaults;
 import static infra.security.test.web.mock.request.SecurityMockMvcRequestCustomizers.httpBasic;
 import static infra.test.web.mock.request.MockMvcRequestBuilders.get;
+import static infra.test.web.mock.result.MockMvcResultMatchers.content;
 import static infra.test.web.mock.result.MockMvcResultMatchers.redirectedUrl;
 import static infra.test.web.mock.result.MockMvcResultMatchers.status;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
@@ -87,22 +89,19 @@ public class NamespaceSessionManagementTests {
     MockSession session = new MockSession();
     String sessionId = session.getId();
     MockHttpRequestBuilder request = get("/auth").session(session).with(httpBasic("user", "password"));
-    // @formatter:off
-		MvcResult result = this.mvc.perform(request)
-				.andExpect(session())
-				.andReturn();
-		// @formatter:on
-    assertThat(result.getRequest().getSession(false).getId()).isNotEqualTo(sessionId);
+    MvcResult result = this.mvc.perform(request)
+            .andExpect(status().isOk())
+            .andExpect(content().string("user"))
+            .andReturn();
+    Session authenticatedSession = result.getExchange().getSession(false);
+    assertThat(authenticatedSession).isNotNull();
+    assertThat(authenticatedSession.getId()).isNotEqualTo(sessionId);
   }
 
   @Test
   public void authenticateWhenUsingInvalidSessionUrlThenMatchesNamespace() throws Exception {
     this.infra.register(CustomSessionManagementConfig.class).autowire();
-    MockHttpRequestBuilder authRequest = get("/auth").with((request, context) -> {
-      request.setRequestedSessionIdValid(false);
-      request.setRequestedSessionId("id");
-    });
-    this.mvc.perform(authRequest).andExpect(redirectedUrl("/invalid-session"));
+    this.mvc.perform(get("/auth").session(expiredSession())).andExpect(redirectedUrl("/invalid-session"));
   }
 
   @Test
@@ -129,16 +128,11 @@ public class NamespaceSessionManagementTests {
   public void authenticateWhenUsingFailureUrlThenMatchesNamespace() throws Exception {
     this.infra.register(CustomSessionManagementConfig.class, BasicController.class, UserDetailsServiceConfig.class)
             .autowire();
-    MockRequest mock = spy(MockRequest.class);
-    mock.setSession(new MockSession());
-    given(mock.changeSessionId()).willThrow(SessionAuthenticationException.class);
-    mock.setMethod("GET");
-    MockHttpRequestBuilder authRequest = get("/auth")
-            .with((request, context) -> {
-
-            })
-            .with(httpBasic("user", "password"));
-    this.mvc.perform(authRequest).andExpect(redirectedUrl("/session-auth-error"));
+    MockSession session = spy(new MockSession());
+    willThrow(SessionAuthenticationException.class).given(session).changeSessionId();
+    this.mvc.perform(get("/auth").session(session).with(httpBasic("user", "password")))
+            .andExpect(redirectedUrl("/session-auth-error"));
+    verify(session).changeSessionId();
   }
 
   @Test
@@ -155,13 +149,8 @@ public class NamespaceSessionManagementTests {
   @Test
   public void authenticateWhenUsingCustomInvalidSessionStrategyThenMatchesNamespace() throws Exception {
     this.infra.register(InvalidSessionStrategyConfig.class).autowire();
-    MockHttpRequestBuilder authRequest = get("/auth").with((request, context) -> {
-      request.setRequestedSessionIdValid(false);
-      request.setRequestedSessionId("id");
-    });
-    this.mvc.perform(authRequest).andExpect(status().isOk());
-    verifyBean(InvalidSessionStrategy.class).onInvalidSessionDetected(any(ServerHttpExchange.class)
-    );
+    this.mvc.perform(get("/auth").session(expiredSession())).andExpect(status().isOk());
+    verifyBean(InvalidSessionStrategy.class).onInvalidSessionDetected(any(ServerHttpExchange.class));
   }
 
   @Test
@@ -185,10 +174,10 @@ public class NamespaceSessionManagementTests {
 		MockHttpRequestBuilder request = get("/auth")
 				.session(givenSession)
 				.with(httpBasic("user", "password"));
-		MockSession resultingSession = (MockSession) this.mvc.perform(request)
+		Session resultingSession = this.mvc.perform(request)
 				.andExpect(status().isOk())
 				.andReturn()
-				.getRequest()
+				.getExchange()
 				.getSession(false);
 		// @formatter:on
     assertThat(givenSessionId).isEqualTo(resultingSession.getId());
@@ -203,12 +192,12 @@ public class NamespaceSessionManagementTests {
     String givenSessionId = givenSession.getId();
     givenSession.setAttribute("name", "value");
     // @formatter:off
-		MockSession resultingSession = (MockSession) this.mvc.perform(get("/auth")
+		Session resultingSession = this.mvc.perform(get("/auth")
 				.session(givenSession)
 				.with(httpBasic("user", "password")))
 				.andExpect(status().isOk())
 				.andReturn()
-				.getRequest()
+				.getExchange()
 				.getSession(false);
 		// @formatter:on
     assertThat(givenSessionId).isNotEqualTo(resultingSession.getId());
@@ -236,22 +225,24 @@ public class NamespaceSessionManagementTests {
     givenSession.setAttribute("name", "value");
     MockHttpRequestBuilder request = get("/auth").session(givenSession).with(httpBasic("user", "password"));
     // @formatter:off
-		MockSession resultingSession = (MockSession) this.mvc.perform(request)
+		Session resultingSession = this.mvc.perform(request)
 				.andExpect(status().isNotFound())
 				.andReturn()
-				.getRequest()
+				.getExchange()
 				.getSession(false);
 		// @formatter:on
     assertThat(givenSessionId).isNotEqualTo(resultingSession.getId());
     assertThat(resultingSession.getAttribute("name")).isNull();
   }
 
-  private <T> T verifyBean(Class<T> clazz) {
-    return verify(this.infra.getContext().getBean(clazz));
+  private static MockSession expiredSession() {
+    MockSession session = new MockSession();
+    session.setMaxIdleTime(Duration.ZERO);
+    return session;
   }
 
-  private static SessionResultMatcher session() {
-    return new SessionResultMatcher();
+  private <T> T verifyBean(Class<T> clazz) {
+    return verify(this.infra.getContext().getBean(clazz));
   }
 
   @Configuration
@@ -466,54 +457,8 @@ public class NamespaceSessionManagementTests {
     }
 
     @GetMapping("/auth")
-    String auth(Principal principal) {
-      return principal.getName();
-    }
-
-  }
-
-  private static class SessionResultMatcher implements ResultMatcher {
-
-    private String id;
-
-    private Boolean valid;
-
-    private Boolean exists = true;
-
-    ResultMatcher exists(boolean exists) {
-      this.exists = exists;
-      return this;
-    }
-
-    ResultMatcher valid(boolean valid) {
-      this.valid = valid;
-      return this.exists(true);
-    }
-
-    ResultMatcher id(String id) {
-      this.id = id;
-      return this.exists(true);
-    }
-
-    @Override
-    public void match(MvcResult result) {
-      if (!this.exists) {
-        assertThat(result.getRequest().getSession(false)).isNull();
-        return;
-      }
-      assertThat(result.getRequest().getSession(false)).isNotNull();
-      MockSession session = (MockSession) result.getRequest().getSession(false);
-      if (this.valid != null) {
-        if (this.valid) {
-          assertThat(session.isInvalid()).isFalse();
-        }
-        else {
-          assertThat(session.isInvalid()).isTrue();
-        }
-      }
-      if (this.id != null) {
-        assertThat(session.getId()).isEqualTo(this.id);
-      }
+    String auth() {
+      return SecurityContextHolder.getContext().getAuthentication().getName();
     }
 
   }

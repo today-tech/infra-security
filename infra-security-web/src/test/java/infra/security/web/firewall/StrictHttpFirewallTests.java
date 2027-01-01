@@ -17,6 +17,8 @@
 package infra.security.web.firewall;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.Arrays;
 import java.util.List;
@@ -26,7 +28,6 @@ import infra.web.ServerHttpExchange;
 import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
 
-import static infra.security.web.TestMockHttpRequests.get;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
@@ -36,9 +37,6 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
  * @author Jinwoo Bae
  */
 class StrictHttpFirewallTests {
-
-  public String[] unnormalizedPaths = { "/..", "/./path/", "/path/path/.", "/path/path//.", "./path/../path//.",
-          "./path", ".//path", ".", "//path", "//path/path", "//path//path", "/path//path" };
 
   private StrictHttpFirewall firewall = new StrictHttpFirewall();
 
@@ -68,160 +66,37 @@ class StrictHttpFirewallTests {
     this.firewall.getFirewalledContext(new MockServerHttpExchange(request));
   }
 
-  @Test
-  public void getFirewalledRequestWhenRequestURINotNormalizedThenThrowsRequestRejectedException() {
-    for (String path : this.unnormalizedPaths) {
-      this.request = new MockRequest("GET", "");
-      this.request.setRequestURI(path);
-      assertThatExceptionOfType(RequestRejectedException.class)
-              .isThrownBy(() -> this.firewall.getFirewalledContext(new MockServerHttpExchange(request)));
-    }
-  }
-
-  @Test
-  public void getFirewalledRequestWhenContextPathNotNormalizedThenThrowsRequestRejectedException() {
-    for (String path : this.unnormalizedPaths) {
-      this.request = new MockRequest("GET", path);
-      assertThatExceptionOfType(RequestRejectedException.class)
-              .isThrownBy(() -> this.firewall.getFirewalledContext(new MockServerHttpExchange(request)));
-    }
-  }
-
-  @Test
-  public void getFirewalledRequestWhenBuilderProvidesUnnormalizedPathThenThrowsRequestRejectedException() {
-    for (String path : this.unnormalizedPaths) {
-      this.request = get().requestUri(path).build();
-      assertThatExceptionOfType(RequestRejectedException.class)
-              .isThrownBy(() -> this.firewall.getFirewalledContext(new MockServerHttpExchange(request)));
-    }
-  }
-
-  @Test
-  public void getFirewalledRequestWhenPathInfoNotNormalizedThenThrowsRequestRejectedException() {
-    for (String path : this.unnormalizedPaths) {
-      this.request = new MockRequest("GET", path);
-      assertThatExceptionOfType(RequestRejectedException.class)
-              .isThrownBy(() -> this.firewall.getFirewalledContext(new MockServerHttpExchange(request)));
-    }
-  }
-
-  @Test
-  public void getFirewalledRequestWhenSemicolonInContextPathThenThrowsRequestRejectedException() {
-    this.request.setRequestURI(";/context");
+  @ParameterizedTest
+  @ValueSource(strings = { "/..", "/./path/", "/path/path/.", "/path/path//.", "./path/../path//.",
+          "./path", ".//path", ".", "//path", "//path/path", "//path//path", "/path//path" })
+  void rejectsUnnormalizedRequestUri(String uri) {
+    this.request.setRequestURI(uri);
     assertThatExceptionOfType(RequestRejectedException.class)
-            .isThrownBy(() -> this.firewall.getFirewalledContext(new MockServerHttpExchange(request)));
+            .isThrownBy(() -> this.firewall.getFirewalledContext(new MockServerHttpExchange(this.request)));
   }
 
-  @Test
-  public void getFirewalledRequestWhenSemicolonInBasePathThenThrowsRequestRejectedException() {
-    this.request.setRequestURI("/spring;/");
+  @ParameterizedTest
+  @ValueSource(strings = { ";/context", "/spring;/", "/path;/", "/api;/resource", "/api/resource;v=1" })
+  void rejectsSemicolonUnlessAllowed(String uri) {
+    this.request.setRequestURI(uri);
     assertThatExceptionOfType(RequestRejectedException.class)
-            .isThrownBy(() -> this.firewall.getFirewalledContext(new MockServerHttpExchange(request)));
-  }
+            .isThrownBy(() -> this.firewall.getFirewalledContext(new MockServerHttpExchange(this.request)));
 
-  @Test
-  public void getFirewalledRequestWhenSemicolonInRequestUriThenThrowsRequestRejectedException() {
-    this.request.setRequestURI("/path;/");
-    assertThatExceptionOfType(RequestRejectedException.class)
-            .isThrownBy(() -> this.firewall.getFirewalledContext(new MockServerHttpExchange(request)));
-  }
-
-  @Test
-  public void getFirewalledRequestWhenEncodedSemicolonInRequestUriThenThrowsRequestRejectedException() {
-    this.request.setRequestURI("/path%3B/");
-    assertThatExceptionOfType(RequestRejectedException.class)
-            .isThrownBy(() -> this.firewall.getFirewalledContext(new MockServerHttpExchange(request)));
-  }
-
-  @Test
-  public void getFirewalledRequestWhenLowercaseEncodedSemicolonInContextPathThenThrowsRequestRejectedException() {
-    request.setRequestURI("%3b/context");
-    assertThatExceptionOfType(RequestRejectedException.class)
-            .isThrownBy(() -> this.firewall.getFirewalledContext(new MockServerHttpExchange(request)));
-  }
-
-  @Test
-  public void getFirewalledRequestWhenLowercaseEncodedSemicolonInBasePathThenThrowsRequestRejectedException() {
-    this.request.setRequestURI("/infra%3b/");
-    assertThatExceptionOfType(RequestRejectedException.class)
-            .isThrownBy(() -> this.firewall.getFirewalledContext(new MockServerHttpExchange(request)));
-  }
-
-  @Test
-  public void getFirewalledRequestWhenLowercaseEncodedSemicolonInRequestUriThenThrowsRequestRejectedException() {
-    this.request.setRequestURI("/path%3b/");
-    assertThatExceptionOfType(RequestRejectedException.class)
-            .isThrownBy(() -> this.firewall.getFirewalledContext(new MockServerHttpExchange(request)));
-  }
-
-  @Test
-  public void getFirewalledRequestWhenSemicolonInContextPathAndAllowSemicolonThenNoException() {
     this.firewall.setAllowSemicolon(true);
-    this.firewall.getFirewalledContext(new MockServerHttpExchange(request));
+    this.firewall.getFirewalledContext(new MockServerHttpExchange(this.request));
   }
 
-  @Test
-  public void getFirewalledRequestWhenSemicolonInBasePathAndAllowSemicolonThenNoException() {
-    this.request.setRequestURI("/api;/resource");
-    this.firewall.setAllowSemicolon(true);
-    this.firewall.getFirewalledContext(new MockServerHttpExchange(request));
-  }
-
-  @Test
-  public void getFirewalledRequestWhenSemicolonInPathInfoAndAllowSemicolonThenNoException() {
-    this.firewall.setAllowSemicolon(true);
-    this.firewall.getFirewalledContext(new MockServerHttpExchange(request));
-  }
-
-  @Test
-  public void getFirewalledRequestWhenSemicolonInRequestUriAndAllowSemicolonThenNoException() {
-    this.firewall.setAllowSemicolon(true);
-    this.request.setRequestURI("/path;/");
-    this.firewall.getFirewalledContext(new MockServerHttpExchange(request));
-  }
-
-  @Test
-  public void getFirewalledRequestWhenEncodedSemicolonInContextPathAndAllowSemicolonThenNoException() {
+  @ParameterizedTest
+  @ValueSource(strings = { "%3b/context", "/infra%3b/", "/path%3B/", "/path%3b/",
+          "/api%3B/resource", "/api%3b/resource" })
+  void rejectsEncodedSemicolonUnlessAllowed(String uri) {
+    this.request.setRequestURI(uri);
     this.firewall.setAllowUrlEncodedPercent(true);
-    this.firewall.setAllowSemicolon(true);
-    this.firewall.getFirewalledContext(new MockServerHttpExchange(request));
-  }
+    assertThatExceptionOfType(RequestRejectedException.class)
+            .isThrownBy(() -> this.firewall.getFirewalledContext(new MockServerHttpExchange(this.request)));
 
-  @Test
-  public void getFirewalledRequestWhenEncodedSemicolonInBasePathAndAllowSemicolonThenNoException() {
-    this.request.setRequestURI("/api%3B/resource");
-    this.firewall.setAllowUrlEncodedPercent(true);
     this.firewall.setAllowSemicolon(true);
-    this.firewall.getFirewalledContext(new MockServerHttpExchange(request));
-  }
-
-  @Test
-  public void getFirewalledRequestWhenEncodedSemicolonInPathInfoAndAllowSemicolonThenNoException() {
-    this.firewall.setAllowUrlEncodedPercent(true);
-    this.firewall.setAllowSemicolon(true);
-    this.firewall.getFirewalledContext(new MockServerHttpExchange(request));
-  }
-
-  @Test
-  public void getFirewalledRequestWhenLowercaseEncodedSemicolonInContextPathAndAllowSemicolonThenNoException() {
-    this.firewall.setAllowUrlEncodedPercent(true);
-    this.firewall.setAllowSemicolon(true);
-    this.firewall.getFirewalledContext(new MockServerHttpExchange(request));
-  }
-
-  @Test
-  public void getFirewalledRequestWhenLowercaseEncodedSemicolonInBasePathAndAllowSemicolonThenNoException() {
-    this.request.setRequestURI("/api%3b/resource");
-    this.firewall.setAllowUrlEncodedPercent(true);
-    this.firewall.setAllowSemicolon(true);
-    this.firewall.getFirewalledContext(new MockServerHttpExchange(request));
-  }
-
-  @Test
-  public void getFirewalledRequestWhenLowercaseEncodedSemicolonInPathInfoAndAllowSemicolonThenNoException() {
-    this.firewall.setAllowUrlEncodedPercent(true);
-    this.firewall.setAllowSemicolon(true);
-    this.firewall.getFirewalledContext(new MockServerHttpExchange(request));
+    this.firewall.getFirewalledContext(new MockServerHttpExchange(this.request));
   }
 
   @Test
@@ -258,8 +133,17 @@ class StrictHttpFirewallTests {
   }
 
   @Test
-  public void getFirewalledRequestWhenJapaneseCharacterThenNoException() {
-    this.firewall.getFirewalledContext(new MockServerHttpExchange(request));
+  void rejectsRawNonAsciiRequestUri() {
+    this.request.setRequestURI("/あ");
+    assertThatExceptionOfType(RequestRejectedException.class)
+            .isThrownBy(() -> this.firewall.getFirewalledContext(new MockServerHttpExchange(this.request)));
+  }
+
+  @Test
+  void allowsEncodedJapaneseCharacterWhenPercentAllowed() {
+    this.request.setRequestURI("/%E3%81%82");
+    this.firewall.setAllowUrlEncodedPercent(true);
+    this.firewall.getFirewalledContext(new MockServerHttpExchange(this.request));
   }
 
   @Test
@@ -377,36 +261,30 @@ class StrictHttpFirewallTests {
     this.firewall.getFirewalledContext(new MockServerHttpExchange(request));
   }
 
-  /**
-   * On WebSphere 8.5 a URL like /context-root/a/b;%2f1/c can bypass a rule on /a/b/c
-   * because the pathInfo is /a/b;/1/c which ends up being /a/b/1/c while Web MVC
-   * will strip the ; content from requestURI before the path is URL decoded.
-   */
-  @Test
-  public void getFirewalledRequestWhenLowercaseEncodedPathThenException() {
-    this.request.setRequestURI("/context-root/a/b;%2f1/c");
+  // WebSphere 8.5 regression: decoding an encoded slash before removing path
+  // parameters can change which path the application matches.
+  @ParameterizedTest
+  @ValueSource(strings = { "/context-root/a/b;%2f1/c", "/context-root/a/b;%2F1/c" })
+  void rejectsEncodedSlashInPathParameter(String uri) {
+    this.request.setRequestURI(uri);
     assertThatExceptionOfType(RequestRejectedException.class)
-            .isThrownBy(() -> this.firewall.getFirewalledContext(new MockServerHttpExchange(request)));
-  }
+            .isThrownBy(() -> this.firewall.getFirewalledContext(new MockServerHttpExchange(this.request)));
 
-  @Test
-  public void getFirewalledRequestWhenUppercaseEncodedPathThenException() {
-    this.request.setRequestURI("/context-root/a/b;%2F1/c");
+    this.firewall.setAllowSemicolon(true);
+    this.firewall.setAllowUrlEncodedPercent(true);
     assertThatExceptionOfType(RequestRejectedException.class)
-            .isThrownBy(() -> this.firewall.getFirewalledContext(new MockServerHttpExchange(request)));
+            .isThrownBy(() -> this.firewall.getFirewalledContext(new MockServerHttpExchange(this.request)));
   }
 
   @Test
-  public void getFirewalledRequestWhenRemoveFromDecodedUrlBlacklistThenNoException() {
-    MockRequest request = new MockRequest("GET", "");
-    this.firewall.getDecodedUrlBlocklist().removeAll(Arrays.asList("//"));
-    this.firewall.getFirewalledContext(new MockServerHttpExchange(request));
-  }
+  void removingCustomEntryFromDecodedUrlBlocklistAllowsRequest() {
+    this.request.setRequestURI("/restricted/path");
+    this.firewall.getDecodedUrlBlocklist().add("/restricted/");
+    assertThatExceptionOfType(RequestRejectedException.class)
+            .isThrownBy(() -> this.firewall.getFirewalledContext(new MockServerHttpExchange(this.request)));
 
-  @Test
-  public void getFirewalledRequestWhenRemoveFromDecodedUrlBlocklistThenNoException() {
-    MockRequest request = new MockRequest("GET", "");
-    this.firewall.getFirewalledContext(new MockServerHttpExchange(request));
+    this.firewall.getDecodedUrlBlocklist().remove("/restricted/");
+    this.firewall.getFirewalledContext(new MockServerHttpExchange(this.request));
   }
 
   @Test

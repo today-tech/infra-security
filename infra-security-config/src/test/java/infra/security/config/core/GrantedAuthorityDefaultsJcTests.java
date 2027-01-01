@@ -20,6 +20,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import infra.beans.factory.annotation.Autowired;
 import infra.context.annotation.Bean;
@@ -38,11 +40,9 @@ import infra.security.web.SecurityFilterChain;
 import infra.security.web.context.HttpSessionSecurityContextRepository;
 import infra.test.context.ContextConfiguration;
 import infra.test.context.junit.jupiter.InfraExtension;
-import infra.web.ServerHttpExchange;
 import infra.web.mock.MockFilterChain;
-import infra.web.mock.MockServerHttpExchange;
 import infra.web.mock.MockRequest;
-import infra.web.mock.MockResponse;
+import infra.web.mock.MockServerHttpExchange;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
@@ -57,19 +57,9 @@ public class GrantedAuthorityDefaultsJcTests {
   @Autowired
   MessageService messageService;
 
-  MockRequest request;
-
-  MockResponse response;
-
-  MockFilterChain chain;
-
   @BeforeEach
   public void setup() {
     setup("USER");
-    this.request = new MockRequest("GET", "");
-    this.request.setMethod("GET");
-    this.response = new MockResponse();
-    this.chain = new MockFilterChain();
   }
 
   @AfterEach
@@ -77,23 +67,25 @@ public class GrantedAuthorityDefaultsJcTests {
     SecurityContextHolder.clearContext();
   }
 
+  // SEC-2926
   @Test
-  public void doFilter() throws Exception {
-    SecurityContext context = SecurityContextHolder.getContext();
-    this.request.getSession()
-            .setAttribute(HttpSessionSecurityContextRepository.INFRA_SECURITY_CONTEXT_KEY, context);
-    this.infraSecurityFilterChain.doFilter(new MockServerHttpExchange(request, response), this.chain);
-    assertThat(this.response.getStatus()).isEqualTo(200);
+  public void emptyRolePrefixAllowsUnprefixedAuthority() throws Exception {
+    MockServerHttpExchange exchange = authenticatedExchange();
+    MockFilterChain chain = new MockFilterChain();
+    this.infraSecurityFilterChain.doFilter(exchange, chain);
+    assertThat(exchange.getResponse().getStatus()).isEqualTo(HttpStatus.OK.value());
+    assertThat(chain.getRequest()).isSameAs(exchange.getRequest());
   }
 
-  @Test
-  public void doFilterDenied() throws Exception {
-    setup("DENIED");
-    SecurityContext context = SecurityContextHolder.getContext();
-    this.request.getSession()
-            .setAttribute(HttpSessionSecurityContextRepository.INFRA_SECURITY_CONTEXT_KEY, context);
-    this.infraSecurityFilterChain.doFilter(new MockServerHttpExchange(request, response), this.chain);
-    assertThat(this.response.getStatus()).isEqualTo(HttpStatus.FORBIDDEN.value());
+  @ParameterizedTest
+  @ValueSource(strings = { "ROLE_USER", "DENIED" })
+  public void emptyRolePrefixRejectsOtherAuthorities(String authority) throws Exception {
+    setup(authority);
+    MockServerHttpExchange exchange = authenticatedExchange();
+    MockFilterChain chain = new MockFilterChain();
+    this.infraSecurityFilterChain.doFilter(exchange, chain);
+    assertThat(exchange.getResponse().getStatus()).isEqualTo(HttpStatus.FORBIDDEN.value());
+    assertThat(chain.getRequest()).isNull();
   }
 
   @Test
@@ -118,21 +110,11 @@ public class GrantedAuthorityDefaultsJcTests {
     assertThatExceptionOfType(AccessDeniedException.class).isThrownBy(this.messageService::getJsrMessage);
   }
 
-  // SEC-2926
-  @Test
-  public void doFilterIsUserInRole() throws Exception {
+  private MockServerHttpExchange authenticatedExchange() {
+    MockServerHttpExchange exchange = new MockServerHttpExchange(new MockRequest("GET", "/"));
     SecurityContext context = SecurityContextHolder.getContext();
-    this.request.getSession()
-            .setAttribute(HttpSessionSecurityContextRepository.INFRA_SECURITY_CONTEXT_KEY, context);
-    this.chain = new MockFilterChain() {
-
-      @Override
-      public void doFilter(ServerHttpExchange context) throws Exception {
-        super.doFilter(context);
-      }
-    };
-    this.infraSecurityFilterChain.doFilter(new MockServerHttpExchange(request, response), this.chain);
-    assertThat(this.chain.getRequest()).isNotNull();
+    exchange.getSession().setAttribute(HttpSessionSecurityContextRepository.INFRA_SECURITY_CONTEXT_KEY, context);
+    return exchange;
   }
 
   private void setup(String role) {

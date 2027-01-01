@@ -17,8 +17,9 @@
 package infra.security.config.annotation.web.configurers;
 
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import infra.beans.factory.annotation.Autowired;
 import infra.context.annotation.AnnotationConfigApplicationContext;
@@ -38,8 +39,6 @@ import infra.web.annotation.RequestMapping;
 import infra.web.annotation.RestController;
 import infra.web.config.annotation.EnableWebMvc;
 import infra.web.mock.MockFilterChain;
-import infra.web.mock.MockRequest;
-import infra.web.mock.MockResponse;
 import infra.web.mock.MockServerHttpExchange;
 
 import static infra.security.config.Customizer.withDefaults;
@@ -54,18 +53,8 @@ public class HttpSecurityRequestMatchersTests {
 
   AnnotationConfigApplicationContext context;
 
-  MockResponse response;
-
-  MockFilterChain chain;
-
   @Autowired
   FilterChainProxy infraSecurityFilterChain;
-
-  @BeforeEach
-  public void setup() {
-    this.response = new MockResponse();
-    this.chain = new MockFilterChain();
-  }
 
   @AfterEach
   public void cleanup() {
@@ -80,68 +69,29 @@ public class HttpSecurityRequestMatchersTests {
     assertThat(this.infraSecurityFilterChain.getFilters("/path")).isNotEmpty();
   }
 
-  @Test
-  public void requestMatchersMvcMatcherBasePath() throws Exception {
-    loadConfig(RequestMatchersMvcMatcherServeltPathConfig.class);
-    MockRequest request = get().requestUri(null, "/spring", "/path").build();
-    this.infraSecurityFilterChain.doFilter(new MockServerHttpExchange(request, response), this.chain);
-    assertThat(this.response.getStatus()).isEqualTo(401);
-    setup();
-    request = get().requestUri(null, "", "/path").build();
-    this.infraSecurityFilterChain.doFilter(new MockServerHttpExchange(request, response), this.chain);
-    assertThat(this.response.getStatus()).isEqualTo(200);
-    setup();
-    request = get().requestUri(null, "/other", "/path").build();
-    this.infraSecurityFilterChain.doFilter(new MockServerHttpExchange(request, response), this.chain);
-    assertThat(this.response.getStatus()).isEqualTo(200);
+  @ParameterizedTest
+  @ValueSource(classes = { RequestMatchersMvcMatcherBasePathConfig.class,
+          RequestMatchersMvcMatcherBasePathInLambdaConfig.class })
+  void basePathSecuresOnlyMatchingRequests(Class<?> config) throws Exception {
+    loadConfig(config);
+    assertRequestStatus("/spring/path", 401);
+    assertRequestStatus("/path", 200);
+    assertRequestStatus("/other/path", 200);
   }
 
-  @Test
-  public void requestMatcherWhensMvcMatcherBasePathInLambdaThenPathIsSecured() throws Exception {
-    loadConfig(RequestMatchersMvcMatcherBasePathInLambdaConfig.class);
-    MockRequest request = get().requestUri(null, "/spring", "/path").build();
-    this.infraSecurityFilterChain.doFilter(new MockServerHttpExchange(request, response), this.chain);
-    assertThat(this.response.getStatus()).isEqualTo(401);
-    setup();
-    request = get().requestUri(null, "", "/path").build();
-    this.infraSecurityFilterChain.doFilter(new MockServerHttpExchange(request, response), this.chain);
-    assertThat(this.response.getStatus()).isEqualTo(200);
-    setup();
-    request = get().requestUri(null, "/other", "/path").build();
-    this.infraSecurityFilterChain.doFilter(new MockServerHttpExchange(request, response), this.chain);
-    assertThat(this.response.getStatus()).isEqualTo(200);
+  @ParameterizedTest
+  @ValueSource(classes = { MultiMvcMatcherConfig.class, MultiMvcMatcherInLambdaConfig.class })
+  void multipleMatchersSecureAllConfiguredPaths(Class<?> config) throws Exception {
+    loadConfig(config);
+    assertRequestStatus("/test-1", 401);
+    assertRequestStatus("/test-2", 401);
+    assertRequestStatus("/test-3", 401);
   }
 
-  @Test
-  public void requestMatcherWhenMultiMvcMatcherInLambdaThenAllPathsAreDenied() throws Exception {
-    loadConfig(MultiMvcMatcherInLambdaConfig.class);
-    MockRequest request = get("/test-1").build();
-    this.infraSecurityFilterChain.doFilter(new MockServerHttpExchange(request, response), this.chain);
-    assertThat(this.response.getStatus()).isEqualTo(401);
-    setup();
-    request = get("/test-2").build();
-    this.infraSecurityFilterChain.doFilter(new MockServerHttpExchange(request, response), this.chain);
-    assertThat(this.response.getStatus()).isEqualTo(401);
-    setup();
-    request = get("/test-3").build();
-    this.infraSecurityFilterChain.doFilter(new MockServerHttpExchange(request, response), this.chain);
-    assertThat(this.response.getStatus()).isEqualTo(401);
-  }
-
-  @Test
-  public void requestMatcherWhenMultiMvcMatcherThenAllPathsAreDenied() throws Exception {
-    loadConfig(MultiMvcMatcherConfig.class);
-    MockRequest request = get("/test-1").build();
-    this.infraSecurityFilterChain.doFilter(new MockServerHttpExchange(request, response), this.chain);
-    assertThat(this.response.getStatus()).isEqualTo(401);
-    setup();
-    request = get("/test-2").build();
-    this.infraSecurityFilterChain.doFilter(new MockServerHttpExchange(request, response), this.chain);
-    assertThat(this.response.getStatus()).isEqualTo(401);
-    setup();
-    request = get("/test-3").build();
-    this.infraSecurityFilterChain.doFilter(new MockServerHttpExchange(request, response), this.chain);
-    assertThat(this.response.getStatus()).isEqualTo(401);
+  private void assertRequestStatus(String uri, int expectedStatus) throws Exception {
+    MockServerHttpExchange exchange = get(uri).buildContext();
+    this.infraSecurityFilterChain.doFilter(exchange, new MockFilterChain());
+    assertThat(exchange.getResponse().getStatus()).as("GET %s", uri).isEqualTo(expectedStatus);
   }
 
   public void loadConfig(Class<?>... configs) {
@@ -372,7 +322,7 @@ public class HttpSecurityRequestMatchersTests {
   @EnableWebSecurity
   @Configuration
   @EnableWebMvc
-  static class RequestMatchersMvcMatcherServeltPathConfig {
+  static class RequestMatchersMvcMatcherBasePathConfig {
 
     @Bean
     PathPatternRequestMatcherBuilderFactoryBean requestMatcherBuilder() {

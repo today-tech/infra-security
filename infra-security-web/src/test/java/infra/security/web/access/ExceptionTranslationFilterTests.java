@@ -86,7 +86,7 @@ public class ExceptionTranslationFilterTests {
   @Test
   public void testAccessDeniedWhenAnonymous() throws Exception {
     // Setup our HTTP request
-    MockRequest request = get().requestUri("/mycontext", "/secure/page.html", null).build();
+    MockRequest request = get("/mycontext/secure/page.html").build();
     // Setup the FilterChain to thrown an access denied exception
     FilterChain fc = mockFilterChainWithException(new AccessDeniedException(""));
     // Setup SecurityContextHolder, as filter needs to check if user is
@@ -123,7 +123,7 @@ public class ExceptionTranslationFilterTests {
   @Test
   public void testAccessDeniedWithRememberMe() throws Exception {
     // Setup our HTTP request
-    MockRequest request = get().requestUri("/mycontext", "/secure/page.html", null).build();
+    MockRequest request = get("/mycontext/secure/page.html").build();
     // Setup the FilterChain to thrown an access denied exception
     FilterChain fc = mockFilterChainWithException(new AccessDeniedException(""));
     // Setup SecurityContextHolder, as filter needs to check if user is remembered
@@ -189,7 +189,7 @@ public class ExceptionTranslationFilterTests {
   @Test
   public void redirectedToLoginFormAndSessionShowsOriginalTargetWhenAuthenticationException() throws Exception {
     // Setup our HTTP request
-    MockRequest request = get().requestUri("/mycontext", "/secure/page.html", null).build();
+    MockRequest request = get("/mycontext/secure/page.html").build();
     // Setup the FilterChain to thrown an authentication failure exception
     FilterChain fc = mockFilterChainWithException(new BadCredentialsException(""));
     // Test
@@ -207,9 +207,7 @@ public class ExceptionTranslationFilterTests {
   public void redirectedToLoginFormAndSessionShowsOriginalTargetWithExoticPortWhenAuthenticationException()
           throws Exception {
     // Setup our HTTP request
-    MockRequest request = get("http://localhost:8080")
-            .requestUri("/mycontext", "/secure/page.html", null)
-            .build();
+    MockRequest request = get("http://localhost:8080/mycontext/secure/page.html").build();
     // Setup the FilterChain to thrown an authentication failure exception
     FilterChain fc = mockFilterChainWithException(new BadCredentialsException(""));
     // Test

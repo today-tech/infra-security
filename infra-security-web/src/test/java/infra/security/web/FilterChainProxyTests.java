@@ -305,7 +305,7 @@ public class FilterChainProxyTests {
   }
 
   @Test
-  void parentObservationIsTakenIntoAccountDuringDispatchError() throws Exception {
+  void errorRequestInheritsParentObservationFromOriginalExchange() throws Exception {
     ObservationHandler<Observation.Context> handler = mock();
     given(handler.supportsContext(any())).willReturn(true);
     ObservationRegistry registry = ObservationRegistry.create();
@@ -318,22 +318,21 @@ public class FilterChainProxyTests {
     Filter initialFilter = ObservationFilterChainDecorator.FilterObservation.create(Observation.createNotStarted("wrap", registry))
             .wrap(fcp);
 
-    MockRequest initialRequest = new MockRequest("GET", "/");
-    MockServerHttpExchange context = new MockServerHttpExchange(initialRequest);
+    MockServerHttpExchange context = get("/").buildContext();
     initialFilter.doFilter(context, this.chain);
 
-    // simulate request attribute copying in case dispatching to ERROR
     var parentObservation = context.getAttribute(ObservationFilterChainDecorator.ATTRIBUTE);
     assertThat(parentObservation).isNotNull();
 
-    // simulate dispatching error-related request
     Filter errorRelatedFilter = ObservationFilterChainDecorator.FilterObservation
             .create(Observation.createNotStarted("wrap", registry))
             .wrap(fcp);
 
-    MockRequest errorRelatedRequest = new MockRequest("GET", "/error");
-    errorRelatedRequest.setAttribute(ObservationFilterChainDecorator.ATTRIBUTE, parentObservation);
-    errorRelatedFilter.doFilter(new MockServerHttpExchange(initialRequest), this.chain);
+    MockServerHttpExchange errorExchange = get("/error").buildContext();
+    errorExchange.setAttribute(ObservationFilterChainDecorator.ATTRIBUTE, parentObservation);
+    errorRelatedFilter.doFilter(errorExchange, this.chain);
+    assertThat(errorExchange.getAttribute(ObservationFilterChainDecorator.ATTRIBUTE))
+            .isNotNull().isNotSameAs(parentObservation);
 
     ArgumentCaptor<Observation.Context> captor = ArgumentCaptor.forClass(Observation.Context.class);
     verify(handler, times(8)).onStart(captor.capture());

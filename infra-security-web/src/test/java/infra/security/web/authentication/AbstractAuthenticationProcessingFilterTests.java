@@ -87,7 +87,7 @@ public class AbstractAuthenticationProcessingFilterTests {
   }
 
   private Builder withMockAuthenticationRequest() {
-    return get("www.example.com").requestUri(null, "/j_mock_post", null);
+    return get("http://www.example.com/j_mock_post");
   }
 
   @BeforeEach
@@ -121,7 +121,7 @@ public class AbstractAuthenticationProcessingFilterTests {
   public void testFilterProcessesUrlVariationsRespected() throws Exception {
     // Setup our HTTP request
     MockRequest request = withMockAuthenticationRequest()
-            .requestUri("", "/j_OTHER_LOCATION", null)
+            .requestUri("/j_OTHER_LOCATION")
             .build();
     // Setup our filter configuration
 
@@ -157,7 +157,7 @@ public class AbstractAuthenticationProcessingFilterTests {
   public void testIgnoresAnyBasePathOtherThanFilterProcessesUrl() throws Exception {
     // Setup our HTTP request
     MockRequest request = withMockAuthenticationRequest()
-            .requestUri("/mycontext", "/some.file.html", null)
+            .requestUri("/mycontext/some.file.html")
             .build();
     // Setup our filter configuration
 
@@ -234,7 +234,7 @@ public class AbstractAuthenticationProcessingFilterTests {
   public void testNormalOperationWithRequestMatcherAndAuthenticationManager() throws Exception {
     // Setup our HTTP request
     MockRequest request = withMockAuthenticationRequest()
-            .requestUri("", "/j_eradicate_corona_virus", null)
+            .requestUri("/j_eradicate_corona_virus")
             .build();
     Session sessionPreAuth = request.getSession();
     // to defaultTargetUrl

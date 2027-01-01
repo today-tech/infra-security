@@ -39,16 +39,11 @@ public class DefaultHttpFirewallTests {
       MockRequest request = get().requestUri(path).build();
       assertThatExceptionOfType(RequestRejectedException.class)
               .isThrownBy(() -> fw.getFirewalledContext(new MockServerHttpExchange(request)));
-      assertThatExceptionOfType(RequestRejectedException.class)
-              .isThrownBy(() -> fw.getFirewalledContext(new MockServerHttpExchange(request)));
     }
   }
 
-  /**
-   * On WebSphere 8.5 a URL like /context-root/a/b;%2f1/c can bypass a rule on /a/b/c
-   * because the pathInfo is /a/b;/1/c which ends up being /a/b/1/c while Web MVC
-   * will strip the ; content from requestURI before the path is URL decoded.
-   */
+  // WebSphere 8.5 regression: decoding an encoded slash before removing path
+  // parameters can change which path the application matches.
   @Test
   public void getFirewalledRequestWhenLowercaseEncodedPathThenException() {
     DefaultHttpFirewall fw = new DefaultHttpFirewall();

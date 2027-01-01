@@ -22,12 +22,9 @@ import java.util.Map;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import infra.http.HttpMethod;
 import infra.http.uri.UriComponentsBuilder;
-import infra.util.StringUtils;
 import infra.web.mock.MockRequest;
 import infra.web.mock.MockServerHttpExchange;
 
@@ -98,15 +95,9 @@ public final class TestMockHttpRequests {
       }
     }
 
-    public Builder requestUri(String contextPath, String mockPath, String pathInfo) {
-      this.requestUri = Stream.of(contextPath, mockPath, pathInfo)
-              .filter(StringUtils::hasText)
-              .collect(Collectors.joining());
-      return this;
-    }
-
     public Builder requestUri(String requestUri) {
-      return requestUri(null, requestUri, null);
+      this.requestUri = requestUri;
+      return this;
     }
 
     public Builder param(String name, String value) {

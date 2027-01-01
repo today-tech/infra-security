@@ -79,14 +79,11 @@ class DefaultOneTimeTokenSubmitPageGeneratingFilterTests {
   }
 
   @Test
-  void setContextThenGenerates() throws Exception {
-    MockRequest request = get().requestUri(null, "/login/ott", null).build();
-    this.filter.setLoginProcessingUrl("/login/another");
-    MockServerHttpExchange context = new MockServerHttpExchange(request, this.response);
-    this.filter.doFilter(context, this.filterChain);
-    context.flush();
-    String response = this.response.getContentAsString();
-    assertThat(response).contains("<form class=\"login-form\" action=\"/login/another\" method=\"post\">");
+  void differentRequestPathContinuesFilterChain() throws Exception {
+    MockServerHttpExchange exchange = get("/other/login/ott").buildContext();
+    this.filter.doFilter(exchange, this.filterChain);
+    assertThat(this.filterChain.getContext()).isSameAs(exchange);
+    assertThat(exchange.getResponse().getContentAsString()).isEmpty();
   }
 
   @Test
