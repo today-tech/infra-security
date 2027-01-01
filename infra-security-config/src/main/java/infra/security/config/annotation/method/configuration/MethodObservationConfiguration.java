@@ -17,12 +17,12 @@
 package infra.security.config.annotation.method.configuration;
 
 import org.aopalliance.intercept.MethodInvocation;
+
 import infra.beans.factory.ObjectProvider;
 import infra.beans.factory.config.BeanDefinition;
 import infra.context.annotation.Bean;
 import infra.context.annotation.Configuration;
 import infra.context.annotation.Role;
-
 import infra.security.authorization.AuthorizationManager;
 import infra.security.authorization.ObservationAuthorizationManager;
 import infra.security.authorization.method.MethodInvocationResult;

@@ -27,7 +27,7 @@ import org.gradle.api.plugins.JavaPlugin
  */
 class CheckstylePlugin implements Plugin<Project> {
 
-	final CHECKSTYLE_DIR = 'etc/checkstyle'
+	final CHECKSTYLE_DIR = 'src/checkstyle'
 
 	@Override
 	void apply(Project project) {
