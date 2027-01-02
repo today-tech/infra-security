@@ -18,6 +18,10 @@
 
 package infra.security.config.annotation.authentication.configuration;
 
+import org.jspecify.annotations.Nullable;
+
+import java.util.Set;
+
 import infra.aop.framework.AopProxyUtils;
 import infra.aot.generate.GenerationContext;
 import infra.aot.hint.ProxyHints;
@@ -25,11 +29,8 @@ import infra.beans.factory.aot.BeanRegistrationAotContribution;
 import infra.beans.factory.aot.BeanRegistrationAotProcessor;
 import infra.beans.factory.aot.BeanRegistrationCode;
 import infra.beans.factory.support.RegisteredBean;
-import infra.util.ClassUtils;
-
-import java.util.Set;
-
 import infra.security.authentication.AuthenticationManager;
+import infra.util.ClassUtils;
 
 /**
  * AOT {@code BeanRegistrationAotProcessor} that detects beans that implement
@@ -41,7 +42,7 @@ import infra.security.authentication.AuthenticationManager;
 class AuthenticationManagerBeanRegistrationAotProcessor implements BeanRegistrationAotProcessor {
 
   @Override
-  public BeanRegistrationAotContribution processAheadOfTime(RegisteredBean registeredBean) {
+  public @Nullable BeanRegistrationAotContribution processAheadOfTime(RegisteredBean registeredBean) {
     Class<?> beanClass = registeredBean.getBeanClass();
     Set<Class<?>> allInterfacesForClass = ClassUtils.getAllInterfacesForClassAsSet(beanClass);
     if (allInterfacesForClass.contains(AuthenticationManager.class)) {
