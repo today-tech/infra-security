@@ -14,8 +14,11 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.server.authorization.web;
 
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -74,7 +77,7 @@ public class OAuth2DeviceVerificationEndpointFilterTests {
 
   private static final String ISSUER_URI = "https://provider.com";
 
-  private static final String REMOTE_ADDRESS = "remote-address";
+  private static final String REMOTE_ADDRESS = "192.0.2.1";
 
   private static final String AUTHORIZATION_URI = "/oauth2/device_authorization";
 
@@ -236,6 +239,10 @@ public class OAuth2DeviceVerificationEndpointFilterTests {
     assertThat(deviceVerificationAuthentication.getUserCode()).isEqualTo(USER_CODE);
     assertThat(deviceVerificationAuthentication.getAdditionalParameters())
             .containsExactly(Map.entry("custom-param-1", "custom-value-1"));
+    assertThat(deviceVerificationAuthentication.getDetails())
+            .asInstanceOf(InstanceOfAssertFactories.type(WebAuthenticationDetails.class))
+            .extracting(WebAuthenticationDetails::getRemoteAddress)
+            .isEqualTo(REMOTE_ADDRESS);
   }
 
   @Test

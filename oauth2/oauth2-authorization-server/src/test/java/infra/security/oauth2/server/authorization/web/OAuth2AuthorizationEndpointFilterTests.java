@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.server.authorization.web;
 
 import org.assertj.core.api.InstanceOfAssertFactories;
@@ -93,7 +95,7 @@ public class OAuth2AuthorizationEndpointFilterTests {
 
   private static final String STATE = "state";
 
-  private static final String REMOTE_ADDRESS = "remote-address";
+  private static final String REMOTE_ADDRESS = "192.0.2.1";
 
   private AuthenticationManager authenticationManager;
 

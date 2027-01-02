@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+// Modifications Copyright 2026 - 2027 the TODAY authors.
+
 package infra.security.oauth2.server.authorization.web;
 
 import org.assertj.core.api.InstanceOfAssertFactories;
@@ -238,7 +240,7 @@ public class OAuth2ClientAuthenticationFilterTests {
 
   @Test
   public void doFilterWhenRequestMatchesAndValidCredentialsThenProcessed() throws Exception {
-    final String remoteAddress = "remote-address";
+    final String remoteAddress = "192.0.2.1";
 
     RegisteredClient registeredClient = TestRegisteredClients.registeredClient().build();
     given(this.authenticationConverter.convert(any(ServerHttpExchange.class)))
